@@ -1,8 +1,13 @@
-# Protocolo de trabalho (Antigravity executa, Claude revisa)
+# Protocolo de trabalho (coordenador + workers)
 
-Este repositório é desenvolvido por dois agentes:
-- **Claude** planeja e revisa. Escreve os pedidos em `docs/tarefas/<id>.md`.
-- **Antigravity** implementa o pedido e entrega um relatório curto.
+Este repositório é desenvolvido por agentes orquestrados no Orca (detalhes em `docs/orquestracao.md`):
+- **Coordenador (Claude Opus)** planeja e revisa. Escreve os pedidos em `docs/tarefas/<id>.md`.
+- **Workers** implementam o pedido e entregam um relatório curto:
+  - **Antigravity**: regras de negócio da API.
+  - **Sonnet (Claude Code)**: as áreas do Claude (segurança, front-end, Docker).
+
+Cada pedido traz no topo `Executor:` e `Branch:`. Execute só pedidos endereçados a você.
+Ao terminar, responda no terminal só `CONCLUÍDO <id>` ou `BLOQUEADO <id>: motivo`.
 
 ## Divisão de responsabilidades
 
@@ -22,7 +27,8 @@ Pode **usar** o que já existe (ex.: `@UseGuards(JwtAuthGuard, PerfisGuard)`).
 ## Ao receber "execute docs/tarefas/<id>.md"
 
 1. Leia este arquivo e o pedido inteiro antes de mexer em qualquer coisa.
-2. Crie a branch indicada no pedido a partir da `main` (`git switch -c <branch>`). Nunca commite na `main`.
+2. Crie a branch indicada no pedido a partir da `main` (`git switch -c <branch> main`). Nunca commite na `main`.
+   Em pedido de correção (`<id>-correcoes.md`), continue na branch original da tarefa.
 3. Implemente **só** o que o pedido descreve. Se algo estiver ambíguo ou exigir decisão de negócio,
    não invente: registre em "Dúvidas" no relatório e siga com o resto.
 4. Antes de terminar, em `api/`, rode e faça passar:

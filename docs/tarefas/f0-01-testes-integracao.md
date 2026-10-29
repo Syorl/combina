@@ -1,7 +1,9 @@
-# Tarefa fase-0 — Fundação (parte do Antigravity)
+# Tarefa f0-01 — Testes de integração e especificação
 
-Branch: `fase-0`
-Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/fase-0-relatorio.md`.
+Executor: Antigravity
+
+Branch: `tarefa/f0-01-testes-integracao`
+Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f0-01-testes-integracao-relatorio.md`.
 
 A parte de segurança e Docker da Fase 0 fica com o Claude (`PerfisGuard`, script do primeiro admin,
 serviço `database-test` no compose). Você faz o restante abaixo.
@@ -31,4 +33,4 @@ Crie `docs/especificacao.md` com seção "Decisões pendentes" listando, sem res
 
 ## Pronto quando
 - `npm run build`, `npm test` e `npm run test:integration` passam em `api/`.
-- Relatório escrito e commitado na branch `fase-0`.
+- Relatório escrito e commitado na branch da tarefa.
