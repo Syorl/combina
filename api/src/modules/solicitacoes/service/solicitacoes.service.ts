@@ -1,0 +1,258 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  StatusAprovacaoFornecedor,
+  StatusEvento,
+  StatusProposta,
+  StatusSolicitacao,
+  type Solicitacao,
+} from '../../../generated/prisma/client';
+import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
+import { EventosRepository } from '../../eventos/repository/eventos.repository';
+import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
+import { ServicosRepository } from '../../servicos/repository/servicos.repository';
+import { CriarSolicitacaoDto } from '../dto/criar-solicitacao.dto';
+import { FiltroSolicitacoesEnviadasDto } from '../dto/filtro-solicitacoes-enviadas.dto';
+import { SolicitacoesRepository, type SolicitacaoComRelacoes } from '../repository/solicitacoes.repository';
+
+export interface SolicitacaoParaFornecedor {
+  id: string;
+  eventoId: string;
+  perfilFornecedorId: string;
+  servicoId: string | null;
+  mensagem: string;
+  status: StatusSolicitacao;
+  motivoRecusa: string | null;
+  criadoEm: Date;
+  atualizadoEm: Date;
+  evento: {
+    id: string;
+    nome: string;
+    data: Date;
+    cidade: string;
+    uf: string;
+    convidadosEstimados: number | null;
+    organizador: {
+      nome: string;
+    };
+  };
+  servico: SolicitacaoComRelacoes['servico'];
+  propostas: SolicitacaoComRelacoes['propostas'];
+}
+
+function sanitizarParaFornecedor(solicitacao: SolicitacaoComRelacoes): SolicitacaoParaFornecedor {
+  return {
+    id: solicitacao.id,
+    eventoId: solicitacao.eventoId,
+    perfilFornecedorId: solicitacao.perfilFornecedorId,
+    servicoId: solicitacao.servicoId,
+    mensagem: solicitacao.mensagem,
+    status: solicitacao.status,
+    motivoRecusa: solicitacao.motivoRecusa,
+    criadoEm: solicitacao.criadoEm,
+    atualizadoEm: solicitacao.atualizadoEm,
+    evento: {
+      id: solicitacao.evento.id,
+      nome: solicitacao.evento.nome,
+      data: solicitacao.evento.data,
+      cidade: solicitacao.evento.cidade,
+      uf: solicitacao.evento.uf,
+      convidadosEstimados: solicitacao.evento.convidadosEstimados,
+      organizador: {
+        nome: solicitacao.evento.organizador.nome,
+      },
+    },
+    servico: solicitacao.servico,
+    propostas: solicitacao.propostas,
+  };
+}
+
+@Injectable()
+export class SolicitacoesService {
+  constructor(
+    private readonly solicitacoes: SolicitacoesRepository,
+    private readonly eventos: EventosRepository,
+    private readonly fornecedores: FornecedoresRepository,
+    private readonly servicos: ServicosRepository,
+  ) {}
+
+  async criar(organizadorId: string, dto: CriarSolicitacaoDto): Promise<Solicitacao> {
+    const evento = await this.eventos.buscarPorId(dto.eventoId);
+    if (!evento || evento.organizadorId !== organizadorId) {
+      throw new NotFoundException('Evento não encontrado');
+    }
+
+    if (evento.status !== StatusEvento.ATIVO || evento.data <= new Date()) {
+      throw new BadRequestException('O evento deve estar ativo e com data futura');
+    }
+
+    const fornecedor = await this.fornecedores.buscarPorId(dto.fornecedorId);
+    if (!fornecedor || fornecedor.statusAprovacao !== StatusAprovacaoFornecedor.APROVADO) {
+      throw new NotFoundException('Fornecedor não encontrado');
+    }
+
+    if (dto.servicoId) {
+      const servico = await this.servicos.buscarPorId(dto.servicoId);
+      if (!servico || servico.perfilFornecedorId !== dto.fornecedorId || !servico.ativo) {
+        throw new NotFoundException('Serviço não encontrado');
+      }
+    }
+
+    const solicitacaoAtiva = await this.solicitacoes.buscarAtiva(dto.eventoId, dto.fornecedorId);
+    if (solicitacaoAtiva) {
+      throw new ConflictException('Já existe uma solicitação em andamento para este evento e fornecedor');
+    }
+
+    return this.solicitacoes.criar({
+      eventoId: dto.eventoId,
+      perfilFornecedorId: dto.fornecedorId,
+      servicoId: dto.servicoId,
+      mensagem: dto.mensagem,
+      status: StatusSolicitacao.PENDENTE,
+    });
+  }
+
+  async listarEnviadas(
+    organizadorId: string,
+    filtro: FiltroSolicitacoesEnviadasDto,
+  ): Promise<RespostaPaginada<SolicitacaoComRelacoes>> {
+    const pagina = filtro.pagina ?? 1;
+    const porPagina = filtro.porPagina ?? 10;
+    const skip = (pagina - 1) * porPagina;
+
+    const [dados, total] = await Promise.all([
+      this.solicitacoes.listarEnviadas(organizadorId, filtro.eventoId, skip, porPagina),
+      this.solicitacoes.contarEnviadas(organizadorId, filtro.eventoId),
+    ]);
+
+    return {
+      dados,
+      total,
+      pagina,
+      porPagina,
+      totalPaginas: Math.ceil(total / porPagina) || 1,
+    };
+  }
+
+  async listarRecebidas(
+    fornecedorUsuarioId: string,
+    paginacao: PaginacaoDto,
+  ): Promise<RespostaPaginada<SolicitacaoParaFornecedor>> {
+    const perfil = await this.fornecedores.buscarPorUsuarioId(fornecedorUsuarioId);
+    if (!perfil) {
+      return {
+        dados: [],
+        total: 0,
+        pagina: paginacao.pagina ?? 1,
+        porPagina: paginacao.porPagina ?? 10,
+        totalPaginas: 1,
+      };
+    }
+
+    const pagina = paginacao.pagina ?? 1;
+    const porPagina = paginacao.porPagina ?? 10;
+    const skip = (pagina - 1) * porPagina;
+
+    const [dados, total] = await Promise.all([
+      this.solicitacoes.listarRecebidas(perfil.id, skip, porPagina),
+      this.solicitacoes.contarRecebidas(perfil.id),
+    ]);
+
+    return {
+      dados: dados.map(sanitizarParaFornecedor),
+      total,
+      pagina,
+      porPagina,
+      totalPaginas: Math.ceil(total / porPagina) || 1,
+    };
+  }
+
+  async buscarPorId(usuarioId: string, id: string): Promise<SolicitacaoComRelacoes | SolicitacaoParaFornecedor> {
+    const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
+    if (!solicitacao) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    const ehOrganizador = solicitacao.evento.organizadorId === usuarioId;
+    const ehFornecedor = solicitacao.perfilFornecedor.usuarioId === usuarioId;
+
+    if (!ehOrganizador && !ehFornecedor) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    if (ehFornecedor && !ehOrganizador) {
+      return sanitizarParaFornecedor(solicitacao);
+    }
+
+    return solicitacao;
+  }
+
+  async cancelar(organizadorId: string, id: string): Promise<Solicitacao> {
+    const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
+    if (!solicitacao || solicitacao.evento.organizadorId !== organizadorId) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    if (
+      solicitacao.status !== StatusSolicitacao.PENDENTE &&
+      solicitacao.status !== StatusSolicitacao.RESPONDIDA
+    ) {
+      throw new BadRequestException('Solicitação não pode ser cancelada no status atual');
+    }
+
+    return this.solicitacoes.executarTransacao(async (tx) => {
+      await tx.proposta.updateMany({
+        where: {
+          solicitacaoId: id,
+          status: StatusProposta.ENVIADA,
+        },
+        data: {
+          status: StatusProposta.RECUSADA,
+        },
+      });
+
+      return tx.solicitacao.update({
+        where: { id },
+        data: { status: StatusSolicitacao.CANCELADA },
+      });
+    });
+  }
+
+  async recusar(fornecedorUsuarioId: string, id: string, motivo?: string): Promise<Solicitacao> {
+    const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
+    if (!solicitacao || solicitacao.perfilFornecedor.usuarioId !== fornecedorUsuarioId) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    if (
+      solicitacao.status !== StatusSolicitacao.PENDENTE &&
+      solicitacao.status !== StatusSolicitacao.RESPONDIDA
+    ) {
+      throw new BadRequestException('Solicitação não pode ser recusada no status atual');
+    }
+
+    return this.solicitacoes.executarTransacao(async (tx) => {
+      await tx.proposta.updateMany({
+        where: {
+          solicitacaoId: id,
+          status: StatusProposta.ENVIADA,
+        },
+        data: {
+          status: StatusProposta.RECUSADA,
+        },
+      });
+
+      return tx.solicitacao.update({
+        where: { id },
+        data: {
+          status: StatusSolicitacao.RECUSADA,
+          ...(motivo && { motivoRecusa: motivo }),
+        },
+      });
+    });
+  }
+}
