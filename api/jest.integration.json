@@ -1,0 +1,20 @@
+{
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": "tests/integration/.*\\.spec\\.ts$",
+  "transform": {
+    "^.+\\.ts$": "ts-jest"
+  },
+  "moduleNameMapper": {
+    "^(\\.{1,2}/.*)\\.js$": "$1"
+  },
+  "moduleFileExtensions": [
+    "ts",
+    "js",
+    "json"
+  ],
+  "setupFilesAfterEnv": [
+    "<rootDir>/tests/integration/setup.ts"
+  ],
+  "testTimeout": 30000
+}
