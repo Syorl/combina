@@ -1,4 +1,6 @@
 import 'server-only';
+import { isIP } from 'node:net';
+import { headers } from 'next/headers';
 import { API_URL } from './config';
 
 export interface RespostaApi<T> {
@@ -18,17 +20,30 @@ function mensagemAmigavel(status: number, corpo: unknown): string {
   return 'Não foi possível concluir a operação.';
 }
 
+/**
+ * IP do usuário final para o rate limit da API. Usa a última entrada de `X-Forwarded-For`
+ * (a que o proxy mais próximo acrescentou); em produção o front deve ficar atrás de um proxy reverso,
+ * senão o cabeçalho é controlado pelo próprio cliente.
+ */
+async function ipDoCliente(): Promise<string | undefined> {
+  const encaminhado = (await headers()).get('x-forwarded-for');
+  const ip = encaminhado?.split(',').at(-1)?.trim();
+  return ip && isIP(ip) ? ip : undefined;
+}
+
 /** Chama a API pelo servidor; o token nunca sai daqui. */
 export async function chamarApi<T>(
   caminho: string,
   opcoes: { metodo?: 'GET' | 'POST'; corpo?: unknown; token?: string } = {},
 ): Promise<RespostaApi<T>> {
   try {
+    const ip = await ipDoCliente();
     const resposta = await fetch(`${API_URL}${caminho}`, {
       method: opcoes.metodo ?? 'GET',
       headers: {
         ...(opcoes.corpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(opcoes.token ? { Authorization: `Bearer ${opcoes.token}` } : {}),
+        ...(ip ? { 'X-Forwarded-For': ip } : {}),
       },
       body: opcoes.corpo !== undefined ? JSON.stringify(opcoes.corpo) : undefined,
       cache: 'no-store',

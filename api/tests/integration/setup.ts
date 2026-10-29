@@ -11,6 +11,13 @@ if (!urlBancoTeste) {
   );
 }
 
+const nomeBanco = decodeURIComponent(new URL(urlBancoTeste).pathname.replace(/^\//, ''));
+if (!nomeBanco.toLowerCase().includes('test')) {
+  throw new Error(
+    `Recusando rodar: o banco de DATABASE_URL_TEST ("${nomeBanco}") não contém "test" no nome. Estes testes apagam todas as tabelas; aponte para um banco exclusivo de teste (ex.: eventos_test).`,
+  );
+}
+
 process.env.DATABASE_URL = urlBancoTeste;
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'segredo-de-teste-para-jwt-com-minimo-de-32-caracteres';
 
