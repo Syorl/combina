@@ -2,11 +2,32 @@
 
 Documento de especificação funcional e regras de negócio da plataforma de eventos.
 
-## Decisões pendentes
+## Decisões tomadas (29/10/2026)
 
-1. Uma conta pode ser organizador e fornecedor ao mesmo tempo?
-2. A solicitação vai para um fornecedor escolhido ou fica aberta a vários?
-3. Fornecedor precisa de aprovação do admin para aparecer no marketplace?
-4. Contratação tem pagamento (simulado)? Total, sinal ou nenhum?
-5. Cancelamento: prazos, multa, quem pode cancelar?
-6. Avaliação: só após a data do evento? Só o organizador ou os dois lados?
+1. **Conta com um perfil só.** Cada conta é ORGANIZADOR, FORNECEDOR ou ADMIN. Quem quiser os dois papéis cria duas contas.
+2. **Solicitação dirigida.** O organizador escolhe um fornecedor no marketplace e envia a solicitação para ele.
+   Para comparar preços, envia solicitações separadas para vários fornecedores.
+3. **Fornecedor aprovado pelo admin.** O perfil começa `PENDENTE` e só aparece no marketplace depois de `APROVADO`.
+4. **Pagamento total simulado.** Ao aceitar a proposta, a contratação é criada com o pagamento do valor inteiro
+   registrado como pago (modo simulado, sem integração real).
+5. **Cancelamento com prazo e reembolso.** Os dois lados podem cancelar.
+   - Organizador cancela até 7 dias antes da data do evento: reembolso de 100%; depois disso: 50%.
+   - Fornecedor cancela: reembolso sempre de 100% ao organizador, e o cancelamento conta como penalidade no perfil dele.
+   - Não é possível cancelar depois da data do evento.
+6. **Avaliação dos dois lados.** Depois da data do evento, em contratações não canceladas, o organizador avalia
+   o fornecedor e o fornecedor avalia o organizador: nota de 1 a 5 e comentário opcional, uma avaliação por lado
+   por contratação.
+
+## Fluxo do MVP
+
+evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação
+
+## Regras gerais de segurança (valem para todos os módulos)
+
+- O dono de um recurso vem sempre do JWT (`req.user`), nunca do corpo da requisição.
+- Recurso de outro usuário responde **404** (não 403), para não revelar que ele existe.
+- DTOs com `class-validator`; campos de controle (status, ids de dono, datas de aprovação, valores calculados)
+  nunca são aceitos do cliente.
+- Listagens sempre paginadas (`pagina`, `porPagina` com máximo 50).
+- Valores em dinheiro com `Decimal(12,2)`; nunca `float`.
+- Mudanças de status que envolvem mais de uma tabela rodam numa transação.
