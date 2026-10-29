@@ -2,6 +2,9 @@ services:
   front:
     build: ./front
     env_file: ./front/.env
+    networks:
+      default:
+        ipv4_address: 172.29.77.10
     ports: ["3000:3000"]
     depends_on:
       api:
@@ -9,6 +12,10 @@ services:
   api:
     build: ./api
     env_file: ./api/.env
+    environment:
+      # Só o front (IP fixo abaixo) pode informar o IP do usuário via X-Forwarded-For.
+      # Nunca use um valor genérico: a porta 4000 também está exposta no host.
+      TRUST_PROXY: 172.29.77.10
     ports: ["4000:4000"]
     volumes: ["uploads:/app/uploads"]
     depends_on:
@@ -38,6 +45,11 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.77.0/24
 volumes:
   pgdata:
   uploads:
