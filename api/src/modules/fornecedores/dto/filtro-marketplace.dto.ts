@@ -1,0 +1,28 @@
+import { Transform } from 'class-transformer';
+import { IsEnum, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { CategoriaServico } from '../../../generated/prisma/client';
+import { PaginacaoDto } from '../../../shared/dto/paginacao.dto';
+
+export class FiltroMarketplaceDto extends PaginacaoDto {
+  @IsOptional()
+  @IsEnum(CategoriaServico)
+  categoria?: CategoriaServico;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @IsString()
+  @Length(2, 2)
+  uf?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(100)
+  cidade?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(120)
+  busca?: string;
+}

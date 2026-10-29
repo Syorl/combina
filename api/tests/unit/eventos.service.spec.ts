@@ -1,0 +1,202 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { StatusEvento, type Evento } from '../../src/generated/prisma/client';
+import { EventosRepository } from '../../src/modules/eventos/repository/eventos.repository';
+import { EventosService } from '../../src/modules/eventos/service/eventos.service';
+
+describe('EventosService', () => {
+  let service: EventosService;
+  let repository: jest.Mocked<EventosRepository>;
+
+  const organizadorId = 'organizador-uuid-1';
+  const outroOrganizadorId = 'organizador-uuid-2';
+
+  const eventoBase: Evento = {
+    id: 'evento-uuid-1',
+    organizadorId,
+    nome: 'Casamento Teste',
+    descricao: 'Descrição do casamento',
+    data: new Date(Date.now() + 86400000 * 30), // 30 dias no futuro
+    cidade: 'São Paulo',
+    uf: 'SP',
+    endereco: 'Rua das Flores, 123',
+    convidadosEstimados: 150,
+    status: StatusEvento.ATIVO,
+    criadoEm: new Date(),
+    atualizadoEm: new Date(),
+  };
+
+  beforeEach(() => {
+    repository = {
+      criar: jest.fn(),
+      buscarPorId: jest.fn(),
+      listarPorOrganizador: jest.fn(),
+      contarPorOrganizador: jest.fn(),
+      atualizar: jest.fn(),
+    } as unknown as jest.Mocked<EventosRepository>;
+
+    service = new EventosService(repository);
+  });
+
+  describe('criar', () => {
+    it('deve criar um evento com data futura com sucesso', async () => {
+      const dataFutura = new Date(Date.now() + 86400000 * 10).toISOString();
+      repository.criar.mockResolvedValue({ ...eventoBase, data: new Date(dataFutura) });
+
+      const resultado = await service.criar(organizadorId, {
+        nome: 'Festa de Aniversário',
+        data: dataFutura,
+        cidade: 'Campinas',
+        uf: 'SP',
+      });
+
+      expect(resultado).toBeDefined();
+      expect(repository.criar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          organizadorId,
+          nome: 'Festa de Aniversário',
+          status: StatusEvento.ATIVO,
+        }),
+      );
+    });
+
+    it('deve rejeitar criação de evento com data no passado', async () => {
+      const dataPassada = new Date(Date.now() - 86400000).toISOString();
+
+      await expect(
+        service.criar(organizadorId, {
+          nome: 'Festa Antiga',
+          data: dataPassada,
+          cidade: 'Campinas',
+          uf: 'SP',
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(repository.criar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('buscarPorId', () => {
+    it('deve retornar o evento quando pertencer ao organizador', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+
+      const resultado = await service.buscarPorId(organizadorId, eventoBase.id);
+      expect(resultado).toEqual(eventoBase);
+    });
+
+    it('deve lançar NotFoundException (404) quando o evento for de outro organizador', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+
+      await expect(service.buscarPorId(outroOrganizadorId, eventoBase.id)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('deve lançar NotFoundException (404) quando o evento não existir', async () => {
+      repository.buscarPorId.mockResolvedValue(null);
+
+      await expect(service.buscarPorId(organizadorId, 'inexistente')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('atualizar', () => {
+    it('deve atualizar evento ativo com nova data futura', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+      const novaDataFutura = new Date(Date.now() + 86400000 * 60).toISOString();
+      repository.atualizar.mockResolvedValue({ ...eventoBase, data: new Date(novaDataFutura) });
+
+      const resultado = await service.atualizar(organizadorId, eventoBase.id, {
+        data: novaDataFutura,
+      });
+
+      expect(resultado).toBeDefined();
+      expect(repository.atualizar).toHaveBeenCalledWith(
+        eventoBase.id,
+        expect.objectContaining({ data: new Date(novaDataFutura) }),
+      );
+    });
+
+    it('deve rejeitar atualização com data no passado', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+      const dataPassada = new Date(Date.now() - 86400000).toISOString();
+
+      await expect(
+        service.atualizar(organizadorId, eventoBase.id, { data: dataPassada }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(repository.atualizar).not.toHaveBeenCalled();
+    });
+
+    it('deve lançar BadRequestException ao tentar editar evento CANCELADO', async () => {
+      repository.buscarPorId.mockResolvedValue({
+        ...eventoBase,
+        status: StatusEvento.CANCELADO,
+      });
+
+      await expect(
+        service.atualizar(organizadorId, eventoBase.id, { nome: 'Novo Nome' }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(repository.atualizar).not.toHaveBeenCalled();
+    });
+
+    it('deve lançar NotFoundException se o evento for de outro organizador', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+
+      await expect(
+        service.atualizar(outroOrganizadorId, eventoBase.id, { nome: 'Novo Nome' }),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('cancelar', () => {
+    it('deve cancelar evento ativo com sucesso', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+      repository.atualizar.mockResolvedValue({
+        ...eventoBase,
+        status: StatusEvento.CANCELADO,
+      });
+
+      const resultado = await service.cancelar(organizadorId, eventoBase.id);
+
+      expect(resultado.status).toBe(StatusEvento.CANCELADO);
+      expect(repository.atualizar).toHaveBeenCalledWith(eventoBase.id, {
+        status: StatusEvento.CANCELADO,
+      });
+    });
+
+    it('deve ser idempotente caso o evento já esteja cancelado', async () => {
+      const eventoCancelado = { ...eventoBase, status: StatusEvento.CANCELADO };
+      repository.buscarPorId.mockResolvedValue(eventoCancelado);
+
+      const resultado = await service.cancelar(organizadorId, eventoBase.id);
+
+      expect(resultado.status).toBe(StatusEvento.CANCELADO);
+      expect(repository.atualizar).not.toHaveBeenCalled();
+    });
+
+    it('deve lançar NotFoundException se tentar cancelar evento de outro organizador', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+
+      await expect(service.cancelar(outroOrganizadorId, eventoBase.id)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('listar', () => {
+    it('deve retornar lista paginada de eventos do organizador', async () => {
+      repository.listarPorOrganizador.mockResolvedValue([eventoBase]);
+      repository.contarPorOrganizador.mockResolvedValue(1);
+
+      const resultado = await service.listar(organizadorId, { pagina: 1, porPagina: 10 });
+
+      expect(resultado.dados).toHaveLength(1);
+      expect(resultado.total).toBe(1);
+      expect(resultado.pagina).toBe(1);
+      expect(resultado.porPagina).toBe(10);
+      expect(resultado.totalPaginas).toBe(1);
+    });
+  });
+});
