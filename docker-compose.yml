@@ -27,6 +27,19 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+  database-test:
+    build: ./database
+    profiles: ["test"]
+    ports: ["5433:5432"]
+    environment:
+      POSTGRES_USER: eventos_test
+      POSTGRES_PASSWORD: eventos_test
+      POSTGRES_DB: eventos_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 volumes:
   pgdata:
   uploads:
