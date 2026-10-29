@@ -4,6 +4,21 @@ Este repositório é desenvolvido por dois agentes:
 - **Claude** planeja e revisa. Escreve os pedidos em `docs/tarefas/<id>.md`.
 - **Antigravity** implementa o pedido e entrega um relatório curto.
 
+## Divisão de responsabilidades
+
+| Área | Responsável |
+|---|---|
+| Segurança: auth, guards, permissões, segredos, revisão de segurança | Claude |
+| Front-end (`front/`) | Claude |
+| Docker: Dockerfiles, `docker-compose.yml`, `infra/` | Claude |
+| Regras de negócio da API: módulos de domínio, schema/migrations, DTOs, testes | Antigravity |
+| Documentação de domínio (`docs/especificacao.md`) | Antigravity |
+
+O Antigravity **não altera** arquivos das áreas do Claude (`src/shared/guards/`, `src/modules/auth/`,
+`src/shared/utils/senha.ts`/`token.ts`, `front/`, `Dockerfile`s, `docker-compose.yml`, `infra/`).
+Se precisar de algo nelas (ex.: um guard novo, uma variável no compose), registre em "Dúvidas" no relatório.
+Pode **usar** o que já existe (ex.: `@UseGuards(JwtAuthGuard, PerfisGuard)`).
+
 ## Ao receber "execute docs/tarefas/<id>.md"
 
 1. Leia este arquivo e o pedido inteiro antes de mexer em qualquer coisa.

@@ -3,6 +3,11 @@
 O fluxo de trabalho deste repo está em `AGENTS.md`: o Claude escreve pedidos em `docs/tarefas/<id>.md`,
 o Antigravity implementa numa branch e escreve `docs/tarefas/<id>-relatorio.md`.
 
+## Minhas áreas
+Segurança, front-end e Docker são implementados por mim (ver divisão em `AGENTS.md`); o restante
+da API vai em pedidos para o Antigravity. Nas revisões, toda mudança de domínio passa também por um
+olhar de segurança (IDOR, mass assignment, autorização por perfil).
+
 ## Revisão econômica (para não gastar tokens à toa)
 Ao revisar uma tarefa, nesta ordem, parando quando já houver informação suficiente:
 1. Ler só o relatório `docs/tarefas/<id>-relatorio.md`.
