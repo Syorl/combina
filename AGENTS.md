@@ -1,0 +1,58 @@
+# Protocolo de trabalho (Antigravity executa, Claude revisa)
+
+Este repositório é desenvolvido por dois agentes:
+- **Claude** planeja e revisa. Escreve os pedidos em `docs/tarefas/<id>.md`.
+- **Antigravity** implementa o pedido e entrega um relatório curto.
+
+## Ao receber "execute docs/tarefas/<id>.md"
+
+1. Leia este arquivo e o pedido inteiro antes de mexer em qualquer coisa.
+2. Crie a branch indicada no pedido a partir da `main` (`git switch -c <branch>`). Nunca commite na `main`.
+3. Implemente **só** o que o pedido descreve. Se algo estiver ambíguo ou exigir decisão de negócio,
+   não invente: registre em "Dúvidas" no relatório e siga com o resto.
+4. Antes de terminar, em `api/`, rode e faça passar:
+   - `npm run build`
+   - `npm test`
+   - qualquer comando extra listado em "Pronto quando" no pedido
+5. Faça commits pequenos na branch, com mensagem em português no formato `tipo: descrição`
+   (`feat`, `fix`, `test`, `docs`, `chore`).
+6. Escreva o relatório em `docs/tarefas/<id>-relatorio.md` (formato abaixo), commite e pare.
+   Não faça merge nem push.
+
+## Formato do relatório (máximo ~40 linhas)
+
+```
+# Relatório <id>
+Branch: <nome>
+Status: concluído | parcial | bloqueado
+
+## Feito
+- <item do pedido> → <arquivos principais>
+
+## Verificação
+- build: ok/falhou
+- testes: <n> passando, <n> falhando
+- extras: <comando> → <resultado>
+
+## Desvios do pedido
+- <o que foi feito diferente e por quê> (ou "nenhum")
+
+## Dúvidas
+- <decisões que ficaram para o Claude/usuário> (ou "nenhuma")
+```
+
+O relatório é o que o Claude lê primeiro; seja objetivo e não cole código nele.
+
+## Convenções do código
+
+- API em `api/`: NestJS 12 + Prisma 7 (adapter `pg`), TypeScript estrito, CommonJS com `module: nodenext`.
+- Código, nomes e mensagens em **português** (ex.: `UsuariosRepository`, `buscarPorEmail`, `criadoEm`).
+- Cada módulo em `src/modules/<nome>/{controller,dto,repository,service}` + `<nome>.module.ts`.
+  Acesso ao banco só pelo repository; regra de negócio no service.
+- Banco: tabelas e colunas em snake_case via `@@map`/`@map`; ids `uuid`; datas `Timestamptz(3)`.
+  Toda mudança de schema vem com migration (`npx prisma migrate dev --name <nome>`). Nunca edite migration já commitada.
+- DTOs validados com `class-validator`; o `ValidationPipe` global rejeita campos não declarados.
+- Nunca confie em ids vindos do cliente para dono de recurso: use `request.usuario.id` do JWT.
+- Testes unitários em `api/tests/unit/*.spec.ts`; integração em `api/tests/integration/`.
+- Não adicione dependências sem necessidade clara; se adicionar, justifique em "Desvios do pedido".
+- Nunca commite `.env`, segredos, `node_modules`, `dist` ou `src/generated`.
