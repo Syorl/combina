@@ -14,8 +14,12 @@ Fluxo central do MVP: evento → fornecedor → solicitação → proposta → c
 1. Copie cada `.env.example` para `.env` (em `api/.env`, troque `JWT_SECRET` por um valor aleatório)
 2. `docker compose up --build`
 
-Isso sobe `database` e `api`. O `front` ainda não tem código e fica atrás de um profile:
-`docker compose --profile front up --build`.
+Sobe `database`, `api` e `front`. Abra `http://localhost:3000`: cadastro, login, recuperação e redefinição de senha.
+Com `EMAIL_MODO=simulado`, o link de recuperação aparece em `docker compose logs api`.
+
+O front é um BFF (Next.js): o JWT fica só no cookie `sessao` (`httpOnly`, `sameSite=lax`, `secure` em produção),
+nunca no JavaScript do navegador. O servidor do front fala com a API em `API_URL_INTERNA` (`http://api:4000`).
+Para testar em produção via HTTP puro (sem HTTPS), defina `COOKIE_SEGURO=false` no ambiente do front.
 
 A API aplica as migrations pendentes ao iniciar (`prisma migrate deploy`) e responde em
 `GET http://localhost:4000/health`.
