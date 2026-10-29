@@ -40,6 +40,16 @@ else
   texto="Aqui é o Claude (coordenador). Passo 1: rode 'git switch tarefa/$base' se essa branch já existir, senão 'git switch -c tarefa/$base main'. Passo 2: leia o AGENTS.md e execute docs/tarefas/$acao.md. Ao terminar, responda só: CONCLUÍDO $acao (ou BLOQUEADO $acao: motivo)."
 fi
 
-orca terminal send --terminal "$terminal" --text "$texto" --enter --wait-submit 15 >/dev/null
-orca terminal wait --terminal "$terminal" --for tui-idle --timeout-ms "$ESPERA_MS" >/dev/null || echo "(aviso: tempo de espera esgotado; worker ainda pode estar rodando)"
+[ "${SO_ESPERAR:-0}" = "1" ] || orca terminal send --terminal "$terminal" --text "$texto" --enter --wait-submit 15 >/dev/null
+
+# "tui-idle" dispara em pausas curtas do agente (ex.: lendo arquivos). Para tarefas, só consideramos
+# concluído quando o relatório estiver commitado na branch da tarefa e o terminal estiver ocioso.
+relatorio_commitado() { git cat-file -e "tarefa/$base:docs/tarefas/$acao-relatorio.md" 2>/dev/null; }
+limite=$(( $(date +%s) + ESPERA_MS / 1000 ))
+while :; do
+  orca terminal wait --terminal "$terminal" --for tui-idle --timeout-ms 300000 >/dev/null 2>&1 || true
+  if [ -z "${base:-}" ] || relatorio_commitado; then break; fi
+  if [ "$(date +%s)" -ge "$limite" ]; then echo "(aviso: tempo de espera esgotado; worker ainda pode estar rodando)"; break; fi
+  sleep 20
+done
 ler
