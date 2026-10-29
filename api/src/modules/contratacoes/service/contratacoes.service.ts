@@ -61,18 +61,18 @@ export class ContratacoesService {
   }
 
   async buscarPorId(usuarioId: string, id: string): Promise<ContratacaoComRelacoes> {
-    const contratacao = await this.contratacoes.buscarPorIdCompleta(id);
+    const contratacao = await this.contratacoes.buscarPorIdComDonos(id);
     if (!contratacao) {
       throw new NotFoundException('Contratação não encontrada');
     }
 
-    const ehOrganizador = contratacao.evento.organizadorId === usuarioId;
-    const ehFornecedor = contratacao.perfilFornecedor.usuarioId === usuarioId;
+    const { organizadorId, ...evento } = contratacao.evento;
+    const { usuarioId: fornecedorUsuarioId, ...perfilFornecedor } = contratacao.perfilFornecedor;
 
-    if (!ehOrganizador && !ehFornecedor) {
+    if (organizadorId !== usuarioId && fornecedorUsuarioId !== usuarioId) {
       throw new NotFoundException('Contratação não encontrada');
     }
 
-    return contratacao;
+    return { ...contratacao, evento, perfilFornecedor };
   }
 }

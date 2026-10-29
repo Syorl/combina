@@ -10,10 +10,11 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { PerfilUsuario, type Contratacao, type Proposta } from '../../../generated/prisma/client';
+import { PerfilUsuario, type Proposta } from '../../../generated/prisma/client';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
+import type { ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { AceitarPropostaDto } from '../dto/aceitar-proposta.dto';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
 import { PropostasService } from '../service/propostas.service';
@@ -58,7 +59,7 @@ export class PropostasController {
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() _dto: AceitarPropostaDto,
-  ): Promise<Contratacao> {
+  ): Promise<ContratacaoProjetada> {
     return this.propostas.aceitar(req.usuario.id, id);
   }
 }
