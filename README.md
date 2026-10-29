@@ -1,0 +1,53 @@
+# Plataforma de Eventos — MVP
+
+Três containers independentes:
+
+| Pasta | Container | Porta | Função |
+|---|---|---|---|
+| front/ | front | 3000 | Interface web (público, organizador, fornecedor, admin) |
+| api/ | api | 4000 | Regras de negócio, autenticação, uploads |
+| database/ | database | 5432 (interno) | PostgreSQL, migrations e seeds |
+
+Fluxo central do MVP: evento → fornecedor → solicitação → proposta → contratação → cancelamento → avaliação.
+
+## Rodar local
+1. Copie cada `.env.example` para `.env` (em `api/.env`, troque `JWT_SECRET` por um valor aleatório)
+2. `docker compose up --build`
+
+Isso sobe `database` e `api`. O `front` ainda não tem código e fica atrás de um profile:
+`docker compose --profile front up --build`.
+
+A API aplica as migrations pendentes ao iniciar (`prisma migrate deploy`) e responde em
+`GET http://localhost:4000/health`.
+
+## API (NestJS + Prisma)
+
+Stack: NestJS 12, Prisma 7 (adapter `pg`), Node 24.
+
+- Schema: `api/prisma/schema.prisma`
+- Migrations: `api/prisma/migrations/` (geradas pelo Prisma; a pasta `database/migrations/` não é usada pela API)
+
+### Auth
+
+| Método | Rota | Corpo | Resposta |
+|---|---|---|---|
+| POST | `/auth/cadastro` | `nome`, `email`, `senha` (8–72), `perfil` (`ORGANIZADOR` \| `FORNECEDOR`) | 201 `{ accessToken, usuario }` · 409 e-mail já usado |
+| POST | `/auth/login` | `email`, `senha` | 200 `{ accessToken, usuario }` · 401 |
+| POST | `/auth/recuperar-senha` | `email` | 202 sempre (não revela se o e-mail existe) |
+| POST | `/auth/redefinir-senha` | `token`, `novaSenha` | 204 · 400 link inválido/expirado |
+| GET | `/auth/me` | — (`Authorization: Bearer <token>`) | 200 `usuario` · 401 |
+
+- `ADMIN` não pode ser escolhido no cadastro público.
+- O link de recuperação vale 30 minutos e só pode ser usado uma vez; pedir outro invalida o anterior.
+- Com `EMAIL_MODO=simulado`, o e-mail de recuperação aparece em `docker compose logs api`.
+- Rotas de auth limitadas a 5 requisições/minuto por IP.
+
+### Desenvolvimento sem Docker (em `api/`)
+
+```bash
+npm install
+npx prisma dev            # Postgres local; use a URL TCP exibida como DATABASE_URL no .env
+npx prisma migrate dev    # aplica/cria migrations
+npm run start:dev
+npm test
+```

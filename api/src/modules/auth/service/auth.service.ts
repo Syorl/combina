@@ -1,0 +1,119 @@
+import { BadRequestException, ConflictException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { Prisma, type Usuario } from '../../../generated/prisma/client';
+import { MailService } from '../../../shared/mail/mail.service';
+import { gerarHashSenha, verificarSenha } from '../../../shared/utils/senha';
+import { gerarTokenAleatorio, hashToken } from '../../../shared/utils/token';
+import { UsuariosRepository } from '../../usuarios/repository/usuarios.repository';
+import { CadastroDto } from '../dto/cadastro.dto';
+import { LoginDto } from '../dto/login.dto';
+import { RedefinirSenhaDto } from '../dto/redefinir-senha.dto';
+import { TokensRecuperacaoRepository } from '../repository/tokens-recuperacao.repository';
+
+const VALIDADE_TOKEN_RECUPERACAO_MS = 30 * 60 * 1000;
+
+export interface UsuarioPublico {
+  id: string;
+  nome: string;
+  email: string;
+  perfil: string;
+}
+
+export interface Sessao {
+  accessToken: string;
+  usuario: UsuarioPublico;
+}
+
+function paraPublico(usuario: Usuario): UsuarioPublico {
+  return { id: usuario.id, nome: usuario.nome, email: usuario.email, perfil: usuario.perfil };
+}
+
+@Injectable()
+export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  // Comparado quando o e-mail não existe, para o tempo de resposta do login não revelar contas.
+  private readonly hashFicticio = gerarHashSenha(gerarTokenAleatorio());
+
+  constructor(
+    private readonly usuarios: UsuariosRepository,
+    private readonly tokens: TokensRecuperacaoRepository,
+    private readonly jwt: JwtService,
+    private readonly mail: MailService,
+    private readonly config: ConfigService,
+  ) {}
+
+  async cadastrar(dto: CadastroDto): Promise<Sessao> {
+    if (await this.usuarios.buscarPorEmail(dto.email)) {
+      throw new ConflictException('E-mail já cadastrado');
+    }
+    try {
+      const usuario = await this.usuarios.criar({
+        nome: dto.nome,
+        email: dto.email,
+        senhaHash: await gerarHashSenha(dto.senha),
+        perfil: dto.perfil,
+      });
+      return this.criarSessao(usuario);
+    } catch (erro) {
+      // Dois cadastros simultâneos com o mesmo e-mail: o índice único decide.
+      if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === 'P2002') {
+        throw new ConflictException('E-mail já cadastrado');
+      }
+      throw erro;
+    }
+  }
+
+  async login(dto: LoginDto): Promise<Sessao> {
+    const usuario = await this.usuarios.buscarPorEmail(dto.email);
+    const senhaConfere = await verificarSenha(dto.senha, usuario?.senhaHash ?? (await this.hashFicticio));
+    if (!usuario || !senhaConfere) {
+      throw new UnauthorizedException('E-mail ou senha inválidos');
+    }
+    return this.criarSessao(usuario);
+  }
+
+  /** Sempre termina sem erro, exista ou não a conta, para não permitir descobrir e-mails cadastrados. */
+  async solicitarRecuperacao(email: string): Promise<void> {
+    const usuario = await this.usuarios.buscarPorEmail(email);
+    if (!usuario) {
+      return;
+    }
+    const token = gerarTokenAleatorio();
+    await this.tokens.substituir(usuario.id, hashToken(token), new Date(Date.now() + VALIDADE_TOKEN_RECUPERACAO_MS));
+
+    const frontUrl = this.config.get<string>('FRONT_URL', 'http://localhost:3000');
+    const link = `${frontUrl}/auth/redefinir-senha?token=${token}`;
+    try {
+      await this.mail.enviar({
+        para: usuario.email,
+        assunto: 'Recuperação de senha',
+        texto: `Olá, ${usuario.nome}. Para criar uma nova senha, acesse: ${link}\nO link expira em 30 minutos.`,
+      });
+    } catch (erro) {
+      // O usuário pode pedir de novo; a falha não é exposta para manter a resposta uniforme.
+      this.logger.error(`Falha ao enviar e-mail de recuperação para usuario=${usuario.id}`, (erro as Error).stack);
+    }
+  }
+
+  async redefinirSenha(dto: RedefinirSenhaDto): Promise<void> {
+    const token = await this.tokens.buscarValido(hashToken(dto.token));
+    const trocou = token && (await this.tokens.consumirETrocarSenha(token, await gerarHashSenha(dto.novaSenha)));
+    if (!trocou) {
+      throw new BadRequestException('Link de recuperação inválido ou expirado');
+    }
+  }
+
+  async perfil(usuarioId: string): Promise<UsuarioPublico> {
+    const usuario = await this.usuarios.buscarPorId(usuarioId);
+    if (!usuario) {
+      throw new UnauthorizedException('Usuário não encontrado');
+    }
+    return paraPublico(usuario);
+  }
+
+  private async criarSessao(usuario: Usuario): Promise<Sessao> {
+    const accessToken = await this.jwt.signAsync({ sub: usuario.id, perfil: usuario.perfil });
+    return { accessToken, usuario: paraPublico(usuario) };
+  }
+}
