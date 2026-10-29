@@ -9,5 +9,11 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
   if (faltando.length > 0) {
     throw new Error(`Variáveis de ambiente obrigatórias ausentes: ${faltando.join(', ')}`);
   }
+
+  const modoPagamento = config.PAGAMENTO_MODO;
+  if (modoPagamento && modoPagamento !== 'simulado') {
+    throw new Error(`PAGAMENTO_MODO inválido: ${modoPagamento}. Apenas o modo 'simulado' é suportado.`);
+  }
+
   return config;
 }
