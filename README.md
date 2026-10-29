@@ -42,6 +42,28 @@ Stack: NestJS 12, Prisma 7 (adapter `pg`), Node 24.
 - Com `EMAIL_MODO=simulado`, o e-mail de recuperação aparece em `docker compose logs api`.
 - Rotas de auth limitadas a 5 requisições/minuto por IP.
 
+### Autorização por perfil
+
+`@UseGuards(JwtAuthGuard, PerfisGuard) @Perfis('ADMIN')` restringe a rota; perfil fora da lista → 403.
+Rota sem `@Perfis` fica liberada (apenas autenticada, se usar `JwtAuthGuard`).
+
+### Primeiro administrador
+
+O cadastro público não cria `ADMIN`. Crie o primeiro com (senha de pelo menos 12 caracteres; idempotente):
+
+```bash
+docker compose exec -e ADMIN_NOME=... -e ADMIN_EMAIL=... -e ADMIN_SENHA=... api npm run admin:criar
+```
+
+### Banco de teste
+
+```bash
+docker compose --profile test up -d database-test
+```
+
+Use `DATABASE_URL_TEST=postgresql://eventos_test:eventos_test@localhost:5433/eventos_test`.
+O banco não tem volume: os dados somem ao remover o container.
+
 ### Desenvolvimento sem Docker (em `api/`)
 
 ```bash
