@@ -14,6 +14,30 @@ enum PerfilUsuario {
   ADMIN
 }
 
+enum StatusEvento {
+  ATIVO
+  CANCELADO
+}
+
+enum StatusAprovacaoFornecedor {
+  PENDENTE
+  APROVADO
+  REJEITADO
+  SUSPENSO
+}
+
+enum CategoriaServico {
+  BUFFET
+  BEBIDAS
+  DECORACAO
+  FOTOGRAFIA
+  VIDEO
+  MUSICA
+  ESPACO
+  CERIMONIAL
+  OUTROS
+}
+
 model Usuario {
   id           String        @id @default(uuid()) @db.Uuid
   nome         String        @db.VarChar(120)
@@ -24,6 +48,8 @@ model Usuario {
   atualizadoEm DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   tokensRecuperacaoSenha TokenRecuperacaoSenha[]
+  eventos                Evento[]
+  perfilFornecedor       PerfilFornecedor?
 
   @@map("usuarios")
 }
@@ -41,4 +67,62 @@ model TokenRecuperacaoSenha {
 
   @@index([usuarioId])
   @@map("tokens_recuperacao_senha")
+}
+
+model Evento {
+  id                  String       @id @default(uuid()) @db.Uuid
+  organizadorId       String       @map("organizador_id") @db.Uuid
+  nome                String       @db.VarChar(120)
+  descricao           String?      @db.Text
+  data                DateTime     @db.Timestamptz(3)
+  cidade              String       @db.VarChar(100)
+  uf                  String       @db.Char(2)
+  endereco            String?      @db.VarChar(255)
+  convidadosEstimados Int?         @map("convidados_estimados")
+  status              StatusEvento @default(ATIVO)
+  criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm        DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  organizador Usuario @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
+
+  @@index([organizadorId])
+  @@map("eventos")
+}
+
+model PerfilFornecedor {
+  id              String                   @id @default(uuid()) @db.Uuid
+  usuarioId       String                   @unique @map("usuario_id") @db.Uuid
+  nomeComercial   String                   @map("nome_comercial") @db.VarChar(120)
+  descricao       String                   @db.Text
+  cidade          String                   @db.VarChar(100)
+  uf              String                   @db.Char(2)
+  telefone        String?                  @db.VarChar(20)
+  statusAprovacao StatusAprovacaoFornecedor @default(PENDENTE) @map("status_aprovacao")
+  motivoStatus    String?                  @map("motivo_status") @db.Text
+  aprovadoEm      DateTime?                @map("aprovado_em") @db.Timestamptz(3)
+  criadoEm        DateTime                 @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm    DateTime                 @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  usuario  Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  servicos Servico[]
+
+  @@index([statusAprovacao, uf, cidade])
+  @@map("perfis_fornecedor")
+}
+
+model Servico {
+  id                 String           @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String           @map("perfil_fornecedor_id") @db.Uuid
+  categoria          CategoriaServico
+  titulo             String           @db.VarChar(120)
+  descricao          String           @db.Text
+  precoBase          Decimal?         @map("preco_base") @db.Decimal(12, 2)
+  ativo              Boolean          @default(true)
+  criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([categoria, ativo])
+  @@map("servicos")
 }
