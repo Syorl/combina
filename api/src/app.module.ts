@@ -14,6 +14,7 @@ import { CancelamentosModule } from './modules/cancelamentos/cancelamentos.modul
 import { ContratacoesModule } from './modules/contratacoes/contratacoes.module';
 import { EquipeModule } from './modules/equipe/equipe.module';
 import { EventosModule } from './modules/eventos/eventos.module';
+import { PortfolioModule } from './modules/portfolio/portfolio.module';
 import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
 import { ModeracaoModule } from './modules/moderacao/moderacao.module';
 import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
@@ -38,6 +39,8 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     UsuariosModule,
     AuthModule,
     EventosModule,
+    // Antes de FornecedoresModule: `GET /fornecedores/portfolio` precisa vir antes de `GET /fornecedores/:id`.
+    PortfolioModule,
     FornecedoresModule,
     ServicosModule,
     PagamentosModule,

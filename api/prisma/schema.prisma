@@ -185,10 +185,11 @@ model PerfilFornecedor {
   criadoEm        DateTime                  @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm    DateTime                  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  usuario      Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  servicos     Servico[]
-  solicitacoes Solicitacao[]
-  contratacoes Contratacao[]
+  usuario        Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  servicos       Servico[]
+  solicitacoes   Solicitacao[]
+  contratacoes   Contratacao[]
+  fotosPortfolio FotoPortfolio[]
 
   @@index([statusAprovacao, uf, cidade])
   @@map("perfis_fornecedor")
@@ -469,6 +470,8 @@ enum AcaoAuditoria {
   ADMIN_USUARIO_DESBLOQUEADO
   ADMIN_DENUNCIA_DECIDIDA
   ADMIN_MODERACAO_RESTAURADA
+  PORTFOLIO_FOTO_ENVIADA
+  PORTFOLIO_FOTO_REMOVIDA
   PROPOSTA_ACEITA
   CONTRATACAO_CANCELADA
   EVENTO_CANCELADO
@@ -535,4 +538,26 @@ model Denuncia {
   @@index([status, criadoEm])
   @@index([alvo, alvoId])
   @@map("denuncias")
+}
+
+/// Foto do portfólio do fornecedor. Os arquivos (WebP reprocessado) ficam no volume de uploads; aqui só os nomes gerados.
+model FotoPortfolio {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  arquivo            String   @db.VarChar(60)
+  miniatura          String   @db.VarChar(60)
+  largura            Int
+  altura             Int
+  /// Texto alternativo (acessibilidade). Sem ele a foto não aparece na loja pública.
+  descricaoAlt       String?  @map("descricao_alt") @db.VarChar(200)
+  tipoEvento         String?  @map("tipo_evento") @db.VarChar(40)
+  ordem              Int      @default(0)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@unique([arquivo])
+  @@unique([miniatura])
+  @@index([perfilFornecedorId, ordem])
+  @@map("fotos_portfolio")
 }

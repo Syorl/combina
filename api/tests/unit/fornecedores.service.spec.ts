@@ -56,7 +56,7 @@ describe('FornecedoresService', () => {
       notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
     } as unknown as jest.Mocked<NotificacoesService>;
 
-    service = new FornecedoresService(repository, notificacoesMock, { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never);
+    service = new FornecedoresService(repository, notificacoesMock, { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never, { publicasDoPerfil: jest.fn().mockResolvedValue([]) } as never);
   });
 
   describe('atualizarMeuPerfil', () => {
@@ -179,7 +179,7 @@ describe('FornecedoresService', () => {
       repository.buscarPublicoPorId.mockResolvedValue(fornecedorPublico);
 
       const resultado = await service.buscarPublicoPorId(perfilId);
-      expect(resultado).toEqual(fornecedorPublico);
+      expect(resultado).toEqual({ ...fornecedorPublico, fotos: [] });
     });
 
     it('deve lançar NotFoundException se fornecedor não for aprovado ou não existir', async () => {
