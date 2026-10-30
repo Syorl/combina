@@ -115,6 +115,47 @@ enum TipoNotificacao {
   AVALIACOES_REVELADAS
   AVALIACAO_RECEBIDA
   AVALIACAO_RESPONDIDA
+  MUDANCA_DATA_SOLICITADA
+  MUDANCA_DATA_RESPONDIDA
+  MUDANCA_DATA_CONFIRMADA
+  OCORRENCIA_ABERTA
+  OCORRENCIA_RESPONDIDA
+  OCORRENCIA_DECIDIDA
+}
+
+enum StatusMudancaData {
+  PENDENTE
+  CONFIRMADA
+  CANCELADA
+  EXPIRADA
+}
+
+enum SituacaoRespostaMudancaData {
+  PENDENTE
+  DISPONIVEL
+  DISPONIVEL_COM_CUSTO
+  INDISPONIVEL
+}
+
+enum TipoOcorrencia {
+  ATRASO
+  NAO_COMPARECEU
+  SERVICO_INCOMPLETO
+  QUALIDADE_DIVERGENTE
+  COBRANCA_INDEVIDA
+  OUTRO
+}
+
+enum StatusOcorrencia {
+  ABERTA
+  EM_ANALISE
+  RESOLVIDA
+}
+
+enum DecisaoOcorrencia {
+  LIBERAR_FORNECEDOR
+  REEMBOLSO_INTEGRAL
+  ACORDO_PARCIAL
 }
 
 enum StatusTarefa {
@@ -147,6 +188,8 @@ model Usuario {
   denunciasDecididas     Denuncia[]              @relation("DenunciasDecididas")
   creditos               CreditoOrganizador[]
   favoritos              Favorito[]
+  ocorrenciasCriadas     Ocorrencia[]            @relation("OcorrenciasCriadas")
+  ocorrenciasDecididas   Ocorrencia[]            @relation("OcorrenciasDecididas")
 
   @@map("usuarios")
 }
@@ -208,6 +251,7 @@ model Evento {
   itensCronograma ItemCronograma[]
   membros         MembroEvento[]
   favoritos       Favorito[]
+  solicitacoesMudanca SolicitacaoMudancaData[]
 
   @@index([organizadorId])
   @@index([municipioId])
@@ -241,6 +285,7 @@ model PerfilFornecedor {
   fotosPortfolio  FotoPortfolio[]
   bloqueiosAgenda BloqueioAgenda[]
   favoritos       Favorito[]
+  respostasMudancaData RespostaMudancaDataFornecedor[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -338,6 +383,8 @@ model Contratacao {
   avaliacoes        Avaliacao[]
   creditosGerados   CreditoOrganizador[] @relation("CreditoOrigem")
   creditosUtilizados CreditoOrganizador[] @relation("CreditoUso")
+  respostasMudanca  RespostaMudancaDataFornecedor[]
+  ocorrencias       Ocorrencia[]
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
@@ -564,6 +611,8 @@ enum AcaoAuditoria {
   EQUIPE_RECUSA
   EQUIPE_REMOCAO
   EQUIPE_SAIDA
+  EVENTO_DATA_ALTERADA
+  ADMIN_OCORRENCIA_DECIDIDA
 }
 
 /// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.
@@ -693,5 +742,92 @@ model Favorito {
   @@index([organizadorId, eventoId])
   @@index([perfilFornecedorId])
   @@map("favoritos")
+}
+
+model SolicitacaoMudancaData {
+  id               String            @id @default(uuid()) @db.Uuid
+  eventoId         String            @map("evento_id") @db.Uuid
+  dataAtual        DateTime          @map("data_atual") @db.Timestamptz(3)
+  novaDataProposta DateTime          @map("nova_data_proposta") @db.Timestamptz(3)
+  status           StatusMudancaData @default(PENDENTE)
+  prazoRespostaEm  DateTime          @map("prazo_resposta_em") @db.Timestamptz(3)
+  aceitaCustoExtra Boolean           @default(false) @map("aceita_custo_extra")
+  totalCustoExtra  Decimal           @default(0) @map("total_custo_extra") @db.Decimal(12, 2)
+  confirmadaEm     DateTime?         @map("confirmada_em") @db.Timestamptz(3)
+  criadoEm         DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm     DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  evento    Evento                          @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  respostas RespostaMudancaDataFornecedor[]
+
+  @@index([eventoId, status])
+  @@map("solicitacoes_mudanca_data")
+}
+
+model RespostaMudancaDataFornecedor {
+  id                   String                      @id @default(uuid()) @db.Uuid
+  solicitacaoMudancaId String                      @map("solicitacao_mudanca_id") @db.Uuid
+  contratacaoId        String                      @map("contratacao_id") @db.Uuid
+  perfilFornecedorId   String                      @map("perfil_fornecedor_id") @db.Uuid
+  situacao             SituacaoRespostaMudancaData @default(PENDENTE)
+  custoAdicional       Decimal                     @default(0) @map("custo_adicional") @db.Decimal(12, 2)
+  observacao           String?                     @db.Text
+  respondidoEm         DateTime?                   @map("respondido_em") @db.Timestamptz(3)
+  criadoEm             DateTime                    @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  solicitacaoMudanca SolicitacaoMudancaData @relation(fields: [solicitacaoMudancaId], references: [id], onDelete: Cascade)
+  contratacao        Contratacao            @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
+  perfilFornecedor   PerfilFornecedor       @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([solicitacaoMudancaId])
+  @@index([contratacaoId])
+  @@index([perfilFornecedorId])
+  @@map("respostas_mudanca_data_fornecedor")
+}
+
+model Ocorrencia {
+  id                   String             @id @default(uuid()) @db.Uuid
+  protocolo            String             @unique @db.VarChar(20)
+  contratacaoId        String             @map("contratacao_id") @db.Uuid
+  autorId              String             @map("autor_id") @db.Uuid
+  papelAutor           PapelAvaliacao     @map("papel_autor")
+  tipo                 TipoOcorrencia
+  descricao            String             @db.Text
+  evidenciasTexto      String?            @map("evidencias_texto") @db.Text
+  status               StatusOcorrencia   @default(ABERTA)
+  resposta             String?            @db.Text
+  respostaEm           DateTime?          @map("resposta_em") @db.Timestamptz(3)
+  decisao              DecisaoOcorrencia?
+  decisaoJustificativa String?            @map("decisao_justificativa") @db.Text
+  percentualReembolso  Int?               @map("percentual_reembolso")
+  valorReembolso       Decimal?           @map("valor_reembolso") @db.Decimal(12, 2)
+  valorLiberado        Decimal?           @map("valor_liberado") @db.Decimal(12, 2)
+  decididoPorId        String?            @map("decidido_por_id") @db.Uuid
+  decididoEm           DateTime?          @map("decidido_em") @db.Timestamptz(3)
+  criadoEm             DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm         DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  contratacao Contratacao           @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
+  autor       Usuario               @relation("OcorrenciasCriadas", fields: [autorId], references: [id], onDelete: Cascade)
+  decididoPor Usuario?              @relation("OcorrenciasDecididas", fields: [decididoPorId], references: [id], onDelete: SetNull)
+  historico   HistoricoOcorrencia[]
+
+  @@index([contratacaoId, status])
+  @@index([status])
+  @@map("ocorrencias")
+}
+
+model HistoricoOcorrencia {
+  id           String   @id @default(uuid()) @db.Uuid
+  ocorrenciaId String   @map("ocorrencia_id") @db.Uuid
+  atorId       String?  @map("ator_id") @db.Uuid
+  titulo       String   @db.VarChar(120)
+  descricao    String   @db.Text
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  ocorrencia Ocorrencia @relation(fields: [ocorrenciaId], references: [id], onDelete: Cascade)
+
+  @@index([ocorrenciaId])
+  @@map("historico_ocorrencias")
 }
 
