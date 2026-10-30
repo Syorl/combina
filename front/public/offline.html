@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#D9381E">
+  <title>Sem conexão · Combina</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f7f5f2;color:#16181d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+    main{max-width:360px;display:flex;flex-direction:column;align-items:center;gap:16px}
+    .icone{width:56px;height:56px;border-radius:50%;background:#fcebe7;color:#a8280f;display:flex;align-items:center;justify-content:center}
+    h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px}
+    p{margin:0;font-size:15px;line-height:22px;color:#4a4f5a}
+    button{min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#d9381e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    button:focus-visible{outline:2px solid #d9381e;outline-offset:2px}
+  </style>
+</head>
+<body>
+  <main>
+    <svg width="60" height="44" viewBox="0 0 30 22" role="img" aria-label="Combina"><circle cx="11" cy="11" r="9" fill="#D9381E"/><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"/></svg>
+    <span class="icone" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.7"/><path d="M19 12.9a10 10 0 0 0-2.4-1.9"/><path d="M12 20h.01"/></svg>
+    </span>
+    <h1>Você está sem conexão</h1>
+    <p>Não foi possível abrir esta página. Confira a internet e tente de novo. Nada que você já enviou foi perdido.</p>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+  </main>
+</body>
+</html>
