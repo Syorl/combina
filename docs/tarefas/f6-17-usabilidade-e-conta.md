@@ -41,7 +41,9 @@ Antes de implementar, **use as skills de UX disponíveis** para auditar o front 
 - **Privacidade**: exportar dados e excluir conta (já existem na API), com popups claros.
 - **Pagamentos** (organizador): créditos disponíveis e histórico de recibos; (fornecedor): atalho para o financeiro.
 
-A parte de API desta seção (foto de perfil, troca de e-mail, sessões, preferências) é sua: segurança e upload.
+Perfil (nome/telefone/bio), preferências de notificação, silenciar conversa, recibos e créditos vêm da API do
+Antigravity (`f6-18-api-conta-preferencias`; faça `git merge main` quando o relatório dele aparecer).
+A parte de API que é **sua** (segurança e upload): foto de perfil, troca de e-mail e sessões.
 Siga o padrão dos módulos existentes, com testes de integração (troca de e-mail não sequestra conta, sessão de outro
 usuário → 404, upload malicioso recusado). Banco de teste só seu (`eventos_test_sonnet`).
 
