@@ -93,6 +93,7 @@ enum TipoNotificacao {
   FORNECEDOR_REJEITADO
   FORNECEDOR_SUSPENSO
   MENSAGEM_RECEBIDA
+  CONVITE_EQUIPE
 }
 
 enum StatusTarefa {
@@ -116,6 +117,8 @@ model Usuario {
   notificacoes           Notificacao[]
   mensagens              Mensagem[]
   ticketsSocket          TicketSocket[]
+  membrosEvento          MembroEvento[]
+  tarefasResponsavel     Tarefa[]                @relation("ResponsavelTarefa")
 
   @@map("usuarios")
 }
@@ -157,6 +160,7 @@ model Evento {
   gastosManuais   GastoManual[]
   tarefas         Tarefa[]
   itensCronograma ItemCronograma[]
+  membros         MembroEvento[]
 
   @@index([organizadorId])
   @@map("eventos")
@@ -385,18 +389,20 @@ model GastoManual {
 }
 
 model Tarefa {
-  id           String       @id @default(uuid()) @db.Uuid
-  eventoId     String       @map("evento_id") @db.Uuid
-  titulo       String       @db.VarChar(120)
-  descricao    String?      @db.Text
-  prazo        DateTime?    @db.Timestamptz(3)
-  responsavel  String?      @db.VarChar(120)
-  status       StatusTarefa @default(PENDENTE)
-  ordem        Int          @default(0)
-  criadoEm     DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  id            String       @id @default(uuid()) @db.Uuid
+  eventoId      String       @map("evento_id") @db.Uuid
+  titulo        String       @db.VarChar(120)
+  descricao     String?      @db.Text
+  prazo         DateTime?    @db.Timestamptz(3)
+  responsavel   String?      @db.VarChar(120)
+  responsavelId String?      @map("responsavel_id") @db.Uuid
+  status        StatusTarefa @default(PENDENTE)
+  ordem         Int          @default(0)
+  criadoEm      DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  evento Evento @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  evento             Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  responsavelUsuario Usuario? @relation("ResponsavelTarefa", fields: [responsavelId], references: [id], onDelete: SetNull)
 
   @@index([eventoId, status])
   @@map("tarefas")
@@ -417,4 +423,27 @@ model ItemCronograma {
 
   @@index([eventoId, inicio])
   @@map("itens_cronograma")
+}
+
+enum StatusMembro {
+  CONVIDADO
+  ATIVO
+  RECUSADO
+  REMOVIDO
+}
+
+model MembroEvento {
+  id           String       @id @default(uuid()) @db.Uuid
+  eventoId     String       @map("evento_id") @db.Uuid
+  usuarioId    String       @map("usuario_id") @db.Uuid
+  status       StatusMembro @default(CONVIDADO)
+  convidadoEm  DateTime     @default(now()) @map("convidado_em") @db.Timestamptz(3)
+  respondidoEm DateTime?    @map("respondido_em") @db.Timestamptz(3)
+
+  evento  Evento  @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([eventoId, usuarioId])
+  @@index([usuarioId, status])
+  @@map("membros_evento")
 }

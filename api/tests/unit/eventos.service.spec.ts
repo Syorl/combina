@@ -1,11 +1,13 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { StatusEvento, type Evento } from '../../src/generated/prisma/client';
 import { EventosRepository } from '../../src/modules/eventos/repository/eventos.repository';
+import { EquipeRepository } from '../../src/modules/equipe/repository/equipe.repository';
 import { EventosService } from '../../src/modules/eventos/service/eventos.service';
 
 describe('EventosService', () => {
   let service: EventosService;
   let repository: jest.Mocked<EventosRepository>;
+  let equipe: jest.Mocked<EquipeRepository>;
 
   const organizadorId = 'organizador-uuid-1';
   const outroOrganizadorId = 'organizador-uuid-2';
@@ -35,7 +37,8 @@ describe('EventosService', () => {
       temContratacaoAtiva: jest.fn().mockResolvedValue(false),
     } as unknown as jest.Mocked<EventosRepository>;
 
-    service = new EventosService(repository);
+    equipe = { ehMembroAtivo: jest.fn().mockResolvedValue(false) } as unknown as jest.Mocked<EquipeRepository>;
+    service = new EventosService(repository, equipe);
   });
 
   describe('criar', () => {
@@ -208,6 +211,34 @@ describe('EventosService', () => {
       expect(resultado.pagina).toBe(1);
       expect(resultado.porPagina).toBe(10);
       expect(resultado.totalPaginas).toBe(1);
+    });
+  });
+  describe('exigirAcessoEvento', () => {
+    beforeEach(() => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+    });
+
+    it('libera o dono (leitura e escrita)', async () => {
+      await expect(service.exigirAcessoEvento(organizadorId, eventoBase.id, { escrita: true })).resolves.toEqual(eventoBase);
+    });
+
+    it('libera membro ativo', async () => {
+      equipe.ehMembroAtivo.mockResolvedValue(true);
+      await expect(service.exigirAcessoEvento(outroOrganizadorId, eventoBase.id, { escrita: true })).resolves.toEqual(eventoBase);
+      expect(equipe.ehMembroAtivo).toHaveBeenCalledWith(eventoBase.id, outroOrganizadorId);
+    });
+
+    it('nega quem não é dono nem membro ativo (convidado, recusado, removido, terceiro) com 404', async () => {
+      equipe.ehMembroAtivo.mockResolvedValue(false);
+      await expect(service.exigirAcessoEvento(outroOrganizadorId, eventoBase.id, { escrita: false })).rejects.toThrow(NotFoundException);
+    });
+
+    it('evento inexistente é 404 e evento cancelado bloqueia só a escrita', async () => {
+      repository.buscarPorId.mockResolvedValueOnce(null);
+      await expect(service.exigirAcessoEvento(organizadorId, 'x', { escrita: false })).rejects.toThrow(NotFoundException);
+      repository.buscarPorId.mockResolvedValue({ ...eventoBase, status: StatusEvento.CANCELADO });
+      await expect(service.exigirAcessoEvento(organizadorId, eventoBase.id, { escrita: true })).rejects.toThrow(BadRequestException);
+      await expect(service.exigirAcessoEvento(organizadorId, eventoBase.id, { escrita: false })).resolves.toBeDefined();
     });
   });
 });

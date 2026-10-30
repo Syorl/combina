@@ -3,11 +3,15 @@ import { StatusEvento, type Evento } from '../../../generated/prisma/client';
 import type { RespostaPaginada, PaginacaoDto } from '../../../shared/dto/paginacao.dto';
 import { AtualizarEventoDto } from '../dto/atualizar-evento.dto';
 import { CriarEventoDto } from '../dto/criar-evento.dto';
+import { EquipeRepository } from '../../equipe/repository/equipe.repository';
 import { EventosRepository } from '../repository/eventos.repository';
 
 @Injectable()
 export class EventosService {
-  constructor(private readonly eventos: EventosRepository) {}
+  constructor(
+    private readonly eventos: EventosRepository,
+    private readonly equipe: EquipeRepository,
+  ) {}
 
   async criar(organizadorId: string, dto: CriarEventoDto): Promise<Evento> {
     const dataEvento = new Date(dto.data);
@@ -65,6 +69,27 @@ export class EventosService {
       throw new BadRequestException('Evento cancelado não permite alterações');
     }
     return evento;
+  }
+
+  /**
+   * Dono OU membro ativo da equipe. Usado só em tarefas e cronograma; orçamento, solicitações, contratações,
+   * cancelamento e chat seguem exclusivos do dono. Sem acesso (inclusive membro removido) → 404.
+   */
+  async exigirAcessoEvento(usuarioId: string, eventoId: string, opcoes: { escrita: boolean }): Promise<Evento> {
+    const evento = await this.eventos.buscarPorId(eventoId);
+    if (!evento) throw new NotFoundException('Evento não encontrado');
+    if (evento.organizadorId !== usuarioId && !(await this.equipe.ehMembroAtivo(eventoId, usuarioId))) {
+      throw new NotFoundException('Evento não encontrado');
+    }
+    if (opcoes.escrita && evento.status === StatusEvento.CANCELADO) {
+      throw new BadRequestException('Evento cancelado não permite alterações');
+    }
+    return evento;
+  }
+
+  /** Dono do evento ou membro ativo (para validar responsável de tarefa). */
+  async ehDonoOuMembroAtivo(eventoId: string, evento: Evento, usuarioId: string): Promise<boolean> {
+    return evento.organizadorId === usuarioId || this.equipe.ehMembroAtivo(eventoId, usuarioId);
   }
 
   async atualizar(organizadorId: string, id: string, dto: AtualizarEventoDto): Promise<Evento> {

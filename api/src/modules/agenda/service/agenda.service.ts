@@ -38,7 +38,7 @@ export class AgendaService {
     eventoId: string,
     dto: CriarItemCronogramaDto,
   ): Promise<ItemCronogramaVisualizacao> {
-    await this.eventosService.exigirOrganizadorDonoParaEscrita(usuarioId, eventoId);
+    await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: true });
 
     const inicio = new Date(dto.inicio);
     if (Number.isNaN(inicio.getTime())) {
@@ -77,7 +77,7 @@ export class AgendaService {
     usuarioId: string,
     eventoId: string,
   ): Promise<ItemCronogramaVisualizacao[]> {
-    const evento = await this.eventosService.exigirOrganizadorDono(usuarioId, eventoId);
+    const evento = await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: false });
 
     const [itensManuais, contratacoes] = await Promise.all([
       this.repository.listarPorEvento(eventoId),
@@ -102,9 +102,9 @@ export class AgendaService {
     const formatadosContratacao: ItemCronogramaVisualizacao[] = contratacoes.map(
       (c) => {
         const servicoTitulo = c.proposta?.solicitacao?.servico?.titulo;
-        const atividade = servicoTitulo
-          ? `${c.perfilFornecedor.nomeComercial} - ${servicoTitulo}`
-          : `${c.perfilFornecedor.nomeComercial} - ${c.proposta.descricao}`;
+        // Membro da equipe vê só o fornecedor e o serviço; o texto da proposta fica com o dono.
+        const detalhe = servicoTitulo ?? (evento.organizadorId === usuarioId ? c.proposta.descricao : null);
+        const atividade = detalhe ? `${c.perfilFornecedor.nomeComercial} - ${detalhe}` : c.perfilFornecedor.nomeComercial;
 
         return {
           id: c.id,
@@ -133,7 +133,7 @@ export class AgendaService {
     itemId: string,
     dto: AtualizarItemCronogramaDto,
   ): Promise<ItemCronogramaVisualizacao> {
-    await this.eventosService.exigirOrganizadorDonoParaEscrita(usuarioId, eventoId);
+    await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: true });
 
     const item = await this.repository.buscarPorId(itemId);
     if (!item || item.eventoId !== eventoId) {
@@ -178,7 +178,7 @@ export class AgendaService {
     eventoId: string,
     itemId: string,
   ): Promise<{ id: string }> {
-    await this.eventosService.exigirOrganizadorDonoParaEscrita(usuarioId, eventoId);
+    await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: true });
 
     const item = await this.repository.buscarPorId(itemId);
     if (!item || item.eventoId !== eventoId) {

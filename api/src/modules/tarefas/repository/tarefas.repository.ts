@@ -9,6 +9,8 @@ export const SELECAO_TAREFA = {
   descricao: true,
   prazo: true,
   responsavel: true,
+  responsavelId: true,
+  responsavelUsuario: { select: { nome: true } },
   status: true,
   ordem: true,
   criadoEm: true,
@@ -29,6 +31,7 @@ export class TarefasRepository {
     descricao?: string;
     prazo?: Date;
     responsavel?: string;
+    responsavelId?: string;
     status?: StatusTarefa;
     ordem?: number;
   }): Promise<TarefaProjetada> {

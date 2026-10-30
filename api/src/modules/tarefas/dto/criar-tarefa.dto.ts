@@ -5,6 +5,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Length,
   MaxLength,
 } from 'class-validator';
@@ -31,6 +32,11 @@ export class CriarTarefaDto {
   @IsString()
   @MaxLength(120)
   responsavel?: string;
+
+  /** Dono ou membro ativo do evento; `null` limpa (só na atualização). */
+  @IsOptional()
+  @IsUUID('4')
+  responsavelId?: string | null;
 
   @IsOptional()
   @IsEnum(StatusTarefa)

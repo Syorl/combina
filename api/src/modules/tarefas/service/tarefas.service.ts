@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Evento } from '../../../generated/prisma/client';
 import { EventosService } from '../../eventos/service/eventos.service';
 import { AtualizarTarefaDto } from '../dto/atualizar-tarefa.dto';
 import { CriarTarefaDto } from '../dto/criar-tarefa.dto';
@@ -24,7 +25,7 @@ export class TarefasService {
     eventoId: string,
     dto: CriarTarefaDto,
   ): Promise<TarefaProjetada> {
-    await this.eventosService.exigirOrganizadorDonoParaEscrita(usuarioId, eventoId);
+    const evento = await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: true });
 
     let prazoDate: Date | undefined;
     if (dto.prazo) {
@@ -34,15 +35,24 @@ export class TarefasService {
       }
     }
 
+    if (dto.responsavelId) await this.validarResponsavel(eventoId, evento, dto.responsavelId);
+
     return this.repository.criar({
       eventoId,
       titulo: dto.titulo,
       descricao: dto.descricao,
       prazo: prazoDate,
       responsavel: dto.responsavel,
+      responsavelId: dto.responsavelId ?? undefined,
       status: dto.status,
       ordem: dto.ordem ?? 0,
     });
+  }
+
+  private async validarResponsavel(eventoId: string, evento: Evento, responsavelId: string): Promise<void> {
+    if (!(await this.eventosService.ehDonoOuMembroAtivo(eventoId, evento, responsavelId))) {
+      throw new BadRequestException('O responsável deve ser o organizador ou um membro ativo da equipe do evento');
+    }
   }
 
   async listar(
@@ -50,7 +60,7 @@ export class TarefasService {
     eventoId: string,
     filtro: FiltroTarefasDto,
   ): Promise<TarefaProjetada[]> {
-    await this.eventosService.exigirOrganizadorDono(usuarioId, eventoId);
+    await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: false });
     return this.repository.listar(eventoId, filtro.status);
   }
 
@@ -60,12 +70,13 @@ export class TarefasService {
     tarefaId: string,
     dto: AtualizarTarefaDto,
   ): Promise<TarefaProjetada> {
-    await this.eventosService.exigirOrganizadorDonoParaEscrita(usuarioId, eventoId);
+    const evento = await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: true });
 
     const tarefa = await this.repository.buscarPorId(tarefaId);
     if (!tarefa || tarefa.eventoId !== eventoId) {
       throw new NotFoundException('Tarefa não encontrada');
     }
+    if (dto.responsavelId) await this.validarResponsavel(eventoId, evento, dto.responsavelId);
 
     let prazoDate: Date | undefined;
     if (dto.prazo !== undefined) {
@@ -80,6 +91,9 @@ export class TarefasService {
       ...(dto.descricao !== undefined && { descricao: dto.descricao }),
       ...(prazoDate !== undefined && { prazo: prazoDate }),
       ...(dto.responsavel !== undefined && { responsavel: dto.responsavel }),
+      ...(dto.responsavelId !== undefined && {
+        responsavelUsuario: dto.responsavelId === null ? { disconnect: true } : { connect: { id: dto.responsavelId } },
+      }),
       ...(dto.status !== undefined && { status: dto.status }),
       ...(dto.ordem !== undefined && { ordem: dto.ordem }),
     });
@@ -90,7 +104,7 @@ export class TarefasService {
     eventoId: string,
     tarefaId: string,
   ): Promise<{ id: string }> {
-    await this.eventosService.exigirOrganizadorDonoParaEscrita(usuarioId, eventoId);
+    await this.eventosService.exigirAcessoEvento(usuarioId, eventoId, { escrita: true });
 
     const tarefa = await this.repository.buscarPorId(tarefaId);
     if (!tarefa || tarefa.eventoId !== eventoId) {

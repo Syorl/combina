@@ -20,12 +20,7 @@ describe('TarefasService (unitário)', () => {
     };
 
     eventosServiceMock = {
-      exigirOrganizadorDono: jest.fn().mockResolvedValue({
-        id: eventoId,
-        organizadorId: usuarioId,
-        status: StatusEvento.ATIVO,
-      }),
-      exigirOrganizadorDonoParaEscrita: jest.fn().mockResolvedValue({
+      exigirAcessoEvento: jest.fn().mockResolvedValue({
         id: eventoId,
         organizadorId: usuarioId,
         status: StatusEvento.ATIVO,
@@ -70,7 +65,7 @@ describe('TarefasService (unitário)', () => {
     });
 
     it('lança BadRequestException se evento estiver cancelado', async () => {
-      eventosServiceMock.exigirOrganizadorDonoParaEscrita.mockRejectedValueOnce(
+      eventosServiceMock.exigirAcessoEvento.mockRejectedValueOnce(
         new BadRequestException('Evento cancelado não permite alterações'),
       );
 
