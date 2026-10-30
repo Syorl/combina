@@ -5,10 +5,13 @@ import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLi
 import { Icone } from '@/components/ui/icones';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { chamarApi } from '@/lib/api';
-import { STATUS_APROVACAO, STATUS_SOLICITACAO, formatarData } from '@/lib/formatar';
+import { STATUS_APROVACAO, STATUS_SOLICITACAO, formatarBRL, formatarData, mesAtual } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
 import type {
+  AgendaMes,
   ConvitePendente,
+  Contratacao,
+  MeusCreditos,
   Evento,
   EventoDaEquipe,
   Pagina as PaginaApi,
@@ -64,17 +67,43 @@ export default async function Painel() {
 }
 
 async function InicioOrganizador() {
-  const [convites, daEquipe, eventos] = await Promise.all([
+  const [convites, daEquipe, eventos, creditos, contratacoes] = await Promise.all([
     chamarApi<ConvitePendente[]>('/convites'),
     chamarApi<EventoDaEquipe[]>('/eventos/equipe'),
     chamarApi<PaginaApi<Evento>>('/eventos', { query: { porPagina: 3 } }),
+    chamarApi<MeusCreditos>('/contratacoes/meus-creditos'),
+    chamarApi<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 20 } }),
   ]);
+  const saldoCredito = creditos.ok ? creditos.dados?.saldoDisponivel : undefined;
+  const aguardandoSinal = (contratacoes.ok ? (contratacoes.dados?.dados ?? []) : []).filter(
+    (c) => c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm && new Date(c.preReservaExpiraEm) > new Date(),
+  );
   const listaConvites = convites.ok ? (convites.dados ?? []) : [];
   const listaEquipe = daEquipe.ok ? (daEquipe.dados ?? []) : [];
   const listaEventos = eventos.ok ? (eventos.dados?.dados ?? []) : [];
 
   return (
     <>
+      {aguardandoSinal.length > 0 ? (
+        <section aria-label="Sinais a pagar" className="flex flex-col gap-3 rounded-2xl bg-combina-warning-bg p-5">
+          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Sinal a pagar ({aguardandoSinal.length})</h2>
+          <ul className="flex flex-col gap-2">
+            {aguardandoSinal.map((c) => (
+              <li key={c.id}>
+                <Link href={`/organizador/contratacoes/${c.id}`} className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold hover:bg-combina-primary-light">
+                  <span>{c.evento.nome} · {c.perfilFornecedor.nomeComercial}</span>
+                  <span>{formatarBRL(c.valorSinal)} até {formatarData(c.preReservaExpiraEm as string)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {saldoCredito && Number(saldoCredito) > 0 ? (
+        <p className="rounded-2xl bg-combina-success-bg p-4 text-sm font-medium text-combina-success-text">
+          Você tem <strong>{formatarBRL(saldoCredito)}</strong> de crédito para abater o sinal da próxima contratação.
+        </p>
+      ) : null}
       {listaConvites.length > 0 ? (
         <section aria-label="Convites pendentes" className="flex flex-col gap-3 rounded-2xl bg-combina-primary-light p-5">
           <h2 className="text-xl font-extrabold tracking-[-0.3px]">Convites para equipes ({listaConvites.length})</h2>
@@ -140,10 +169,13 @@ async function InicioOrganizador() {
 }
 
 async function InicioFornecedor() {
-  const [perfil, pedidos] = await Promise.all([
+  const [perfil, pedidos, agendaResp] = await Promise.all([
     chamarApi<PerfilFornecedor>('/fornecedores/meu-perfil'),
     chamarApi<PaginaApi<Solicitacao>>('/solicitacoes/recebidas', { query: { porPagina: 5 } }),
+    chamarApi<AgendaMes>('/fornecedores/agenda', { query: { mes: mesAtual() } }),
   ]);
+  const agenda = agendaResp.ok ? agendaResp.dados : null;
+  const preReservas = agenda?.contratacoes.filter((c) => c.status === 'PRE_RESERVADA').length ?? 0;
   const meuPerfil = perfil.ok ? perfil.dados : null;
   const lista = pedidos.ok ? (pedidos.dados?.dados ?? []) : [];
   const pendentes = lista.filter((s) => s.status === 'PENDENTE').length;
@@ -168,6 +200,16 @@ async function InicioFornecedor() {
           </Vazio>
         )}
       </Secao>
+
+      {meuPerfil && agenda ? (
+        <Secao titulo="Agenda">
+          <p className="text-sm">
+            {agenda.disponivelHoje ? 'Você está disponível hoje.' : 'Você está marcado como indisponível hoje.'}{' '}
+            {preReservas > 0 ? `${preReservas} ${preReservas === 1 ? 'data pré-reservada aguarda' : 'datas pré-reservadas aguardam'} o sinal do organizador neste mês.` : 'Nenhuma pré-reserva aguardando sinal neste mês.'}
+          </p>
+          <Link href="/fornecedor/agenda" className={classeBotaoSecundario}>Abrir agenda</Link>
+        </Secao>
+      ) : null}
 
       <Secao titulo={`Pedidos recentes${pendentes > 0 ? ` (${pendentes} aguardando proposta)` : ''}`}>
         {lista.length === 0 ? (

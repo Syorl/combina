@@ -38,3 +38,39 @@ export async function avaliarContratacao(visao: Visao, id: string, _: EstadoForm
   revalidatePath(`/${visao}/contratacoes/${id}`);
   return { mensagem: 'Avaliação enviada. Obrigado!' };
 }
+
+/**
+ * Pagamento simulado do sinal. Só `forma` (e se usa o crédito) vai para a API: os campos do cartão da tela são
+ * apenas visuais, não têm `name` e nunca chegam ao servidor.
+ */
+export async function pagarSinal(id: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ORGANIZADOR');
+  exigirUuid(id);
+  const forma = texto(dados, 'forma');
+  if (forma !== 'PIX' && forma !== 'CARTAO') return { erro: 'Escolha Pix ou cartão.' };
+  const r = await enviar(
+    `/contratacoes/${id}/pagar-sinal`,
+    { metodo: 'POST', corpo: { forma, usarCredito: dados.get('usarCredito') === 'on' } },
+    'A pré-reserva não está mais disponível (já paga ou expirada). Atualize a página.',
+  );
+  revalidatePath(`/organizador/contratacoes/${id}`);
+  if (!r.ok) return r.estado;
+  revalidatePath('/organizador/contratacoes');
+  return { mensagem: 'Sinal pago. Sua data está confirmada!' };
+}
+
+export async function pagarSaldo(id: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ORGANIZADOR');
+  exigirUuid(id);
+  const forma = texto(dados, 'forma');
+  if (forma !== 'PIX' && forma !== 'CARTAO') return { erro: 'Escolha Pix ou cartão.' };
+  const r = await enviar(
+    `/contratacoes/${id}/pagar-saldo`,
+    { metodo: 'POST', corpo: { forma } },
+    'O saldo desta contratação já foi pago ou não pode ser pago agora.',
+  );
+  if (!r.ok) return r.estado;
+  revalidatePath(`/organizador/contratacoes/${id}`);
+  revalidatePath('/organizador/contratacoes');
+  return { mensagem: 'Saldo pago. Obrigado!' };
+}

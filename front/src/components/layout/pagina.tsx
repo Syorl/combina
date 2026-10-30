@@ -19,7 +19,8 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
     { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
-    { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'calendario' },
+    { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
+    { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
   ADMIN: [
     { href: '/painel', rotulo: 'Visão geral', icone: 'casa' },

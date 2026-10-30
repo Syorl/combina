@@ -78,6 +78,9 @@ export interface Proposta {
   id: string;
   solicitacaoId: string;
   valor: Decimal;
+  percentualSinal: number;
+  valorSinal: Decimal;
+  saldoRestante: Decimal;
   descricao: string;
   validaAte: string;
   status: StatusProposta;
@@ -110,18 +113,34 @@ export interface Solicitacao {
 
 export interface Pagamento {
   id: string;
-  tipo: 'PAGAMENTO' | 'REEMBOLSO';
+  tipo: 'PAGAMENTO' | 'SINAL' | 'SALDO' | 'REEMBOLSO';
   valor: Decimal;
-  status: string;
+  status: 'PAGO' | 'EM_CUSTODIA' | 'REPASSADO' | 'REEMBOLSADO';
   modo: string;
+  forma: 'PIX' | 'CARTAO' | null;
+  recibo: string | null;
+  repassadoEm: string | null;
   criadoEm: string;
 }
+
+export type StatusContratacao = 'PRE_RESERVADA' | 'ATIVA' | 'CANCELADA' | 'EXPIRADA';
 
 export interface Contratacao {
   id: string;
   eventoId: string;
   valor: Decimal;
-  status: 'ATIVA' | 'CANCELADA';
+  percentualSinal: number;
+  valorSinal: Decimal;
+  saldoRestante: Decimal;
+  status: StatusContratacao;
+  preReservaExpiraEm: string | null;
+  sinalPagoEm: string | null;
+  saldoPagoEm: string | null;
+  saldoVenceEm: string | null;
+  reciboSinal: string | null;
+  reciboSaldo: string | null;
+  creditoUsado: Decimal;
+  repassadoEm: string | null;
   criadoEm: string;
   canceladoPor: 'ORGANIZADOR' | 'FORNECEDOR' | null;
   motivoCancelamento: string | null;
@@ -337,4 +356,44 @@ export interface FotoDoDono {
   tipoEvento: string | null;
   ordem: number;
   publicada: boolean;
+}
+
+export type StatusDiaAgenda = 'LIVRE' | 'PRE_RESERVADO' | 'CONTRATADO' | 'BLOQUEADO_MANUAL';
+
+export interface DiaAgenda {
+  data: string;
+  status: StatusDiaAgenda;
+  ocupacao: number;
+  capacidade: number;
+  bloqueadoManual: boolean;
+  motivoBloqueio?: string | null;
+}
+
+export interface BloqueioAgenda {
+  id: string;
+  dataInicio: string;
+  dataFim: string;
+  motivo: string | null;
+}
+
+export interface AgendaMes {
+  mes: string;
+  capacidadePorDia: number;
+  disponivelHoje: boolean;
+  bloqueios: BloqueioAgenda[];
+  contratacoes: Array<{ id: string; eventoId: string; nomeEvento: string; dataEvento: string; status: StatusContratacao; preReservaExpiraEm: string | null }>;
+  dias: Record<string, DiaAgenda>;
+}
+
+export interface CreditoOrganizador {
+  id: string;
+  valor: Decimal;
+  saldo: Decimal;
+  expiraEm: string;
+  criadoEm: string;
+}
+
+export interface MeusCreditos {
+  saldoDisponivel: Decimal;
+  creditos: CreditoOrganizador[];
 }

@@ -54,6 +54,11 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
                     </Selo>
                   </div>
                   <p className="text-sm">{p.descricao}</p>
+                  <dl className="grid grid-cols-3 gap-2 rounded-xl bg-combina-background p-3 text-sm">
+                    <div><dt className="text-combina-text-muted">Sinal ({p.percentualSinal}%)</dt><dd className="font-bold">{formatarBRL(p.valorSinal)}</dd></div>
+                    <div><dt className="text-combina-text-muted">Saldo</dt><dd className="font-bold">{formatarBRL(p.saldoRestante)}</dd></div>
+                    <div><dt className="text-combina-text-muted">Total</dt><dd className="font-bold">{formatarBRL(p.valor)}</dd></div>
+                  </dl>
                   <p className="text-sm text-combina-text-muted">
                     Válida até {formatarData(p.validaAte, false)}
                     {vencida && p.status === 'ENVIADA' ? ' (vencida)' : ''}
@@ -63,7 +68,7 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
                       <AcaoConfirmada
                         acao={aceitarProposta.bind(null, p.id)}
                         rotulo="Aceitar proposta"
-                        confirmacao={`Aceitar a proposta de ${formatarBRL(p.valor)}? O pagamento total é simulado: nenhum valor real será cobrado, mas a contratação será registrada.`}
+                        confirmacao={`Aceitar a proposta de ${formatarBRL(p.valor)}? A data fica pré-reservada para você por 48 horas: nesse prazo você paga o sinal de ${formatarBRL(p.valorSinal)} (${p.percentualSinal}%) para confirmar. O saldo de ${formatarBRL(p.saldoRestante)} é pago até o dia do evento. Pagamento simulado: nenhum valor real é cobrado.`}
                       />
                       <AcaoConfirmada
                         acao={recusarProposta.bind(null, p.id, id)}
