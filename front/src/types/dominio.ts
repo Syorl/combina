@@ -123,7 +123,7 @@ export interface Contratacao {
     organizador: { nome: string };
   };
   perfilFornecedor: { id: string; nomeComercial: string; cidade: string; uf: string; telefone: string | null };
-  proposta: { id: string; descricao: string; validaAte: string };
+  proposta: { id: string; solicitacaoId: string; descricao: string; validaAte: string };
   pagamentos: Pagamento[];
 }
 
@@ -151,4 +151,19 @@ export interface Notificacao {
   link: string;
   lidaEm: string | null;
   criadoEm: string;
+}
+
+export interface MensagemChat {
+  id: string;
+  solicitacaoId: string;
+  autor: 'ORGANIZADOR' | 'FORNECEDOR';
+  texto: string;
+  criadoEm: string;
+  lidaEm: string | null;
+}
+
+export interface PaginaMensagens {
+  dados: MensagemChat[];
+  proximoCursor: string | null;
+  podeEscrever: boolean;
 }

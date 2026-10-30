@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
+import { Conversa } from '@/features/chat/conversa';
 import { aceitarProposta, cancelarSolicitacao, recusarProposta } from '@/features/solicitacoes/actions';
 import { STATUS_PROPOSTA, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
@@ -78,6 +79,8 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
           </ul>
         )}
       </Secao>
+
+      <Conversa solicitacaoId={id} papel="ORGANIZADOR" />
     </Pagina>
   );
 }
