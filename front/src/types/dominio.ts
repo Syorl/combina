@@ -474,3 +474,72 @@ export interface MeusCreditos {
   saldoDisponivel: Decimal;
   creditos: CreditoOrganizador[];
 }
+
+export type SituacaoMudancaData = 'PENDENTE' | 'DISPONIVEL' | 'DISPONIVEL_COM_CUSTO' | 'INDISPONIVEL';
+
+export interface RespostaMudancaData {
+  id: string;
+  contratacaoId: string;
+  situacao: SituacaoMudancaData;
+  custoAdicional: Decimal;
+  observacao: string | null;
+  respondidoEm: string | null;
+  perfilFornecedor: { id: string; nomeComercial: string };
+}
+
+export interface SolicitacaoMudancaData {
+  id: string;
+  eventoId: string;
+  dataAtual: string;
+  novaDataProposta: string;
+  status: 'PENDENTE' | 'CONFIRMADA' | 'CANCELADA' | 'EXPIRADA';
+  prazoRespostaEm: string;
+  respostas: RespostaMudancaData[];
+}
+
+export type TipoOcorrencia = 'ATRASO' | 'NAO_COMPARECEU' | 'SERVICO_INCOMPLETO' | 'QUALIDADE_DIVERGENTE' | 'COBRANCA_INDEVIDA' | 'OUTRO';
+export type StatusOcorrencia = 'ABERTA' | 'EM_ANALISE' | 'RESOLVIDA';
+export type DecisaoOcorrencia = 'LIBERAR_FORNECEDOR' | 'REEMBOLSO_INTEGRAL' | 'ACORDO_PARCIAL';
+
+
+export interface Ocorrencia {
+  id: string;
+  protocolo: string;
+  contratacaoId: string;
+  autorId: string;
+  papelAutor: 'ORGANIZADOR' | 'FORNECEDOR';
+  tipo: TipoOcorrencia;
+  descricao: string;
+  evidenciasTexto: string | null;
+  status: StatusOcorrencia;
+  resposta: string | null;
+  respostaEm: string | null;
+  decisao: DecisaoOcorrencia | null;
+  decisaoJustificativa: string | null;
+  percentualReembolso: number | null;
+  valorReembolso: Decimal | null;
+  valorLiberado: Decimal | null;
+  decididoEm: string | null;
+  criadoEm: string;
+  contratacao: Contratacao & { valor: Decimal };
+  historico?: Array<{ id: string; titulo: string; descricao: string; criadoEm: string }>;
+}
+
+export interface OcorrenciaDaFila extends Omit<Ocorrencia, 'contratacao' | 'historico'> {
+  contratacao: { id: string; valor: Decimal; evento: { id: string; nome: string; data: string }; perfilFornecedor: { id: string; nomeComercial: string } };
+  autor: { id: string; nome: string; email: string };
+}
+
+export interface Substituto {
+  id: string;
+  nomeComercial: string;
+  descricao: string;
+  cidade: string;
+  uf: string;
+  categoria: Categoria;
+  precoBase: Decimal | null;
+  precoOriginal: number;
+  diferencaPreco: number;
+  distanciaKm: number | null;
+  fotos: FotoPublica[];
+}

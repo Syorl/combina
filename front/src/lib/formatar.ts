@@ -187,3 +187,27 @@ export const FORMAS_PAGAMENTO = { PIX: 'Pix', CARTAO: 'Cartão' } as const;
 export function mesAtual(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
 }
+
+export const TIPOS_OCORRENCIA = {
+  ATRASO: 'Atraso',
+  NAO_COMPARECEU: 'Não compareceu',
+  SERVICO_INCOMPLETO: 'Serviço incompleto',
+  QUALIDADE_DIVERGENTE: 'Qualidade diferente do combinado',
+  COBRANCA_INDEVIDA: 'Cobrança indevida',
+  OUTRO: 'Outro',
+} as const;
+
+export const STATUS_OCORRENCIA = { ABERTA: 'Aberta', EM_ANALISE: 'Em análise', RESOLVIDA: 'Resolvida' } as const;
+
+export const DECISOES_OCORRENCIA = {
+  LIBERAR_FORNECEDOR: 'Liberar o valor ao fornecedor',
+  REEMBOLSO_INTEGRAL: 'Reembolsar o organizador (integral)',
+  ACORDO_PARCIAL: 'Acordo parcial (reembolso de uma parte)',
+} as const;
+
+export const SITUACAO_MUDANCA_DATA = {
+  PENDENTE: 'Aguardando resposta',
+  DISPONIVEL: 'Disponível, sem custo',
+  DISPONIVEL_COM_CUSTO: 'Disponível, com custo extra',
+  INDISPONIVEL: 'Indisponível',
+} as const;

@@ -7,11 +7,10 @@ import { Icone } from '@/components/ui/icones';
 import { idsFavoritos } from '@/features/favoritos/dados';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
-import { chamarApi } from '@/lib/api';
 import { CATEGORIAS } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
 import { buscar } from '@/lib/servidor';
-import type { FornecedorPublico, FotoPublica, Pagina as PaginaApi } from '@/types/dominio';
+import type { FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
 
 interface Filtros {
   pagina?: string;
@@ -26,12 +25,6 @@ interface Filtros {
 const campo = 'rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 const km = (v: number) => `${v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)} km`;
-
-/** A lista da API ainda não traz fotos: busca o portfólio de cada fornecedor da página (em paralelo; falha = sem foto). */
-async function fotosDe(ids: string[]): Promise<Record<string, FotoPublica[]>> {
-  const r = await Promise.all(ids.map((id) => chamarApi<FornecedorPublico>(`/fornecedores/${id}`)));
-  return Object.fromEntries(ids.map((id, i) => [id, r[i].ok ? (r[i].dados?.fotos ?? []) : []]));
-}
 
 /** No modo mapa, cidade e filtros ficam recolhidos para o mapa aparecer logo; na lista ficam abertos como sempre. */
 function Recolhivel({ recolher, children }: { recolher: boolean; children: React.ReactNode }) {
@@ -140,7 +133,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
     if (atual) atual.total += 1;
     else porCidade.set(f.municipioId, { latitude: f.latitude, longitude: f.longitude, cidade: f.cidade, uf: f.uf, total: 1 });
   }
-  const [fotos, favoritos] = await Promise.all([fotosDe(resposta.dados.map((x) => x.id)), idsFavoritos()]);
+  const favoritos = await idsFavoritos();
   const cidades = [...porCidade.keys()];
   const pontos = [...porCidade.values()].map((c) => ({
     latitude: c.latitude,
@@ -173,7 +166,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
               nota: x.notaMedia === null || x.notaMedia === undefined ? 'Novo' : `★ ${x.notaMedia.toFixed(1).replace('.', ',')}`,
               distancia: x.distanciaKm !== null && x.distanciaKm !== undefined ? `a ${km(x.distanciaKm)}` : null,
               href: `/organizador/marketplace/${x.id}`,
-              foto: fotos[x.id]?.[0] ? { url: fotos[x.id][0].urlMiniatura, alt: fotos[x.id][0].descricaoAlt } : null,
+              foto: x.fotos?.[0] ? { url: x.fotos[0].urlMiniatura, alt: x.fotos[0].descricaoAlt } : null,
               categoria: x.servicos[0]?.categoria ?? 'OUTROS',
               pontoIndice: cidades.indexOf(x.municipioId),
             }))}
@@ -182,7 +175,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
         <>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {resposta.dados.map((fornecedor, i) => (
-              <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fotos[fornecedor.id] ?? []} indice={i} favorito={favoritos.has(fornecedor.id)} />
+              <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fornecedor.fotos ?? []} indice={i} favorito={favoritos.has(fornecedor.id)} />
             ))}
           </ul>
         </>
