@@ -176,7 +176,7 @@ describe('Avaliações e Favoritos (Testes Unitários)', () => {
       } as any);
 
       await expect(service.responder('outro-usuario', 'aval-1', { resposta: 'Teste' })).rejects.toThrow(
-        ForbiddenException,
+        NotFoundException,
       );
     });
 
