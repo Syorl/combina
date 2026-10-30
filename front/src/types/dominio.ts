@@ -163,17 +163,94 @@ export interface Contratacao {
 export interface Avaliacao {
   id: string;
   autor: 'ORGANIZADOR' | 'FORNECEDOR';
-  nota: number;
+  /** Média dos 5 critérios (decimal da API, pode vir como string). */
+  nota: number | string;
   comentario: string | null;
+  /** `false` = só o autor vê (double-blind) até a outra parte avaliar ou até `ocultaAte`. */
+  revelada: boolean;
+  ocultaAte: string | null;
+  resposta: string | null;
+  respondidaEm: string | null;
   criadoEm: string;
 }
 
 export interface AvaliacaoDoFornecedor {
   id: string;
-  nota: number;
+  nota: number | string;
+  qualidade: number | null;
+  pontualidade: number | null;
+  comunicacao: number | null;
+  cumpriuProposta: number | null;
+  custoBeneficio: number | null;
   comentario: string | null;
+  resposta: string | null;
+  respondidaEm: string | null;
   criadoEm: string;
   organizador: { primeiroNome: string };
+}
+
+export const CRITERIOS = ['qualidade', 'pontualidade', 'comunicacao', 'cumpriuProposta', 'custoBeneficio'] as const;
+export type Criterio = (typeof CRITERIOS)[number];
+
+export interface IndicadoresAvaliacoes {
+  notaMedia: number | null;
+  totalAvaliacoes: number;
+  percentualRecomendacao: number | null;
+  mediasPorCriterio: Record<Criterio, number | null>;
+  distribuicaoNotas: { estrela5: number; estrela4: number; estrela3: number; estrela2: number; estrela1: number };
+  seloExcelencia: boolean;
+}
+
+export interface RespostaAvaliacoes extends Pagina<AvaliacaoDoFornecedor> {
+  indicadores: IndicadoresAvaliacoes;
+}
+
+export interface ItemFavorito {
+  id: string;
+  eventoId: string | null;
+  criadoEm: string;
+  fornecedor: {
+    id: string;
+    nomeComercial: string;
+    descricao: string;
+    cidade: string;
+    uf: string;
+    bairro: string | null;
+    disponivelHoje: boolean;
+    fotoUrl: string | null;
+    notaMedia: number | null;
+    totalAvaliacoes: number;
+    categoria: Categoria | null;
+    precoMinimo: number | null;
+  };
+  evento?: { id: string; nome: string } | null;
+}
+
+export interface PropostaComparada {
+  id: string;
+  solicitacaoId: string;
+  valorTotal: number;
+  percentualSinal: number;
+  valorSinal: number;
+  saldoRestante: number;
+  dataVencimentoSaldo: string | null;
+  validaAte: string;
+  descricao: string;
+  itensInclusos: string[];
+  itensNaoInclusos: string[];
+  fornecedor: {
+    id: string;
+    nomeComercial: string;
+    fotoUrl: string | null;
+    cidade: string;
+    uf: string;
+    categoria: string | null;
+    notaMedia: number | null;
+    totalAvaliacoes: number;
+    cancelamentos90Dias: number;
+    disponibilidadeNaData: string;
+  };
+  politicaCancelamento: string;
 }
 
 export interface Notificacao {

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { idsFavoritos } from '@/features/favoritos/dados';
+import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
@@ -9,7 +11,9 @@ import { FormSolicitacao } from '@/features/solicitacoes/form-solicitacao';
 import { CATEGORIAS, formatarBRL, formatarData } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { AvaliacaoDoFornecedor, Evento, FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
+import { Indicadores } from '@/features/avaliacoes/indicadores';
+import { ROTULO_CRITERIO, formatarNota } from '@/features/avaliacoes/rotulos';
+import { CRITERIOS, type Evento, type FornecedorPublico, type Pagina as PaginaApi, type RespostaAvaliacoes } from '@/types/dominio';
 
 export default async function PaginaFornecedor({
   params,
@@ -23,8 +27,9 @@ export default async function PaginaFornecedor({
   const [fornecedor, eventos, avaliacoes] = await Promise.all([
     buscar<FornecedorPublico>(`/fornecedores/${id}`),
     buscar<PaginaApi<Evento>>('/eventos', { query: { porPagina: 50 } }),
-    buscar<PaginaApi<AvaliacaoDoFornecedor>>(`/fornecedores/${id}/avaliacoes`, { query: { pagina: paginaAvaliacoes, porPagina: 5 } }),
+    buscar<RespostaAvaliacoes>(`/fornecedores/${id}/avaliacoes`, { query: { pagina: paginaAvaliacoes, porPagina: 5 } }),
   ]);
+  const favoritos = await idsFavoritos();
   const ativos = eventos.dados.filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date());
   // Aviso antes de pedir proposta: consulta a disponibilidade do fornecedor na data de cada evento (falha da consulta = sem aviso).
   const indisponiveis: Record<string, string> = {};
@@ -37,7 +42,7 @@ export default async function PaginaFornecedor({
 
   return (
     <Pagina titulo={fornecedor.nomeComercial} tituloOculto>
-      <CapaLoja fornecedor={fornecedor} />
+      <CapaLoja fornecedor={fornecedor} selo={avaliacoes.indicadores.seloExcelencia} favorito={favoritos.has(id)} />
       <Secao titulo="Sobre">
         <Dados
           itens={[
@@ -77,22 +82,25 @@ export default async function PaginaFornecedor({
       </Secao>
 
       <Secao titulo="Avaliações de organizadores">
-        {avaliacoes.dados.length === 0 ? (
-          <Vazio>Este fornecedor ainda não foi avaliado.</Vazio>
-        ) : (
-          <ul className="flex flex-col gap-3">
+        <Indicadores indicadores={avaliacoes.indicadores} />
+        {avaliacoes.dados.length > 0 ? (
+          <ul className="flex flex-col gap-3 border-t border-combina-border-light pt-4">
             {avaliacoes.dados.map((a) => (
               <li key={a.id} className="flex flex-col gap-1 border-b border-combina-border-light pb-3 last:border-0">
                 <p className="text-sm font-semibold">
-                  <span aria-label={`${a.nota} de 5`}>{'★'.repeat(a.nota) + '☆'.repeat(5 - a.nota)}</span> · {a.organizador.primeiroNome}
+                  <span aria-label={`${formatarNota(a.nota)} de 5`}>★ {formatarNota(a.nota)}</span> · {a.organizador.primeiroNome}
+                </p>
+                <p className="flex flex-wrap gap-x-3 text-xs text-combina-text-muted">
+                  {CRITERIOS.filter((c) => a[c] !== null).map((c) => <span key={c}>{ROTULO_CRITERIO[c]} {a[c]}</span>)}
                 </p>
                 {a.comentario ? <p className="text-sm">{a.comentario}</p> : null}
+                {a.resposta ? <p className="rounded-lg bg-combina-background px-3 py-2 text-sm"><strong>Resposta do fornecedor:</strong> {a.resposta}</p> : null}
                 <p className="text-xs text-combina-text-muted">{formatarData(a.criadoEm, false)}</p>
                 <BotaoDenunciar alvo="AVALIACAO" alvoId={a.id} rotulo="Denunciar avaliação" />
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
         <AvaliacoesPaginacao id={id} pagina={avaliacoes.pagina} totalPaginas={avaliacoes.totalPaginas} />
       </Secao>
 
@@ -103,12 +111,14 @@ export default async function PaginaFornecedor({
             <Link href="/organizador/eventos/novo" className={classeLink}>Criar evento</Link>.
           </Vazio>
         ) : (
+          <FolhaNoCelular rotulo="Pedir orçamento" titulo="Pedir orçamento">
           <FormSolicitacao
             fornecedorId={id}
             eventos={ativos.map((e) => [e.id, `${e.nome} (${formatarData(e.data, false)})`])}
             servicos={fornecedor.servicos.map((s) => [s.id, s.titulo])}
             indisponiveis={indisponiveis}
           />
+          </FolhaNoCelular>
         )}
       </Secao>
     </Pagina>

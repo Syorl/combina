@@ -1,0 +1,49 @@
+'use client';
+
+import { useState } from 'react';
+import { vibrar } from '@/lib/vibrar';
+import { alternarFavorito } from './actions';
+
+/**
+ * Coração de favorito: otimista (muda na hora e desfaz com aviso se a API falhar) e com pulso ao favoritar.
+ * `sobreFoto` dá o fundo branco para ler bem em cima de imagens.
+ */
+export function CoracaoFavorito({ fornecedorId, nome, inicial, sobreFoto = false }: { fornecedorId: string; nome: string; inicial: boolean; sobreFoto?: boolean }) {
+  const [ativo, setAtivo] = useState(inicial);
+  const [pulso, setPulso] = useState(0);
+  const [erro, setErro] = useState<string | null>(null);
+
+  async function alternar() {
+    const novo = !ativo;
+    setAtivo(novo);
+    setErro(null);
+    if (novo) {
+      setPulso((p) => p + 1);
+      vibrar(10);
+    }
+    const r = await alternarFavorito(fornecedorId, novo);
+    if (!r.ok) {
+      setAtivo(!novo); // desfaz
+      setErro(r.erro ?? 'Não foi possível salvar o favorito.');
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={alternar}
+        aria-pressed={ativo}
+        aria-label={ativo ? `Remover ${nome} dos favoritos` : `Favoritar ${nome}`}
+        className={`flex size-11 items-center justify-center rounded-full transition-colors ${sobreFoto ? 'bg-white/95 shadow-card' : 'bg-combina-background'} ${ativo ? 'text-combina-primary' : 'text-combina-dark'}`}
+      >
+        <span key={pulso} className={pulso > 0 ? 'anim-pulso inline-flex' : 'inline-flex'}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill={ativo ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+          </svg>
+        </span>
+      </button>
+      <span role="status" aria-live="polite" className="sr-only">{erro ?? (ativo ? 'Adicionado aos favoritos' : '')}</span>
+    </>
+  );
+}

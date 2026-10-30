@@ -19,6 +19,7 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
   ]);
   const doEvento = contratacoes.dados.filter((c) => c.eventoId === id);
   const ativo = evento.status === 'ATIVO';
+  const comparaveis = solicitacoes.dados.flatMap((s) => s.propostas.filter((p) => p.status === 'ENVIADA').map((p) => ({ id: p.id, valor: p.valor, fornecedor: s.perfilFornecedor?.nomeComercial ?? 'Fornecedor' })));
 
   return (
     <Pagina
@@ -67,6 +68,25 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
           </ul>
         )}
       </Secao>
+
+      {comparaveis.length >= 2 ? (
+        <Secao titulo="Comparar propostas">
+          <p className="text-sm text-combina-text-muted">Marque de 2 a 4 propostas recebidas para ver preço, sinal, o que está incluso e a reputação lado a lado.</p>
+          <form method="get" action={`/organizador/eventos/${id}/comparar`} role="search" className="flex flex-col gap-3">
+            <fieldset className="flex flex-col gap-2">
+              <legend className="sr-only">Propostas para comparar</legend>
+              {comparaveis.map((c) => (
+                <label key={c.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-combina-border-focus bg-white px-4 has-[:checked]:border-combina-primary has-[:checked]:bg-combina-primary-light">
+                  <input type="checkbox" name="ids" value={c.id} className="size-5 accent-[var(--color-combina-primary)]" />
+                  <span className="flex-1 text-sm font-bold">{c.fornecedor}</span>
+                  <span className="text-sm">{formatarBRL(c.valor)}</span>
+                </label>
+              ))}
+            </fieldset>
+            <div><button type="submit" className={classeBotaoSecundario}>Comparar selecionadas</button></div>
+          </form>
+        </Secao>
+      ) : null}
 
       <Secao titulo="Contratações">
         {doEvento.length === 0 ? (

@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { Pagina } from '@/components/layout/pagina';
 import { Carregando, Paginacao, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
+import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { Icone } from '@/components/ui/icones';
+import { idsFavoritos } from '@/features/favoritos/dados';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
 import { chamarApi } from '@/lib/api';
@@ -81,6 +83,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
+      <FolhaNoCelular rotulo="Filtros" titulo="Filtrar fornecedores">
       <form method="get" className="grid grid-cols-1 gap-3 rounded-2xl bg-combina-surface p-4 shadow-card sm:grid-cols-2" role="search">
         {vista === 'mapa' ? <input type="hidden" name="vista" value="mapa" /> : null}
         {todas ? <input type="hidden" name="todas" value="1" /> : null}
@@ -101,6 +104,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
           <button type="submit" className={classeBotao}>Filtrar</button>
         </div>
       </form>
+      </FolhaNoCelular>
       </Recolhivel>
 
       <nav aria-label="Modo de exibição" className="flex gap-2">
@@ -136,7 +140,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
     if (atual) atual.total += 1;
     else porCidade.set(f.municipioId, { latitude: f.latitude, longitude: f.longitude, cidade: f.cidade, uf: f.uf, total: 1 });
   }
-  const fotos = await fotosDe(resposta.dados.map((x) => x.id));
+  const [fotos, favoritos] = await Promise.all([fotosDe(resposta.dados.map((x) => x.id)), idsFavoritos()]);
   const cidades = [...porCidade.keys()];
   const pontos = [...porCidade.values()].map((c) => ({
     latitude: c.latitude,
@@ -178,7 +182,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
         <>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {resposta.dados.map((fornecedor, i) => (
-              <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fotos[fornecedor.id] ?? []} indice={i} />
+              <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fotos[fornecedor.id] ?? []} indice={i} favorito={favoritos.has(fornecedor.id)} />
             ))}
           </ul>
         </>

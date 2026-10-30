@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import type { EstadoForm } from '@/types/auth';
+import { CRITERIOS } from '@/types/dominio';
 import { enviar, exigirUsuario, exigirUuid, texto, textoOuUndefined } from '@/lib/servidor';
 
 type Visao = 'organizador' | 'fornecedor';
@@ -27,14 +28,20 @@ export async function cancelarContratacao(visao: Visao, id: string, _: EstadoFor
 export async function avaliarContratacao(visao: Visao, id: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
   await exigirUsuario(perfilDe(visao));
   exigirUuid(id);
-  const nota = Number(texto(dados, 'nota'));
-  if (!Number.isInteger(nota) || nota < 1 || nota > 5) return { erro: 'Escolha uma nota de 1 a 5.' };
+  const notas: Record<string, number> = {};
+  const campos: Record<string, string> = { comentario: texto(dados, 'comentario') };
+  for (const c of CRITERIOS) {
+    const n = Number(texto(dados, c));
+    campos[c] = String(n);
+    if (!Number.isInteger(n) || n < 1 || n > 5) return { erro: 'Dê uma nota de 1 a 5 para cada critério.', campos };
+    notas[c] = n;
+  }
   const r = await enviar(
     `/contratacoes/${id}/avaliacoes`,
-    { metodo: 'POST', corpo: { nota, comentario: textoOuUndefined(dados, 'comentario') } },
+    { metodo: 'POST', corpo: { ...notas, comentario: textoOuUndefined(dados, 'comentario') } },
     'Você já avaliou esta contratação.',
   );
-  if (!r.ok) return { ...r.estado, campos: { comentario: texto(dados, 'comentario'), nota: String(nota) } };
+  if (!r.ok) return { ...r.estado, campos };
   revalidatePath(`/${visao}/contratacoes/${id}`);
   return { mensagem: 'Avaliação enviada. Obrigado!' };
 }

@@ -11,11 +11,12 @@ import { Conversa } from '@/features/chat/conversa';
 import { avaliarContratacao, cancelarContratacao, pagarSaldo, pagarSinal } from './actions';
 import { ContagemRegressiva } from './contagem';
 import { FormPagamento } from './form-pagamento';
-import { FormAvaliacao } from './form-avaliacao';
+import { FormAvaliacao } from '@/features/avaliacoes/form-avaliacao';
+import { formatarNota } from '@/features/avaliacoes/rotulos';
 
 type Visao = 'organizador' | 'fornecedor';
 
-const estrelas = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const estrelas = (n: number | string) => '★'.repeat(Math.round(Number(n))) + '☆'.repeat(5 - Math.round(Number(n)));
 
 const COR_STATUS = { PRE_RESERVADA: 'amarelo', ATIVA: 'verde', CANCELADA: 'vermelho', EXPIRADA: 'cinza' } as const;
 
@@ -263,9 +264,15 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
                 <li key={a.id} className="flex flex-col gap-1 rounded-xl border border-combina-border-base p-3">
                   <p className="text-sm font-semibold">
                     {rotuloAutor[a.autor]}{a.autor === autor ? ' (você)' : ''} ·{' '}
-                    <span aria-label={`${a.nota} de 5`}>{estrelas(a.nota)}</span>
+                    <span aria-label={`${formatarNota(a.nota)} de 5`}>{estrelas(a.nota)} {formatarNota(a.nota)}</span>
                   </p>
+                  {!a.revelada ? (
+                    <p className="rounded-lg bg-combina-warning-bg px-3 py-2 text-xs font-medium text-combina-warning-text">
+                      Só você vê esta avaliação por enquanto. Ela aparece para todos quando a outra parte avaliar{a.ocultaAte ? ` ou em ${formatarData(a.ocultaAte, false)}` : ''}.
+                    </p>
+                  ) : null}
                   {a.comentario ? <p className="text-sm">{a.comentario}</p> : null}
+                  {a.resposta ? <p className="rounded-lg bg-combina-background px-3 py-2 text-sm"><strong>Resposta do fornecedor:</strong> {a.resposta}</p> : null}
                   <p className="text-xs text-combina-text-muted">{formatarData(a.criadoEm)}</p>
                 </li>
               ))}
@@ -274,7 +281,10 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
           {podeAvaliar ? (
             <div className="flex flex-col gap-2 border-t border-combina-border-light pt-3">
               <h3 className="font-medium">Sua avaliação</h3>
-              <FormAvaliacao acao={avaliarContratacao.bind(null, visao, id)} />
+              <FormAvaliacao
+                acao={avaliarContratacao.bind(null, visao, id)}
+                aviso="Sua avaliação fica oculta até a outra parte avaliar ou por 14 dias, o que vier primeiro: assim ninguém é influenciado pela nota do outro."
+              />
             </div>
           ) : null}
         </Secao>

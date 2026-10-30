@@ -12,6 +12,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/organizador/eventos', rotulo: 'Meus eventos', icone: 'calendario' },
     { href: '/organizador/marketplace', rotulo: 'Fornecedores', icone: 'busca' },
+    { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'estrela' },
     { href: '/organizador/contratacoes', rotulo: 'Contratações', icone: 'documento' },
   ],
   FORNECEDOR: [

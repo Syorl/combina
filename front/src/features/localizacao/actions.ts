@@ -17,7 +17,6 @@ interface CidadeApi extends Cidade {
   longitude: number;
 }
 
-const rotulo = (c: { nome: string; uf: string }) => `${c.nome}, ${c.uf}`;
 
 /** Autocomplete de cidades (a API exige 3 letras ou mais e ignora acentos). */
 export async function buscarCidades(termo: string): Promise<Cidade[]> {
@@ -40,7 +39,7 @@ function destino(voltar: string | undefined): string {
 export async function escolherCidade(codigo: number, nome: string, voltar?: string): Promise<{ erro: string }> {
   const cidade = await validarCidade(codigo, nome);
   if (!cidade) return { erro: 'Escolha uma cidade da lista.' };
-  await gravarLocal(cidade.codigoIbge, rotulo(cidade));
+  await gravarLocal(cidade.codigoIbge);
   redirect(destino(voltar));
 }
 
@@ -54,7 +53,7 @@ export async function usarMinhaLocalizacao(lat: number, lng: number, voltar?: st
   if (!r.ok || !r.dados) {
     return { erro: r.status === 400 || r.status === 404 ? 'Não encontramos uma cidade brasileira perto de você. Escolha a cidade na busca.' : 'Não foi possível descobrir a cidade agora. Escolha na busca.' };
   }
-  await gravarLocal(r.dados.codigoIbge, rotulo(r.dados));
+  await gravarLocal(r.dados.codigoIbge);
   redirect(destino(voltar));
 }
 
