@@ -232,6 +232,7 @@ export class ModeracaoService {
         email?: string;
       } | null;
       criadoEm: Date;
+      historico?: any[];
       dados: Record<string, any>;
     }> = [];
 
@@ -252,11 +253,21 @@ export class ModeracaoService {
             where: { status: { in: [StatusOcorrencia.ABERTA, StatusOcorrencia.EM_ANALISE] } },
             include: {
               autor: { select: { id: true, nome: true, email: true } },
+              historico: { orderBy: { criadoEm: 'asc' } },
               contratacao: {
                 select: {
                   id: true,
                   valor: true,
                   evento: { select: { id: true, nome: true, data: true } },
+                  pagamentos: {
+                    select: {
+                      id: true,
+                      tipo: true,
+                      valor: true,
+                      status: true,
+                      criadoEm: true,
+                    },
+                  },
                 },
               },
             },
@@ -308,6 +319,11 @@ export class ModeracaoService {
         o.tipo === 'ATRASO' ||
         (horasAteEvento !== null && horasAteEvento <= 48);
 
+      const pagamentos = o.contratacao.pagamentos ?? [];
+      const valorCongelado = pagamentos
+        .filter((p) => p.status === 'EM_CUSTODIA')
+        .reduce((acc, p) => acc + Number(p.valor), 0);
+
       itens.push({
         id: o.id,
         protocolo: o.protocolo || `OC-${o.id.slice(0, 6).toUpperCase()}`,
@@ -317,10 +333,13 @@ export class ModeracaoService {
         descricao: o.descricao,
         solicitante: o.autor,
         criadoEm: o.criadoEm,
+        historico: o.historico,
         dados: {
           contratacaoId: o.contratacaoId,
           eventoNome: o.contratacao.evento.nome,
           valor: o.contratacao.valor.toFixed(2),
+          valorCongelado: valorCongelado.toFixed(2),
+          pagamentos,
         },
       });
     }

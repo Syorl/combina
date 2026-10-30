@@ -25,8 +25,14 @@ export class AdminOcorrenciasController {
   constructor(private readonly ocorrencias: OcorrenciasService) {}
 
   @Get()
-  listar(@Query('status') status?: StatusOcorrencia) {
-    return this.ocorrencias.listarAdmin(status);
+  listar(
+    @Query('status') status?: StatusOcorrencia,
+    @Query('pagina') pagina?: string,
+    @Query('porPagina') porPagina?: string,
+  ) {
+    const p = pagina ? Number(pagina) : 1;
+    const pp = porPagina ? Number(porPagina) : 20;
+    return this.ocorrencias.listarAdmin(status, p, pp);
   }
 
   @Post(':id/decidir')

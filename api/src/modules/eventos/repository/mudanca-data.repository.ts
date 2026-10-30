@@ -57,11 +57,52 @@ export class MudancaDataRepository {
       include: {
         solicitacaoMudanca: {
           include: {
-            evento: true,
+            evento: {
+              include: {
+                organizador: {
+                  select: {
+                    id: true,
+                    nome: true,
+                    email: true,
+                  },
+                },
+              },
+            },
           },
         },
         perfilFornecedor: true,
         contratacao: true,
+      },
+    });
+  }
+
+  async listarPedidosPorFornecedor(perfilFornecedorId: string, situacao?: SituacaoRespostaMudancaData) {
+    return this.prisma.respostaMudancaDataFornecedor.findMany({
+      where: {
+        perfilFornecedorId,
+        ...(situacao ? { situacao } : {}),
+      },
+      orderBy: { criadoEm: 'desc' },
+      include: {
+        solicitacaoMudanca: {
+          include: {
+            evento: {
+              select: {
+                id: true,
+                nome: true,
+                data: true,
+                organizador: { select: { id: true, nome: true, email: true } },
+              },
+            },
+          },
+        },
+        contratacao: {
+          select: {
+            id: true,
+            valor: true,
+            status: true,
+          },
+        },
       },
     });
   }

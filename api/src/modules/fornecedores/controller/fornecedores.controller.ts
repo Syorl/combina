@@ -12,7 +12,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { PerfilUsuario, type PerfilFornecedor } from '../../../generated/prisma/client';
+import { PerfilUsuario, SituacaoRespostaMudancaData, type PerfilFornecedor } from '../../../generated/prisma/client';
 import type { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { Perfis } from '../../../shared/guards/perfis.decorator';
@@ -131,13 +131,24 @@ export class FornecedoresController {
     return this.metricas.registrarVisualizacao(id, req.usuario?.id);
   }
 
-  @Get(':id')
-  @UseGuards(JwtAuthGuard)
-  buscarPublicoPorId(
+  @Get('pedidos-mudanca-data')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  listarPedidosMudancaData(
+    @Req() req: RequestAutenticada,
+    @Query('situacao') situacao?: SituacaoRespostaMudancaData,
+  ) {
+    return this.mudancaData.listarPedidosPorFornecedor(req.usuario.id, situacao);
+  }
+
+  @Get('pedidos-mudanca-data/:id')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  buscarPedidoMudancaDataPorId(
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<FornecedorPublico> {
-    return this.fornecedores.buscarPublicoPorId(id, req.usuario?.id);
+  ) {
+    return this.mudancaData.buscarPedidoPorId(req.usuario.id, id);
   }
 
   @Post('pedidos-mudanca-data/:id/responder')
@@ -150,5 +161,14 @@ export class FornecedoresController {
     @Body() dto: ResponderMudancaDataDto,
   ) {
     return this.mudancaData.responder(req.usuario.id, id, dto);
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  buscarPublicoPorId(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<FornecedorPublico> {
+    return this.fornecedores.buscarPublicoPorId(id, req.usuario?.id);
   }
 }

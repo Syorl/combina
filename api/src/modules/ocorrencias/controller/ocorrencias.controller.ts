@@ -7,9 +7,11 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { PerfilUsuario, StatusOcorrencia } from '../../../generated/prisma/client';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { CriarOcorrenciaDto } from '../dto/criar-ocorrencia.dto';
 import { ResponderOcorrenciaDto } from '../dto/responder-ocorrencia.dto';
@@ -40,11 +42,24 @@ export class OcorrenciasController {
     return this.ocorrencias.responderOcorrencia(req.usuario.id, id, dto);
   }
 
+  @Get('ocorrencias')
+  listarMinhas(
+    @Req() req: RequestAutenticada,
+    @Query('status') status?: StatusOcorrencia,
+    @Query('pagina') pagina?: string,
+    @Query('porPagina') porPagina?: string,
+  ) {
+    const p = pagina ? Number(pagina) : 1;
+    const pp = porPagina ? Number(porPagina) : 20;
+    return this.ocorrencias.listarMinhas(req.usuario.id, status, p, pp);
+  }
+
   @Get('ocorrencias/:id')
   buscarPorId(
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.ocorrencias.buscarPorId(req.usuario.id, id);
+    const isAdmin = req.usuario.perfil === PerfilUsuario.ADMIN;
+    return this.ocorrencias.buscarPorId(req.usuario.id, id, isAdmin);
   }
 }
