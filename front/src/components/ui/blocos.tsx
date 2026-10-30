@@ -78,3 +78,30 @@ export function lerPagina(valor: string | undefined): number {
   const n = Number.parseInt(valor ?? '1', 10);
   return Number.isFinite(n) && n >= 1 ? n : 1;
 }
+
+export function Reputacao({
+  notaMedia,
+  totalAvaliacoes,
+  cancelamentos,
+}: {
+  notaMedia: number | null | undefined;
+  totalAvaliacoes: number | undefined;
+  cancelamentos?: number;
+}) {
+  const nota =
+    notaMedia === null || notaMedia === undefined
+      ? 'Sem avaliações'
+      : `★ ${notaMedia.toFixed(1).replace('.', ',')} (${totalAvaliacoes ?? 0} ${totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'})`;
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-800">
+      <span>{nota}</span>
+      {cancelamentos !== undefined ? (
+        <span className={cancelamentos > 0 ? 'text-red-800' : 'text-slate-700'}>
+          {cancelamentos === 0
+            ? 'Nenhum cancelamento pelo fornecedor'
+            : `${cancelamentos} ${cancelamentos === 1 ? 'cancelamento' : 'cancelamentos'} pelo fornecedor`}
+        </span>
+      ) : null}
+    </p>
+  );
+}

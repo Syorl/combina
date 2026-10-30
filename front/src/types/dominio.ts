@@ -43,6 +43,9 @@ export interface FornecedorPublico {
   descricao: string;
   cidade: string;
   uf: string;
+  cancelamentosPeloFornecedor: number;
+  notaMedia: number | null;
+  totalAvaliacoes: number;
   servicos: Servico[];
 }
 
@@ -83,7 +86,7 @@ export interface Solicitacao {
     cidade: string;
     uf: string;
     convidadosEstimados?: number | null;
-    organizador?: { nome: string };
+    organizador?: { nome: string; notaMedia?: number | null; totalAvaliacoes?: number };
   };
   /** Presente na visão do organizador. */
   perfilFornecedor?: { id: string; nomeComercial: string; cidade: string; uf: string };
@@ -106,6 +109,10 @@ export interface Contratacao {
   valor: Decimal;
   status: 'ATIVA' | 'CANCELADA';
   criadoEm: string;
+  canceladoPor: 'ORGANIZADOR' | 'FORNECEDOR' | null;
+  motivoCancelamento: string | null;
+  canceladaEm: string | null;
+  avaliacoes: Avaliacao[];
   evento: {
     id: string;
     nome: string;
@@ -118,4 +125,30 @@ export interface Contratacao {
   perfilFornecedor: { id: string; nomeComercial: string; cidade: string; uf: string; telefone: string | null };
   proposta: { id: string; descricao: string; validaAte: string };
   pagamentos: Pagamento[];
+}
+
+export interface Avaliacao {
+  id: string;
+  autor: 'ORGANIZADOR' | 'FORNECEDOR';
+  nota: number;
+  comentario: string | null;
+  criadoEm: string;
+}
+
+export interface AvaliacaoDoFornecedor {
+  id: string;
+  nota: number;
+  comentario: string | null;
+  criadoEm: string;
+  organizador: { primeiroNome: string };
+}
+
+export interface Notificacao {
+  id: string;
+  tipo: string;
+  titulo: string;
+  mensagem: string;
+  link: string;
+  lidaEm: string | null;
+  criadoEm: string;
 }

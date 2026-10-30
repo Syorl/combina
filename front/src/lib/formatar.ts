@@ -88,3 +88,21 @@ export const STATUS_APROVACAO = {
   REJEITADO: 'Rejeitado',
   SUSPENSO: 'Suspenso',
 } as const;
+
+/** Metade de um decimal ("4500.50" → "2250.25"), arredondando meio centavo para cima, sem float. */
+export function metadeDecimal(valor: string): string {
+  const [inteiro, frac = ''] = valor.split('.');
+  const centavos = BigInt(inteiro) * 100n + BigInt(frac.padEnd(2, '0').slice(0, 2));
+  const metade = (centavos + 1n) / 2n;
+  const texto = metade.toString().padStart(3, '0');
+  return `${texto.slice(0, -2)}.${texto.slice(-2)}`;
+}
+
+export const SETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Só aceita caminho relativo do próprio site (proteção contra redirect aberto). */
+export function ehCaminhoRelativoSeguro(link: string): boolean {
+  const barraInvertida = String.fromCharCode(92);
+  const temControle = [...link].some((c) => c.charCodeAt(0) < 32);
+  return link.startsWith('/') && !link.startsWith('//') && !link.includes(barraInvertida) && !temControle;
+}

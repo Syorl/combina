@@ -1,6 +1,6 @@
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Dados, Secao, Selo, Vazio } from '@/components/ui/blocos';
+import { Dados, Reputacao, Secao, Selo, Vazio } from '@/components/ui/blocos';
 import { FormProposta } from '@/features/fornecedores/formularios';
 import { enviarProposta, recusarSolicitacao } from '@/features/solicitacoes/actions';
 import { STATUS_PROPOSTA, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
@@ -19,6 +19,7 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
           itens={[
             ['Situação', <Selo key="s" cor="azul">{STATUS_SOLICITACAO[s.status]}</Selo>],
             ['Organizador', s.evento.organizador?.nome ?? '—'],
+            ['Reputação do organizador', <Reputacao key="r" notaMedia={s.evento.organizador?.notaMedia} totalAvaliacoes={s.evento.organizador?.totalAvaliacoes} />],
             ['Evento', `${s.evento.nome} · ${formatarData(s.evento.data)}`],
             ['Local', `${s.evento.cidade}/${s.evento.uf}`],
             ['Convidados', s.evento.convidadosEstimados?.toString() ?? '—'],
