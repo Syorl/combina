@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, type Evento } from '../../../generated/prisma/client';
+import { Prisma, StatusContratacao, type Evento } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 
 @Injectable()
@@ -34,5 +34,15 @@ export class EventosRepository {
       where: { id },
       data: dados,
     });
+  }
+
+  async temContratacaoAtiva(eventoId: string): Promise<boolean> {
+    const total = await this.prisma.contratacao.count({
+      where: {
+        eventoId,
+        status: StatusContratacao.ATIVA,
+      },
+    });
+    return total > 0;
   }
 }

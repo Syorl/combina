@@ -45,4 +45,21 @@ export class PagamentosService implements OnModuleInit {
       tx,
     );
   }
+
+  processarReembolsoSimulado(
+    contratacaoId: string,
+    valor: Prisma.Decimal,
+    tx?: Prisma.TransactionClient,
+  ): Promise<Pagamento> {
+    return this.pagamentos.criar(
+      {
+        contratacaoId,
+        tipo: TipoPagamento.REEMBOLSO,
+        valor,
+        status: StatusPagamento.PAGO,
+        modo: ModoPagamento.SIMULADO,
+      },
+      tx,
+    );
+  }
 }

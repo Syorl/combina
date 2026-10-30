@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { StatusEvento, type Evento } from '../../../generated/prisma/client';
 import type { RespostaPaginada, PaginacaoDto } from '../../../shared/dto/paginacao.dto';
 import { AtualizarEventoDto } from '../dto/atualizar-evento.dto';
@@ -86,6 +86,12 @@ export class EventosService {
     if (evento.status === StatusEvento.CANCELADO) {
       return evento;
     }
+
+    const temContratacaoAtiva = await this.eventos.temContratacaoAtiva(id);
+    if (temContratacaoAtiva) {
+      throw new ConflictException('Cancele as contratações antes de cancelar o evento');
+    }
+
     return this.eventos.atualizar(id, { status: StatusEvento.CANCELADO });
   }
 }
