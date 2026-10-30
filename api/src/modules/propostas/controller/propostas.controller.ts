@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -7,6 +8,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -17,7 +19,7 @@ import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import type { ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { AceitarPropostaDto } from '../dto/aceitar-proposta.dto';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
-import { PropostasService } from '../service/propostas.service';
+import { PropostasService, type PropostaComparada } from '../service/propostas.service';
 
 @Controller()
 export class PropostasController {
@@ -61,5 +63,32 @@ export class PropostasController {
     @Body() _dto: AceitarPropostaDto,
   ): Promise<ContratacaoProjetada> {
     return this.propostas.aceitar(req.usuario.id, id);
+  }
+
+  @Get('eventos/:id/propostas/comparar')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.ORGANIZADOR)
+  comparar(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('ids') idsParam?: string,
+  ): Promise<PropostaComparada[]> {
+    if (!idsParam || typeof idsParam !== 'string') {
+      throw new BadRequestException('Parâmetro ids é obrigatório (ex: ?ids=uuid1,uuid2).');
+    }
+    const ids = idsParam
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    for (const itemId of ids) {
+      if (!uuidRegex.test(itemId)) {
+        throw new BadRequestException(`ID inválido: ${itemId}`);
+      }
+    }
+
+    return this.propostas.compararPropostas(req.usuario.id, id, ids);
   }
 }

@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  PapelAvaliacao,
+  PapelCancelamento,
   StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusEvento,
@@ -13,6 +15,7 @@ import {
   TipoNotificacao,
   type Proposta,
 } from '../../../generated/prisma/client';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
@@ -32,6 +35,7 @@ export class PropostasService {
     private readonly agenda: AgendaFornecedorService,
     private readonly notificacoes: NotificacoesService,
     private readonly auditoria: AuditoriaService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async criar(fornecedorUsuarioId: string, solicitacaoId: string, dto: CriarPropostaDto): Promise<Proposta> {
@@ -270,4 +274,174 @@ export class PropostasService {
       });
     });
   }
+
+  async compararPropostas(
+    usuarioId: string,
+    eventoId: string,
+    ids: string[],
+  ): Promise<PropostaComparada[]> {
+    if (!ids || ids.length < 2 || ids.length > 4) {
+      throw new BadRequestException('É necessário informar entre 2 e 4 propostas para comparação.');
+    }
+
+    const evento = await this.prisma.evento.findUnique({
+      where: { id: eventoId },
+    });
+
+    if (!evento || evento.organizadorId !== usuarioId) {
+      throw new NotFoundException('Evento não encontrado');
+    }
+
+    const propostas = await this.prisma.proposta.findMany({
+      where: {
+        id: { in: ids },
+      },
+      include: {
+        solicitacao: {
+          include: {
+            perfilFornecedor: {
+              include: {
+                usuario: {
+                  select: {
+                    id: true,
+                    nome: true,
+                  },
+                },
+                servicos: {
+                  where: { ativo: true },
+                  select: {
+                    categoria: true,
+                    titulo: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (propostas.length !== ids.length) {
+      throw new NotFoundException('Proposta não encontrada para este evento');
+    }
+
+    const todasPertencemAoEvento = propostas.every(
+      (p) => p.solicitacao && p.solicitacao.eventoId === eventoId,
+    );
+    if (!todasPertencemAoEvento) {
+      throw new NotFoundException('Proposta não encontrada para este evento');
+    }
+
+    const todasEnviadas = propostas.every((p) => p.status === StatusProposta.ENVIADA);
+    if (!todasEnviadas) {
+      throw new BadRequestException('Todas as propostas comparadas devem estar com status ENVIADA.');
+    }
+
+    const limite90Dias = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+
+    const resultados: PropostaComparada[] = [];
+
+    for (const proposta of propostas) {
+      const pf = proposta.solicitacao.perfilFornecedor;
+
+      const [cancelamentos, avaliacoes, disponibilidade] = await Promise.all([
+        this.prisma.contratacao.count({
+          where: {
+            perfilFornecedorId: pf.id,
+            status: StatusContratacao.CANCELADA,
+            canceladoPor: PapelCancelamento.FORNECEDOR,
+            atualizadoEm: { gte: limite90Dias },
+          },
+        }),
+        this.prisma.avaliacao.findMany({
+          where: {
+            contratacao: { perfilFornecedorId: pf.id },
+            autor: PapelAvaliacao.ORGANIZADOR,
+            revelada: true,
+            ocultadaEm: null,
+          },
+          select: { nota: true },
+        }),
+        this.agenda.verificarDisponibilidade(pf.id, evento.data),
+      ]);
+
+      const notas = avaliacoes.map((a) => Number(a.nota));
+      const totalAvaliacoes = notas.length;
+      const notaMedia =
+        totalAvaliacoes > 0
+          ? Number((notas.reduce((acc, curr) => acc + curr, 0) / totalAvaliacoes).toFixed(1))
+          : null;
+
+      const dataVencimentoSaldo = evento.data
+        ? new Date(evento.data.getTime() - 30 * 24 * 60 * 60 * 1000)
+        : null;
+
+      const itensInclusos = proposta.descricao
+        ? proposta.descricao
+            .split('\n')
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0)
+        : [];
+
+      resultados.push({
+        id: proposta.id,
+        solicitacaoId: proposta.solicitacaoId,
+        status: proposta.status,
+        valorTotal: Number(proposta.valor),
+        percentualSinal: proposta.percentualSinal,
+        valorSinal: Number(proposta.valorSinal),
+        saldoRestante: Number(proposta.saldoRestante),
+        dataVencimentoSaldo,
+        validaAte: proposta.validaAte,
+        descricao: proposta.descricao,
+        itensInclusos,
+        itensNaoInclusos: [],
+        fornecedor: {
+          id: pf.id,
+          usuarioId: pf.usuarioId,
+          nomeComercial: pf.nomeComercial,
+          fotoUrl: null,
+          cidade: pf.cidade,
+          uf: pf.uf,
+          categoria: pf.servicos?.[0]?.categoria ?? null,
+          notaMedia,
+          totalAvaliacoes,
+          cancelamentos90Dias: cancelamentos,
+          disponibilidadeNaData: disponibilidade.disponivel ? 'Livre' : 'Sob consulta',
+        },
+        politicaCancelamento: 'Reembolso integral até 7 dias antes do evento; 50% após este prazo.',
+      });
+    }
+
+    return resultados;
+  }
+}
+
+export interface PropostaComparada {
+  id: string;
+  solicitacaoId: string;
+  status: string;
+  valorTotal: number;
+  percentualSinal: number;
+  valorSinal: number;
+  saldoRestante: number;
+  dataVencimentoSaldo: Date | null;
+  validaAte: Date;
+  descricao: string;
+  itensInclusos: string[];
+  itensNaoInclusos: string[];
+  fornecedor: {
+    id: string;
+    usuarioId: string;
+    nomeComercial: string;
+    fotoUrl: string | null;
+    cidade: string;
+    uf: string;
+    categoria: string | null;
+    notaMedia: number | null;
+    totalAvaliacoes: number;
+    cancelamentos90Dias: number;
+    disponibilidadeNaData: string;
+  };
+  politicaCancelamento: string;
 }
