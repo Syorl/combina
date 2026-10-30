@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { BuscarLocalidadeDto } from '../dto/buscar-localidade.dto';
 import { CoordenadasProximaDto } from '../dto/coordenadas-proxima.dto';
@@ -22,5 +22,21 @@ export class LocalidadesController {
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   buscarMaisProxima(@Query() dto: CoordenadasProximaDto): Promise<LocalidadeProximaResposta> {
     return this.localidadesService.buscarMaisProxima(dto.lat, dto.lng);
+  }
+
+  @Get(':codigoIbge')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  async buscarPorCodigo(
+    @Param('codigoIbge', ParseIntPipe) codigoIbge: number,
+  ): Promise<LocalidadeResposta> {
+    const m = await this.localidadesService.buscarPorCodigo(codigoIbge);
+    return {
+      codigoIbge: m.codigoIbge,
+      nome: m.nome,
+      uf: m.uf,
+      latitude: Number(m.latitude),
+      longitude: Number(m.longitude),
+      capital: m.capital,
+    };
   }
 }
