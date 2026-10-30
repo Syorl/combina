@@ -16,6 +16,7 @@ import type {
   ConvitePendente,
   FornecedorPublico,
   Contratacao,
+  Notificacao,
   MeusCreditos,
   Evento,
   EventoDaEquipe,
@@ -243,6 +244,8 @@ async function InicioFornecedor() {
     chamarApi<AgendaMes>('/fornecedores/agenda', { query: { mes: mesAtual() } }),
   ]);
   const agenda = agendaResp.ok ? agendaResp.dados : null;
+  const avisos = await chamarApi<PaginaApi<Notificacao>>('/notificacoes', { query: { porPagina: 30 } });
+  const pedidosData = (avisos.ok ? (avisos.dados?.dados ?? []) : []).filter((n) => n.tipo === 'MUDANCA_DATA_SOLICITADA' && !n.lidaEm).slice(0, 5);
   const preReservas = agenda?.contratacoes.filter((c) => c.status === 'PRE_RESERVADA').length ?? 0;
   const meuPerfil = perfil.ok ? perfil.dados : null;
   const lista = pedidos.ok ? (pedidos.dados?.dados ?? []) : [];
@@ -268,6 +271,19 @@ async function InicioFornecedor() {
           </Vazio>
         )}
       </Secao>
+
+      {pedidosData.length > 0 ? (
+        <section aria-label="Pedidos de mudança de data" className="flex flex-col gap-3 rounded-2xl bg-combina-warning-bg p-5">
+          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Pedidos de mudança de data ({pedidosData.length})</h2>
+          <ul className="flex flex-col gap-2">
+            {pedidosData.map((n) => (
+              <li key={n.id}>
+                <Link href={n.link} className="flex min-h-12 items-center rounded-xl bg-white px-4 py-3 text-sm font-bold hover:bg-combina-primary-light">{n.mensagem}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {meuPerfil && agenda ? (
         <Secao titulo="Agenda">

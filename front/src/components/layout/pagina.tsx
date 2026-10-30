@@ -27,6 +27,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/painel', rotulo: 'Visão geral', icone: 'casa' },
     { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja' },
     { href: '/admin/denuncias', rotulo: 'Denúncias', icone: 'alerta' },
+    { href: '/admin/ocorrencias', rotulo: 'Ocorrências', icone: 'escudo' },
     { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
     { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'lista' },
   ],

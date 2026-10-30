@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Celebracao } from '@/components/ui/celebracao';
+import { abrirOcorrencia } from '@/features/ocorrencias/actions';
+import { FormOcorrencia } from '@/features/ocorrencias/formularios';
 import { Dados, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FORMAS_PAGAMENTO, SETE_DIAS_MS, STATUS_CONTRATACAO, formatarBRL, formatarData, metadeDecimal, somarDecimais } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
@@ -108,6 +110,8 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
   const preReservada = c.status === 'PRE_RESERVADA' && Boolean(c.preReservaExpiraEm) && new Date(c.preReservaExpiraEm as string) > new Date();
   const ativa = c.status === 'ATIVA';
   const podeCancelar = ativa && !eventoPassou;
+  const diasDesdeEvento = (new Date().getTime() - new Date(c.evento.data).getTime()) / 86_400_000;
+  const podeAbrirOcorrencia = ativa && eventoPassou && diasDesdeEvento <= 7;
   const saldoAPagar = ativa && !c.saldoPagoEm && Number(c.saldoRestante) > 0;
   const jaAvaliei = c.avaliacoes.some((a) => a.autor === autor);
   const podeAvaliar = ativa && eventoPassou && !jaAvaliei;
@@ -205,6 +209,11 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
               Cancelamentos feitos pelo fornecedor contam como penalidade no perfil dele.
             </p>
           ) : null}
+          {c.canceladoPor === 'FORNECEDOR' && visao === 'organizador' ? (
+            <Link href={`/organizador/contratacoes/${c.id}/substitutos`} className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover">
+              Encontrar um substituto
+            </Link>
+          ) : null}
         </section>
       ) : null}
 
@@ -239,6 +248,13 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
           </ul>
         )}
       </Secao>
+
+      {podeAbrirOcorrencia ? (
+        <Secao titulo="Algo deu errado no evento?">
+          <p className="text-sm text-combina-text-muted">Você tem até 7 dias depois do evento para abrir uma ocorrência. Enquanto ela estiver aberta, o repasse ao fornecedor fica congelado.</p>
+          <FormOcorrencia acao={abrirOcorrencia.bind(null, visao, id)} />
+        </Secao>
+      ) : null}
 
       {podeCancelar ? (
         <Secao titulo="Cancelar contratação">

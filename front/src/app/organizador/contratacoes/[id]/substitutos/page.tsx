@@ -4,7 +4,7 @@ import { Secao, Vazio, classeBotaoSecundario, classeLink } from '@/components/ui
 import { pedirSubstitutos } from '@/features/contratacoes/actions';
 import { FormSubstitutos, type OpcaoSubstituto } from '@/features/contratacoes/form-substitutos';
 import { chamarApi } from '@/lib/api';
-import { CATEGORIAS, formatarBRL, formatarData } from '@/lib/formatar';
+import { formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { Contratacao, FornecedorPublico, Substituto } from '@/types/dominio';
 

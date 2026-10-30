@@ -24,7 +24,12 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
   return (
     <Pagina
       titulo={evento.nome}
-      acoes={ativo ? <Link href={`/organizador/eventos/${id}/editar`} className={classeBotaoSecundario}>Editar</Link> : undefined}
+      acoes={ativo ? (
+        <span className="flex flex-wrap gap-2">
+          <Link href={`/organizador/eventos/${id}/mudar-data`} className={classeBotaoSecundario}>Mudar a data</Link>
+          <Link href={`/organizador/eventos/${id}/editar`} className={classeBotaoSecundario}>Editar</Link>
+        </span>
+      ) : undefined}
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
 
