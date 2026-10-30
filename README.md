@@ -102,6 +102,11 @@ O fornecedor envia até 30 fotos (`POST /fornecedores/portfolio`, multipart, at�
 (texto alternativo) de fornecedor aprovado. Os arquivos saem por `GET /arquivos/portfolio/:uuid.webp`; no navegador, tudo passa pelo front (`/bff/portfolio` e `/arquivos/portfolio/...`),
 então o token nunca vai ao JavaScript. Gestão em `/fornecedor/portfolio`.
 
+### Localização e mapa
+
+O organizador escolhe a cidade pelo seletor do cabeçalho (`/localizacao`): **Usar minha localização** (Geolocation do navegador, só depois do clique; a coordenada vai ao servidor só para achar a cidade e não é guardada) ou busca com autocomplete. A escolha vira o cookie `local_ibge` (código IBGE) e é o filtro padrão do marketplace, ordenado por distância ("a X km"); "Ver todas as cidades" ignora o filtro.
+Fornecedor e evento informam a cidade por autocomplete (`municipioId`); o fornecedor também informa bairro (opcional) e raio de atendimento (1–500 km). Os mapas usam Leaflet com tiles do OpenStreetMap (atribuição visível, sem chave de API): marcam só o **centro da cidade** e o círculo do raio, nunca endereço.
+
 ### Chat em tempo real
 
 Uma conversa por solicitação (organizador dono do evento e fornecedor destinatário), nas páginas da solicitação e da contratação.

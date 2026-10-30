@@ -3,6 +3,8 @@ import { Icone, Logo } from '@/components/ui/icones';
 import { sair } from '@/features/auth/actions';
 import { chamarApi } from '@/lib/api';
 import type { Usuario } from '@/types/auth';
+import { lerLocal } from '@/lib/local';
+import { SeletorLocal } from './seletor-local';
 import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
 
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
@@ -41,22 +43,25 @@ const iniciais = (nome: string) =>
 
 /**
  * Cabeçalho (logo, navegação, notificações, conta e sair) e, no celular, barra inferior.
- * O seletor de local do design fica de fora: a API ainda não tem localização (pendente).
+ * Para o organizador inclui o seletor de local (cidade escolhida, em cookie).
  */
 export async function Cabecalho({ usuario }: { usuario: Usuario }) {
   // Falha no contador não deve derrubar a página: cai para 0.
   const contagem = await chamarApi<{ naoLidas: number }>('/notificacoes/contagem');
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
   const itens = MENUS[usuario.perfil];
+  // O organizador escolhe a cidade para a busca; o fornecedor tem a cidade-base no perfil da loja.
+  const local = usuario.perfil === 'ORGANIZADOR' ? await lerLocal() : null;
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-combina-border-base bg-combina-surface">
-        <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-2 md:gap-5 md:px-8">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-5 md:px-8">
           <Link href="/painel" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
-            <Logo />
+            <Logo textoSoDesktop />
           </Link>
           <NavegacaoDesktop itens={itens} />
           <div className="ml-auto flex items-center gap-1 md:ml-0">
+            {usuario.perfil === 'ORGANIZADOR' ? <SeletorLocal rotulo={local?.rotulo ?? null} /> : null}
             <Link
               href="/notificacoes"
               aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Notificações'}

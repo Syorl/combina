@@ -16,6 +16,7 @@ certbot (renova o certificado)        backup (pg_dump diário em ./backups)
 - Um único domínio: `/` vai para o front e `/socket.io/` (chat) para a API. Fotos do portfólio: o upload passa por `/bff/portfolio` (único ponto com corpo de até 6 MB no nginx) e ficam no volume `uploads`, que entra no seu plano de backup do servidor (o backup do banco não inclui os arquivos). A API não é acessada direto pelo navegador.
 - O nginx **sobrescreve** `X-Forwarded-For` com o IP real (`$remote_addr`), então o cliente não consegue forjar o IP
   (rate limit e auditoria usam esse IP). A API só confia em nginx e front (`TRUST_PROXY`, IPs fixos da rede interna).
+- Mapas (Leaflet) usam tiles do OpenStreetMap: a CSP do nginx libera `img-src https://tile.openstreetmap.org` (e nada mais de fora). Para volume alto de acessos, o OSM recomenda um provedor de tiles próprio ou pago; troque a URL em `front/src/features/localizacao/mapa.tsx` e a CSP juntos.
 - Cookie de sessão `httpOnly`, `Secure`, `SameSite=Lax`; o JWT nunca fica no JavaScript do navegador.
 
 ## 1. Servidor

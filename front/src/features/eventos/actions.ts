@@ -13,8 +13,8 @@ function lerEvento(dados: FormData) {
       nome: texto(dados, 'nome'),
       descricao: texto(dados, 'descricao'),
       data: texto(dados, 'data'),
-      cidade: texto(dados, 'cidade'),
-      uf: texto(dados, 'uf').toUpperCase(),
+      municipioId: texto(dados, 'municipioId'),
+      cidadeRotulo: texto(dados, 'municipioIdRotulo'),
       endereco: texto(dados, 'endereco'),
       convidadosEstimados: convidados,
     },
@@ -22,8 +22,7 @@ function lerEvento(dados: FormData) {
       nome: texto(dados, 'nome'),
       descricao: textoOuUndefined(dados, 'descricao'),
       data: texto(dados, 'data') ? deInputDataHora(texto(dados, 'data')) : undefined,
-      cidade: texto(dados, 'cidade'),
-      uf: texto(dados, 'uf').toUpperCase(),
+      municipioId: Number(texto(dados, 'municipioId')) || undefined,
       endereco: textoOuUndefined(dados, 'endereco'),
       convidadosEstimados: convidados ? Number(convidados) : undefined,
     },
@@ -33,6 +32,7 @@ function lerEvento(dados: FormData) {
 export async function criarEvento(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
   await exigirUsuario('ORGANIZADOR');
   const { campos, corpo } = lerEvento(dados);
+  if (!corpo.municipioId) return { erro: 'Escolha a cidade do evento na lista.', campos };
   const r = await enviar('/eventos', { metodo: 'POST', corpo });
   if (!r.ok) return { ...r.estado, campos };
   revalidatePath('/organizador/eventos');

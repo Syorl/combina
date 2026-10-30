@@ -69,12 +69,14 @@ server {
 
     # Cabeçalhos de segurança (definidos só aqui: add_header em `location` apagaria os do servidor).
     # CSP para o Next.js: ele injeta scripts/estilos inline, então 'unsafe-inline'; o socket é a mesma origem (wss).
+    # img-src libera só os tiles do OpenStreetMap (mapa da loja e da busca, via Leaflet); nenhum outro domínio externo.
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    # geolocation=(self): o botão "Usar minha localização" precisa da API do navegador (só depois do clique do usuário).
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()" always;
     add_header Cross-Origin-Opener-Policy "same-origin" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' wss://${DOMINIO}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' wss://${DOMINIO}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
 
     # Chat em tempo real.
     location /socket.io/ {
