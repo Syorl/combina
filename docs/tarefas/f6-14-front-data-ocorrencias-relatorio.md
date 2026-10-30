@@ -20,3 +20,19 @@ Status: concluído
 
 ## Dúvidas
 - Incluir na API `GET /fornecedores/pedidos-mudanca-data` (lista/detalhe), `isAdmin` em `GET /ocorrencias/:id` e o status dos pagamentos congelados/decididos.
+
+# Fechamento (f6-16, na mesma branch)
+## Feito
+- **Parte 1:** concluída acima (páginas de ocorrência, fila e decisão do admin, ligações na contratação, no evento e no painel).
+- **Fornecedor:** `/fornecedor/financeiro` (cartões de saldo, próximos repasses, extrato paginado), `/fornecedor/metricas` (barras com número ao lado + tabela equivalente, período 30/90/180 dias; a API devolve só totais, sem série diária), `/fornecedor/verificacao` (pedido do selo com checagem de 3 fotos, status e motivo de rejeição), selo Verificado na capa da loja, registro de visualização uma vez por sessão (`sessionStorage` + Server Action). Atalhos no painel ("Seu negócio").
+- **Organizador:** criar evento em 5 etapas (`/organizador/eventos/novo`) com rascunho salvo a cada "Continuar" (cookie só com o id), retomada de onde parou, revisão e publicar; dashboard do evento agora usa `GET /eventos/:id/dashboard` (dias restantes, serviços contratados previstos, orçamento previsto/contratado/pago/livre, pré-reservas) mantendo a jornada da f6-10; o coração usa `favorito` da API (consulta extra a `GET /favoritos` removida).
+- **Admin:** `/admin/fila` unificada (denúncia, ocorrência, selo Verificado, fornecedor pendente) com filtros de tipo e prioridade; o selo é decidido ali mesmo (aprovar/rejeitar com motivo).
+- **Conta:** `/conta/privacidade` com exportar dados (POST no BFF `/bff/exportar-dados`, confere a origem e entrega o JSON como download) e excluir conta (folha com aviso do que é anonimizado, senha e a palavra EXCLUIR; a API recusa com contrato ativo/ocorrência aberta e a mensagem aparece).
+
+## Verificação
+- lint (0 avisos) e build ok. Stack local com `seed:demo` (Edge, 390×844): financeiro (recebido/a receber/total e extrato), métricas (8 linhas na tabela), pedido de selo → fila do admin → aprovar → loja exibe "Verificado"; evento em 5 etapas com rascunho (recarregar volta na etapa 3 com aviso), revisão e publicação levam ao evento; exportar dados devolve 200 com `attachment` e chaves do JSON; exclusão de conta de teste (organizadora sem contratos) redireciona ao login com aviso. Sem exceção de console. Bug achado e corrigido no teste: formulário com função de renderização dentro de página de servidor (movido para componente de cliente).
+
+## Limites
+- **f6-15 ainda não está na `main`**: seguem as limitações da f6-14 (admin sem GET de ocorrência/histórico, fornecedor sem listagem de pedidos de mudança de data); as chamadas estão prontas para trocar quando as rotas existirem.
+- Rascunho: não há listagem de rascunhos (a API só devolve publicados); só o último fica retomável, pelo cookie.
+- Exclusão de conta com contrato ativo não foi exercitada ponta a ponta (a API devolve o motivo e a tela o mostra).

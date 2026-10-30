@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Secao, Selo, classeBotaoSecundario } from '@/components/ui/blocos';
-import { Campo } from '@/components/ui/campos';
-import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
 import { solicitarVerificacao } from '@/features/verificacao/actions';
+import { FormPedidoVerificacao } from '@/features/verificacao/form-pedido';
 import { formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { StatusVerificacaoFornecedor } from '@/types/dominio';
@@ -44,16 +43,7 @@ export default async function Verificacao() {
 
       {podePedir ? (
         <Secao titulo="Pedir o selo">
-          <FormAcao acao={solicitarVerificacao} enviar="Enviar pedido">
-            {(estado) => (
-              <>
-                <Campo rotulo="CNPJ" id="cnpj" required inputMode="numeric" maxLength={20} defaultValue={estado.campos?.cnpj} ajuda="Só números ou com pontuação." />
-                <Campo rotulo="Razão social" id="razaoSocial" required minLength={3} maxLength={150} defaultValue={estado.campos?.razaoSocial} />
-                <Campo rotulo="Telefone da empresa" id="telefoneVerificado" type="tel" required minLength={8} maxLength={25} defaultValue={estado.campos?.telefoneVerificado} />
-                <AreaTexto id="comprovanteEnderecoDescricao" rotulo="Comprovante de endereço (descreva o documento)" required maxLength={500} rows={3} defaultValue={estado.campos?.comprovanteEnderecoDescricao} />
-              </>
-            )}
-          </FormAcao>
+          <FormPedidoVerificacao acao={solicitarVerificacao} />
         </Secao>
       ) : null}
     </Pagina>
