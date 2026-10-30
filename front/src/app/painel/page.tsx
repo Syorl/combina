@@ -279,6 +279,11 @@ async function InicioFornecedor() {
         </Secao>
       ) : null}
 
+      <Secao titulo="Avaliações">
+        <p className="text-sm">Veja as notas por critério, o selo de excelência e responda publicamente às avaliações.</p>
+        <Link href="/fornecedor/avaliacoes" className={classeBotaoSecundario}>Ver avaliações recebidas</Link>
+      </Secao>
+
       <Secao titulo={`Pedidos recentes${pendentes > 0 ? ` (${pendentes} aguardando proposta)` : ''}`}>
         {lista.length === 0 ? (
           <Vazio icone="documento">Nenhum pedido recebido ainda. Perfis aprovados e com serviços cadastrados aparecem para os organizadores.</Vazio>

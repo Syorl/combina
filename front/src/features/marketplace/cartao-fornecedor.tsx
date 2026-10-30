@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ViewTransition } from 'react';
 import { Reputacao, Selo, classeLink } from '@/components/ui/blocos';
+import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
 import type { FornecedorPublico, FotoPublica } from '@/types/dominio';
@@ -11,7 +12,7 @@ const km = (v: number) => `${v < 10 ? v.toFixed(1).replace('.', ',') : Math.roun
  * Cartão da busca: foto grande (4:3) com nota e distância sobre a imagem, carrossel de até 3 fotos (scroll-snap)
  * e, sem foto, a ilustração da categoria. A mídia é o elemento compartilhado que "viaja" para a capa da loja.
  */
-export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0 }: { fornecedor: FornecedorPublico; fotos: FotoPublica[]; indice?: number }) {
+export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = false }: { fornecedor: FornecedorPublico; fotos: FotoPublica[]; indice?: number; favorito?: boolean }) {
   const href = `/organizador/marketplace/${f.id}`;
   const principal = f.servicos[0]?.categoria ?? 'OUTROS';
   const nota = f.notaMedia === null || f.notaMedia === undefined ? 'Novo' : `★ ${f.notaMedia.toFixed(1).replace('.', ',')}`;
@@ -46,6 +47,9 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0 }: { fornece
             )}
           </div>
         </ViewTransition>
+        <div className="absolute right-3 top-3">
+          <CoracaoFavorito fornecedorId={f.id} nome={f.nomeComercial} inicial={favorito} sobreFoto />
+        </div>
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
           <span className="rounded-full bg-white/95 px-2.5 py-1 text-xs font-extrabold shadow-card">{nota}</span>
           {aDistancia ? <span className="rounded-full bg-combina-dark/90 px-2.5 py-1 text-xs font-bold text-white">{aDistancia}</span> : null}

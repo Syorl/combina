@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ViewTransition } from 'react';
 import { notFound } from 'next/navigation';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { chamarApi } from '@/lib/api';
@@ -50,16 +51,24 @@ export function AbasEvento({ evento, atual }: { evento: ContextoEvento; atual: A
       ];
   return (
     <nav aria-label={`Seções do evento ${evento.nome}`} className="flex flex-wrap gap-2">
-      {abas.map(([chave, rotulo, caminho]) => (
-        <Link
-          key={chave}
-          href={`/organizador/eventos/${evento.id}${caminho}`}
-          aria-current={chave === atual ? 'page' : undefined}
-          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold ${foco} ${chave === atual ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-white text-combina-dark'}`}
-        >
-          {rotulo}
-        </Link>
-      ))}
+      {abas.map(([chave, rotulo, caminho]) => {
+        const link = (
+          <Link
+            key={chave}
+            href={`/organizador/eventos/${evento.id}${caminho}`}
+            aria-current={chave === atual ? 'page' : undefined}
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold ${foco} ${chave === atual ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-white text-combina-dark'}`}
+          >
+            {rotulo}
+          </Link>
+        );
+        // A aba ativa leva o nome compartilhado: ao trocar de aba o destaque desliza de uma para a outra (View Transition).
+        return chave === atual ? (
+          <ViewTransition key={chave} name="aba-evento-ativa" share="morph" default="none">{link}</ViewTransition>
+        ) : (
+          link
+        );
+      })}
     </nav>
   );
 }

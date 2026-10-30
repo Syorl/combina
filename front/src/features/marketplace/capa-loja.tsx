@@ -1,5 +1,7 @@
 import { ViewTransition } from 'react';
 import { Reputacao } from '@/components/ui/blocos';
+import { CoracaoFavorito } from '@/features/favoritos/coracao';
+import { SeloExcelencia } from '@/features/avaliacoes/indicadores';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { CATEGORIAS } from '@/lib/formatar';
 import type { FornecedorPublico } from '@/types/dominio';
@@ -8,7 +10,7 @@ import type { FornecedorPublico } from '@/types/dominio';
  * Capa da loja em primeiro plano: primeira foto do portfólio com degradê escuro só na base (para o texto),
  * nome e nota sobrepostos. Sem foto, a ilustração da categoria. É o destino do morph vindo do cartão da busca.
  */
-export function CapaLoja({ fornecedor: f }: { fornecedor: FornecedorPublico }) {
+export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor: FornecedorPublico; selo?: boolean; favorito?: boolean }) {
   const foto = f.fotos?.[0];
   const categoria = f.servicos[0]?.categoria ?? 'OUTROS';
   return (
@@ -23,6 +25,11 @@ export function CapaLoja({ fornecedor: f }: { fornecedor: FornecedorPublico }) {
               <IlustracaoCategoria categoria={categoria} className="size-40" />
             </div>
           )}
+          {favorito !== undefined ? (
+            <div className="absolute right-4 top-4 z-10">
+              <CoracaoFavorito fornecedorId={f.id} nome={f.nomeComercial} inicial={favorito} sobreFoto />
+            </div>
+          ) : null}
           {/* Escurecimento só na base: o topo da foto fica limpo. */}
           <div aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-3/5 ${foto ? 'bg-gradient-to-t from-combina-dark/85 via-combina-dark/40 to-transparent' : ''}`} />
           <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5 md:p-8 ${foto ? 'text-white' : 'text-combina-dark'}`}>
@@ -31,6 +38,7 @@ export function CapaLoja({ fornecedor: f }: { fornecedor: FornecedorPublico }) {
               {f.bairro ? `${f.bairro} · ` : ''}{f.cidade}/{f.uf}
               {f.servicos.length > 0 ? ` · ${[...new Set(f.servicos.map((s) => CATEGORIAS[s.categoria]))].join(', ')}` : ''}
             </p>
+            {selo ? <div><SeloExcelencia /></div> : null}
             <div className={foto ? '[&_*]:!text-white' : ''}>
               <Reputacao notaMedia={f.notaMedia} totalAvaliacoes={f.totalAvaliacoes} cancelamentos={f.cancelamentosPeloFornecedor} />
             </div>
