@@ -14,10 +14,12 @@ import {
   type FornecedorPublico,
 } from '../../src/modules/fornecedores/repository/fornecedores.repository';
 import { FornecedoresService } from '../../src/modules/fornecedores/service/fornecedores.service';
+import { NotificacoesService } from '../../src/modules/notificacoes/service/notificacoes.service';
 
 describe('FornecedoresService', () => {
   let service: FornecedoresService;
   let repository: jest.Mocked<FornecedoresRepository>;
+  let notificacoesMock: jest.Mocked<NotificacoesService>;
 
   const usuarioId = 'fornecedor-user-uuid-1';
   const perfilId = 'perfil-uuid-1';
@@ -50,7 +52,11 @@ describe('FornecedoresService', () => {
       contarAdmin: jest.fn(),
     } as unknown as jest.Mocked<FornecedoresRepository>;
 
-    service = new FornecedoresService(repository);
+    notificacoesMock = {
+      notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
+    } as unknown as jest.Mocked<NotificacoesService>;
+
+    service = new FornecedoresService(repository, notificacoesMock);
   });
 
   describe('atualizarMeuPerfil', () => {

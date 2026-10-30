@@ -6,6 +6,7 @@ import {
 } from '../../src/generated/prisma/client';
 import { CancelamentosService } from '../../src/modules/cancelamentos/service/cancelamentos.service';
 import { calcularReembolso } from '../../src/modules/cancelamentos/service/reembolso.util';
+import { NotificacoesService } from '../../src/modules/notificacoes/service/notificacoes.service';
 import { PagamentosService } from '../../src/modules/pagamentos/service/pagamentos.service';
 import { PrismaService } from '../../src/shared/prisma/prisma.service';
 
@@ -86,6 +87,7 @@ describe('CancelamentosService e calcularReembolso', () => {
     let service: CancelamentosService;
     let prismaMock: any;
     let pagamentosMock: any;
+    let notificacoesMock: any;
 
     const organizadorId = 'org-uuid-1';
     const fornecedorUsuarioId = 'forn-user-uuid-1';
@@ -129,9 +131,14 @@ describe('CancelamentosService e calcularReembolso', () => {
         processarReembolsoSimulado: jest.fn().mockResolvedValue({ id: 'pag-reembolso-1' }),
       };
 
+      notificacoesMock = {
+        notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
+      };
+
       service = new CancelamentosService(
         prismaMock as unknown as PrismaService,
         pagamentosMock as unknown as PagamentosService,
+        notificacoesMock as unknown as NotificacoesService,
       );
     });
 
