@@ -1,0 +1,37 @@
+import Link from 'next/link';
+import { Pagina } from '@/components/layout/pagina';
+import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
+import { Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
+import { desativarServico } from '@/features/fornecedores/actions';
+import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
+import { buscar } from '@/lib/servidor';
+import type { Servico } from '@/types/dominio';
+
+export default async function MeusServicos() {
+  const servicos = await buscar<Servico[]>('/servicos/meus');
+  return (
+    <Pagina titulo="Meus serviços" acoes={<Link href="/fornecedor/servicos/novo" className={classeBotao}>Novo serviço</Link>}>
+      {servicos.length === 0 ? (
+        <Vazio>Você ainda não cadastrou serviços. Cadastre ao menos um para receber solicitações.</Vazio>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {servicos.map((s) => (
+            <li key={s.id} className="flex flex-col gap-2 rounded-lg border border-slate-300 bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-medium">{s.titulo} <span className="text-sm font-normal text-slate-700">· {CATEGORIAS[s.categoria]}</span></p>
+                <Selo cor={s.ativo ? 'verde' : 'cinza'}>{s.ativo ? 'Ativo' : 'Inativo'}</Selo>
+              </div>
+              <p className="text-sm text-slate-700">{s.precoBase ? `A partir de ${formatarBRL(s.precoBase)}` : 'Preço sob consulta'}</p>
+              <div className="flex flex-wrap items-start gap-3">
+                <Link href={`/fornecedor/servicos/${s.id}`} className={classeLink}>Editar</Link>
+                {s.ativo ? (
+                  <AcaoConfirmada acao={desativarServico.bind(null, s.id)} rotulo="Desativar" perigo confirmacao="Desativar este serviço? Ele deixa de aparecer no marketplace." />
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Pagina>
+  );
+}

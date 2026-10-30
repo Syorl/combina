@@ -1,7 +1,7 @@
 import 'server-only';
 import { isIP } from 'node:net';
-import { headers } from 'next/headers';
-import { API_URL } from './config';
+import { cookies, headers } from 'next/headers';
+import { API_URL, COOKIE_SESSAO } from './config';
 
 export interface RespostaApi<T> {
   ok: boolean;
@@ -11,9 +11,20 @@ export interface RespostaApi<T> {
   erro?: string;
 }
 
+export interface OpcoesApi {
+  metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  corpo?: unknown;
+  /** Token explícito (login); por padrão usa o cookie de sessão, quando existir. */
+  token?: string;
+  /** Parâmetros de query; valores vazios são ignorados. */
+  query?: Record<string, string | number | undefined>;
+}
+
 function mensagemAmigavel(status: number, corpo: unknown): string {
   if (status === 429) return 'Muitas tentativas. Aguarde um minuto e tente novamente.';
   if (status >= 500) return 'Serviço indisponível no momento. Tente novamente em instantes.';
+  if (status === 403) return 'Você não tem permissão para esta ação.';
+  if (status === 404) return 'Registro não encontrado.';
   const msg = (corpo as { message?: unknown } | null)?.message;
   if (Array.isArray(msg)) return msg.filter((m) => typeof m === 'string').join(' ');
   if (typeof msg === 'string') return msg;
@@ -31,18 +42,25 @@ async function ipDoCliente(): Promise<string | undefined> {
   return ip && isIP(ip) ? ip : undefined;
 }
 
+function montarCaminho(caminho: string, query?: OpcoesApi['query']): string {
+  const params = new URLSearchParams();
+  for (const [chave, valor] of Object.entries(query ?? {})) {
+    if (valor !== undefined && valor !== '') params.set(chave, String(valor));
+  }
+  const texto = params.toString();
+  return texto ? `${caminho}?${texto}` : caminho;
+}
+
 /** Chama a API pelo servidor; o token nunca sai daqui. */
-export async function chamarApi<T>(
-  caminho: string,
-  opcoes: { metodo?: 'GET' | 'POST'; corpo?: unknown; token?: string } = {},
-): Promise<RespostaApi<T>> {
+export async function chamarApi<T>(caminho: string, opcoes: OpcoesApi = {}): Promise<RespostaApi<T>> {
   try {
     const ip = await ipDoCliente();
-    const resposta = await fetch(`${API_URL}${caminho}`, {
+    const token = opcoes.token ?? (await cookies()).get(COOKIE_SESSAO)?.value;
+    const resposta = await fetch(`${API_URL}${montarCaminho(caminho, opcoes.query)}`, {
       method: opcoes.metodo ?? 'GET',
       headers: {
         ...(opcoes.corpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        ...(opcoes.token ? { Authorization: `Bearer ${opcoes.token}` } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(ip ? { 'X-Forwarded-For': ip } : {}),
       },
       body: opcoes.corpo !== undefined ? JSON.stringify(opcoes.corpo) : undefined,

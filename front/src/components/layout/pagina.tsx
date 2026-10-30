@@ -1,0 +1,63 @@
+import Link from 'next/link';
+import { sair } from '@/features/auth/actions';
+import type { Usuario } from '@/types/auth';
+
+interface ItemMenu {
+  href: string;
+  rotulo: string;
+}
+
+const MENUS: Record<Usuario['perfil'], ItemMenu[]> = {
+  ORGANIZADOR: [
+    { href: '/organizador/eventos', rotulo: 'Eventos' },
+    { href: '/organizador/marketplace', rotulo: 'Fornecedores' },
+    { href: '/organizador/contratacoes', rotulo: 'Contratações' },
+  ],
+  FORNECEDOR: [
+    { href: '/fornecedor/perfil', rotulo: 'Meu perfil' },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços' },
+    { href: '/fornecedor/solicitacoes', rotulo: 'Solicitações' },
+    { href: '/fornecedor/contratacoes', rotulo: 'Contratações' },
+  ],
+  ADMIN: [{ href: '/admin/fornecedores', rotulo: 'Fornecedores' }],
+};
+
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+
+export function Cabecalho({ usuario }: { usuario: Usuario }) {
+  return (
+    <header className="border-b border-slate-300 bg-white">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <Link href="/painel" className={`font-semibold text-indigo-800 ${foco}`}>
+          Plataforma de Eventos
+        </Link>
+        <nav aria-label="Principal" className="flex flex-wrap gap-x-4 gap-y-1">
+          {MENUS[usuario.perfil].map((item) => (
+            <Link key={item.href} href={item.href} className={`text-sm text-slate-800 underline-offset-4 hover:underline ${foco}`}>
+              {item.rotulo}
+            </Link>
+          ))}
+        </nav>
+        <form action={sair} className="ml-auto">
+          <button type="submit" className={`text-sm text-slate-700 underline ${foco}`}>
+            Sair ({usuario.nome})
+          </button>
+        </form>
+      </div>
+    </header>
+  );
+}
+
+export function Pagina({ titulo, children, acoes }: { titulo: string; children: React.ReactNode; acoes?: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold text-slate-900">{titulo}</h1>
+        {acoes}
+      </div>
+      {children}
+    </main>
+  );
+}
+
+export { MENUS };

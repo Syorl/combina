@@ -1,0 +1,90 @@
+const FUSO = 'America/Sao_Paulo';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const ehUuid = (valor: string): boolean => UUID.test(valor);
+
+/** Formata em BRL a string decimal da API ("4500.50"); o Intl lê a string sem passar por float. */
+export function formatarBRL(valor: string | null | undefined): string {
+  if (valor === null || valor === undefined || valor === '') return '—';
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor as unknown as number);
+}
+
+/**
+ * Aceita "1.234,56", "1234,56" ou "1234.56" e devolve o decimal canônico ("1234.56"),
+ * ou null se inválido (mais de 2 casas, negativo, texto).
+ */
+export function lerValorBRL(entrada: string): string | null {
+  const texto = entrada.trim().replace(/^R\$\s*/, '');
+  let normal: string;
+  if (/^\d{1,3}(\.\d{3})*(,\d{1,2})?$/.test(texto)) normal = texto.replace(/\./g, '').replace(',', '.');
+  else if (/^\d+(,\d{1,2})?$/.test(texto)) normal = texto.replace(',', '.');
+  else if (/^\d+(\.\d{1,2})?$/.test(texto)) normal = texto;
+  else return null;
+  return normal;
+}
+
+export function formatarData(iso: string, comHora = true): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO,
+    dateStyle: 'short',
+    ...(comHora ? { timeStyle: 'short' } : {}),
+  }).format(new Date(iso));
+}
+
+/** ISO → valor de `<input type="datetime-local">` no fuso de Brasília. */
+export function paraInputDataHora(iso: string): string {
+  const partes = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: FUSO,
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(iso));
+  return partes.replace(' ', 'T');
+}
+
+/** `datetime-local` (sem fuso) → ISO assumindo Brasília (UTC-03:00, sem horário de verão desde 2019). */
+export function deInputDataHora(valor: string): string {
+  return `${valor}:00-03:00`;
+}
+
+/** `date` → fim do dia em Brasília. */
+export function fimDoDia(dataAAAAMMDD: string): string {
+  return `${dataAAAAMMDD}T23:59:59-03:00`;
+}
+
+export function paraInputData(iso: string): string {
+  return paraInputDataHora(iso).slice(0, 10);
+}
+
+export const CATEGORIAS = {
+  BUFFET: 'Buffet',
+  BEBIDAS: 'Bebidas',
+  DECORACAO: 'Decoração',
+  FOTOGRAFIA: 'Fotografia',
+  VIDEO: 'Vídeo',
+  MUSICA: 'Música',
+  ESPACO: 'Espaço',
+  CERIMONIAL: 'Cerimonial',
+  OUTROS: 'Outros',
+} as const;
+
+export const STATUS_SOLICITACAO = {
+  PENDENTE: 'Aguardando proposta',
+  RESPONDIDA: 'Proposta recebida',
+  RECUSADA: 'Recusada',
+  CANCELADA: 'Cancelada',
+  CONTRATADA: 'Contratada',
+} as const;
+
+export const STATUS_PROPOSTA = {
+  ENVIADA: 'Em aberto',
+  ACEITA: 'Aceita',
+  RECUSADA: 'Recusada',
+  SUBSTITUIDA: 'Substituída',
+} as const;
+
+export const STATUS_APROVACAO = {
+  PENDENTE: 'Pendente de aprovação',
+  APROVADO: 'Aprovado',
+  REJEITADO: 'Rejeitado',
+  SUSPENSO: 'Suspenso',
+} as const;
