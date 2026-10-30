@@ -1,8 +1,9 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import type { EstadoForm } from '@/types/auth';
 import { Alerta } from './campos';
+import { Folha } from './folha';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
@@ -20,6 +21,12 @@ interface Props {
 export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo }: Props) {
   const [estado, executar, pendente] = useActionState(acao, {});
   const [aberto, setAberto] = useState(false);
+  // Fecha a folha quando a ação termina sem erro (com erro ela fica aberta mostrando a mensagem).
+  const eraPendente = useRef(false);
+  useEffect(() => {
+    if (eraPendente.current && !pendente && !estado.erro) setAberto(false);
+    eraPendente.current = pendente;
+  }, [pendente, estado.erro]);
   const exigeConfirmar = Boolean(confirmacao || campoMotivo);
   const cor = perigo
     ? 'border border-combina-danger-text/40 text-combina-danger-text hover:bg-combina-danger-bg'
@@ -36,43 +43,43 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
     );
   }
 
-  if (!aberto) {
-    return (
+  return (
+    <>
       <div className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
         <button type="button" onClick={() => setAberto(true)} className={`rounded-xl px-5 py-2 font-bold ${cor} ${foco}`}>
           {rotulo}
         </button>
       </div>
-    );
-  }
-
-  return (
-    <form action={executar} role="alertdialog" aria-label={rotulo} className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-background p-4">
-      {confirmacao ? <p className="text-sm text-combina-dark">{confirmacao}</p> : null}
-      {campoMotivo ? (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`motivo-${campoMotivo.nome}`} className="text-sm font-semibold">{campoMotivo.rotulo}</label>
-          <textarea
-            id={`motivo-${campoMotivo.nome}`}
-            name={campoMotivo.nome}
-            required={campoMotivo.obrigatorio}
-            maxLength={500}
-            minLength={campoMotivo.obrigatorio ? 3 : undefined}
-            rows={3}
-            className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
-          />
-        </div>
-      ) : null}
-      <Alerta erro={estado.erro} />
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pendente} className={`rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
-          {pendente ? 'Aguarde...' : `Confirmar: ${rotulo.toLowerCase()}`}
-        </button>
-        <button type="button" onClick={() => setAberto(false)} className={`rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 py-2 font-bold ${foco}`}>
-          Voltar
-        </button>
-      </div>
-    </form>
+      {/* Folha no celular, diálogo centrado no computador; foco preso, Esc e arrastar para baixo fecham. */}
+      <Folha aberta={aberto} aoFechar={() => setAberto(false)} titulo={rotulo}>
+        <form action={executar} className="flex flex-col gap-3">
+          {confirmacao ? <p className="text-sm text-combina-dark">{confirmacao}</p> : null}
+          {campoMotivo ? (
+            <div className="flex flex-col gap-1">
+              <label htmlFor={`motivo-${campoMotivo.nome}`} className="text-sm font-semibold">{campoMotivo.rotulo}</label>
+              <textarea
+                id={`motivo-${campoMotivo.nome}`}
+                name={campoMotivo.nome}
+                required={campoMotivo.obrigatorio}
+                maxLength={500}
+                minLength={campoMotivo.obrigatorio ? 3 : undefined}
+                rows={3}
+                className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
+              />
+            </div>
+          ) : null}
+          <Alerta erro={estado.erro} />
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" disabled={pendente} className={`min-h-12 rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
+              {pendente ? 'Aguarde...' : `Confirmar: ${rotulo.toLowerCase()}`}
+            </button>
+            <button type="button" onClick={() => setAberto(false)} className={`min-h-12 rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 py-2 font-bold ${foco}`}>
+              Voltar
+            </button>
+          </div>
+        </form>
+      </Folha>
+    </>
   );
 }

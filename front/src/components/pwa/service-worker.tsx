@@ -40,7 +40,7 @@ export function RegistrarServiceWorker() {
 
   if (!nova) return null;
   return (
-    <div role="status" className="fixed inset-x-4 bottom-24 z-[55] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-combina-dark px-4 py-3 text-sm text-white shadow-card md:bottom-6">
+    <div role="status" className="anim-subir fixed inset-x-4 bottom-24 z-[55] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-combina-dark px-4 py-3 text-sm text-white shadow-card md:bottom-6">
       <p className="flex-1 font-medium">Nova versão disponível.</p>
       <button
         type="button"

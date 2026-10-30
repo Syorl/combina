@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Pagina } from '@/components/layout/pagina';
-import { Carregando, Paginacao, Reputacao, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
+import { Carregando, Paginacao, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
-import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
-import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
+import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
+import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
+import { chamarApi } from '@/lib/api';
+import { CATEGORIAS } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
 import { buscar } from '@/lib/servidor';
-import type { FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
+import type { FornecedorPublico, FotoPublica, Pagina as PaginaApi } from '@/types/dominio';
 
 interface Filtros {
   pagina?: string;
@@ -15,11 +17,30 @@ interface Filtros {
   busca?: string;
   /** `1` = ignora a cidade escolhida e mostra todos os fornecedores. */
   todas?: string;
+  /** `mapa` = mapa com cartões deslizáveis; padrão = lista. */
+  vista?: string;
 }
 
 const campo = 'rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 const km = (v: number) => `${v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)} km`;
+
+/** A lista da API ainda não traz fotos: busca o portfólio de cada fornecedor da página (em paralelo; falha = sem foto). */
+async function fotosDe(ids: string[]): Promise<Record<string, FotoPublica[]>> {
+  const r = await Promise.all(ids.map((id) => chamarApi<FornecedorPublico>(`/fornecedores/${id}`)));
+  return Object.fromEntries(ids.map((id, i) => [id, r[i].ok ? (r[i].dados?.fotos ?? []) : []]));
+}
+
+/** No modo mapa, cidade e filtros ficam recolhidos para o mapa aparecer logo; na lista ficam abertos como sempre. */
+function Recolhivel({ recolher, children }: { recolher: boolean; children: React.ReactNode }) {
+  if (!recolher) return <>{children}</>;
+  return (
+    <details className="flex flex-col gap-4">
+      <summary className="flex min-h-12 cursor-pointer items-center rounded-2xl bg-combina-surface px-4 text-sm font-bold shadow-card">Cidade e filtros</summary>
+      <div className="mt-4 flex flex-col gap-4">{children}</div>
+    </details>
+  );
+}
 
 export default async function Marketplace({ searchParams }: { searchParams: Promise<Filtros> }) {
   const f = await searchParams;
@@ -29,9 +50,11 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
   const local = await lerLocal();
   const todas = f.todas === '1';
   const municipioId = todas ? undefined : local?.codigo;
+  const vista = f.vista === 'mapa' ? 'mapa' : 'lista';
 
   return (
     <Pagina titulo="Fornecedores">
+      <Recolhivel recolher={vista === 'mapa'}>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-combina-surface p-4 shadow-card">
         <Icone nome="pino" className="text-combina-primary" />
         {municipioId && local ? (
@@ -59,6 +82,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
       </div>
 
       <form method="get" className="grid grid-cols-1 gap-3 rounded-2xl bg-combina-surface p-4 shadow-card sm:grid-cols-2" role="search">
+        {vista === 'mapa' ? <input type="hidden" name="vista" value="mapa" /> : null}
         {todas ? <input type="hidden" name="todas" value="1" /> : null}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="busca" className="text-sm font-semibold">Buscar por nome</label>
@@ -77,16 +101,30 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
           <button type="submit" className={classeBotao}>Filtrar</button>
         </div>
       </form>
+      </Recolhivel>
 
-      <Suspense fallback={<Carregando />} key={`${pagina}-${categoria}-${municipioId}-${busca}`}>
-        <ListaFornecedores pagina={pagina} categoria={categoria} municipioId={municipioId} busca={busca} todas={todas} />
+      <nav aria-label="Modo de exibição" className="flex gap-2">
+        {(['lista', 'mapa'] as const).map((v) => (
+          <Link
+            key={v}
+            href={`/organizador/marketplace?${new URLSearchParams({ ...(v === 'mapa' ? { vista: 'mapa' } : {}), ...(todas ? { todas: '1' } : {}), ...(categoria ? { categoria } : {}), ...(busca ? { busca } : {}) }).toString()}`}
+            aria-current={vista === v ? 'page' : undefined}
+            className={`inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold ${vista === v ? 'border-combina-dark bg-combina-dark text-white' : 'border-combina-border-focus bg-white'}`}
+          >
+            {v === 'lista' ? 'Lista' : 'Mapa'}
+          </Link>
+        ))}
+      </nav>
+
+      <Suspense fallback={<Carregando />} key={`${pagina}-${categoria}-${municipioId}-${busca}-${vista}`}>
+        <ListaFornecedores pagina={pagina} categoria={categoria} municipioId={municipioId} busca={busca} todas={todas} vista={vista} />
       </Suspense>
     </Pagina>
   );
 }
 
-async function ListaFornecedores(params: { pagina: number; categoria?: string; municipioId?: number; busca?: string; todas: boolean }) {
-  const { pagina, categoria, municipioId, busca, todas } = params;
+async function ListaFornecedores(params: { pagina: number; categoria?: string; municipioId?: number; busca?: string; todas: boolean; vista: 'lista' | 'mapa' }) {
+  const { pagina, categoria, municipioId, busca, todas, vista } = params;
   const resposta = await buscar<PaginaApi<FornecedorPublico>>('/fornecedores', {
     query: { pagina, porPagina: 10, categoria, municipioId, busca },
   });
@@ -98,6 +136,8 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
     if (atual) atual.total += 1;
     else porCidade.set(f.municipioId, { latitude: f.latitude, longitude: f.longitude, cidade: f.cidade, uf: f.uf, total: 1 });
   }
+  const fotos = await fotosDe(resposta.dados.map((x) => x.id));
+  const cidades = [...porCidade.keys()];
   const pontos = [...porCidade.values()].map((c) => ({
     latitude: c.latitude,
     longitude: c.longitude,
@@ -118,46 +158,37 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
           {municipioId ? 'Nenhum fornecedor atende essa cidade com esses filtros.' : 'Nenhum fornecedor encontrado com esses filtros.'}
         </Vazio>
       ) : (
+        vista === 'mapa' ? (
+          <MapaComCartoes
+            pontos={pontos}
+            descricao={`Mapa com ${pontos.length} ${pontos.length === 1 ? 'cidade' : 'cidades'}: ${pontos.map((p) => p.rotulo).join('; ')}`}
+            cartoes={resposta.dados.map<CartaoMapa>((x) => ({
+              id: x.id,
+              nome: x.nomeComercial,
+              local: `${x.bairro ? `${x.bairro} · ` : ''}${x.cidade}/${x.uf}`,
+              nota: x.notaMedia === null || x.notaMedia === undefined ? 'Novo' : `★ ${x.notaMedia.toFixed(1).replace('.', ',')}`,
+              distancia: x.distanciaKm !== null && x.distanciaKm !== undefined ? `a ${km(x.distanciaKm)}` : null,
+              href: `/organizador/marketplace/${x.id}`,
+              foto: fotos[x.id]?.[0] ? { url: fotos[x.id][0].urlMiniatura, alt: fotos[x.id][0].descricaoAlt } : null,
+              categoria: x.servicos[0]?.categoria ?? 'OUTROS',
+              pontoIndice: cidades.indexOf(x.municipioId),
+            }))}
+          />
+        ) : (
         <>
-          {pontos.length > 0 ? (
-            <section aria-label="Mapa das cidades dos fornecedores" className="flex flex-col gap-2">
-              <MapaCarregavel
-                pontos={pontos}
-                descricao={`Mapa com ${pontos.length} ${pontos.length === 1 ? 'cidade' : 'cidades'}: ${pontos.map((p) => p.rotulo).join('; ')}`}
-              />
-              <p className="text-xs text-combina-text-muted">O mapa é complementar: ele marca só o centro de cada cidade, nunca o endereço do fornecedor. As mesmas informações estão na lista abaixo.</p>
-            </section>
-          ) : null}
-          <ul className="flex flex-col gap-3">
-            {resposta.dados.map((fornecedor) => (
-              <li key={fornecedor.id}>
-                <Secao titulo={fornecedor.nomeComercial}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm text-combina-text-muted">
-                      {fornecedor.bairro ? `${fornecedor.bairro} · ` : ''}{fornecedor.cidade}/{fornecedor.uf}
-                    </span>
-                    {fornecedor.distanciaKm !== null && fornecedor.distanciaKm !== undefined ? <Selo cor="terracota">a {km(fornecedor.distanciaKm)}</Selo> : null}
-                    <Selo>atende até {fornecedor.raioAtendimentoKm} km</Selo>
-                  </div>
-                  <Reputacao notaMedia={fornecedor.notaMedia} totalAvaliacoes={fornecedor.totalAvaliacoes} cancelamentos={fornecedor.cancelamentosPeloFornecedor} />
-                  <p className="line-clamp-3 text-sm">{fornecedor.descricao}</p>
-                  {fornecedor.servicos.length > 0 ? (
-                    <p className="text-sm text-combina-text-muted">
-                      {fornecedor.servicos.map((s) => `${CATEGORIAS[s.categoria]}${s.precoBase ? ` (a partir de ${formatarBRL(s.precoBase)})` : ''}`).join(' · ')}
-                    </p>
-                  ) : null}
-                  <Link href={`/organizador/marketplace/${fornecedor.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>Ver detalhes e solicitar orçamento</Link>
-                </Secao>
-              </li>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {resposta.dados.map((fornecedor, i) => (
+              <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fotos[fornecedor.id] ?? []} indice={i} />
             ))}
           </ul>
         </>
+        )
       )}
       <Paginacao
         base="/organizador/marketplace"
         pagina={resposta.pagina}
         totalPaginas={resposta.totalPaginas}
-        params={{ categoria, busca, todas: todas ? '1' : undefined }}
+        params={{ categoria, busca, todas: todas ? '1' : undefined, vista: vista === 'mapa' ? 'mapa' : undefined }}
       />
     </>
   );

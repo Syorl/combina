@@ -127,7 +127,7 @@ export function Carregando() {
     <div role="status" aria-live="polite" className="flex flex-col gap-3">
       <span className="sr-only">Carregando...</span>
       {[0, 1, 2].map((i) => (
-        <div key={i} aria-hidden="true" className="h-20 animate-pulse rounded-2xl bg-combina-border-light" />
+        <div key={i} aria-hidden="true" className="esqueleto h-20 rounded-2xl" />
       ))}
     </div>
   );

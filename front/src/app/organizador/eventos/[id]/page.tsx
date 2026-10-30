@@ -4,16 +4,18 @@ import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { cancelarEvento } from '@/features/eventos/actions';
 import { AbasEvento } from '@/features/eventos/contexto';
+import { JornadaEvento } from '@/features/eventos/jornada';
 import { STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { Contratacao, Evento, Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
+import type { Contratacao, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
 
 export default async function DetalheEvento({ params }: { params: Promise<{ id: string }> }) {
   const id = exigirUuid((await params).id);
-  const [evento, solicitacoes, contratacoes] = await Promise.all([
+  const [evento, solicitacoes, contratacoes, tarefas] = await Promise.all([
     buscar<Evento>(`/eventos/${id}`),
     buscar<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { eventoId: id, porPagina: 50 } }),
     buscar<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 50 } }),
+    buscar<Tarefa[]>(`/eventos/${id}/tarefas`),
   ]);
   const doEvento = contratacoes.dados.filter((c) => c.eventoId === id);
   const ativo = evento.status === 'ATIVO';
@@ -24,6 +26,8 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
       acoes={ativo ? <Link href={`/organizador/eventos/${id}/editar`} className={classeBotaoSecundario}>Editar</Link> : undefined}
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
+
+      {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} /> : null}
 
       <Secao titulo="Detalhes">
         <Dados

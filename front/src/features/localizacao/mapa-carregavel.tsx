@@ -10,7 +10,7 @@ const Mapa = dynamic(() => import('./mapa'), {
 });
 
 /** O mapa é complementar: quem usa a tela deve ter a mesma informação em texto ao lado (ver `descricao`). */
-export function MapaCarregavel({ pontos, descricao }: { pontos: PontoMapa[]; descricao: string }) {
-  if (pontos.length === 0) return null;
-  return <Mapa pontos={pontos} descricao={descricao} />;
+export function MapaCarregavel(props: { pontos: PontoMapa[]; descricao: string; selecionado?: number; aoSelecionar?: (indice: number) => void; classe?: string }) {
+  if (props.pontos.length === 0) return null;
+  return <Mapa {...props} />;
 }

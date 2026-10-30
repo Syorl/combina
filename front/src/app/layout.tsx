@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { ViewTransition } from 'react';
 import { InstalarApp } from '@/components/pwa/instalar-app';
 import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
@@ -29,7 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={jakarta.variable}>
       <body className="font-sans antialiased">
-        {children}
+        {/* Transição de página: fade + leve deslize (CSS em globals.css); elementos com `name` fazem o morph entre telas. */}
+        <ViewTransition default="auto">{children}</ViewTransition>
         <FaixaSemConexao />
         <RegistrarServiceWorker />
         <InstalarApp />

@@ -1,0 +1,42 @@
+import { ViewTransition } from 'react';
+import { Reputacao } from '@/components/ui/blocos';
+import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
+import { CATEGORIAS } from '@/lib/formatar';
+import type { FornecedorPublico } from '@/types/dominio';
+
+/**
+ * Capa da loja em primeiro plano: primeira foto do portfólio com degradê escuro só na base (para o texto),
+ * nome e nota sobrepostos. Sem foto, a ilustração da categoria. É o destino do morph vindo do cartão da busca.
+ */
+export function CapaLoja({ fornecedor: f }: { fornecedor: FornecedorPublico }) {
+  const foto = f.fotos?.[0];
+  const categoria = f.servicos[0]?.categoria ?? 'OUTROS';
+  return (
+    <section aria-label={`Capa de ${f.nomeComercial}`} className="-mx-4 md:mx-0">
+      <ViewTransition name={`loja-${f.id}`} share="morph" default="none">
+        <div className="relative h-[52dvh] max-h-[520px] min-h-72 w-full overflow-hidden bg-combina-border-light md:rounded-3xl">
+          {foto ? (
+            // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API; dimensões reservadas
+            <img src={foto.url} alt={foto.descricaoAlt} width={foto.largura} height={foto.altura} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-combina-primary-light">
+              <IlustracaoCategoria categoria={categoria} className="size-40" />
+            </div>
+          )}
+          {/* Escurecimento só na base: o topo da foto fica limpo. */}
+          <div aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-3/5 ${foto ? 'bg-gradient-to-t from-combina-dark/85 via-combina-dark/40 to-transparent' : ''}`} />
+          <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5 md:p-8 ${foto ? 'text-white' : 'text-combina-dark'}`}>
+            <p aria-hidden="true" className="text-3xl font-extrabold leading-9 tracking-[-0.6px] md:text-4xl">{f.nomeComercial}</p>
+            <p className="text-sm font-semibold">
+              {f.bairro ? `${f.bairro} · ` : ''}{f.cidade}/{f.uf}
+              {f.servicos.length > 0 ? ` · ${[...new Set(f.servicos.map((s) => CATEGORIAS[s.categoria]))].join(', ')}` : ''}
+            </p>
+            <div className={foto ? '[&_*]:!text-white' : ''}>
+              <Reputacao notaMedia={f.notaMedia} totalAvaliacoes={f.totalAvaliacoes} cancelamentos={f.cancelamentosPeloFornecedor} />
+            </div>
+          </div>
+        </div>
+      </ViewTransition>
+    </section>
+  );
+}
