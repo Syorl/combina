@@ -128,6 +128,7 @@ export class FornecedoresRepository {
         where: {
           contratacao: { perfilFornecedorId: { in: fornecedorIds } },
           autor: PapelAvaliacao.ORGANIZADOR,
+          ocultadaEm: null,
         },
         select: {
           nota: true,
@@ -199,6 +200,7 @@ export class FornecedoresRepository {
         where: {
           contratacao: { perfilFornecedorId: id },
           autor: PapelAvaliacao.ORGANIZADOR,
+          ocultadaEm: null,
         },
         _avg: { nota: true },
         _count: { nota: true },

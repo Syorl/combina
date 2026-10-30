@@ -7,12 +7,14 @@ import { HealthController } from './health.controller';
 import { AgendaModule } from './modules/agenda/agenda.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { DenunciasModule } from './modules/denuncias/denuncias.module';
 import { AvaliacoesModule } from './modules/avaliacoes/avaliacoes.module';
 import { CancelamentosModule } from './modules/cancelamentos/cancelamentos.module';
 import { ContratacoesModule } from './modules/contratacoes/contratacoes.module';
 import { EquipeModule } from './modules/equipe/equipe.module';
 import { EventosModule } from './modules/eventos/eventos.module';
 import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
+import { ModeracaoModule } from './modules/moderacao/moderacao.module';
 import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
 import { OrcamentoModule } from './modules/orcamento/orcamento.module';
 import { PagamentosModule } from './modules/pagamentos/pagamentos.module';
@@ -47,6 +49,8 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     TarefasModule,
     AgendaModule,
     EquipeModule,
+    DenunciasModule,
+    ModeracaoModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
