@@ -5,6 +5,7 @@ import { AtualizarEventoDto } from '../dto/atualizar-evento.dto';
 import { CriarEventoDto } from '../dto/criar-evento.dto';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { EquipeRepository } from '../../equipe/repository/equipe.repository';
+import { LocalidadesService } from '../../localidades/service/localidades.service';
 import { EventosRepository } from '../repository/eventos.repository';
 
 @Injectable()
@@ -13,6 +14,7 @@ export class EventosService {
     private readonly eventos: EventosRepository,
     private readonly equipe: EquipeRepository,
     private readonly auditoria: AuditoriaService,
+    private readonly localidades: LocalidadesService,
   ) {}
 
   async criar(organizadorId: string, dto: CriarEventoDto): Promise<Evento> {
@@ -21,13 +23,16 @@ export class EventosService {
       throw new BadRequestException('A data do evento deve ser futura');
     }
 
+    const municipio = await this.localidades.buscarPorCodigo(dto.municipioId);
+
     return this.eventos.criar({
       organizadorId,
       nome: dto.nome,
       descricao: dto.descricao,
       data: dataEvento,
-      cidade: dto.cidade,
-      uf: dto.uf,
+      municipioId: municipio.codigoIbge,
+      cidade: municipio.nome,
+      uf: municipio.uf,
       endereco: dto.endereco,
       convidadosEstimados: dto.convidadosEstimados,
       status: StatusEvento.ATIVO,
@@ -109,12 +114,20 @@ export class EventosService {
       }
     }
 
+    let municipioAtualizado: { codigoIbge: number; nome: string; uf: string } | undefined;
+    if (dto.municipioId !== undefined) {
+      municipioAtualizado = await this.localidades.buscarPorCodigo(dto.municipioId);
+    }
+
     return this.eventos.atualizar(id, {
       ...(dto.nome !== undefined && { nome: dto.nome }),
       ...(dto.descricao !== undefined && { descricao: dto.descricao }),
       ...(dataEvento !== undefined && { data: dataEvento }),
-      ...(dto.cidade !== undefined && { cidade: dto.cidade }),
-      ...(dto.uf !== undefined && { uf: dto.uf }),
+      ...(municipioAtualizado !== undefined && {
+        municipioId: municipioAtualizado.codigoIbge,
+        cidade: municipioAtualizado.nome,
+        uf: municipioAtualizado.uf,
+      }),
       ...(dto.endereco !== undefined && { endereco: dto.endereco }),
       ...(dto.convidadosEstimados !== undefined && { convidadosEstimados: dto.convidadosEstimados }),
     });

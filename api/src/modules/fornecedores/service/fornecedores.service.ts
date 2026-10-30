@@ -11,6 +11,7 @@ import {
 } from '../../../generated/prisma/client';
 import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
+import { LocalidadesService } from '../../localidades/service/localidades.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { FiltroAdminFornecedoresDto } from '../dto/filtro-admin-fornecedores.dto';
@@ -23,9 +24,11 @@ export class FornecedoresService {
     private readonly fornecedores: FornecedoresRepository,
     private readonly notificacoes: NotificacoesService,
     private readonly auditoria: AuditoriaService,
+    private readonly localidades: LocalidadesService,
   ) {}
 
   async atualizarMeuPerfil(usuarioId: string, dto: AtualizarPerfilFornecedorDto): Promise<PerfilFornecedor> {
+    const municipio = await this.localidades.buscarPorCodigo(dto.municipioId);
     const existente = await this.fornecedores.buscarPorUsuarioId(usuarioId);
 
     if (!existente) {
@@ -33,8 +36,11 @@ export class FornecedoresService {
         usuarioId,
         nomeComercial: dto.nomeComercial,
         descricao: dto.descricao,
-        cidade: dto.cidade,
-        uf: dto.uf,
+        municipioId: municipio.codigoIbge,
+        cidade: municipio.nome,
+        uf: municipio.uf,
+        raioAtendimentoKm: dto.raioAtendimentoKm ?? 30,
+        bairro: dto.bairro,
         telefone: dto.telefone,
         statusAprovacao: StatusAprovacaoFornecedor.PENDENTE,
       });
@@ -52,8 +58,11 @@ export class FornecedoresService {
     return this.fornecedores.atualizar(existente.id, {
       nomeComercial: dto.nomeComercial,
       descricao: dto.descricao,
-      cidade: dto.cidade,
-      uf: dto.uf,
+      municipioId: municipio.codigoIbge,
+      cidade: municipio.nome,
+      uf: municipio.uf,
+      raioAtendimentoKm: dto.raioAtendimentoKm ?? existente.raioAtendimentoKm,
+      bairro: dto.bairro !== undefined ? dto.bairro : existente.bairro,
       telefone: dto.telefone,
       statusAprovacao: novoStatus,
       ...(existente.statusAprovacao === StatusAprovacaoFornecedor.REJEITADO && { motivoStatus: null }),

@@ -1,5 +1,5 @@
-import { Transform } from 'class-transformer';
-import { IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsInt, IsOptional, IsString, Length, Max, MaxLength, Min } from 'class-validator';
 
 export class AtualizarPerfilFornecedorDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -12,15 +12,22 @@ export class AtualizarPerfilFornecedorDto {
   @MaxLength(3000)
   descricao: string;
 
+  @Type(() => Number)
+  @IsInt({ message: 'municipioId deve ser um número inteiro correspondente ao código IBGE.' })
+  municipioId: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'raioAtendimentoKm deve ser um número inteiro.' })
+  @Min(1, { message: 'raioAtendimentoKm deve ser de no mínimo 1 km.' })
+  @Max(500, { message: 'raioAtendimentoKm deve ser de no máximo 500 km.' })
+  raioAtendimentoKm?: number;
+
+  @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @Length(2, 100)
-  cidade: string;
-
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
-  @IsString()
-  @Length(2, 2)
-  uf: string;
+  @MaxLength(80, { message: 'bairro deve ter no máximo 80 caracteres.' })
+  bairro?: string;
 
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
