@@ -293,6 +293,57 @@ describe('Mudar Data, Ocorrências e Substitutos (Testes Unitários)', () => {
         }),
       );
     });
+
+    it('permite que ADMIN acesse ocorrência de qualquer usuário no buscarPorId', async () => {
+      ocorrenciasRepoMock.buscarPorId.mockResolvedValueOnce({
+        id: 'oc-1',
+        protocolo: 'OC-0001',
+        contratacao: {
+          evento: { organizadorId: 'org-outro' },
+          perfilFornecedor: { usuarioId: 'forn-outro' },
+          pagamentos: [
+            { id: 'pag-1', valor: new Prisma.Decimal(2000), status: 'EM_CUSTODIA' },
+          ],
+        },
+      });
+
+      const res = await service.buscarPorId('admin-id', 'oc-1', true);
+      expect(res.id).toBe('oc-1');
+      expect(res.valorCongelado).toBe('2000.00');
+    });
+
+    it('rejeita terceiro no buscarPorId quando não for admin com 404', async () => {
+      ocorrenciasRepoMock.buscarPorId.mockResolvedValueOnce({
+        id: 'oc-1',
+        contratacao: {
+          evento: { organizadorId: 'org-outro' },
+          perfilFornecedor: { usuarioId: 'forn-outro' },
+        },
+      });
+
+      await expect(
+        service.buscarPorId('terceiro', 'oc-1', false),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('listarMinhas retorna ocorrências do usuário com valor congelado', async () => {
+      ocorrenciasRepoMock.listarPorUsuario = jest.fn().mockResolvedValueOnce([
+        {
+          id: 'oc-1',
+          contratacao: {
+            pagamentos: [
+              { valor: new Prisma.Decimal(1500), status: 'EM_CUSTODIA' },
+              { valor: new Prisma.Decimal(500), status: 'REPASSADO' },
+            ],
+          },
+        },
+      ]);
+      ocorrenciasRepoMock.contarPorUsuario = jest.fn().mockResolvedValueOnce(1);
+
+      const res = await service.listarMinhas(orgId, StatusOcorrencia.ABERTA, 1, 10);
+      expect(res.total).toBe(1);
+      expect(res.dados[0].valorCongelado).toBe('1500.00');
+    });
   });
 
   describe('MudancaDataService', () => {
@@ -321,6 +372,9 @@ describe('Mudar Data, Ocorrências e Substitutos (Testes Unitários)', () => {
         },
         solicitacaoMudancaData: {
           update: jest.fn(),
+        },
+        perfilFornecedor: {
+          findUnique: jest.fn(),
         },
         $transaction: jest.fn(async (cb) => cb(prismaMock)),
       };
@@ -397,6 +451,36 @@ describe('Mudar Data, Ocorrências e Substitutos (Testes Unitários)', () => {
       await expect(
         service.confirmarAlteracaoData(orgId, eventoId, {}),
       ).rejects.toThrow(BadRequestException);
+    });
+
+    it('listarPedidosPorFornecedor retorna pedidos do fornecedor', async () => {
+      prismaMock.perfilFornecedor.findUnique.mockResolvedValueOnce({ id: 'perfil-f1' });
+      mudancaDataRepoMock.listarPedidosPorFornecedor = jest.fn().mockResolvedValueOnce([
+        { id: 'resp-1', situacao: SituacaoRespostaMudancaData.PENDENTE },
+      ]);
+
+      const res = await service.listarPedidosPorFornecedor('forn-user-1');
+      expect(res).toHaveLength(1);
+      expect(res[0].id).toBe('resp-1');
+    });
+
+    it('buscarPedidoPorId retorna pedido do próprio fornecedor e bloqueia terceiros', async () => {
+      mudancaDataRepoMock.buscarRespostaPorId.mockResolvedValueOnce({
+        id: 'resp-1',
+        perfilFornecedor: { usuarioId: 'forn-user-1' },
+      });
+
+      const res = await service.buscarPedidoPorId('forn-user-1', 'resp-1');
+      expect(res.id).toBe('resp-1');
+
+      mudancaDataRepoMock.buscarRespostaPorId.mockResolvedValueOnce({
+        id: 'resp-1',
+        perfilFornecedor: { usuarioId: 'outro-forn' },
+      });
+
+      await expect(
+        service.buscarPedidoPorId('forn-user-1', 'resp-1'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });
