@@ -12,12 +12,14 @@ import {
   StatusPagamento,
   StatusProposta,
   StatusSolicitacao,
+  TipoNotificacao,
   TipoPagamento,
   type Proposta,
 } from '../../../generated/prisma/client';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
+import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
 import { PropostasRepository } from '../repository/propostas.repository';
 
@@ -27,6 +29,7 @@ export class PropostasService {
     private readonly propostas: PropostasRepository,
     private readonly solicitacoes: SolicitacoesRepository,
     private readonly fornecedores: FornecedoresRepository,
+    private readonly notificacoes: NotificacoesService,
   ) {}
 
   async criar(fornecedorUsuarioId: string, solicitacaoId: string, dto: CriarPropostaDto): Promise<Proposta> {
@@ -79,6 +82,17 @@ export class PropostasService {
         data: { status: StatusSolicitacao.RESPONDIDA },
       });
 
+      await this.notificacoes.notificar(
+        {
+          usuarioId: solicitacao.evento.organizadorId,
+          tipo: TipoNotificacao.PROPOSTA_RECEBIDA,
+          titulo: 'Nova proposta recebida',
+          mensagem: `O fornecedor ${perfil.nomeComercial} enviou uma proposta para o evento "${solicitacao.evento.nome}".`,
+          link: `/organizador/solicitacoes/${solicitacao.id}`,
+        },
+        tx,
+      );
+
       return novaProposta;
     });
   }
@@ -111,10 +125,23 @@ export class PropostasService {
     }
 
     return this.propostas.executarTransacao(async (tx) => {
-      return tx.proposta.update({
+      const atualizada = await tx.proposta.update({
         where: { id: propostaId },
         data: { status: StatusProposta.RECUSADA },
       });
+
+      await this.notificacoes.notificar(
+        {
+          usuarioId: proposta.solicitacao.perfilFornecedor.usuarioId,
+          tipo: TipoNotificacao.PROPOSTA_RECUSADA,
+          titulo: 'Proposta recusada',
+          mensagem: `Sua proposta para o evento "${proposta.solicitacao.evento.nome}" foi recusada pelo organizador.`,
+          link: `/fornecedor/solicitacoes/${proposta.solicitacaoId}`,
+        },
+        tx,
+      );
+
+      return atualizada;
     });
   }
 
@@ -182,6 +209,17 @@ export class PropostasService {
           modo: ModoPagamento.SIMULADO,
         },
       });
+
+      await this.notificacoes.notificar(
+        {
+          usuarioId: proposta.solicitacao.perfilFornecedor.usuarioId,
+          tipo: TipoNotificacao.PROPOSTA_ACEITA,
+          titulo: 'Proposta aceita',
+          mensagem: `Sua proposta para o evento "${proposta.solicitacao.evento.nome}" foi aceita! Contratação gerada.`,
+          link: `/fornecedor/contratacoes/${contratacao.id}`,
+        },
+        tx,
+      );
 
       return tx.contratacao.findUniqueOrThrow({
         where: { id: contratacao.id },

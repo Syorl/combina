@@ -81,6 +81,19 @@ enum PapelAvaliacao {
   FORNECEDOR
 }
 
+enum TipoNotificacao {
+  SOLICITACAO_RECEBIDA
+  SOLICITACAO_RECUSADA
+  SOLICITACAO_CANCELADA
+  PROPOSTA_RECEBIDA
+  PROPOSTA_ACEITA
+  PROPOSTA_RECUSADA
+  CONTRATACAO_CANCELADA
+  FORNECEDOR_APROVADO
+  FORNECEDOR_REJEITADO
+  FORNECEDOR_SUSPENSO
+}
+
 model Usuario {
   id           String        @id @default(uuid()) @db.Uuid
   nome         String        @db.VarChar(120)
@@ -93,6 +106,7 @@ model Usuario {
   tokensRecuperacaoSenha TokenRecuperacaoSenha[]
   eventos                Evento[]
   perfilFornecedor       PerfilFornecedor?
+  notificacoes           Notificacao[]
 
   @@map("usuarios")
 }
@@ -265,4 +279,20 @@ model Pagamento {
 
   @@index([contratacaoId])
   @@map("pagamentos")
+}
+
+model Notificacao {
+  id        String          @id @default(uuid()) @db.Uuid
+  usuarioId String          @map("usuario_id") @db.Uuid
+  tipo      TipoNotificacao
+  titulo    String          @db.VarChar(120)
+  mensagem  String          @db.VarChar(500)
+  link      String          @db.VarChar(255)
+  lidaEm    DateTime?       @map("lida_em") @db.Timestamptz(3)
+  criadoEm  DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, lidaEm, criadoEm])
+  @@map("notificacoes")
 }

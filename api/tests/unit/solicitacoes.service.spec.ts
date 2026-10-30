@@ -15,6 +15,7 @@ import { EventosRepository } from '../../src/modules/eventos/repository/eventos.
 import { FornecedoresRepository } from '../../src/modules/fornecedores/repository/fornecedores.repository';
 import { ServicosRepository } from '../../src/modules/servicos/repository/servicos.repository';
 import { AvaliacoesRepository } from '../../src/modules/avaliacoes/repository/avaliacoes.repository';
+import { NotificacoesService } from '../../src/modules/notificacoes/service/notificacoes.service';
 import {
   SolicitacoesRepository,
   type SolicitacaoComRelacoes,
@@ -28,6 +29,7 @@ describe('SolicitacoesService', () => {
   let fornecedoresRepo: jest.Mocked<FornecedoresRepository>;
   let servicosRepo: jest.Mocked<ServicosRepository>;
   let avaliacoesRepo: jest.Mocked<AvaliacoesRepository>;
+  let notificacoesService: jest.Mocked<NotificacoesService>;
 
   const organizadorId = 'organizador-uuid-1';
   const fornecedorUsuarioId = 'fornecedor-user-uuid-1';
@@ -129,12 +131,17 @@ describe('SolicitacoesService', () => {
       obterStatsOrganizador: jest.fn().mockResolvedValue({ notaMedia: 4.8, totalAvaliacoes: 5 }),
     } as unknown as jest.Mocked<AvaliacoesRepository>;
 
+    notificacoesService = {
+      notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
+    } as unknown as jest.Mocked<NotificacoesService>;
+
     service = new SolicitacoesService(
       solicitacoesRepo,
       eventosRepo,
       fornecedoresRepo,
       servicosRepo,
       avaliacoesRepo,
+      notificacoesService,
     );
   });
 
