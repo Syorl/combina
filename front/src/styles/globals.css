@@ -1,1 +1,75 @@
 @import 'tailwindcss';
+
+/* Tokens do Combina (docs/design/combina/README.md). Tailwind v4: cada --color-* vira bg-/text-/border-combina-*. */
+@theme {
+  --color-combina-primary: #d9381e;
+  --color-combina-primary-hover: #b02a13;
+  --color-combina-primary-dark: #a82a14;
+  --color-combina-primary-light: #fcebe7;
+  --color-combina-dark: #16181d;
+  --color-combina-dark-surface: #2c2f38;
+  --color-combina-surface: #ffffff;
+  --color-combina-background: #f4f5f7;
+  --color-combina-text-muted: #5b6170;
+  --color-combina-text-subtle: #3f4450;
+  --color-combina-border-light: #ecedf1;
+  --color-combina-border-base: #e3e5ea;
+  --color-combina-border-focus: #dadde3;
+  --color-combina-success-text: #17663f;
+  --color-combina-success-bg: #e6f4ec;
+  --color-combina-info-text: #1d4ed8;
+  --color-combina-info-bg: #e8eefd;
+  --color-combina-warning-text: #8a4b00;
+  --color-combina-warning-bg: #fff1db;
+  --color-combina-danger-text: #b42318;
+  --color-combina-danger-dark: #8e1b12;
+  --color-combina-danger-bg: #fdecea;
+
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+
+  --shadow-card: 0 1px 3px rgba(22, 24, 29, 0.04);
+  --shadow-hover: 0 4px 14px rgba(22, 24, 29, 0.06);
+  --shadow-dropdown: 0 12px 32px rgba(22, 24, 29, 0.12);
+}
+
+@layer base {
+  body {
+    background: var(--color-combina-background);
+    color: var(--color-combina-dark);
+  }
+
+  /* Foco visível como no design: contorno terracota de 2 px. */
+  :focus-visible {
+    outline: 2px solid var(--color-combina-primary);
+    outline-offset: 2px;
+  }
+
+  /* Alvos de toque de pelo menos 44 px. */
+  button,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: 2.75rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-combina-dark);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

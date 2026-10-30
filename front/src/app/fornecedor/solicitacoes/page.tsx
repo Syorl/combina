@@ -15,10 +15,10 @@ export default async function SolicitacoesRecebidas({ searchParams }: { searchPa
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white p-4">
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-combina-border-base bg-white p-4">
               <div>
                 <Link href={`/fornecedor/solicitacoes/${s.id}`} className={`${classeLink} font-medium`}>{s.evento.nome}</Link>
-                <p className="text-sm text-slate-700">
+                <p className="text-sm text-combina-text-muted">
                   {s.evento.organizador?.nome} · {formatarData(s.evento.data, false)} · {s.evento.cidade}/{s.evento.uf}
                 </p>
               </div>

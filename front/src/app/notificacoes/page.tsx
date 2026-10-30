@@ -6,7 +6,7 @@ import { formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Notificacao, Pagina as PaginaApi } from '@/types/dominio';
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 export default async function Notificacoes({ searchParams }: { searchParams: Promise<{ pagina?: string; naoLidas?: string }> }) {
   const f = await searchParams;
@@ -23,14 +23,14 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
       acoes={
         temNaoLida ? (
           <form action={marcarTodasLidas}>
-            <button type="submit" className={`rounded-md border border-slate-500 px-4 py-2 font-medium ${foco}`}>Marcar todas como lidas</button>
+            <button type="submit" className={`rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 py-2 font-bold ${foco}`}>Marcar todas como lidas</button>
           </form>
         ) : undefined
       }
     >
       <nav aria-label="Filtro" className="flex gap-3 text-sm">
-        <Link href="/notificacoes" aria-current={!somenteNaoLidas ? 'page' : undefined} className={`${classeLink} ${!somenteNaoLidas ? 'font-semibold' : ''}`}>Todas</Link>
-        <Link href="/notificacoes?naoLidas=1" aria-current={somenteNaoLidas ? 'page' : undefined} className={`${classeLink} ${somenteNaoLidas ? 'font-semibold' : ''}`}>Só não lidas</Link>
+        <Link href="/notificacoes" aria-current={!somenteNaoLidas ? 'page' : undefined} className={`${classeLink} inline-flex min-h-11 items-center ${!somenteNaoLidas ? 'font-extrabold' : ''}`}>Todas</Link>
+        <Link href="/notificacoes?naoLidas=1" aria-current={somenteNaoLidas ? 'page' : undefined} className={`${classeLink} inline-flex min-h-11 items-center ${somenteNaoLidas ? 'font-extrabold' : ''}`}>Só não lidas</Link>
       </nav>
 
       {resposta.dados.length === 0 ? (
@@ -38,15 +38,15 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((n) => (
-            <li key={n.id} className={`flex flex-col gap-2 rounded-lg border p-4 ${n.lidaEm ? 'border-slate-300 bg-white' : 'border-indigo-300 bg-indigo-50'}`}>
+            <li key={n.id} className={`flex flex-col gap-2 rounded-2xl border p-4 ${n.lidaEm ? 'border-combina-border-base bg-white' : 'border-combina-primary bg-combina-primary-light'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <form action={abrirNotificacao.bind(null, n.id, n.link)}>
-                  <button type="submit" className={`text-left font-medium text-indigo-800 underline ${foco}`}>{n.titulo}</button>
+                  <button type="submit" className={`text-left font-medium text-combina-primary-dark underline ${foco}`}>{n.titulo}</button>
                 </form>
                 {n.lidaEm ? null : <Selo cor="azul">Nova</Selo>}
               </div>
               <p className="text-sm">{n.mensagem}</p>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-combina-text-muted">
                 <span>{formatarData(n.criadoEm)}</span>
                 {n.lidaEm ? null : (
                   <form action={marcarLida.bind(null, n.id)}>

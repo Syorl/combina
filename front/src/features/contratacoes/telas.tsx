@@ -31,12 +31,12 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white p-4">
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-combina-border-base bg-white p-4">
               <div>
                 <Link href={`/${visao}/contratacoes/${c.id}`} className={`${classeLink} font-medium`}>
                   {c.evento.nome} · {visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome}
                 </Link>
-                <p className="text-sm text-slate-700">{formatarData(c.evento.data, false)} · {formatarBRL(c.valor)}</p>
+                <p className="text-sm text-combina-text-muted">{formatarData(c.evento.data, false)} · {formatarBRL(c.valor)}</p>
               </div>
               {seloStatus(c)}
             </li>
@@ -88,8 +88,8 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
       </Secao>
 
       {c.status === 'CANCELADA' ? (
-        <section aria-label="Cancelamento" className="flex flex-col gap-2 rounded-lg border-2 border-red-300 bg-red-50 p-4">
-          <h2 className="text-lg font-semibold text-red-900">Contratação cancelada</h2>
+        <section aria-label="Cancelamento" className="flex flex-col gap-2 rounded-2xl border-2 border-combina-danger-text/40 bg-combina-danger-bg p-4">
+          <h2 className="text-lg font-semibold text-combina-danger-text">Contratação cancelada</h2>
           <Dados
             itens={[
               ['Cancelada por', c.canceladoPor ? rotuloAutor[c.canceladoPor] : '—'],
@@ -104,7 +104,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
       ) : null}
 
       <Secao titulo="Pagamento">
-        <p className="text-sm text-slate-700">Pagamento simulado: nenhum valor real é cobrado nesta versão.</p>
+        <p className="text-sm text-combina-text-muted">Pagamento simulado: nenhum valor real é cobrado nesta versão.</p>
         {c.pagamentos.length === 0 ? (
           <Vazio>Nenhum pagamento registrado.</Vazio>
         ) : (
@@ -143,19 +143,19 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
           ) : (
             <ul className="flex flex-col gap-3">
               {c.avaliacoes.map((a) => (
-                <li key={a.id} className="flex flex-col gap-1 rounded-md border border-slate-300 p-3">
-                  <p className="text-sm font-medium">
+                <li key={a.id} className="flex flex-col gap-1 rounded-xl border border-combina-border-base p-3">
+                  <p className="text-sm font-semibold">
                     {rotuloAutor[a.autor]}{a.autor === autor ? ' (você)' : ''} ·{' '}
                     <span aria-label={`${a.nota} de 5`}>{estrelas(a.nota)}</span>
                   </p>
                   {a.comentario ? <p className="text-sm">{a.comentario}</p> : null}
-                  <p className="text-xs text-slate-700">{formatarData(a.criadoEm)}</p>
+                  <p className="text-xs text-combina-text-muted">{formatarData(a.criadoEm)}</p>
                 </li>
               ))}
             </ul>
           )}
           {podeAvaliar ? (
-            <div className="flex flex-col gap-2 border-t border-slate-200 pt-3">
+            <div className="flex flex-col gap-2 border-t border-combina-border-light pt-3">
               <h3 className="font-medium">Sua avaliação</h3>
               <FormAvaliacao acao={avaliarContratacao.bind(null, visao, id)} />
             </div>

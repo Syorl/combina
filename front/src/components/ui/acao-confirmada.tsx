@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import type { EstadoForm } from '@/types/auth';
 import { Alerta } from './campos';
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 interface Props {
   /** Server Action já ligada ao id (ex.: `cancelarEvento.bind(null, id)`). */
@@ -22,14 +22,14 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
   const [aberto, setAberto] = useState(false);
   const exigeConfirmar = Boolean(confirmacao || campoMotivo);
   const cor = perigo
-    ? 'border border-red-700 text-red-800 hover:bg-red-50'
-    : 'bg-indigo-700 text-white hover:bg-indigo-800';
+    ? 'border border-combina-danger-text/40 text-combina-danger-text hover:bg-combina-danger-bg'
+    : 'bg-combina-primary text-white hover:bg-combina-primary-hover';
 
   if (!exigeConfirmar) {
     return (
       <form action={executar} className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="submit" disabled={pendente} className={`rounded-md px-4 py-2 font-medium disabled:opacity-60 ${cor} ${foco}`}>
+        <button type="submit" disabled={pendente} className={`rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
           {pendente ? 'Aguarde...' : rotulo}
         </button>
       </form>
@@ -40,7 +40,7 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
     return (
       <div className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="button" onClick={() => setAberto(true)} className={`rounded-md px-4 py-2 font-medium ${cor} ${foco}`}>
+        <button type="button" onClick={() => setAberto(true)} className={`rounded-xl px-5 py-2 font-bold ${cor} ${foco}`}>
           {rotulo}
         </button>
       </div>
@@ -48,11 +48,11 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
   }
 
   return (
-    <form action={executar} role="alertdialog" aria-label={rotulo} className="flex flex-col gap-3 rounded-md border border-slate-400 bg-slate-50 p-3">
-      {confirmacao ? <p className="text-sm text-slate-900">{confirmacao}</p> : null}
+    <form action={executar} role="alertdialog" aria-label={rotulo} className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-background p-4">
+      {confirmacao ? <p className="text-sm text-combina-dark">{confirmacao}</p> : null}
       {campoMotivo ? (
         <div className="flex flex-col gap-1">
-          <label htmlFor={`motivo-${campoMotivo.nome}`} className="text-sm font-medium">{campoMotivo.rotulo}</label>
+          <label htmlFor={`motivo-${campoMotivo.nome}`} className="text-sm font-semibold">{campoMotivo.rotulo}</label>
           <textarea
             id={`motivo-${campoMotivo.nome}`}
             name={campoMotivo.nome}
@@ -60,16 +60,16 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
             maxLength={500}
             minLength={campoMotivo.obrigatorio ? 3 : undefined}
             rows={3}
-            className={`rounded-md border border-slate-400 px-3 py-2 ${foco}`}
+            className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
           />
         </div>
       ) : null}
       <Alerta erro={estado.erro} />
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pendente} className={`rounded-md px-4 py-2 font-medium disabled:opacity-60 ${cor} ${foco}`}>
+        <button type="submit" disabled={pendente} className={`rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
           {pendente ? 'Aguarde...' : `Confirmar: ${rotulo.toLowerCase()}`}
         </button>
-        <button type="button" onClick={() => setAberto(false)} className={`rounded-md border border-slate-500 px-4 py-2 font-medium ${foco}`}>
+        <button type="button" onClick={() => setAberto(false)} className={`rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 py-2 font-bold ${foco}`}>
           Voltar
         </button>
       </div>

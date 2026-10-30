@@ -30,7 +30,7 @@ export async function contextoEvento(idBruto: string): Promise<ContextoEvento> {
   return { id, nome: evento.nome, status: evento.status, souDono: false };
 }
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 type Aba = 'resumo' | 'orcamento' | 'tarefas' | 'cronograma' | 'equipe';
 
@@ -55,7 +55,7 @@ export function AbasEvento({ evento, atual }: { evento: ContextoEvento; atual: A
           key={chave}
           href={`/organizador/eventos/${evento.id}${caminho}`}
           aria-current={chave === atual ? 'page' : undefined}
-          className={`rounded-full border px-3 py-1 text-sm ${foco} ${chave === atual ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-900'}`}
+          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold ${foco} ${chave === atual ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-white text-combina-dark'}`}
         >
           {rotulo}
         </Link>

@@ -1,79 +1,102 @@
 import Link from 'next/link';
+import { Icone, Logo } from '@/components/ui/icones';
 import { sair } from '@/features/auth/actions';
 import { chamarApi } from '@/lib/api';
 import type { Usuario } from '@/types/auth';
+import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
 
-interface ItemMenu {
-  href: string;
-  rotulo: string;
-}
-
-const MENUS: Record<Usuario['perfil'], ItemMenu[]> = {
+const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
-    { href: '/organizador/eventos', rotulo: 'Eventos' },
-    { href: '/organizador/marketplace', rotulo: 'Fornecedores' },
-    { href: '/organizador/contratacoes', rotulo: 'Contratações' },
+    { href: '/painel', rotulo: 'Início', icone: 'casa' },
+    { href: '/organizador/eventos', rotulo: 'Meus eventos', icone: 'calendario' },
+    { href: '/organizador/marketplace', rotulo: 'Fornecedores', icone: 'busca' },
+    { href: '/organizador/contratacoes', rotulo: 'Contratações', icone: 'documento' },
   ],
   FORNECEDOR: [
-    { href: '/fornecedor/perfil', rotulo: 'Meu perfil' },
-    { href: '/fornecedor/servicos', rotulo: 'Serviços' },
-    { href: '/fornecedor/solicitacoes', rotulo: 'Solicitações' },
-    { href: '/fornecedor/contratacoes', rotulo: 'Contratações' },
+    { href: '/painel', rotulo: 'Início', icone: 'casa' },
+    { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
+    { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
+    { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'calendario' },
   ],
   ADMIN: [
-    { href: '/admin/fornecedores', rotulo: 'Fornecedores' },
-    { href: '/admin/denuncias', rotulo: 'Denúncias' },
-    { href: '/admin/usuarios', rotulo: 'Usuários' },
-    { href: '/admin/auditoria', rotulo: 'Auditoria' },
+    { href: '/painel', rotulo: 'Visão geral', icone: 'casa' },
+    { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja' },
+    { href: '/admin/denuncias', rotulo: 'Denúncias', icone: 'alerta' },
+    { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
+    { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'lista' },
   ],
 };
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const botaoIcone =
+  'relative flex size-11 items-center justify-center rounded-full text-combina-dark transition-colors hover:bg-combina-background';
 
+const iniciais = (nome: string) =>
+  nome
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
+
+/**
+ * Cabeçalho (logo, navegação, notificações, conta e sair) e, no celular, barra inferior.
+ * O seletor de local do design fica de fora: a API ainda não tem localização (pendente).
+ */
 export async function Cabecalho({ usuario }: { usuario: Usuario }) {
   // Falha no contador não deve derrubar a página: cai para 0.
   const contagem = await chamarApi<{ naoLidas: number }>('/notificacoes/contagem');
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
+  const itens = MENUS[usuario.perfil];
   return (
-    <header className="border-b border-slate-300 bg-white">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <Link href="/painel" className={`font-semibold text-indigo-800 ${foco}`}>
-          Plataforma de Eventos
-        </Link>
-        <nav aria-label="Principal" className="flex flex-wrap gap-x-4 gap-y-1">
-          {MENUS[usuario.perfil].map((item) => (
-            <Link key={item.href} href={item.href} className={`text-sm text-slate-800 underline-offset-4 hover:underline ${foco}`}>
-              {item.rotulo}
-            </Link>
-          ))}
-          <Link href="/notificacoes" className={`text-sm text-slate-800 underline-offset-4 hover:underline ${foco}`}>
-            Notificações
-            {naoLidas > 0 ? (
-              <span className="ml-1 rounded-full bg-red-700 px-1.5 py-0.5 text-xs font-semibold text-white">
-                {naoLidas > 99 ? '99+' : naoLidas}
-                <span className="sr-only"> não lidas</span>
-              </span>
-            ) : null}
+    <>
+      <header className="sticky top-0 z-20 border-b border-combina-border-base bg-combina-surface">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-2 md:gap-5 md:px-8">
+          <Link href="/painel" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
+            <Logo />
           </Link>
-        </nav>
-        <Link href="/conta/senha" className={`ml-auto text-sm text-slate-800 underline-offset-4 hover:underline ${foco}`}>
-          Alterar senha
-        </Link>
-        <form action={sair}>
-          <button type="submit" className={`text-sm text-slate-700 underline ${foco}`}>
-            Sair ({usuario.nome})
-          </button>
-        </form>
-      </div>
-    </header>
+          <NavegacaoDesktop itens={itens} />
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            <Link
+              href="/notificacoes"
+              aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Notificações'}
+              className={botaoIcone}
+            >
+              <Icone nome="sino" />
+              {naoLidas > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-combina-primary px-1 text-[10px] font-extrabold leading-4 text-white"
+                >
+                  {naoLidas > 99 ? '99+' : naoLidas}
+                </span>
+              ) : null}
+            </Link>
+            <Link href="/conta/senha" aria-label={`Minha conta, ${usuario.nome}`} className={botaoIcone}>
+              <span className="flex size-9 items-center justify-center rounded-full bg-combina-primary-light text-sm font-extrabold text-combina-primary-dark">
+                {iniciais(usuario.nome)}
+              </span>
+            </Link>
+            <form action={sair}>
+              <button type="submit" aria-label="Sair" className={`${botaoIcone} md:w-auto md:gap-2 md:px-3 md:text-sm md:font-semibold`}>
+                <Icone nome="sair" />
+                <span className="hidden md:inline">Sair</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+      <BarraInferior itens={itens} />
+    </>
   );
 }
 
+/** Corpo da página: título (h1), ações opcionais e conteúdo, no contêiner de 1200 px do design. */
 export function Pagina({ titulo, children, acoes }: { titulo: string; children: React.ReactNode; acoes?: React.ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-slate-900">{titulo}</h1>
+        <h1 className="text-2xl font-extrabold tracking-[-0.4px] md:text-[30px] md:leading-9 md:tracking-[-0.6px]">{titulo}</h1>
         {acoes}
       </div>
       {children}

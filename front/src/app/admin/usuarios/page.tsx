@@ -17,10 +17,10 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
 
   return (
     <Pagina titulo="Usuários">
-      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-300 bg-white p-4">
+      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-2xl border border-combina-border-base bg-white p-4">
         <div className="flex min-w-60 flex-1 flex-col gap-1">
-          <label htmlFor="busca" className="text-sm font-medium">Buscar por nome ou e-mail</label>
-          <input id="busca" name="busca" defaultValue={busca} maxLength={120} className="rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" />
+          <label htmlFor="busca" className="text-sm font-semibold">Buscar por nome ou e-mail</label>
+          <input id="busca" name="busca" defaultValue={busca} maxLength={120} className="rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
         </div>
         <button type="submit" className={classeBotao}>Buscar</button>
       </form>
@@ -47,7 +47,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                     ]}
                   />
                   {protegido ? (
-                    <p className="text-sm text-slate-700">Contas de administrador não podem ser bloqueadas.</p>
+                    <p className="text-sm text-combina-text-muted">Contas de administrador não podem ser bloqueadas.</p>
                   ) : bloqueado ? (
                     <AcaoConfirmada acao={desbloquearUsuario.bind(null, u.id)} rotulo="Desbloquear" confirmacao={`Desbloquear ${u.nome}? Ela poderá entrar de novo com a mesma senha.`} />
                   ) : (

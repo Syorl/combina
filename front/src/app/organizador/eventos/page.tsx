@@ -26,10 +26,10 @@ async function ListaEventos({ pagina }: { pagina: number }) {
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((e) => (
-            <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white p-4">
+            <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-combina-border-base bg-white p-4">
               <div>
                 <Link href={`/organizador/eventos/${e.id}`} className={`${classeLink} font-medium`}>{e.nome}</Link>
-                <p className="text-sm text-slate-700">{formatarData(e.data)} · {e.cidade}/{e.uf}</p>
+                <p className="text-sm text-combina-text-muted">{formatarData(e.data)} · {e.cidade}/{e.uf}</p>
               </div>
               <Selo cor={e.status === 'ATIVO' ? 'verde' : 'cinza'}>{e.status === 'ATIVO' ? 'Ativo' : 'Cancelado'}</Selo>
             </li>

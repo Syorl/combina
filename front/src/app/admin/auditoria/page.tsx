@@ -4,7 +4,7 @@ import { ACOES_AUDITORIA, ehUuid, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Pagina as PaginaApi, RegistroAuditoria } from '@/types/dominio';
 
-const campo = 'rounded-md border border-slate-400 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const campo = 'rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export default async function Auditoria({
@@ -32,24 +32,24 @@ export default async function Auditoria({
 
   return (
     <Pagina titulo="Auditoria">
-      <form method="get" role="search" className="grid grid-cols-1 gap-3 rounded-lg border border-slate-300 bg-white p-4 sm:grid-cols-2">
+      <form method="get" role="search" className="grid grid-cols-1 gap-3 rounded-2xl border border-combina-border-base bg-white p-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor="acao" className="text-sm font-medium">Ação</label>
+          <label htmlFor="acao" className="text-sm font-semibold">Ação</label>
           <select id="acao" name="acao" defaultValue={acao ?? ''} className={campo}>
             <option value="">Todas</option>
             {ACOES_AUDITORIA.map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="atorId" className="text-sm font-medium">Id do autor (UUID)</label>
+          <label htmlFor="atorId" className="text-sm font-semibold">Id do autor (UUID)</label>
           <input id="atorId" name="atorId" defaultValue={atorId} maxLength={36} className={campo} />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="de" className="text-sm font-medium">De</label>
+          <label htmlFor="de" className="text-sm font-semibold">De</label>
           <input id="de" name="de" type="date" defaultValue={de} className={campo} />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="ate" className="text-sm font-medium">Até</label>
+          <label htmlFor="ate" className="text-sm font-semibold">Até</label>
           <input id="ate" name="ate" type="date" defaultValue={ate} className={campo} />
         </div>
         <div className="sm:col-span-2"><button type="submit" className={classeBotao}>Filtrar</button></div>
@@ -58,10 +58,10 @@ export default async function Auditoria({
       {resposta.dados.length === 0 ? (
         <Vazio>Nenhum registro com esses filtros.</Vazio>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-300 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-combina-border-base bg-white">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <caption className="sr-only">Registros de auditoria, do mais recente ao mais antigo</caption>
-            <thead className="bg-slate-100">
+            <thead className="bg-combina-background">
               <tr>
                 <th scope="col" className="px-3 py-2">Quando</th>
                 <th scope="col" className="px-3 py-2">Ação</th>
@@ -73,13 +73,13 @@ export default async function Auditoria({
             </thead>
             <tbody>
               {resposta.dados.map((r) => (
-                <tr key={r.id} className="border-t border-slate-200 align-top">
+                <tr key={r.id} className="border-t border-combina-border-light align-top">
                   <td className="whitespace-nowrap px-3 py-2">{formatarData(r.criadoEm)}</td>
                   <td className="px-3 py-2 font-medium">{r.acao}</td>
                   <td className="px-3 py-2">{r.atorNome ?? (r.atorId ? 'Conta removida' : '—')}</td>
                   <td className="break-all px-3 py-2">{r.alvoTipo ? `${r.alvoTipo}${r.alvoId ? ` ${r.alvoId.slice(0, 8)}…` : ''}` : '—'}</td>
                   <td className="whitespace-nowrap px-3 py-2">{r.ip ?? '—'}</td>
-                  <td className="break-words px-3 py-2 text-slate-700">
+                  <td className="break-words px-3 py-2 text-combina-text-muted">
                     {r.detalhes ? Object.entries(r.detalhes).map(([k, v]) => `${k}: ${k === 'emailHash' ? String(v).slice(0, 10) + '…' : v}`).join(' · ') : '—'}
                   </td>
                 </tr>

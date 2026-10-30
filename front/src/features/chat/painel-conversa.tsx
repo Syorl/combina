@@ -10,7 +10,7 @@ type Papel = MensagemChat['autor'];
 type Conexao = 'conectando' | 'conectado' | 'reconectando';
 type Ack = { ok: boolean; erro?: string; podeEscrever?: boolean; mensagem?: MensagemChat };
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 const ROTULO: Record<Papel, string> = { ORGANIZADOR: 'Organizador', FORNECEDOR: 'Fornecedor' };
 
 const hora = (iso: string) =>
@@ -189,9 +189,9 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-slate-700" role="status">
+      <p className="text-sm text-combina-text-muted" role="status">
         {conexao === 'conectado' ? 'Conectado: as mensagens chegam na hora.' : conexao === 'conectando' ? 'Conectando...' : 'Reconectando... você ainda pode enviar mensagens.'}
-        {totalNovas > 0 ? <span className="ml-2 font-medium text-indigo-800">{totalNovas} {totalNovas === 1 ? 'mensagem nova' : 'mensagens novas'}</span> : null}
+        {totalNovas > 0 ? <span className="ml-2 font-medium text-combina-primary-dark">{totalNovas} {totalNovas === 1 ? 'mensagem nova' : 'mensagens novas'}</span> : null}
       </p>
 
       {cursor ? (
@@ -199,7 +199,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
           type="button"
           onClick={carregarAnteriores}
           disabled={carregandoAnteriores}
-          className={`self-start text-sm text-indigo-700 underline disabled:opacity-60 ${foco}`}
+          className={`self-start text-sm text-combina-primary-dark underline disabled:opacity-60 ${foco}`}
         >
           {carregandoAnteriores ? 'Carregando...' : 'Carregar mensagens anteriores'}
         </button>
@@ -216,26 +216,26 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
         aria-relevant="additions"
         aria-label="Mensagens da conversa"
         tabIndex={0}
-        className={`flex max-h-96 flex-col gap-2 overflow-y-auto rounded-md border border-slate-300 bg-slate-50 p-3 ${foco}`}
+        className={`flex max-h-96 flex-col gap-2 overflow-y-auto rounded-xl border border-combina-border-base bg-combina-background p-3 ${foco}`}
       >
         {mensagens.length === 0 ? (
-          <p className="text-sm text-slate-700">Nenhuma mensagem ainda. Comece a conversa abaixo.</p>
+          <p className="text-sm text-combina-text-muted">Nenhuma mensagem ainda. Comece a conversa abaixo.</p>
         ) : (
           mensagens.map((m) => {
             const minha = m.autor === papel;
             return (
-              <div key={m.id} className={`flex max-w-[85%] flex-col gap-1 rounded-lg px-3 py-2 ${minha ? 'self-end bg-indigo-100' : 'self-start bg-white border border-slate-300'}`}>
-                <p className="text-xs font-medium text-slate-700">
+              <div key={m.id} className={`flex max-w-[85%] flex-col gap-1 rounded-2xl px-3 py-2 ${minha ? 'self-end bg-combina-primary-light' : 'self-start bg-white border border-combina-border-base'}`}>
+                <p className="text-xs font-medium text-combina-text-muted">
                   {minha ? 'Você' : ROTULO[m.autor]} · {hora(m.criadoEm)}
-                  {!minha && novas.has(m.id) ? <span className="ml-2 rounded-full bg-indigo-700 px-2 py-0.5 text-white">Nova</span> : null}
+                  {!minha && novas.has(m.id) ? <span className="ml-2 rounded-full bg-combina-primary px-2 py-0.5 text-white">Nova</span> : null}
                 </p>
                 {m.texto === null || m.ocultada ? (
-                  <p className="text-sm italic text-slate-700">Mensagem removida pela moderação.</p>
+                  <p className="text-sm italic text-combina-text-muted">Mensagem removida pela moderação.</p>
                 ) : (
-                  <p className="whitespace-pre-wrap break-words text-sm text-slate-900">{m.texto}</p>
+                  <p className="whitespace-pre-wrap break-words text-sm text-combina-dark">{m.texto}</p>
                 )}
                 {!minha && m.texto !== null && !m.ocultada ? <BotaoDenunciar alvo="MENSAGEM" alvoId={m.id} rotulo="Denunciar mensagem" /> : null}
-                {minha ? <p className="text-right text-xs text-slate-600">{m.lidaEm ? 'Lida' : 'Enviada'}</p> : null}
+                {minha ? <p className="text-right text-xs text-combina-text-muted">{m.lidaEm ? 'Lida' : 'Enviada'}</p> : null}
               </div>
             );
           })
@@ -244,7 +244,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
 
       {podeEscrever ? (
         <form onSubmit={enviar} className="flex flex-col gap-2">
-          <label htmlFor={`msg-${solicitacaoId}`} className="text-sm font-medium text-slate-800">Nova mensagem</label>
+          <label htmlFor={`msg-${solicitacaoId}`} className="text-sm font-semibold text-combina-dark">Nova mensagem</label>
           <textarea
             id={`msg-${solicitacaoId}`}
             value={texto}
@@ -257,22 +257,22 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
             }}
             maxLength={2000}
             rows={3}
-            className={`rounded-md border border-slate-400 px-3 py-2 ${foco}`}
+            className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
           />
-          <p className="text-xs text-slate-600">Enter envia; Shift+Enter quebra a linha. {texto.length}/2000</p>
-          {erro ? <p role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{erro}</p> : null}
+          <p className="text-xs text-combina-text-muted">Enter envia; Shift+Enter quebra a linha. {texto.length}/2000</p>
+          {erro ? <p role="alert" className="rounded-xl border border-combina-danger-text/40 bg-combina-danger-bg px-3 py-2 text-sm text-combina-danger-text">{erro}</p> : null}
           <div>
             <button
               type="submit"
               disabled={enviando || texto.trim().length === 0}
-              className={`rounded-md bg-indigo-700 px-4 py-2 font-medium text-white hover:bg-indigo-800 disabled:opacity-60 ${foco}`}
+              className={`rounded-xl bg-combina-primary px-4 py-2 font-medium text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
             >
               {enviando ? 'Enviando...' : 'Enviar'}
             </button>
           </div>
         </form>
       ) : (
-        <p className="rounded-md border border-slate-300 bg-slate-100 p-3 text-sm">Conversa encerrada: o evento foi cancelado. Você ainda pode ler o histórico.</p>
+        <p className="rounded-xl border border-combina-border-base bg-combina-background p-3 text-sm">Conversa encerrada: o evento foi cancelado. Você ainda pode ler o histórico.</p>
       )}
     </div>
   );
