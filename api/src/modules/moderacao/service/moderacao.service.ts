@@ -7,14 +7,23 @@ import {
 import {
   AlvoDenuncia,
   MotivoDenuncia,
+  StatusAprovacaoFornecedor,
   StatusDenuncia,
+  StatusOcorrencia,
+  StatusVerificacao,
   type Denuncia,
 } from '../../../generated/prisma/client';
 import { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { FornecedoresService } from '../../fornecedores/service/fornecedores.service';
 import { AcaoModeracao, DecidirDenunciaDto } from '../dto/decidir-denuncia.dto';
 import { FiltroDenunciasAdminDto } from '../dto/filtro-denuncias-admin.dto';
+import {
+  FiltroFilaAdminDto,
+  PrioridadeFilaAdmin,
+  TipoFilaAdmin,
+} from '../dto/filtro-fila-admin.dto';
 import {
   ModeracaoRepository,
   ResumoAdmin,
@@ -42,6 +51,7 @@ export class ModeracaoService {
     private readonly repo: ModeracaoRepository,
     private readonly fornecedoresService: FornecedoresService,
     private readonly auditoria: AuditoriaService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async listarDenuncias(
@@ -205,5 +215,183 @@ export class ModeracaoService {
 
   obterResumo(): Promise<ResumoAdmin> {
     return this.repo.obterResumoGeral();
+  }
+
+  async obterFilaUnificada(filtros: FiltroFilaAdminDto) {
+    const agora = new Date();
+    const itens: Array<{
+      id: string;
+      protocolo: string;
+      tipo: TipoFilaAdmin;
+      prioridade: PrioridadeFilaAdmin;
+      titulo: string;
+      descricao: string | null;
+      solicitante: {
+        id: string;
+        nome?: string;
+        email?: string;
+      } | null;
+      criadoEm: Date;
+      dados: Record<string, any>;
+    }> = [];
+
+    const buscarDenuncias = !filtros.tipo || filtros.tipo === TipoFilaAdmin.DENUNCIA;
+    const buscarOcorrencias = !filtros.tipo || filtros.tipo === TipoFilaAdmin.OCORRENCIA;
+    const buscarVerificacoes = !filtros.tipo || filtros.tipo === TipoFilaAdmin.VERIFICACAO;
+    const buscarFornecedores = !filtros.tipo || filtros.tipo === TipoFilaAdmin.FORNECEDOR_PENDENTE;
+
+    const [denuncias, ocorrencias, verificacoes, fornecedores] = await Promise.all([
+      buscarDenuncias
+        ? this.prisma.denuncia.findMany({
+            where: { status: StatusDenuncia.ABERTA },
+            include: { denunciante: { select: { id: true, nome: true, email: true } } },
+          })
+        : Promise.resolve([]),
+      buscarOcorrencias
+        ? this.prisma.ocorrencia.findMany({
+            where: { status: { in: [StatusOcorrencia.ABERTA, StatusOcorrencia.EM_ANALISE] } },
+            include: {
+              autor: { select: { id: true, nome: true, email: true } },
+              contratacao: {
+                select: {
+                  id: true,
+                  valor: true,
+                  evento: { select: { id: true, nome: true, data: true } },
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
+      buscarVerificacoes
+        ? this.prisma.verificacaoFornecedor.findMany({
+            where: { status: StatusVerificacao.PENDENTE },
+            include: {
+              perfilFornecedor: {
+                select: {
+                  id: true,
+                  nomeComercial: true,
+                  usuario: { select: { id: true, nome: true, email: true } },
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
+      buscarFornecedores
+        ? this.prisma.perfilFornecedor.findMany({
+            where: { statusAprovacao: StatusAprovacaoFornecedor.PENDENTE },
+            include: { usuario: { select: { id: true, nome: true, email: true } } },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    for (const d of denuncias) {
+      const alta = d.motivo === MotivoDenuncia.FRAUDE;
+      itens.push({
+        id: d.id,
+        protocolo: `DN-${d.id.slice(0, 6).toUpperCase()}`,
+        tipo: TipoFilaAdmin.DENUNCIA,
+        prioridade: alta ? PrioridadeFilaAdmin.ALTA : PrioridadeFilaAdmin.BAIXA,
+        titulo: `Denúncia: ${d.motivo}`,
+        descricao: d.descricao,
+        solicitante: d.denunciante,
+        criadoEm: d.criadoEm,
+        dados: { alvo: d.alvo, alvoId: d.alvoId },
+      });
+    }
+
+    for (const o of ocorrencias) {
+      const horasAteEvento = o.contratacao.evento.data
+        ? (o.contratacao.evento.data.getTime() - agora.getTime()) / (3600 * 1000)
+        : null;
+      const ehUrgente =
+        o.tipo === 'NAO_COMPARECEU' ||
+        o.tipo === 'ATRASO' ||
+        (horasAteEvento !== null && horasAteEvento <= 48);
+
+      itens.push({
+        id: o.id,
+        protocolo: o.protocolo || `OC-${o.id.slice(0, 6).toUpperCase()}`,
+        tipo: TipoFilaAdmin.OCORRENCIA,
+        prioridade: ehUrgente ? PrioridadeFilaAdmin.ALTA : PrioridadeFilaAdmin.MEDIA,
+        titulo: `Ocorrência: ${o.tipo}`,
+        descricao: o.descricao,
+        solicitante: o.autor,
+        criadoEm: o.criadoEm,
+        dados: {
+          contratacaoId: o.contratacaoId,
+          eventoNome: o.contratacao.evento.nome,
+          valor: o.contratacao.valor.toFixed(2),
+        },
+      });
+    }
+
+    for (const v of verificacoes) {
+      itens.push({
+        id: v.id,
+        protocolo: `VF-${v.id.slice(0, 6).toUpperCase()}`,
+        tipo: TipoFilaAdmin.VERIFICACAO,
+        prioridade: PrioridadeFilaAdmin.MEDIA,
+        titulo: `Selo Verificado: ${v.perfilFornecedor.nomeComercial}`,
+        descricao: `CNPJ: ${v.cnpj} - ${v.razaoSocial}`,
+        solicitante: v.perfilFornecedor.usuario,
+        criadoEm: v.criadoEm,
+        dados: {
+          perfilFornecedorId: v.perfilFornecedorId,
+          cnpj: v.cnpj,
+          razaoSocial: v.razaoSocial,
+          telefoneVerificado: v.telefoneVerificado,
+          comprovanteEnderecoDescricao: v.comprovanteEnderecoDescricao,
+        },
+      });
+    }
+
+    for (const f of fornecedores) {
+      itens.push({
+        id: f.id,
+        protocolo: `FP-${f.id.slice(0, 6).toUpperCase()}`,
+        tipo: TipoFilaAdmin.FORNECEDOR_PENDENTE,
+        prioridade: PrioridadeFilaAdmin.BAIXA,
+        titulo: `Novo Fornecedor: ${f.nomeComercial}`,
+        descricao: f.descricao,
+        solicitante: f.usuario,
+        criadoEm: f.criadoEm,
+        dados: {
+          perfilFornecedorId: f.id,
+          cidade: f.cidade,
+          uf: f.uf,
+        },
+      });
+    }
+
+    let filtrados = itens;
+    if (filtros.prioridade) {
+      filtrados = filtrados.filter((i) => i.prioridade === filtros.prioridade);
+    }
+
+    const prioridadePeso: Record<PrioridadeFilaAdmin, number> = {
+      [PrioridadeFilaAdmin.ALTA]: 1,
+      [PrioridadeFilaAdmin.MEDIA]: 2,
+      [PrioridadeFilaAdmin.BAIXA]: 3,
+    };
+
+    filtrados.sort((a, b) => {
+      const pesoDiff = prioridadePeso[a.prioridade] - prioridadePeso[b.prioridade];
+      if (pesoDiff !== 0) return pesoDiff;
+      return a.criadoEm.getTime() - b.criadoEm.getTime();
+    });
+
+    const pagina = filtros.pagina ?? 1;
+    const limite = filtros.limite ?? 20;
+    const total = filtrados.length;
+    const inicio = (pagina - 1) * limite;
+    const paginados = filtrados.slice(inicio, inicio + limite);
+
+    return {
+      dados: paginados,
+      total,
+      pagina,
+      limite,
+      totalPaginas: Math.ceil(total / limite) || 1,
+    };
   }
 }
