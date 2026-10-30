@@ -47,6 +47,12 @@ A parte de API que é **sua** (segurança e upload): foto de perfil, troca de e-
 Siga o padrão dos módulos existentes, com testes de integração (troca de e-mail não sequestra conta, sessão de outro
 usuário → 404, upload malicioso recusado). Banco de teste só seu (`eventos_test_sonnet`).
 
+## 4. Pendências da f6-14/f6-16 (a API da f6-15 e da f6-18 já está na `main`)
+- Admin: usar `GET /ocorrencias/:id` (agora liberado ao admin) e o histórico/valor congelado da fila.
+- Fornecedor: listar pedidos de mudança de data por `GET /fornecedores/pedidos-mudanca-data` (e o detalhe por id),
+  em vez das notificações; "Minhas ocorrências" por `GET /ocorrencias`.
+- Após confirmar a mudança de data, mostrar o sucesso (hoje a mensagem some com o formulário).
+
 ## Verificação
 API: build, `npm test`, `npm run test:integration`. Front: build e lint. Stack local com `seed:demo`, celular e
 computador: descreva no relatório o antes/depois das telas principais.
