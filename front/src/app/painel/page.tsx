@@ -66,6 +66,7 @@ export default async function Painel() {
         <Secao titulo="Sua conta">
           <Dados itens={[['Nome', usuario.nome], ['E-mail', usuario.email]]} />
           <Link href="/conta/senha" className={`${classeLink} inline-flex min-h-11 items-center`}>Alterar senha</Link>
+          <Link href="/conta/privacidade" className={`${classeLink} inline-flex min-h-11 items-center`}>Meus dados e privacidade</Link>
         </Secao>
       </Pagina>
     </>

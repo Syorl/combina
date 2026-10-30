@@ -25,11 +25,12 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ],
   ADMIN: [
     { href: '/painel', rotulo: 'Visão geral', icone: 'casa' },
+    { href: '/admin/fila', rotulo: 'Fila', icone: 'lista' },
     { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja' },
     { href: '/admin/denuncias', rotulo: 'Denúncias', icone: 'alerta' },
     { href: '/admin/ocorrencias', rotulo: 'Ocorrências', icone: 'escudo' },
     { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
-    { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'lista' },
+    { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'olho' },
   ],
 };
 
