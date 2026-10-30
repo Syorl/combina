@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Ocorrências</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span aria-hidden="true" style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <nav aria-label="Você está em" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: #5B6170">
+      <a href="WebMeusEventos.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 700; color: #A82A14">Meus eventos</a>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      <span>Aniversário de 30 anos</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      <span aria-current="page" style="font-weight: 700; color: #16181D">Ocorrências</span>
+    </nav>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 3px 10px; border-radius: 999px">Concluído</span>
+          <span style="font-size: 13px; color: #5B6170">Festa · sáb, 17 out 2026 · 60 convidados</span>
+        </div>
+        <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Ocorrências</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #3F4450; max-width: 640px">Algo não saiu como combinado? Abra uma ocorrência e acompanhe a análise da moderação. Você sempre vê em que etapa está.</p>
+      </div>
+    </div>
+
+    <div role="status" aria-live="polite">
+      <sc-if value="{{temMsg}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; background: #E6F4EC; color: #17663F; border-radius: 14px; padding: 14px 16px; font-size: 14px; font-weight: 700">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          <span>{{msg}}</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <div role="tablist" aria-label="Ocorrências do evento" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button type="button" role="tab" id="tab-nova" aria-controls="painel-nova" aria-selected="{{abaNovaSel}}" onClick="{{irNova}}" style="min-height: 44px; box-sizing: border-box; padding: 0 20px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; border: 1.5px solid {{abaNovaBorda}}; background: {{abaNovaBg}}; color: {{abaNovaCor}}">Abrir nova</button>
+      <button type="button" role="tab" id="tab-acompanhar" aria-controls="painel-acompanhar" aria-selected="{{abaAcompSel}}" onClick="{{irAcompanhar}}" style="min-height: 44px; box-sizing: border-box; padding: 0 20px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1.5px solid {{abaAcompBorda}}; background: {{abaAcompBg}}; color: {{abaAcompCor}}">
+        OC-0213
+        <span style="font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 2px 8px; border-radius: 999px">Em análise</span>
+      </button>
+    </div>
+
+    <sc-if value="{{mostraNova}}" hint-placeholder-val="{{ true }}">
+      <div id="painel-nova" role="tabpanel" aria-labelledby="tab-nova" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section aria-labelledby="oc-form-titulo" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 id="oc-form-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Abrir ocorrência</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Conte o que aconteceu. Quanto mais claro, mais rápida é a análise.</p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 14px; background: #F4F5F7; border-radius: 14px; padding: 14px 16px">
+            <span style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; color: #16181D; display: flex; align-items: center; justify-content: center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span style="font-size: 15px; font-weight: 700">DJ Som Alto Eventos</span>
+              <span style="font-size: 13px; color: #5B6170">Aniversário de 30 anos · 17 out 2026 · valor do serviço R$ 1.200</span>
+            </span>
+          </div>
+
+          <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+            <legend style="padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 800">O que aconteceu?</legend>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px">
+              <sc-for list="{{tipos}}" as="t" hint-placeholder-count="5">
+                <label style="min-height: 64px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 14px; cursor: pointer; border: 1.5px solid {{t.borda}}; background: {{t.bg}}">
+                  <input type="radio" name="oc-tipo" value="{{t.id}}" checked="{{t.on}}" onChange="{{t.pick}}" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #D9381E; flex-shrink: 0">
+                  <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                    <span style="font-size: 14px; font-weight: 700; color: #16181D">{{t.nome}}</span>
+                    <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{t.desc}}</span>
+                  </span>
+                </label>
+              </sc-for>
+            </div>
+          </fieldset>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="oc-desc" style="font-size: 15px; font-weight: 800">Descreva o que aconteceu</label>
+            <textarea id="oc-desc" rows="5" maxlength="600" placeholder="Ex.: O DJ chegou às 20h30, e a festa começava às 19h. Os convidados ficaram sem música por mais de uma hora." value="{{descricao}}" onChange="{{aoDescricao}}" aria-describedby="oc-desc-ajuda" style="width: 100%; box-sizing: border-box; min-height: 128px; resize: vertical; padding: 14px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 15px; line-height: 22px; color: #16181D"></textarea>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 13px; color: #5B6170">
+              <span id="oc-desc-ajuda">Diga o que combinaram, o que aconteceu e quando. Mínimo de 10 caracteres.</span>
+              <span>{{qtd}}/600</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 15px; font-weight: 800">Evidências</span>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px">
+              <button type="button" onClick="{{anexar}}" disabled="{{anexarBloqueado}}" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; gap: 8px; cursor: pointer; opacity: {{anexarOpac}}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                Anexar arquivo
+              </button>
+              <span style="font-size: 13px; color: #5B6170">JPG, PNG ou PDF até 5 MB · {{qtdArquivos}} de 3 arquivos</span>
+            </div>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{arquivos}}" as="a" hint-placeholder-count="1">
+                <li style="display: flex; align-items: center; gap: 12px; border: 1.5px solid #ECEDF1; border-radius: 12px; padding: 4px 4px 4px 14px; min-height: 52px; box-sizing: border-box">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F4450" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700; overflow-wrap: anywhere">{{a.nome}}</span><span style="font-size: 12px; color: #5B6170">{{a.tamanho}} · anexado</span></span>
+                  <button type="button" onClick="{{a.remover}}" aria-label="{{a.rotuloRemover}}" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; color: #3F4450; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                  </button>
+                </li>
+              </sc-for>
+            </ul>
+          </div>
+
+          <div style="display: flex; gap: 12px; background: #E8EEFD; border-radius: 14px; padding: 14px 16px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 21px; color: #16181D">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px"><strong>O valor do serviço fica congelado até a decisão.</strong> O fornecedor poderá responder.
+                <button type="button" onClick="{{alternaAjuda}}" aria-label="O que significa valor congelado?" aria-expanded="{{ajuda}}" style="width: 44px; height: 44px; margin: -10px -6px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #1D4ED8; color: #1D4ED8; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+              </span>
+              <sc-if value="{{ajuda}}" hint-placeholder-val="{{ false }}">
+                <span style="color: #3F4450">Congelado quer dizer que o dinheiro fica guardado pela plataforma e não é repassado ao fornecedor. Depois da decisão, ele é liberado ou devolvido a você.</span>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 16px; border-top: 1px solid #ECEDF1; padding-top: 20px">
+            <sc-if value="{{bloqueado}}" hint-placeholder-val="{{ false }}">
+              <span id="oc-travado" style="flex: 1 1 240px; font-size: 13px; line-height: 19px; color: #5B6170">Descreva o que aconteceu para abrir a ocorrência.</span>
+            </sc-if>
+            <a href="WebMeusEventos.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Cancelar</a>
+            <button type="button" onClick="{{abrir}}" disabled="{{bloqueado}}" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; background: {{btnBg}}; color: {{btnCor}}; cursor: {{btnCursor}}">Abrir ocorrência</button>
+          </div>
+        </section>
+
+        <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section aria-labelledby="oc-depois" style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <h2 id="oc-depois" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">O que acontece depois</h2>
+            <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px">
+              <li style="display: flex; gap: 12px">
+                <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">1</span>
+                <span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px"><strong>O fornecedor é avisado</strong><span style="color: #5B6170">Ele pode responder e anexar a versão dele.</span></span>
+              </li>
+              <li style="display: flex; gap: 12px">
+                <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span>
+                <span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px"><strong>A moderação analisa</strong><span style="color: #5B6170">Ela compara proposta, conversa e evidências.</span></span>
+              </li>
+              <li style="display: flex; gap: 12px">
+                <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">3</span>
+                <span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px"><strong>Você recebe a decisão</strong><span style="color: #5B6170">Avisamos pelas notificações, com o motivo.</span></span>
+              </li>
+            </ol>
+          </section>
+          <section aria-labelledby="oc-conversar" style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+            <h2 id="oc-conversar" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Prefere falar antes?</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Muitos problemas se resolvem numa conversa. Você pode abrir a ocorrência depois.</p>
+            <a href="WebMensagens.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #A82A14">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+              Conversar com o fornecedor
+            </a>
+          </section>
+        </aside>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{mostraAcomp}}" hint-placeholder-val="{{ false }}">
+      <div id="painel-acompanhar" role="tabpanel" aria-labelledby="tab-acompanhar" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section aria-labelledby="oc-linha-titulo" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+              <h2 id="oc-linha-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Ocorrência OC-0213</h2>
+              <span style="font-size: 14px; color: #5B6170">Atraso · DJ Som Alto Eventos · Aniversário de 30 anos</span>
+            </div>
+            <span style="font-size: 12px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 4px 12px; border-radius: 999px">Em análise</span>
+          </div>
+          <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{linha}}" as="e" hint-placeholder-count="4">
+              <li style="display: flex; gap: 16px">
+                <span style="display: flex; flex-direction: column; align-items: center; width: 28px; flex-shrink: 0">
+                  <span aria-hidden="true" style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{e.dotBg}}; border: {{e.dotBorda}}">
+                    <sc-if value="{{e.feito}}" hint-placeholder-val="{{ true }}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                    </sc-if>
+                  </span>
+                  <span aria-hidden="true" style="flex: 1; width: 2px; min-height: 20px; background: {{e.linha}}"></span>
+                </span>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 24px">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px">
+                    <span style="font-size: 15px; font-weight: 700; color: {{e.corTitulo}}">{{e.titulo}}</span>
+                    <sc-if value="{{e.temRotulo}}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: {{e.rotuloCor}}; background: {{e.rotuloBg}}">{{e.rotulo}}</span>
+                    </sc-if>
+                  </div>
+                  <span style="font-size: 13px; color: #5B6170">{{e.quando}}</span>
+                  <sc-if value="{{e.temTexto}}" hint-placeholder-val="{{ true }}">
+                    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450">{{e.texto}}</p>
+                  </sc-if>
+                  <sc-if value="{{e.temCitacao}}" hint-placeholder-val="{{ false }}">
+                    <blockquote style="margin: 0; padding: 12px 14px; border-left: 3px solid #DADDE3; border-radius: 0 12px 12px 0; background: #F4F5F7; font-size: 14px; line-height: 21px; color: #16181D">“{{e.citacao}}”</blockquote>
+                  </sc-if>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+
+        <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section aria-labelledby="oc-resumo" style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <h2 id="oc-resumo" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Resumo</h2>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; align-items: center; gap: 2px; font-size: 13px; color: #5B6170">Valor congelado
+                <button type="button" onClick="{{alternaAjuda}}" aria-label="O que significa valor congelado?" aria-expanded="{{ajuda}}" style="width: 44px; height: 44px; margin: -10px 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #3F4450; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+              </span>
+              <span style="font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.6px">R$ 1.200</span>
+              <sc-if value="{{ajuda}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 13px; line-height: 19px; color: #3F4450; background: #F4F5F7; border-radius: 12px; padding: 10px 12px">Fica guardado pela plataforma e não é repassado ao fornecedor até a decisão.</span>
+              </sc-if>
+            </div>
+            <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 14px; border-top: 1px solid #ECEDF1; padding-top: 16px">
+              <dt style="color: #5B6170">Serviço</dt><dd style="margin: 0; font-weight: 700; text-align: right">DJ Som Alto Eventos</dd>
+              <dt style="color: #5B6170">Tipo</dt><dd style="margin: 0; font-weight: 700; text-align: right">Atraso</dd>
+              <dt style="color: #5B6170">Aberta em</dt><dd style="margin: 0; font-weight: 700; text-align: right">18 out, 10:12</dd>
+              <dt style="color: #5B6170">Decisão</dt><dd style="margin: 0; font-weight: 700; text-align: right; color: #8A4B00">até 4 nov</dd>
+            </dl>
+            <button type="button" onClick="{{abrirDlg}}" style="min-height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              Adicionar informação
+            </button>
+          </section>
+          <a href="WebMeusEventos.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #A82A14">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            Voltar para Meus eventos
+          </a>
+        </aside>
+      </div>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{dlg}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; overflow-y: auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="dlg-info-titulo" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <h2 id="dlg-info-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Adicionar informação</h2>
+          <button type="button" onClick="{{fecharDlg}}" aria-label="Fechar" style="width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 12px; border: 0; background: transparent; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">A moderação e o fornecedor veem o que você escrever aqui. Seus dados de contato não aparecem.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="dlg-info" style="font-size: 15px; font-weight: 700">O que você quer acrescentar?</label>
+          <textarea id="dlg-info" rows="4" maxlength="600" placeholder="Ex.: Tenho o horário da mensagem em que o DJ avisou do atraso." value="{{info}}" onChange="{{aoInfo}}" style="width: 100%; box-sizing: border-box; min-height: 112px; resize: vertical; padding: 14px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 15px; line-height: 22px; color: #16181D"></textarea>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px">
+          <button type="button" onClick="{{fecharDlg}}" style="min-height: 52px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+          <button type="button" onClick="{{enviarInfo}}" disabled="{{infoBloqueada}}" style="min-height: 52px; padding: 0 24px; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; background: {{infoBg}}; color: {{infoCor}}; cursor: {{infoCursor}}">Enviar informação</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var aba = s.aba || 'nova';
+    var tipo = s.tipo || 'atraso';
+    var descricao = s.descricao || '';
+    var arquivos = s.arquivos || ['print-conversa.png'];
+    var ajuda = !!s.ajuda;
+    var dlg = !!s.dlg;
+    var info = s.info || '';
+    var extras = s.extras || [];
+    var msg = s.msg || '';
+
+    var amostras = [
+      { nome: 'print-conversa.png', tamanho: '148 KB' },
+      { nome: 'contrato-dj.pdf', tamanho: '312 KB' },
+      { nome: 'foto-palco.jpg', tamanho: '1,2 MB' }
+    ];
+    var tiposBase = [
+      { id: 'atraso', nome: 'Atraso', desc: 'O fornecedor chegou depois do combinado.' },
+      { id: 'ausencia', nome: 'Não compareceu', desc: 'O fornecedor não apareceu no dia.' },
+      { id: 'diferente', nome: 'Entrega diferente da proposta', desc: 'O que foi entregue não bate com a proposta aceita.' },
+      { id: 'cobranca', nome: 'Cobrança indevida', desc: 'Pediram um valor que não estava combinado.' },
+      { id: 'conduta', nome: 'Conduta', desc: 'Atitude desrespeitosa ou fora do combinado.' }
+    ];
+    var tipos = tiposBase.map(function (t) {
+      var on = t.id === tipo;
+      return {
+        id: t.id, nome: t.nome, desc: t.desc, on: on,
+        borda: on ? '#D9381E' : '#DADDE3',
+        bg: on ? '#FCEBE7' : '#FFFFFF',
+        pick: function () { self.setState({ tipo: t.id }); }
+      };
+    });
+
+    var lista = arquivos.map(function (nome) {
+      var am = amostras.filter(function (x) { return x.nome === nome; })[0] || { nome: nome, tamanho: '' };
+      return {
+        nome: am.nome,
+        tamanho: am.tamanho,
+        rotuloRemover: 'Remover ' + am.nome,
+        remover: function () {
+          self.setState({ arquivos: arquivos.filter(function (n) { return n !== nome; }) });
+        }
+      };
+    });
+
+    var bloqueado = descricao.trim().length < 10;
+
+    var linhaBase = [
+      { titulo: 'Ocorrência aberta', quando: '18 out, 10:12', texto: 'Você relatou: o DJ chegou 1 h 30 atrasado.', citacao: '', estado: 'feito' },
+      { titulo: 'Som Alto Eventos respondeu', quando: '20 out', texto: '', citacao: 'Trânsito na Paralela, avisamos às 19h', estado: 'feito' },
+      { titulo: 'Em análise pela moderação', quando: 'Desde 21 out', texto: 'O valor de R$ 1.200 está congelado. Avisamos você assim que houver decisão.', citacao: '', estado: 'atual' }
+    ];
+    extras.forEach(function (t) {
+      linhaBase.push({ titulo: 'Você adicionou uma informação', quando: 'Hoje, 28 out', texto: t, citacao: '', estado: 'feito' });
+    });
+    linhaBase.push({ titulo: 'Decisão prevista até 4 nov', quando: 'Previsto', texto: '', citacao: '', estado: 'futuro' });
+    var linha = linhaBase.map(function (e, i) {
+      var ultimo = i === linhaBase.length - 1;
+      var feito = e.estado === 'feito';
+      var atual = e.estado === 'atual';
+      return {
+        titulo: e.titulo, quando: e.quando, texto: e.texto, citacao: e.citacao,
+        temTexto: !!e.texto, temCitacao: !!e.citacao,
+        feito: feito,
+        dotBg: feito ? '#16181D' : (atual ? '#FFFFFF' : '#FFFFFF'),
+        dotBorda: feito ? '2px solid #16181D' : (atual ? '6px solid #1D4ED8' : '2px dashed #5B6170'),
+        linha: ultimo ? 'transparent' : (feito ? '#16181D' : '#DADDE3'),
+        corTitulo: e.estado === 'futuro' ? '#5B6170' : '#16181D',
+        temRotulo: atual || e.estado === 'futuro',
+        rotulo: atual ? 'Etapa atual' : 'Previsto',
+        rotuloCor: atual ? '#1D4ED8' : '#3F4450',
+        rotuloBg: atual ? '#E8EEFD' : '#ECEDF1'
+      };
+    });
+
+    var infoBloqueada = info.trim().length < 5;
+
+    return {
+      aba: aba,
+      mostraNova: aba === 'nova',
+      mostraAcomp: aba === 'acompanhar',
+      abaNovaSel: aba === 'nova',
+      abaAcompSel: aba === 'acompanhar',
+      abaNovaBg: aba === 'nova' ? '#16181D' : '#FFFFFF',
+      abaNovaCor: aba === 'nova' ? '#FFFFFF' : '#16181D',
+      abaNovaBorda: aba === 'nova' ? '#16181D' : '#DADDE3',
+      abaAcompBg: aba === 'acompanhar' ? '#16181D' : '#FFFFFF',
+      abaAcompCor: aba === 'acompanhar' ? '#FFFFFF' : '#16181D',
+      abaAcompBorda: aba === 'acompanhar' ? '#16181D' : '#DADDE3',
+      irNova: function () { self.setState({ aba: 'nova', msg: '' }); },
+      irAcompanhar: function () { self.setState({ aba: 'acompanhar', msg: '' }); },
+      tipos: tipos,
+      descricao: descricao,
+      qtd: descricao.length,
+      aoDescricao: function (e) { self.setState({ descricao: e.target.value }); },
+      arquivos: lista,
+      qtdArquivos: arquivos.length,
+      anexarBloqueado: arquivos.length >= 3,
+      anexarOpac: arquivos.length >= 3 ? 0.5 : 1,
+      anexar: function () {
+        var prox = amostras.filter(function (a) { return arquivos.indexOf(a.nome) === -1; })[0];
+        if (prox) { self.setState({ arquivos: arquivos.concat([prox.nome]) }); }
+      },
+      ajuda: ajuda,
+      alternaAjuda: function () { self.setState({ ajuda: !ajuda }); },
+      bloqueado: bloqueado,
+      btnBg: bloqueado ? '#ECEDF1' : '#D9381E',
+      btnCor: bloqueado ? '#5B6170' : '#FFFFFF',
+      btnCursor: bloqueado ? 'not-allowed' : 'pointer',
+      abrir: function () {
+        if (bloqueado) { return; }
+        self.setState({ aba: 'acompanhar', msg: 'Ocorrência aberta. O valor de R$ 1.200 ficou congelado e o fornecedor foi avisado.' });
+      },
+      temMsg: !!msg,
+      msg: msg,
+      linha: linha,
+      dlg: dlg,
+      abrirDlg: function () { self.setState({ dlg: true, info: '' }); },
+      fecharDlg: function () { self.setState({ dlg: false }); },
+      info: info,
+      aoInfo: function (e) { self.setState({ info: e.target.value }); },
+      infoBloqueada: infoBloqueada,
+      infoBg: infoBloqueada ? '#ECEDF1' : '#D9381E',
+      infoCor: infoBloqueada ? '#5B6170' : '#FFFFFF',
+      infoCursor: infoBloqueada ? 'not-allowed' : 'pointer',
+      enviarInfo: function () {
+        if (infoBloqueada) { return; }
+        self.setState({ dlg: false, extras: extras.concat([info.trim()]), msg: 'Informação enviada. A moderação e o fornecedor já podem ver.' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Busca de fornecedores (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+    <section aria-labelledby="titulo-busca" style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px">
+        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+          <a href="WebInicio.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #3F4450; margin-bottom: -8px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            Voltar ao início
+          </a>
+          <h1 id="titulo-busca" style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.8px">{{sub}}</h1>
+          <a href="WebLocalizacao.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #3F4450">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span>Fazenda Vale Verde, Salvador · raio de 30 km</span>
+            <span style="font-weight: 700; color: #A82A14; text-decoration: underline">Alterar</span>
+          </a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <div style="position: relative; width: 300px; max-width: 100%">
+            <label for="busca-forn" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar fornecedores pelo nome</label>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 14px; top: 14px"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="busca-forn" type="search" value="{{query}}" onChange="{{onQuery}}" style="height: 46px; width: 100%; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px 0 42px; font-family: inherit; font-size: 15px; color: #16181D">
+          </div>
+          <div role="group" aria-label="Modo de exibição" style="display: flex; background: #E6E8ED; border-radius: 14px; padding: 4px">
+            <button type="button" aria-pressed="{{isLista}}" onClick="{{verLista}}" style="height: 38px; min-width: 76px; border: 0; border-radius: 10px; padding: 0 16px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{listaBg}}; color: #16181D">Lista</button>
+            <button type="button" aria-pressed="{{isMapa}}" onClick="{{verMapa}}" style="height: 38px; min-width: 76px; border: 0; border-radius: 10px; padding: 0 16px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{mapaBg}}; color: #16181D">Mapa</button>
+          </div>
+        </div>
+      </div>
+      <div role="group" aria-label="Subcategorias de profissionais" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{chips}}" as="item" hint-placeholder-count="7">
+          <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 40px; box-sizing: border-box; border-radius: 999px; padding: 0 16px; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">{{item.label}}</button>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <aside aria-labelledby="titulo-filtros" style="flex: 1 1 240px; max-width: 280px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <h2 id="titulo-filtros" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Filtros</h2>
+          <button type="button" onClick="{{limpar}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Limpar filtros</button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="f-data" style="font-size: 14px; font-weight: 700">Data do evento</label>
+          <input id="f-data" type="date" value="{{data}}" onChange="{{onData}}" style="height: 44px; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 15px; color: #16181D">
+          <span style="font-size: 12px; line-height: 17px; color: #5B6170">{{dataTxt}}</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 4px; border-top: 1px solid #ECEDF1; padding-top: 6px">
+          <input id="f-hoje" type="checkbox" checked="{{hoje}}" onChange="{{onHoje}}" style="width: 20px; height: 20px; margin: 12px 8px 12px 12px; accent-color: #D9381E; flex-shrink: 0">
+          <label for="f-hoje" style="flex: 1; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer">Disponível hoje</label>
+        </div>
+
+        <fieldset style="margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid #ECEDF1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="padding: 0; font-size: 14px; font-weight: 700; float: left; width: 100%; margin-bottom: 8px">Preço (R$)</legend>
+          <div style="display: flex; gap: 8px; clear: both">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <label for="f-min" style="font-size: 12px; color: #5B6170">Mínimo</label>
+              <input id="f-min" type="number" min="0" step="100" placeholder="0" value="{{min}}" onChange="{{onMin}}" style="height: 44px; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 15px; color: #16181D">
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <label for="f-max" style="font-size: 12px; color: #5B6170">Máximo</label>
+              <input id="f-max" type="number" min="0" step="100" placeholder="7000" value="{{max}}" onChange="{{onMax}}" style="height: 44px; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 15px; color: #16181D">
+            </div>
+          </div>
+        </fieldset>
+
+        <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #ECEDF1; padding-top: 12px">
+          <label for="f-nota" style="font-size: 14px; font-weight: 700">Nota mínima</label>
+          <select id="f-nota" value="{{nota}}" onChange="{{onNota}}" style="height: 44px; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 15px; color: #16181D">
+            <option value="0">Qualquer nota</option>
+            <option value="4">4,0 ou mais</option>
+            <option value="4.5">4,5 ou mais</option>
+            <option value="4.8">4,8 ou mais</option>
+          </select>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 4px; border-top: 1px solid #ECEDF1; padding-top: 6px">
+          <input id="f-verif" type="checkbox" checked="{{verif}}" onChange="{{onVerif}}" style="width: 20px; height: 20px; margin: 12px 8px 12px 12px; accent-color: #D9381E; flex-shrink: 0">
+          <label for="f-verif" style="flex: 1; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer">Só verificados</label>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #ECEDF1; padding-top: 12px">
+          <label for="f-tipo" style="font-size: 14px; font-weight: 700">Tipo de evento</label>
+          <select id="f-tipo" value="{{tipo}}" onChange="{{onTipo}}" style="height: 44px; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 15px; color: #16181D">
+            <option value="todos">Todos os tipos</option>
+            <option value="Casamento">Casamento</option>
+            <option value="Aniversário">Aniversário</option>
+            <option value="Formatura">Formatura</option>
+            <option value="Corporativo">Corporativo</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #ECEDF1; padding-top: 12px">
+          <label for="f-cap" style="font-size: 14px; font-weight: 700">Convidados</label>
+          <input id="f-cap" type="number" min="1" step="10" value="{{cap}}" onChange="{{onCap}}" style="height: 44px; width: 100%; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 15px; color: #16181D">
+          <span style="font-size: 12px; line-height: 17px; color: #5B6170">Mostra quem atende esse tamanho de evento.</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 4px; border-top: 1px solid #ECEDF1; padding-top: 6px">
+          <input id="f-entrega" type="checkbox" checked="{{entrega}}" onChange="{{onEntrega}}" style="width: 20px; height: 20px; margin: 12px 8px 12px 12px; accent-color: #D9381E; flex-shrink: 0">
+          <label for="f-entrega" style="flex: 1; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; line-height: 19px; cursor: pointer">Deslocamento incluso até o local</label>
+        </div>
+
+        <button type="button" onClick="{{limpar}}" style="height: 48px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Limpar filtros</button>
+      </aside>
+
+      <section aria-label="Resultados" style="flex: {{resFlex}}; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+          <p role="status" aria-live="polite" style="margin: 0; font-size: 14px; color: #3F4450">{{countTxt}}</p>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <label for="f-ordem" style="font-size: 13px; font-weight: 600; color: #3F4450">Ordenar por</label>
+            <select id="f-ordem" value="{{ordem}}" onChange="{{onOrdem}}" style="height: 44px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: #16181D">
+              <option value="relevancia">Relevância</option>
+              <option value="preco">Menor preço</option>
+              <option value="nota">Melhor nota</option>
+            </select>
+          </div>
+        </div>
+
+        <sc-if value="{{outraSub}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #FFFFFF; border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+            <span style="font-size: 17px; font-weight: 800">{{outraTitulo}}</span>
+            <span style="font-size: 14px; line-height: 21px; color: #5B6170">No protótipo, só Fotografia tem cartões de exemplo. Volte para ver os resultados com filtros e mapa.</span>
+            <button type="button" onClick="{{voltarFoto}}" style="height: 44px; margin-top: 6px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; padding: 0 18px; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Voltar para Fotografia</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #FFFFFF; border-radius: 20px; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+            <span style="width: 52px; height: 52px; border-radius: 16px; background: #F4F5F7; color: #5B6170; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            </span>
+            <span style="font-size: 17px; font-weight: 800">Nenhum fotógrafo com esses filtros</span>
+            <span style="max-width: 360px; font-size: 14px; line-height: 21px; color: #5B6170">Tire um dos filtros ou aumente o raio de busca para ver mais opções.</span>
+            <button type="button" onClick="{{limpar}}" style="height: 44px; margin-top: 6px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; padding: 0 18px; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Limpar filtros</button>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <sc-for list="{{lista}}" as="item" hint-placeholder-count="4">
+            <a href="WebFornecedor.dc.html" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; gap: 16px; color: #16181D">
+              <span style="width: {{fotoTam}}; height: {{fotoTam}}; flex-shrink: 0; border-radius: 16px; background: {{item.cor}}; color: #16181D; display: flex; align-items: center; justify-content: center" role="img" aria-label="Foto de {{item.nome}}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+                <span style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
+                  <span style="font-size: 17px; line-height: 24px; font-weight: 800">{{item.nome}}</span>
+                  <span style="white-space: nowrap"><span style="font-size: 12px; color: #5B6170">a partir de </span><span style="font-size: 17px; font-weight: 800">{{item.preco}}</span></span>
+                </span>
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: #3F4450">
+                  <span style="display: flex; align-items: center; gap: 4px">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+                    <span>{{item.nota}}</span>
+                  </span>
+                  <span>{{item.dist}}</span>
+                </span>
+                <sc-if value="{{mostrarDescricao}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size: 14px; line-height: 20px; color: #5B6170">{{item.desc}}</span>
+                </sc-if>
+                <span style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <sc-if value="{{item.verificado}}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span>
+                  </sc-if>
+                  <sc-if value="{{item.hoje}}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 11px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px">Disponível hoje</span>
+                  </sc-if>
+                  <sc-if value="{{item.novo}}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Novo na plataforma</span>
+                  </sc-if>
+                  <sc-if value="{{item.entrega}}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 11px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 3px 8px; border-radius: 999px">Deslocamento incluso</span>
+                  </sc-if>
+                  <sc-if value="{{item.cancelou}}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 11px; font-weight: 700; color: #B42318; background: #FDECEA; padding: 3px 8px; border-radius: 999px">Cancelou o seu pedido</span>
+                  </sc-if>
+                </span>
+              </span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+
+      <section role="group" aria-label="Mapa com o raio de 30 km ao redor do local do evento e os fotógrafos dentro dele" style="flex: {{mapFlex}}; min-width: 0">
+        <div style="position: relative; height: {{mapaAlt}}; border-radius: 22px; overflow: hidden; background: #E7EBE3">
+          <div style="position: absolute; left: -90px; top: -30px; width: 190px; height: 900px; background: #CFE0EA; border-radius: 0 50% 50% 0" aria-hidden="true"></div>
+          <div style="position: absolute; left: -40px; top: 26%; width: 1200px; height: 6px; background: #FFFFFF; transform: rotate(-14deg)" aria-hidden="true"></div>
+          <div style="position: absolute; left: -40px; top: 62%; width: 1200px; height: 5px; background: #FFFFFF; transform: rotate(9deg)" aria-hidden="true"></div>
+          <div style="position: absolute; left: 62%; top: -40px; width: 5px; height: 1200px; background: #FFFFFF; transform: rotate(18deg)" aria-hidden="true"></div>
+          <div style="position: absolute; left: 50%; top: 50%; width: {{circ}}; height: {{circ}}; box-sizing: border-box; border-radius: 50%; background: rgba(217, 56, 30, 0.08); border: 2px dashed #D9381E; transform: translate(-50%, -50%)" aria-hidden="true"></div>
+          <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: #16181D; border: 4px solid #FFFFFF; box-shadow: 0 2px 6px rgba(22, 24, 29, 0.3)"></span>
+            <span style="background: #16181D; color: #FFFFFF; border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap">Fazenda Vale Verde</span>
+          </div>
+          <sc-for list="{{pins}}" as="item" hint-placeholder-count="4">
+            <a href="WebFornecedor.dc.html" aria-label="{{item.nome}}, {{item.preco}}" style="position: absolute; left: {{item.left}}; top: {{item.top}}; transform: translate(-50%, -50%); min-height: 32px; box-sizing: border-box; display: flex; align-items: center; border-radius: 999px; padding: 0 12px; font-size: 12px; font-weight: 800; box-shadow: 0 2px 8px rgba(22, 24, 29, 0.18); background: {{item.bg}}; color: {{item.fg}}">{{item.curto}}</a>
+          </sc-for>
+          <div style="position: absolute; left: 12px; top: 12px; background: #FFFFFF; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700">Raio de 30 km do local do evento</div>
+          <div style="position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: #3F4450; background: rgba(255, 255, 255, 0.85); padding: 2px 6px; border-radius: 6px">© OpenFreeMap © OpenStreetMap</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var norm = function (t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+    var sub = s.sub || 'Fotografia';
+    var view = s.view || 'lista';
+    var query = typeof s.query === 'string' ? s.query : 'Fotografia';
+    var data = typeof s.data === 'string' ? s.data : '2027-03-20';
+    var hoje = !!s.hoje;
+    var verif = !!s.verif;
+    var entrega = !!s.entrega;
+    var min = typeof s.min === 'string' ? s.min : '';
+    var max = typeof s.max === 'string' ? s.max : '';
+    var nota = s.nota || '0';
+    var tipo = s.tipo || 'todos';
+    var cap = typeof s.cap === 'string' ? s.cap : '150';
+    var ordem = s.ordem || 'relevancia';
+
+    var subs = [
+      { id: 'Fotografia', n: 24 },
+      { id: 'Filmagem', n: 11 },
+      { id: 'Garçons', n: 38 },
+      { id: 'Segurança', n: 9 },
+      { id: 'Limpeza', n: 14 },
+      { id: 'Socorrista', n: 3 },
+      { id: 'Cerimonial', n: 17 }
+    ];
+    var subAtual = subs.filter(function (d) { return d.id === sub; })[0] || subs[0];
+    var isFoto = sub === 'Fotografia';
+
+    var todos = [
+      { nome: 'Luz do Campo Fotografia', curto: 'R$ 4,8 mil', preco: 'R$ 4.800', precoNum: 4800, nota: '4,9 · 87 avaliações', notaNum: 4.9, dist: 'a 12 km · atende até 60 km', verificado: true, hoje: true, novo: false, entrega: true, cancelou: false, cor: '#FCEBE7', desc: 'Cobertura completa de 10 h com 2 fotógrafos e álbum digital.', tipos: ['Casamento', 'Aniversário', 'Formatura'], cap: 250, ocupado: [], left: '64%', top: '68%' },
+      { nome: 'Estúdio Maré', curto: 'R$ 6,9 mil', preco: 'R$ 6.900', precoNum: 6900, nota: '4,6 · 41 avaliações', notaNum: 4.6, dist: 'a 17 km · atende até 35 km', verificado: true, hoje: false, novo: false, entrega: false, cancelou: false, cor: '#E6F4EC', desc: 'Fotos e vídeo curto da cerimônia, com entrega em 20 dias.', tipos: ['Casamento', 'Corporativo', 'Formatura'], cap: 400, ocupado: ['2027-03-27'], left: '28%', top: '72%' },
+      { nome: 'Ateliê Retrato', curto: 'R$ 3,9 mil', preco: 'R$ 3.900', precoNum: 3900, nota: 'Sem avaliações ainda', notaNum: null, dist: 'a 21 km · atende até 50 km', verificado: false, hoje: true, novo: true, entrega: false, cancelou: false, cor: '#E8EEFD', desc: 'Retratos e cobertura de festas íntimas, com galeria online.', tipos: ['Aniversário', 'Corporativo', 'Formatura'], cap: 200, ocupado: ['2027-03-27'], left: '72%', top: '30%' },
+      { nome: 'Lente Viva Fotografia', curto: 'R$ 5,4 mil', preco: 'R$ 5.400', precoNum: 5400, nota: '4,8 · 132 avaliações', notaNum: 4.8, dist: 'a 8 km · atende até 40 km', verificado: true, hoje: false, novo: false, entrega: true, cancelou: true, cor: '#E3E7EF', desc: 'Casamentos e festas, com álbum impresso opcional.', tipos: ['Casamento', 'Aniversário', 'Corporativo'], cap: 300, ocupado: [], left: '26%', top: '30%' }
+    ];
+
+    var minN = parseFloat(String(min).replace(',', '.'));
+    var maxN = parseFloat(String(max).replace(',', '.'));
+    var capN = parseInt(cap, 10);
+    var notaN = parseFloat(nota);
+    var qn = norm(query.trim());
+
+    var filtrados = todos.filter(function (f) {
+      if (qn && qn !== norm(sub) && norm(f.nome).indexOf(qn) === -1) return false;
+      if (data && f.ocupado.indexOf(data) !== -1) return false;
+      if (hoje && !f.hoje) return false;
+      if (verif && !f.verificado) return false;
+      if (entrega && !f.entrega) return false;
+      if (!isNaN(minN) && f.precoNum < minN) return false;
+      if (!isNaN(maxN) && f.precoNum > maxN) return false;
+      if (notaN > 0 && (f.notaNum === null || f.notaNum < notaN)) return false;
+      if (tipo !== 'todos' && f.tipos.indexOf(tipo) === -1) return false;
+      if (!isNaN(capN) && f.cap < capN) return false;
+      return true;
+    });
+    if (ordem === 'preco') {
+      filtrados = filtrados.slice().sort(function (a, b) { return a.precoNum - b.precoNum; });
+    } else if (ordem === 'nota') {
+      filtrados = filtrados.slice().sort(function (a, b) { return (b.notaNum || 0) - (a.notaNum || 0); });
+    }
+
+    var dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    var meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    var dataTxt = 'Sem data: mostrando todos os fornecedores.';
+    var partes = data.split('-');
+    if (partes.length === 3) {
+      var d = new Date(Date.UTC(parseInt(partes[0], 10), parseInt(partes[1], 10) - 1, parseInt(partes[2], 10)));
+      dataTxt = 'Mostrando quem está livre em ' + dias[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + meses[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '.';
+    }
+
+    var n = filtrados.length;
+    var countTxt = '';
+    if (isFoto) {
+      countTxt = n === 1 ? '1 fotógrafo atende o local na data' : n + ' fotógrafos atendem o local na data';
+    } else {
+      countTxt = subAtual.n + ' fornecedores em ' + sub + ' na sua região';
+    }
+    var mapa = view === 'mapa';
+
+    return {
+      sub: sub,
+      query: query,
+      onQuery: function (e) { self.setState({ query: e.target.value }); },
+      chips: subs.map(function (d) {
+        var on = d.id === sub;
+        return {
+          label: d.id + ' · ' + d.n,
+          on: on,
+          bg: on ? '#16181D' : '#FFFFFF',
+          fg: on ? '#FFFFFF' : '#16181D',
+          borda: on ? '#16181D' : '#DADDE3',
+          pick: function () { self.setState({ sub: d.id, query: d.id }); }
+        };
+      }),
+      isLista: view === 'lista',
+      isMapa: mapa,
+      listaBg: view === 'lista' ? '#FFFFFF' : 'transparent',
+      mapaBg: mapa ? '#FFFFFF' : 'transparent',
+      verLista: function () { self.setState({ view: 'lista' }); },
+      verMapa: function () { self.setState({ view: 'mapa' }); },
+      resFlex: mapa ? '1 1 300px' : '999 1 480px',
+      mapFlex: mapa ? '999 1 560px' : '1 1 320px',
+      mapaAlt: mapa ? '640px' : '480px',
+      circ: mapa ? '440px' : '290px',
+      fotoTam: mapa ? '84px' : '128px',
+      mostrarDescricao: !mapa,
+
+      data: data,
+      onData: function (e) { self.setState({ data: e.target.value }); },
+      dataTxt: dataTxt,
+      hoje: hoje,
+      onHoje: function (e) { self.setState({ hoje: !!e.target.checked }); },
+      verif: verif,
+      onVerif: function (e) { self.setState({ verif: !!e.target.checked }); },
+      entrega: entrega,
+      onEntrega: function (e) { self.setState({ entrega: !!e.target.checked }); },
+      min: min,
+      onMin: function (e) { self.setState({ min: e.target.value }); },
+      max: max,
+      onMax: function (e) { self.setState({ max: e.target.value }); },
+      nota: nota,
+      onNota: function (e) { self.setState({ nota: e.target.value }); },
+      tipo: tipo,
+      onTipo: function (e) { self.setState({ tipo: e.target.value }); },
+      cap: cap,
+      onCap: function (e) { self.setState({ cap: e.target.value }); },
+      ordem: ordem,
+      onOrdem: function (e) { self.setState({ ordem: e.target.value }); },
+      limpar: function () {
+        self.setState({ query: sub, data: '2027-03-20', hoje: false, verif: false, entrega: false, min: '', max: '', nota: '0', tipo: 'todos', cap: '150', ordem: 'relevancia' });
+      },
+
+      countTxt: countTxt,
+      outraSub: !isFoto,
+      outraTitulo: sub + ': ' + subAtual.n + ' fornecedores na sua região',
+      voltarFoto: function () { self.setState({ sub: 'Fotografia', query: 'Fotografia' }); },
+      isEmpty: isFoto && n === 0,
+      lista: isFoto ? filtrados : [],
+      pins: isFoto ? filtrados.map(function (f, i) {
+        var destaque = i === 0;
+        return { nome: f.nome, preco: f.preco, curto: f.curto, left: f.left, top: f.top, bg: destaque ? '#D9381E' : '#FFFFFF', fg: destaque ? '#FFFFFF' : '#16181D' };
+      }) : []
+    };
+  }
+}
+</script>
+</body>
+</html>

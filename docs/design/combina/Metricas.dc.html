@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Métricas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1620px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="FornecedorPainel.dc.html" aria-label="Voltar ao painel" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Métricas</h1>
+      <span style="font-size: 13px; color: #5B6170">Últimos 90 dias · Sabor &amp; Arte Buffet</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <sc-for list="{{blocos}}" as="b" hint-placeholder-count="6">
+      <div style="position: relative; background: #FFFFFF; border-radius: 18px; padding: 14px; min-height: 88px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px">
+        <sc-if value="{{b.temAjuda}}" hint-placeholder-val="{{ false }}">
+          <button type="button" aria-label="{{b.ajudaAria}}" aria-expanded="{{b.aberta}}" onClick="{{b.alternarAjuda}}" style="position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #FCEBE7; color: #A82A14; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+          </button>
+        </sc-if>
+        <span style="font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.5px; color: {{b.cor}}">{{b.valor}}</span>
+        <span style="font-size: 13px; line-height: 17px; color: #5B6170">{{b.rotulo}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div role="status" style="margin-top: -4px">
+    <sc-if value="{{temAjuda}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; background: #FCEBE7; color: #A82A14; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 19px; font-weight: 600">{{ajudaTxt}}</p>
+    </sc-if>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+      <h2 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 800">Solicitações por mês</h2>
+      <span style="font-size: 13px; color: #5B6170">Total: 38</span>
+    </div>
+    <div role="img" aria-label="Solicitações por mês: agosto 9, setembro 14, outubro 15" style="display: flex; align-items: flex-end; gap: 16px; padding: 0 8px; height: 172px">
+      <sc-for list="{{meses}}" as="m" hint-placeholder-count="3">
+        <div aria-hidden="true" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px">
+          <span style="font-size: 17px; line-height: 22px; font-weight: 800">{{m.valor}}</span>
+          <span style="width: 100%; border-radius: 10px 10px 4px 4px; height: {{m.altura}}; background: {{m.cor}}"></span>
+          <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #3F4450">{{m.nome}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Outubro é o melhor mês até agora, com 15 solicitações.</p>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+    <h2 style="margin: 0 0 8px; font-size: 15px; line-height: 22px; font-weight: 800">Do interesse à contratação</h2>
+    <sc-for list="{{funil}}" as="f" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; box-sizing: border-box; border-radius: 14px; padding: 6px 14px; background: {{f.bg}}; color: {{f.fg}}">
+          <span style="width: 72px; flex-shrink: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">{{f.valor}}</span>
+          <span style="font-size: 14px; line-height: 19px; font-weight: 600">{{f.rotulo}}</span>
+        </div>
+        <sc-if value="{{f.temConv}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 28px; font-size: 12px; font-weight: 700; color: #3F4450">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            <span>{{f.conv}}</span>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <h2 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 800">Selo Excelência</h2>
+      <span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Falta 1 critério</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div role="progressbar" aria-label="Critérios do selo Excelência cumpridos" aria-valuemin="0" aria-valuemax="5" aria-valuenow="4" style="height: 8px; border-radius: 999px; background: #ECEDF1; overflow: hidden">
+        <div style="height: 8px; border-radius: 999px; background: #17663F; width: 80%"></div>
+      </div>
+      <span style="font-size: 13px; color: #3F4450"><strong style="color: #16181D">4 de 5</strong> critérios cumpridos</span>
+    </div>
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{criterios}}" as="c" hint-placeholder-count="5">
+        <div style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-top: 1px solid #ECEDF1">
+          <span aria-hidden="true" style="width: 24px; height: 24px; box-sizing: border-box; flex-shrink: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; margin-top: 1px; background: {{c.bg}}; color: {{c.fg}}; border: {{c.borda}}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.icone}}"></path></svg>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; line-height: 19px; font-weight: 700">{{c.nome}}</span>
+            <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{c.detalhe}}</span>
+          </span>
+          <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{c.tagFg}}; background: {{c.tagBg}}">{{c.tag}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <a href="Verificacao.dc.html" style="min-height: 48px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+      Completar verificação
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var ajuda = s.ajuda || '';
+
+    var textos = {
+      respondidas: 'Respondidas: parte das solicitações que você respondeu com proposta ou recusa dentro do prazo. 96% é bom; o selo Excelência pede 95% ou mais.',
+      tempo: 'Tempo médio de resposta: quanto tempo passa entre a solicitação chegar e a sua primeira resposta. Abaixo de 2 h ajuda a conquistar o selo Excelência.',
+      aceitas: 'Propostas aceitas: quantas propostas viraram contratação, em relação às solicitações recebidas. Aqui, 13 de 38 solicitações, ou 34%.'
+    };
+
+    var defs = [
+      { valor: '38', rotulo: 'solicitações recebidas', cor: '#16181D', chave: '', aria: '' },
+      { valor: '96%', rotulo: 'respondidas', cor: '#16181D', chave: 'respondidas', aria: 'O que significa respondidas?' },
+      { valor: '1 h 40', rotulo: 'tempo médio de resposta', cor: '#16181D', chave: 'tempo', aria: 'O que significa tempo médio de resposta?' },
+      { valor: '13', rotulo: 'propostas aceitas (34%)', cor: '#16181D', chave: 'aceitas', aria: 'O que significa propostas aceitas?' },
+      { valor: '1.240', rotulo: 'visualizações da loja', cor: '#16181D', chave: '', aria: '' },
+      { valor: '0', rotulo: 'cancelamentos', cor: '#17663F', chave: '', aria: '' }
+    ];
+
+    var meses = [
+      { nome: 'ago', valor: 9, cor: '#5B6170' },
+      { nome: 'set', valor: 14, cor: '#5B6170' },
+      { nome: 'out', valor: 15, cor: '#D9381E' }
+    ];
+
+    var funil = [
+      { valor: '1.240', rotulo: 'visualizações da loja', conv: '3,1% pedem proposta', bg: '#F4F5F7', fg: '#16181D' },
+      { valor: '38', rotulo: 'solicitações recebidas', conv: '82% recebem uma proposta sua', bg: '#F4F5F7', fg: '#16181D' },
+      { valor: '31', rotulo: 'propostas enviadas', conv: '42% são aceitas', bg: '#F4F5F7', fg: '#16181D' },
+      { valor: '13', rotulo: 'contratações', conv: '', bg: '#16181D', fg: '#FFFFFF' }
+    ];
+
+    var crit = [
+      { nome: 'Nota média de 4,8 ou mais', detalhe: 'Você tem 4,9 em 210 avaliações.', ok: true },
+      { nome: 'Nenhum cancelamento seu', detalhe: '0 cancelamentos nos últimos 90 dias.', ok: true },
+      { nome: 'Resposta em até 2 h', detalhe: 'Seu tempo médio é 1 h 40.', ok: true },
+      { nome: '95% ou mais respondidas', detalhe: 'Você respondeu 96% das solicitações.', ok: true },
+      { nome: 'Verificação completa', detalhe: 'Falta o comprovante de endereço.', ok: false }
+    ];
+
+    return {
+      blocos: defs.map(function (d) {
+        var tem = d.chave !== '';
+        return {
+          valor: d.valor,
+          rotulo: d.rotulo,
+          cor: d.cor,
+          temAjuda: tem,
+          ajudaAria: d.aria,
+          aberta: ajuda === d.chave && tem,
+          alternarAjuda: function () { self.setState({ ajuda: ajuda === d.chave ? '' : d.chave }); }
+        };
+      }),
+      temAjuda: ajuda !== '',
+      ajudaTxt: textos[ajuda] || '',
+      meses: meses.map(function (m) {
+        return { nome: m.nome, valor: m.valor, cor: m.cor, altura: Math.round(m.valor / 15 * 100) + 'px' };
+      }),
+      funil: funil.map(function (f) {
+        return { valor: f.valor, rotulo: f.rotulo, conv: f.conv, temConv: f.conv !== '', bg: f.bg, fg: f.fg };
+      }),
+      criterios: crit.map(function (c) {
+        return {
+          nome: c.nome,
+          detalhe: c.detalhe,
+          icone: c.ok ? 'M20 6 9 17l-5-5' : 'M12 8v5M12 17h.01',
+          bg: c.ok ? '#E6F4EC' : '#FFF1DB',
+          fg: c.ok ? '#17663F' : '#8A4B00',
+          borda: c.ok ? '1.5px solid #17663F' : '1.5px solid #8A4B00',
+          tag: c.ok ? 'Cumprido' : 'Falta',
+          tagBg: c.ok ? '#E6F4EC' : '#FFF1DB',
+          tagFg: c.ok ? '#17663F' : '#8A4B00'
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

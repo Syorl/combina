@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Decoração contratada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1060px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <a href="Dashboard.dc.html" aria-label="Fechar e ver o evento" style="position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+  </a>
+
+  <div role="status" aria-live="polite" style="padding-top: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px">
+    <span style="width: 88px; height: 88px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center; margin-bottom: 10px">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    </span>
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.5px">Decoração contratada</h1>
+    <span style="font-size: 14px; line-height: 20px; color: #5B6170">Atelier Ramo · Casamento no Campo</span>
+  </div>
+
+  <section aria-labelledby="t-comp" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span id="t-comp" style="font-size: 12px; line-height: 16px; color: #5B6170">Comprovante</span>
+        <span style="font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: 0.2px">CMB-000412</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">28 out 2026</span>
+      </div>
+      <span style="font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Sinal pago</span>
+    </div>
+    <div style="margin-top: 12px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Sinal pago · 40%</span>
+      <span style="font-size: 15px; font-weight: 800; color: #17663F">R$ 2.880</span>
+    </div>
+    <div style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Restante</span>
+      <span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 15px; font-weight: 700">R$ 4.320</span><span style="font-size: 12px; line-height: 17px; color: #5B6170">até 20 fev 2027</span></span>
+    </div>
+    <button type="button" onClick="{{baixar}}" style="margin-top: 8px; height: 48px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+      Baixar comprovante
+    </button>
+    <div role="status" aria-live="polite" style="margin-top: 6px; min-height: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 700; color: #17663F">
+      <sc-if value="{{baixado}}" hint-placeholder-val="{{ false }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        <span>Comprovante CMB-000412 baixado</span>
+      </sc-if>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-mudou" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column">
+    <h2 id="t-mudou" style="margin: 0 0 4px; font-size: 17px; line-height: 24px; font-weight: 800">O que mudou</h2>
+    <div style="padding: 12px 0; display: flex; align-items: flex-start; gap: 12px">
+      <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+      </span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; line-height: 20px; font-weight: 700">A agenda do Atelier Ramo ficou confirmada em 20 mar.</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">A pré-reserva de 48 h foi encerrada.</span>
+      </div>
+    </div>
+    <div style="padding: 12px 0; border-top: 1px solid #ECEDF1; display: flex; align-items: flex-start; gap: 12px">
+      <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #E8EEFD; color: #1D4ED8; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+      </span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; line-height: 20px; font-weight: 700">R$ 7.200 agora estão contratados no orçamento.</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">Antes eram reservados. Contratado: R$ 40.200 · livre: R$ 19.800.</span>
+      </div>
+    </div>
+    <div style="padding: 12px 0; border-top: 1px solid #ECEDF1; display: flex; align-items: flex-start; gap: 12px">
+      <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      </span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; line-height: 20px; font-weight: 700">O endereço completo foi liberado ao fornecedor.</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">Fazenda Vale Verde, Salvador.</span>
+      </div>
+    </div>
+    <div style="padding: 12px 0 0; border-top: 1px solid #ECEDF1; display: flex; align-items: flex-start; gap: 12px">
+      <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      </span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; line-height: 20px; font-weight: 700">Flor de Sal e Casa Verbena foram avisadas.</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">As outras propostas de Decoração foram encerradas.</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="flex: 1; min-height: 108px"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; flex-direction: column">
+    <a href="Dashboard.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 16px; background: #D9381E; font-size: 16px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Ver o evento</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    return {
+      baixado: !!s.baixado,
+      baixar: function () { self.setState({ baixado: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

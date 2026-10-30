@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Painel do fornecedor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+      <span style="font-size: 16px; font-weight: 800">Sabor &amp; Arte Buffet</span>
+      <span style="font-size: 12px; color: #5B6170">Painel do fornecedor</span>
+    </div>
+    <a href="Inicio.dc.html" style="font-size: 13px; font-weight: 700; color: #A82A14; padding: 12px 0">Ver como organizador</a>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+    <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg>
+    </span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <span id="hoje-label" style="font-size: 15px; font-weight: 800">Disponível hoje</span>
+      <span style="font-size: 12px; line-height: 16px; color: #5B6170">{{hojeTexto}}</span>
+    </span>
+    <button type="button" role="switch" aria-checked="{{hoje}}" aria-labelledby="hoje-label" onClick="{{toggleHoje}}" style="width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 3px; background: {{trilho}}; display: flex; justify-content: {{lado}}; cursor: pointer">
+      <span style="width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(22, 24, 29, 0.3)"></span>
+    </button>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 20px; font-weight: 800">{{novas}}</span>
+      <span style="font-size: 12px; line-height: 15px; color: #5B6170">solicitações novas</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 20px; font-weight: 800">3</span>
+      <span style="font-size: 12px; line-height: 15px; color: #5B6170">contratos confirmados</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 20px; font-weight: 800">1</span>
+      <span style="font-size: 12px; line-height: 15px; color: #5B6170">pré-reserva vence em 36 h</span>
+    </div>
+  </div>
+  <h2 style="margin: 0; font-size: 17px; font-weight: 800">Solicitações recebidas</h2>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{pedidos}}" as="item" hint-placeholder-count="3">
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 15px; font-weight: 800">{{item.evento}}</span>
+            <span style="font-size: 12px; color: #5B6170">{{item.quem}}</span>
+          </div>
+          <sc-if value="{{item.pendente}}" hint-placeholder-val="{{ true }}">
+            <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">{{item.prazo}}</span>
+          </sc-if>
+          <sc-if value="{{item.enviada}}" hint-placeholder-val="{{ false }}">
+            <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Proposta enviada</span>
+          </sc-if>
+          <sc-if value="{{item.recusada}}" hint-placeholder-val="{{ false }}">
+            <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 3px 8px; border-radius: 999px">Recusada</span>
+          </sc-if>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: #3F4450">
+          <span>{{item.data}}</span>
+          <span>{{item.local}}</span>
+          <span>{{item.pessoas}}</span>
+          <span>Orçamento: <strong style="color: #16181D">{{item.faixa}}</strong></span>
+        </div>
+        <sc-if value="{{item.pendente}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; gap: 8px">
+            <button type="button" onClick="{{item.recusar}}" style="height: 44px; flex: 1; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; color: #16181D; cursor: pointer">Recusar</button>
+            <a href="Conversa.dc.html" style="height: 44px; flex: 1; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Detalhes</a>
+            <a href="SolicitacaoRecebida.dc.html" style="height: 44px; flex: 1.3; box-sizing: border-box; border-radius: 12px; background: #D9381E; font-size: 13px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Ver e propor</a>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <nav aria-label="Navegação do fornecedor" style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 8px 8px 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="FornecedorPainel.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #D9381E">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+      <span>Painel</span>
+    </a>
+    <a href="Agenda.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+      <span>Agenda</span>
+    </a>
+    <a href="MinhaLoja.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+      <span>Minha loja</span>
+    </a>
+    <a href="Financeiro.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+      <span>Financeiro</span>
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var hoje = !!s.hoje;
+    var status = s.status || {};
+    var base = [
+      { id: 'bianca', evento: 'Casamento Bianca e Léo', quem: 'Bianca S. · organizadora', data: '24 abr 2027', local: 'Itapuã, Salvador', pessoas: '120 pessoas', faixa: 'R$ 14 a 18 mil', prazo: 'Responda em 22 h' },
+      { id: 'formatura', evento: 'Formatura Turma 2026', quem: 'Comissão de formatura', data: '12 dez 2026', local: 'Lauro de Freitas', pessoas: '300 pessoas', faixa: 'R$ 30 a 40 mil', prazo: 'Responda em 2 dias' },
+      { id: 'aniversario', evento: 'Aniversário de 40 anos', quem: 'Carla M. · organizadora', data: '8 nov 2026', local: 'Salvador', pessoas: '60 pessoas', faixa: 'R$ 5 a 7 mil', prazo: 'Responda em 3 dias' }
+    ];
+    var definir = function (id, valor) {
+      var n = Object.assign({}, status);
+      n[id] = valor;
+      self.setState({ status: n });
+    };
+    var novas = base.filter(function (p) { return !status[p.id]; }).length;
+    return {
+      hoje: hoje,
+      hojeTexto: hoje ? 'Você aparece em destaque para pedidos de última hora até 23h59.' : 'Ative para receber pedidos de última hora hoje.',
+      trilho: hoje ? '#17663F' : '#C4C8D0',
+      lado: hoje ? 'flex-end' : 'flex-start',
+      toggleHoje: function () { self.setState({ hoje: !hoje }); },
+      novas: novas,
+      pedidos: base.map(function (p) {
+        var st = status[p.id] || 'pendente';
+        return Object.assign({}, p, {
+          pendente: st === 'pendente',
+          enviada: st === 'enviada',
+          recusada: st === 'recusada',
+          enviar: function () { definir(p.id, 'enviada'); },
+          recusar: function () { definir(p.id, 'recusada'); }
+        });
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

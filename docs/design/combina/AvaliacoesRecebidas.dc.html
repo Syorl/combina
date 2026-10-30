@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Avaliações recebidas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1260px; box-sizing: border-box; padding: 20px 20px 32px; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="FornecedorPainel.dc.html" aria-label="Voltar ao painel" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Avaliações</h1>
+      <span style="font-size: 13px; color: #5B6170">Sabor &amp; Arte Buffet</span>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="font-size: 44px; line-height: 48px; font-weight: 800; letter-spacing: -1px">4,9</span>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span role="img" aria-label="Nota 4,9 de 5" style="display: flex; gap: 2px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+        </span>
+        <span style="font-size: 13px; color: #5B6170">210 avaliações de clientes</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{criterios}}" as="k" hint-placeholder-count="5">
+        <div style="display: grid; grid-template-columns: 112px minmax(0, 1fr) 32px; align-items: center; gap: 10px; min-height: 26px">
+          <span style="font-size: 13px; color: #3F4450">{{k.nome}}</span>
+          <span role="img" aria-label="{{k.aria}}" style="height: 8px; border-radius: 999px; background: #ECEDF1; overflow: hidden">
+            <span style="display: block; height: 8px; border-radius: 999px; background: #16181D; width: {{k.pct}}"></span>
+          </span>
+          <span style="font-size: 13px; font-weight: 800; text-align: right">{{k.nota}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: flex-start; gap: 10px; background: #E8EEFD; color: #1D4ED8; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 18px; font-weight: 700">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+    <span>Avaliações novas aparecem aqui quando você também avalia o cliente ou depois de 14 dias.</span>
+  </div>
+
+  <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Mais recentes</h2>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{avaliacoes}}" as="r" hint-placeholder-count="3">
+      <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 12px">
+          <span aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{r.ini}}</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 15px; font-weight: 800">{{r.nome}}</span>
+            <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{r.evento}} · {{r.data}}</span>
+          </div>
+          <button type="button" aria-label="{{r.menuAria}}" onClick="{{r.abrirMenu}}" style="width: 44px; height: 44px; flex-shrink: 0; margin: -6px -8px 0 0; border-radius: 12px; border: 0; background: transparent; color: #3F4450; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg>
+          </button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span role="img" aria-label="{{r.notaTxt}}" style="display: flex; gap: 2px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{r.f1}}" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{r.f2}}" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{r.f3}}" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{r.f4}}" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{r.f5}}" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+          </span>
+          <span style="font-size: 13px; font-weight: 700">{{r.notaTxt}}</span>
+          <sc-if value="{{r.denunciada}}" hint-placeholder-val="{{ false }}">
+            <span style="margin-left: auto; font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 3px 8px; border-radius: 999px">Denúncia em análise</span>
+          </sc-if>
+          <sc-if value="{{r.aguardando}}" hint-placeholder-val="{{ false }}">
+            <span style="margin-left: auto; font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Sem resposta</span>
+          </sc-if>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #16181D">{{r.texto}}</p>
+        <sc-if value="{{r.temResposta}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #F4F5F7; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 12px; font-weight: 700; color: #3F4450">Sua resposta</span>
+            <span style="font-size: 14px; line-height: 20px; color: #16181D">{{r.resposta}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.podeResponder}}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{r.responder}}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Responder</button>
+        </sc-if>
+        <sc-if value="{{r.respondendo}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="resp-{{r.id}}" style="font-size: 14px; font-weight: 700">Sua resposta pública</label>
+            <textarea id="resp-{{r.id}}" maxlength="300" value="{{texto}}" onChange="{{onTexto}}" style="width: 100%; height: 96px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D"></textarea>
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 17px; color: #5B6170">
+              <span>Seja breve e educado. Todos veem a resposta.</span>
+              <span style="font-weight: 700; white-space: nowrap">{{textoCount}}/300</span>
+            </div>
+            <div style="display: flex; gap: 10px">
+              <button type="button" onClick="{{cancelarResposta}}" style="height: 48px; flex: 1; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+              <button type="button" disabled="{{publicarBloqueado}}" onClick="{{publicar}}" style="height: 48px; flex: 1.6; border-radius: 12px; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{publicarBg}}; color: {{publicarFg}}">Publicar resposta</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 20px">
+    <sc-if value="{{temMsg}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #16181D; color: #FFFFFF; border-radius: 14px; padding: 6px 6px 6px 16px; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 600; padding: 6px 0">{{msg}}</span>
+        <button type="button" aria-label="Fechar aviso" onClick="{{fecharMsg}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{folha}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="den-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <h2 id="den-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">{{folhaTitulo}}</h2>
+        <sc-if value="{{passoMenu}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{irMotivo}}" style="min-height: 56px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg>
+            Denunciar avaliação
+          </button>
+          <button type="button" onClick="{{fecharFolha}}" style="height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Fechar</button>
+        </sc-if>
+        <sc-if value="{{passoMotivo}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4450">Denúncia não remove a avaliação automaticamente. A moderação analisa e o cliente pode responder. Seus dados não aparecem para ele.</p>
+          <div role="radiogroup" aria-label="Motivo da denúncia" style="display: flex; flex-direction: column">
+            <sc-for list="{{motivos}}" as="m" hint-placeholder-count="4">
+              <label style="min-height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid #ECEDF1; font-size: 15px; font-weight: 600; cursor: pointer">
+                <input type="radio" name="den-motivo" checked="{{m.on}}" onChange="{{m.pick}}" style="width: 22px; height: 22px; accent-color: #D9381E; margin: 0; flex-shrink: 0">
+                {{m.label}}
+              </label>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 4px">
+            <button type="button" onClick="{{fecharFolha}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Voltar</button>
+            <button type="button" disabled="{{semMotivo}}" onClick="{{enviarDenuncia}}" style="height: 52px; flex: 1.6; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: {{denBg}}; color: {{denFg}}">Enviar denúncia</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var respostas = s.respostas || {};
+    var denunciadas = s.denunciadas || {};
+    var abrir = s.abrir || '';
+    var texto = typeof s.texto === 'string' ? s.texto : '';
+    var msg = s.msg || '';
+    var alvo = s.alvo || '';
+    var passo = s.passo || 'menu';
+    var motivo = typeof s.motivo === 'number' ? s.motivo : -1;
+
+    var base = [
+      { id: 'r1', ini: 'R', nome: 'Renata L.', evento: 'Aniversário de 50 anos', data: '12 set 2026', nota: 5,
+        texto: 'Comida impecável e equipe muito atenciosa. Os convidados elogiaram até o fim da festa.',
+        resp: 'Obrigado, Renata! Foi uma honra fazer parte dessa festa. Esperamos você na próxima.' },
+      { id: 'r2', ini: 'P', nome: 'Paulo N.', evento: 'Formatura Direito 2026', data: '3 out 2026', nota: 5,
+        texto: 'Cardápio saboroso e tudo servido no horário combinado. Recomendo.', resp: '' },
+      { id: 'r3', ini: 'L', nome: 'Letícia B.', evento: 'Casamento de Letícia e Davi', data: '22 ago 2026', nota: 3,
+        texto: 'A comida estava ótima, mas a sobremesa atrasou cerca de 20 minutos. A equipe pediu desculpas na hora e resolveu rápido.', resp: '' }
+    ];
+    var criterios = [
+      { nome: 'Qualidade', nota: 5.0 },
+      { nome: 'Pontualidade', nota: 4.8 },
+      { nome: 'Comunicação', nota: 4.9 },
+      { nome: 'Cumpriu a proposta', nota: 4.9 },
+      { nome: 'Custo-benefício', nota: 4.8 }
+    ];
+    var motivoLista = ['Ofensiva ou com xingamentos', 'Informação falsa', 'A pessoa não foi minha cliente', 'Outro motivo'];
+    var virgula = function (n) { return n.toFixed(1).replace('.', ','); };
+    var nomeAlvo = '';
+    base.forEach(function (r) { if (r.id === alvo) { nomeAlvo = r.nome; } });
+
+    var vazio = texto.replace(/\s/g, '') === '';
+
+    return {
+      criterios: criterios.map(function (k) {
+        return {
+          nome: k.nome,
+          nota: virgula(k.nota),
+          pct: Math.round(k.nota / 5 * 100) + '%',
+          aria: k.nome + ': ' + virgula(k.nota) + ' de 5'
+        };
+      }),
+      avaliacoes: base.map(function (r) {
+        var resposta = respostas[r.id] || r.resp;
+        var tem = resposta !== '';
+        var respondendo = abrir === r.id;
+        var cheia = '#C98A00';
+        var vaz = '#DADDE3';
+        return {
+          id: r.id,
+          ini: r.ini,
+          nome: r.nome,
+          evento: r.evento,
+          data: r.data,
+          texto: r.texto,
+          notaTxt: r.nota + ' de 5',
+          f1: r.nota >= 1 ? cheia : vaz,
+          f2: r.nota >= 2 ? cheia : vaz,
+          f3: r.nota >= 3 ? cheia : vaz,
+          f4: r.nota >= 4 ? cheia : vaz,
+          f5: r.nota >= 5 ? cheia : vaz,
+          temResposta: tem,
+          resposta: resposta,
+          aguardando: !tem && !respondendo,
+          podeResponder: !tem && !respondendo,
+          respondendo: respondendo,
+          denunciada: !!denunciadas[r.id],
+          menuAria: 'Opções da avaliação de ' + r.nome,
+          responder: function () { self.setState({ abrir: r.id, texto: '' }); },
+          abrirMenu: function () { self.setState({ alvo: r.id, passo: 'menu', motivo: -1 }); }
+        };
+      }),
+      texto: texto,
+      textoCount: texto.length,
+      onTexto: function (e) { self.setState({ texto: e.target.value }); },
+      cancelarResposta: function () { self.setState({ abrir: '', texto: '' }); },
+      publicarBloqueado: vazio,
+      publicarBg: vazio ? '#ECEDF1' : '#D9381E',
+      publicarFg: vazio ? '#5B6170' : '#FFFFFF',
+      publicar: function () {
+        if (vazio || abrir === '') { return; }
+        var n = Object.assign({}, respostas);
+        n[abrir] = texto.trim();
+        self.setState({ respostas: n, abrir: '', texto: '', msg: 'Resposta publicada. O cliente e quem visitar sua loja já podem vê-la.' });
+      },
+
+      temMsg: msg !== '',
+      msg: msg,
+      fecharMsg: function () { self.setState({ msg: '' }); },
+
+      folha: alvo !== '',
+      folhaTitulo: passo === 'menu' ? 'Avaliação de ' + nomeAlvo : 'Denunciar avaliação de ' + nomeAlvo,
+      passoMenu: passo === 'menu',
+      passoMotivo: passo === 'motivo',
+      irMotivo: function () { self.setState({ passo: 'motivo' }); },
+      fecharFolha: function () { self.setState({ alvo: '', passo: 'menu', motivo: -1 }); },
+      motivos: motivoLista.map(function (m, i) {
+        return { label: m, on: motivo === i, pick: function () { self.setState({ motivo: i }); } };
+      }),
+      semMotivo: motivo < 0,
+      denBg: motivo < 0 ? '#ECEDF1' : '#D9381E',
+      denFg: motivo < 0 ? '#5B6170' : '#FFFFFF',
+      enviarDenuncia: function () {
+        if (motivo < 0 || alvo === '') { return; }
+        var n = Object.assign({}, denunciadas);
+        n[alvo] = true;
+        self.setState({ denunciadas: n, alvo: '', passo: 'menu', motivo: -1, msg: 'Denúncia enviada. A moderação vai analisar a avaliação.' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

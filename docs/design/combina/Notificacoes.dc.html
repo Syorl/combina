@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Notificações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1090px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 12px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Inicio.dc.html" aria-label="Voltar para o início" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Notificações</h1>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <p role="status" aria-live="polite" style="margin: 0; font-size: 13px; color: #5B6170"><strong style="color: #16181D">{{contagem}}</strong></p>
+    <button type="button" onClick="{{marcarTodas}}" disabled="{{semNovas}}" style="min-height: 44px; border: 0; background: transparent; padding: 0 4px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: {{marcarCor}}; text-decoration: {{marcarDeco}}">Marcar todas como lidas</button>
+  </div>
+  <sc-for list="{{lista}}" as="item" hint-placeholder-count="6">
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: {{item.margemTopo}}">
+      <sc-if value="{{item.primeiro}}" hint-placeholder-val="{{ true }}">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 800">{{item.grupo}}</h2>
+      </sc-if>
+      <a href="{{item.href}}" onClick="{{item.abrir}}" style="background: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; align-items: flex-start; gap: 12px">
+        <span style="width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {{item.tileBg}}; color: {{item.tileFg}}">
+          <sc-if value="{{item.ehAlerta}}" hint-placeholder-val="{{ true }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.ehRelogio}}" hint-placeholder-val="{{ false }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.ehDocumento}}" hint-placeholder-val="{{ false }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.ehEstrela}}" hint-placeholder-val="{{ false }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.ehEscudo}}" hint-placeholder-val="{{ false }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.ehCarteira}}" hint-placeholder-val="{{ false }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+          </sc-if>
+        </span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+          <sc-if value="{{item.naoLida}}" hint-placeholder-val="{{ true }}">
+            <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Não lida.</span>
+          </sc-if>
+          <span style="font-size: 14px; line-height: 20px; color: #16181D; font-weight: {{item.peso}}">{{item.titulo}}</span>
+          <span style="font-size: 13px; line-height: 18px; color: #3F4450">{{item.texto}}</span>
+          <span style="font-size: 12px; line-height: 16px; color: #5B6170">{{item.meta}}</span>
+        </span>
+        <sc-if value="{{item.naoLida}}" hint-placeholder-val="{{ true }}">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 999px; background: #D9381E; margin-top: 5px; flex-shrink: 0"></span>
+        </sc-if>
+      </a>
+    </div>
+  </sc-for>
+  <div style="flex: 1"></div>
+  <p style="margin: 0 0 24px; text-align: center; font-size: 12px; color: #5B6170">Você viu tudo por aqui.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1090}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var base = [
+      { id: 'lente', grupo: 'Hoje', tipo: 'alerta', titulo: 'Lente Viva cancelou a fotografia', texto: 'Seu sinal de R$ 1.620 volta integral. Há 3 substitutos livres na data.', meta: '08:41 · Casamento no Campo', href: 'Cancelamento.dc.html', lida: false, tileBg: '#FDECEA', tileFg: '#B42318' },
+      { id: 'flor', grupo: 'Hoje', tipo: 'relogio', titulo: 'Proposta da Flor de Sal expira em 3 dias', texto: 'Decoração · R$ 8.500. Compare antes de decidir.', meta: '07:30 · Casamento no Campo', href: 'Propostas.dc.html', lida: false, tileBg: '#FFF1DB', tileFg: '#8A4B00' },
+      { id: 'oc', grupo: 'Esta semana', tipo: 'escudo', titulo: 'Ocorrência OC-0213 em análise', texto: 'A moderação ainda analisa o atraso do DJ. Decisão prevista até 4 nov.', meta: '27 out · Aniversário de 30 anos', href: 'AcompanharOcorrencia.dc.html', lida: true, tileBg: '#E8EEFD', tileFg: '#1D4ED8' },
+      { id: 'avaliar', grupo: 'Esta semana', tipo: 'estrela', titulo: 'Avalie a Doce Encontro', texto: 'Conte como foi no Aniversário de 30 anos. Leva 1 minuto.', meta: '27 out · Aniversário de 30 anos', href: 'Avaliar.dc.html', lida: true, tileBg: '#FFF1DB', tileFg: '#8A4B00' },
+      { id: 'ramo', grupo: 'Esta semana', tipo: 'documento', titulo: 'Atelier Ramo enviou a versão 2', texto: 'Decoração · R$ 7.200, com as mesas incluídas.', meta: '26 out · Casamento no Campo', href: 'PropostaDetalhe.dc.html', lida: false, tileBg: '#E8EEFD', tileFg: '#1D4ED8' },
+      { id: 'sinal', grupo: 'Anteriores', tipo: 'carteira', titulo: 'Sinal do buffet confirmado', texto: 'Ana Souza pagou R$ 4.200 à Sabor & Arte Buffet.', meta: '15 set · Casamento no Campo', href: 'Orcamento.dc.html', lida: true, tileBg: '#E6F4EC', tileFg: '#17663F' }
+    ];
+    var lidas = s.lidas || {};
+    var todas = !!s.todas;
+    var estaLida = function (n) { return todas || n.lida || !!lidas[n.id]; };
+    var naoLidas = base.filter(function (n) { return !estaLida(n); }).length;
+    var lista = base.map(function (n, i) {
+      var lida = estaLida(n);
+      var primeiro = i === 0 || base[i - 1].grupo !== n.grupo;
+      return {
+        grupo: n.grupo,
+        primeiro: primeiro,
+        margemTopo: primeiro && i > 0 ? '8px' : '0px',
+        href: n.href,
+        titulo: n.titulo,
+        texto: n.texto,
+        meta: n.meta,
+        tileBg: n.tileBg,
+        tileFg: n.tileFg,
+        ehAlerta: n.tipo === 'alerta',
+        ehRelogio: n.tipo === 'relogio',
+        ehDocumento: n.tipo === 'documento',
+        ehEstrela: n.tipo === 'estrela',
+        ehEscudo: n.tipo === 'escudo',
+        ehCarteira: n.tipo === 'carteira',
+        naoLida: !lida,
+        peso: lida ? '600' : '800',
+        abrir: function () {
+          var l = Object.assign({}, lidas);
+          l[n.id] = true;
+          self.setState({ lidas: l });
+        }
+      };
+    });
+    return {
+      lista: lista,
+      contagem: naoLidas === 0 ? 'Tudo lido' : (naoLidas === 1 ? '1 nova' : naoLidas + ' novas'),
+      semNovas: naoLidas === 0,
+      marcarCor: naoLidas === 0 ? '#5B6170' : '#A82A14',
+      marcarDeco: naoLidas === 0 ? 'none' : 'underline',
+      marcarTodas: function () { self.setState({ todas: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

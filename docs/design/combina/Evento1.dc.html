@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Novo evento, etapa 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 880px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 16px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="MeusEventos.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </a>
+    <span style="font-size: 16px; font-weight: 800">Novo evento</span>
+    <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F; width: 96px; justify-content: flex-end">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      Rascunho salvo
+    </span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" aria-hidden="true">
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+    </div>
+    <span style="font-size: 13px; color: #5B6170">Etapa 1 de 5 · <strong style="color: #16181D">Identidade</strong></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Como se chama o seu evento?</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Dá para mudar depois. Nada vai para fornecedores sem você pedir.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="ev-nome" style="font-size: 14px; font-weight: 700">Nome do evento</label>
+    <input id="ev-nome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Aniversário da Lia" value="{{nome}}" onChange="{{onNome}}" aria-invalid="{{nomeVazio}}" aria-describedby="ev-nome-msg" style="height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; font-weight: 600; color: #16181D; border: 1.5px solid {{nomeBorda}}">
+    <div id="ev-nome-msg" aria-live="polite" style="min-height: 18px; font-size: 13px; line-height: 18px; color: {{nomeCor}}">{{nomeMsg}}</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span id="ev-cat-label" style="font-size: 14px; font-weight: 700">Que tipo de evento é?</span>
+    <div role="radiogroup" aria-labelledby="ev-cat-label" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{categorias}}" as="item" hint-placeholder-count="7">
+        <button type="button" role="radio" aria-checked="{{item.on}}" onClick="{{item.pick}}" style="height: 44px; box-sizing: border-box; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">
+          <sc-if value="{{item.on}}" hint-placeholder-val="{{ false }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          </sc-if>
+          <span>{{item.label}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+      <label for="ev-obj" style="font-size: 14px; font-weight: 700">Qual é o objetivo? <span style="font-weight: 500; color: #5B6170">(opcional)</span></label>
+      <span style="font-size: 12px; color: #5B6170">{{contador}}/200</span>
+    </div>
+    <textarea id="ev-obj" maxlength="200" rows="3" placeholder="Ex.: Reunir família e amigos ao ar livre" value="{{objetivo}}" onChange="{{onObjetivo}}" style="width: 100%; height: 88px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D; resize: none"></textarea>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; gap: 10px">
+    <a href="MeusEventos.dc.html" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Cancelar</a>
+    <sc-if value="{{valido}}" hint-placeholder-val="{{ true }}">
+      <a href="CriarEvento.dc.html" style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Continuar</a>
+    </sc-if>
+    <sc-if value="{{invalido}}" hint-placeholder-val="{{ false }}">
+      <button type="button" disabled style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; border: 0; background: #ECEDF1; font-family: inherit; font-size: 15px; font-weight: 700; color: #5B6170; cursor: not-allowed">Continuar</button>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var nome = typeof s.nome === 'string' ? s.nome : 'Casamento no Campo';
+    var cat = s.cat || 'Casamento';
+    var objetivo = typeof s.objetivo === 'string' ? s.objetivo : '';
+    var vazio = nome.trim().length === 0;
+    var nomes = ['Casamento', 'Aniversário', 'Formatura', 'Confraternização', 'Corporativo', 'Gastronômico', 'Outro'];
+    return {
+      nome: nome,
+      onNome: function (e) { self.setState({ nome: e.target.value }); },
+      nomeVazio: vazio,
+      nomeBorda: vazio ? '#B42318' : '#DADDE3',
+      nomeCor: vazio ? '#B42318' : '#5B6170',
+      nomeMsg: vazio ? 'Dê um nome ao evento para continuar.' : 'Este nome aparece para você e para a sua equipe.',
+      categorias: nomes.map(function (n) {
+        var on = n === cat;
+        return {
+          label: n,
+          on: on,
+          bg: on ? '#16181D' : '#FFFFFF',
+          fg: on ? '#FFFFFF' : '#16181D',
+          borda: on ? '#16181D' : '#DADDE3',
+          pick: function () { self.setState({ cat: n }); }
+        };
+      }),
+      objetivo: objetivo,
+      onObjetivo: function (e) { self.setState({ objetivo: e.target.value }); },
+      contador: objetivo.length,
+      valido: !vazio,
+      invalido: vazio
+    };
+  }
+}
+</script>
+</body>
+</html>

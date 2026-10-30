@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Abrir ocorrência</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#5B6170;opacity:1}
+</style>
+</helmet>
+<div style="width: 390px; height: 1280px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="MeusEventos.dc.html" aria-label="Voltar para meus eventos" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <span style="font-size: 15px; font-weight: 700; color: #5B6170">Aniversário de 30 anos</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.5px">Abrir ocorrência</h1>
+    <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Conte o que aconteceu. A moderação analisa com base no que está registrado na plataforma.</p>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px">
+    <span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+    </span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 15px; line-height: 20px; font-weight: 800">DJ Som Alto Eventos</span>
+      <span style="font-size: 12px; line-height: 16px; color: #5B6170">Aniversário de 30 anos · 17 out 2026</span>
+    </span>
+    <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+      <span style="font-size: 14px; font-weight: 800">R$ 1.200</span>
+      <span style="font-size: 11px; color: #5B6170">contratado</span>
+    </span>
+  </div>
+  <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+    <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 700">O que aconteceu? <span style="font-weight: 500; color: #5B6170">(escolha um)</span></legend>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{tipos}}" as="item" hint-placeholder-count="5">
+        <label for="{{item.id}}" style="min-height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; gap: 12px; font-size: 15px; color: #16181D; cursor: pointer; border: 1.5px solid {{item.borda}}; font-weight: {{item.peso}}">
+          <input id="{{item.id}}" type="radio" name="tipo-ocorrencia" value="{{item.valor}}" checked="{{item.marcado}}" onChange="{{item.escolher}}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: #D9381E; cursor: pointer">
+          <span>{{item.nome}}</span>
+        </label>
+      </sc-for>
+    </div>
+  </fieldset>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="descricao" style="font-size: 14px; font-weight: 700">Descreva o que aconteceu</label>
+    <textarea id="descricao" rows="4" maxlength="500" placeholder="Ex.: o DJ chegou 1 h 30 depois do combinado e a festa começou sem som." value="{{descricao}}" onChange="{{aoDescricao}}" aria-describedby="descricao-apoio" style="width: 100%; height: 100px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D"></textarea>
+    <div id="descricao-apoio" style="display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #5B6170">
+      <span>Escreva pelo menos 10 caracteres.</span>
+      <span>{{contador}}</span>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 14px; font-weight: 700">Evidências <span style="font-weight: 500; color: #5B6170">(opcional)</span></span>
+    <span style="font-size: 12px; line-height: 17px; color: #5B6170">JPG, PNG ou PDF até 5 MB. Máximo de 3 arquivos.</span>
+    <sc-if value="{{temArquivos}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{arquivos}}" as="arq" hint-placeholder-count="1">
+          <div style="min-height: 56px; box-sizing: border-box; background: #FFFFFF; border-radius: 14px; padding: 6px 4px 6px 12px; display: flex; align-items: center; gap: 12px">
+            <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: #E8EEFD; color: #1D4ED8; display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+              <span style="font-size: 14px; line-height: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{arq.nome}}</span>
+              <span style="font-size: 12px; line-height: 16px; color: #5B6170">{{arq.tam}} · anexado</span>
+            </span>
+            <button type="button" aria-label="{{arq.rotuloRemover}}" onClick="{{arq.remover}}" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 12px; background: transparent; display: flex; align-items: center; justify-content: center; color: #3F4450; cursor: pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+            </button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <button type="button" disabled="{{limiteAnexos}}" onClick="{{anexar}}" style="height: 48px; border-radius: 14px; border: 1.5px dashed {{bordaAnexar}}; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{corAnexar}}; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: {{cursorAnexar}}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+      {{rotuloAnexar}}
+    </button>
+    <span role="status" style="font-size: 12px; color: #5B6170">{{statusArquivos}}</span>
+  </div>
+  <div style="background: #FFF1DB; border-radius: 16px; padding: 14px; display: flex; gap: 12px; color: #8A4B00">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+      <p style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">O valor do serviço (R$ 1.200) fica congelado até a decisão. O fornecedor poderá responder.</p>
+      <button type="button" aria-expanded="{{ajudaAberta}}" aria-controls="ajuda-congelado" onClick="{{alternarAjuda}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 13px; font-weight: 700; color: #8A4B00; text-decoration: underline; cursor: pointer; text-align: left">
+        <span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF; color: #8A4B00; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-decoration: none">?</span>
+        O que significa congelado?
+      </button>
+      <sc-if value="{{ajudaAberta}}" hint-placeholder-val="{{ false }}">
+        <p id="ajuda-congelado" style="margin: 0 0 4px; font-size: 13px; line-height: 19px">A plataforma segura esse valor e não repassa ao fornecedor. Quando a moderação decidir, o dinheiro segue o resultado: volta para você, vai para o fornecedor ou é dividido.</p>
+      </sc-if>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 10px">
+    <p id="falta-ocorrencia" role="status" style="margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 18px; color: {{corFalta}}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+      <span style="font-weight: 600">{{textoFalta}}</span>
+    </p>
+    <div style="display: flex; gap: 10px">
+      <a href="MeusEventos.dc.html" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Cancelar</a>
+      <sc-if value="{{travado}}" hint-placeholder-val="{{ true }}">
+        <button type="button" disabled="{{travado}}" aria-describedby="falta-ocorrencia" style="height: 52px; flex: 2; border-radius: 14px; border: 0; background: #ECEDF1; color: #5B6170; font-family: inherit; font-size: 15px; font-weight: 700; cursor: not-allowed">Abrir ocorrência</button>
+      </sc-if>
+      <sc-if value="{{pronto}}" hint-placeholder-val="{{ false }}">
+        <a href="AcompanharOcorrencia.dc.html" style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Abrir ocorrência</a>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var tipo = s.tipo || '';
+    var descricao = typeof s.descricao === 'string' ? s.descricao : '';
+    var ajuda = !!s.ajuda;
+    var arquivos = Array.isArray(s.arquivos) ? s.arquivos : [{ id: 'a0', nome: 'print-conversa.png', tam: '184 KB' }];
+    var cont = typeof s.cont === 'number' ? s.cont : 1;
+    var amostras = [
+      { nome: 'comprovante-pix.pdf', tam: '96 KB' },
+      { nome: 'foto-do-palco.jpg', tam: '1,2 MB' },
+      { nome: 'contrato-assinado.pdf', tam: '340 KB' }
+    ];
+    var opcoes = [
+      { valor: 'atraso', nome: 'Atraso' },
+      { valor: 'ausencia', nome: 'Não compareceu' },
+      { valor: 'entrega', nome: 'Entrega diferente da proposta' },
+      { valor: 'cobranca', nome: 'Cobrança indevida' },
+      { valor: 'conduta', nome: 'Conduta' }
+    ];
+    var tipos = opcoes.map(function (o) {
+      var marcado = tipo === o.valor;
+      return {
+        id: 'tipo-' + o.valor,
+        valor: o.valor,
+        nome: o.nome,
+        marcado: marcado,
+        borda: marcado ? '#16181D' : '#DADDE3',
+        peso: marcado ? 700 : 500,
+        escolher: function () { self.setState({ tipo: o.valor }); }
+      };
+    });
+    var lista = arquivos.map(function (a) {
+      return {
+        nome: a.nome,
+        tam: a.tam,
+        rotuloRemover: 'Remover ' + a.nome,
+        remover: function () {
+          self.setState({ arquivos: arquivos.filter(function (x) { return x.id !== a.id; }) });
+        }
+      };
+    });
+    var limite = arquivos.length >= 3;
+    var descOk = descricao.trim().length >= 10;
+    var pronto = tipo !== '' && descOk;
+    var texto;
+    if (!tipo && !descOk) texto = 'Escolha o que aconteceu e descreva o problema para continuar.';
+    else if (!tipo) texto = 'Escolha o que aconteceu para continuar.';
+    else if (!descOk) texto = 'Descreva o que aconteceu, com pelo menos 10 caracteres.';
+    else texto = 'Tudo pronto. O valor de R$ 1.200 será congelado ao abrir.';
+    var status = arquivos.length === 0 ? 'Nenhum arquivo anexado.' : (arquivos.length === 1 ? '1 arquivo anexado.' : arquivos.length + ' arquivos anexados.');
+    return {
+      tipos: tipos,
+      descricao: descricao,
+      aoDescricao: function (e) { self.setState({ descricao: e.target.value }); },
+      contador: descricao.length + '/500',
+      arquivos: lista,
+      temArquivos: lista.length > 0,
+      anexar: function () {
+        if (limite) return;
+        var a = amostras[(cont - 1) % amostras.length];
+        self.setState({ arquivos: arquivos.concat([{ id: 'a' + cont, nome: a.nome, tam: a.tam }]), cont: cont + 1 });
+      },
+      limiteAnexos: limite,
+      rotuloAnexar: limite ? 'Limite de 3 arquivos' : 'Anexar arquivo',
+      bordaAnexar: limite ? '#DADDE3' : '#16181D',
+      corAnexar: limite ? '#5B6170' : '#16181D',
+      cursorAnexar: limite ? 'not-allowed' : 'pointer',
+      statusArquivos: status,
+      ajudaAberta: ajuda,
+      alternarAjuda: function () { self.setState({ ajuda: !ajuda }); },
+      textoFalta: texto,
+      corFalta: pronto ? '#17663F' : '#3F4450',
+      travado: !pronto,
+      pronto: pronto
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Novo evento, etapa 4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1200px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 16px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="MeusEventos.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </a>
+    <span style="font-size: 16px; font-weight: 800">Novo evento</span>
+    <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F; width: 96px; justify-content: flex-end">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      Rascunho salvo
+    </span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" aria-hidden="true">
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+    </div>
+    <span style="font-size: 13px; color: #5B6170">Etapa 4 de 5 · <strong style="color: #16181D">Equipe</strong></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Quem organiza com você?</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Convide pessoas para ajudar. Elas só veem este evento.</p>
+  </div>
+  <div style="align-self: flex-start; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 6px 12px 6px 6px; font-size: 13px">
+    <span style="width: 26px; height: 26px; border-radius: 999px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg>
+    </span>
+    <span><strong>Casamento no Campo</strong> · Casamento</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 800">Equipe do evento</h2>
+      <span style="font-size: 12px; color: #5B6170">{{totalPessoas}}</span>
+    </div>
+    <div aria-live="polite" style="background: #FFFFFF; border-radius: 18px; padding: 0 16px; display: flex; flex-direction: column">
+      <sc-for list="{{equipe}}" as="item" hint-placeholder-count="3">
+        <div style="min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: {{item.borda}}">
+          <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: {{item.bg}}; color: {{item.fg}}">{{item.ini}}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; line-height: 20px; font-weight: 700; word-break: break-word">{{item.nome}}</span>
+            <span style="font-size: 12px; color: #5B6170">{{item.sub}}</span>
+          </span>
+          <sc-if value="{{item.temTag}}" hint-placeholder-val="{{ true }}">
+            <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
+              <span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{item.tagFg}}; background: {{item.tagBg}}">{{item.tag}}</span>
+              <span style="font-size: 12px; color: #5B6170">{{item.detalhe}}</span>
+            </span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 800">Convidar por e-mail</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="conv-email" style="font-size: 14px; font-weight: 700">E-mail de quem vai ajudar</label>
+      <input id="conv-email" type="email" inputmode="email" autocomplete="off" placeholder="nome@exemplo.com" value="{{email}}" onChange="{{onEmail}}" aria-describedby="conv-msg" style="height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D; border: 1.5px solid {{emailBorda}}">
+      <div id="conv-msg" aria-live="polite" style="min-height: 18px; font-size: 13px; line-height: 18px; font-weight: {{msgPeso}}; color: {{msgCor}}">{{msg}}</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="conv-papel" style="font-size: 14px; font-weight: 700">Papel na equipe</label>
+      <select id="conv-papel" value="{{papel}}" onChange="{{onPapel}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+        <option value="coorg">Coorganizador</option>
+        <option value="fin">Financeiro</option>
+        <option value="resp">Responsável por fornecedor</option>
+        <option value="vis">Visualizador</option>
+      </select>
+      <button type="button" onClick="{{abrirAjuda}}" style="align-self: flex-start; min-height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; gap: 8px; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">
+        <span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 999px; background: #FCEBE7; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; text-decoration: none">?</span>
+        <span>O que cada papel pode fazer?</span>
+      </button>
+    </div>
+    <button type="button" disabled="{{bloqueado}}" onClick="{{convidar}}" style="height: 48px; box-sizing: border-box; border-radius: 14px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: {{btnBg}}; color: {{btnFg}}; border: 1.5px solid {{btnBorda}}">Convidar</button>
+  </div>
+  <a href="Evento5.dc.html" style="align-self: center; min-height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Pular por enquanto</a>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; gap: 10px">
+    <a href="Evento3.dc.html" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Voltar</a>
+    <a href="Evento5.dc.html" style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Continuar</a>
+  </div>
+  <sc-if value="{{ajudaAberta}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="papeis-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 12px 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -6px 20px rgba(22, 24, 29, 0.08)">
+        <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 id="papeis-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">O que cada papel pode fazer?</h2>
+          <button type="button" aria-label="Fechar" onClick="{{fecharAjuda}}" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 14px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <div style="padding: 12px 0; border-bottom: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 800">Proprietária</span>
+            <span style="font-size: 13px; line-height: 18px; color: #3F4450">É você. Controla tudo: equipe, contratações, pagamentos e cancelamentos.</span>
+          </div>
+          <div style="padding: 12px 0; border-bottom: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 800">Coorganizador</span>
+            <span style="font-size: 13px; line-height: 18px; color: #3F4450">Edita o evento, conversa com fornecedores e aceita propostas.</span>
+          </div>
+          <div style="padding: 12px 0; border-bottom: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 800">Financeiro</span>
+            <span style="font-size: 13px; line-height: 18px; color: #3F4450">Vê o orçamento e paga parcelas. Não contrata nem cancela serviços.</span>
+          </div>
+          <div style="padding: 12px 0; border-bottom: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 800">Responsável por fornecedor</span>
+            <span style="font-size: 13px; line-height: 18px; color: #3F4450">Conversa e acompanha os fornecedores que você indicar. Não paga.</span>
+          </div>
+          <div style="padding: 12px 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 800">Visualizador</span>
+            <span style="font-size: 13px; line-height: 18px; color: #3F4450">Só acompanha o evento. Não edita, não conversa e não paga.</span>
+          </div>
+        </div>
+        <button type="button" onClick="{{fecharAjuda}}" style="height: 52px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Entendi</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var email = typeof s.email === 'string' ? s.email : '';
+    var papel = s.papel || 'coorg';
+    var convidados = s.convidados || [];
+    var enviado = typeof s.enviado === 'string' ? s.enviado : '';
+    var ajuda = !!s.ajuda;
+    var papeis = { coorg: 'Coorganizador', fin: 'Financeiro', resp: 'Responsável por fornecedor', vis: 'Visualizador' };
+    var existentes = ['marina@exemplo.com', 'joao@exemplo.com', 'ana@exemplo.com'].concat(convidados.map(function (c) { return c.email; }));
+    var limpo = email.trim().toLowerCase();
+    var formatoOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpo);
+    var duplicado = formatoOk && existentes.indexOf(limpo) >= 0;
+    var valido = formatoOk && !duplicado;
+    var msg = 'A pessoa recebe o convite por e-mail e escolhe se aceita.';
+    var msgCor = '#5B6170';
+    var msgPeso = '500';
+    var emailBorda = '#DADDE3';
+    if (limpo.length > 0 && !formatoOk) {
+      msg = 'Digite o e-mail completo, como nome@exemplo.com.';
+      msgCor = '#B42318';
+      emailBorda = '#B42318';
+    } else if (duplicado) {
+      msg = 'Esse e-mail já está na equipe. Use outro.';
+      msgCor = '#B42318';
+      emailBorda = '#B42318';
+    } else if (enviado !== '' && limpo.length === 0) {
+      msg = 'Convite enviado para ' + enviado + '. Ele expira em 7 dias.';
+      msgCor = '#17663F';
+      msgPeso = '700';
+    }
+    var equipe = [
+      { ini: 'MA', bg: '#16181D', fg: '#FFFFFF', nome: 'Marina Alves (você)', sub: 'Proprietária', temTag: false, tag: '', tagFg: '#16181D', tagBg: '#FFFFFF', detalhe: '' },
+      { ini: 'JP', bg: '#D9381E', fg: '#FFFFFF', nome: 'João Pereira', sub: 'Coorganizador', temTag: true, tag: 'Convite enviado', tagFg: '#1D4ED8', tagBg: '#E8EEFD', detalhe: 'expira em 7 dias' },
+      { ini: 'AS', bg: '#E6E8ED', fg: '#16181D', nome: 'Ana Souza', sub: 'Financeiro', temTag: true, tag: 'Aceitou', tagFg: '#17663F', tagBg: '#E6F4EC', detalhe: '' }
+    ].concat(convidados.map(function (c) {
+      return { ini: c.email.slice(0, 2).toUpperCase(), bg: '#E8EEFD', fg: '#1D4ED8', nome: c.email, sub: papeis[c.papel], temTag: true, tag: 'Convite enviado', tagFg: '#1D4ED8', tagBg: '#E8EEFD', detalhe: 'expira em 7 dias' };
+    }));
+    var total = equipe.length;
+    equipe = equipe.map(function (m, i) {
+      return Object.assign({}, m, { borda: i === total - 1 ? 'none' : '1px solid #ECEDF1' });
+    });
+    return {
+      equipe: equipe,
+      totalPessoas: total + (total === 1 ? ' pessoa' : ' pessoas'),
+      email: email,
+      onEmail: function (e) { self.setState({ email: e.target.value, enviado: '' }); },
+      emailBorda: emailBorda,
+      msg: msg,
+      msgCor: msgCor,
+      msgPeso: msgPeso,
+      papel: papel,
+      onPapel: function (e) { self.setState({ papel: e.target.value }); },
+      bloqueado: !valido,
+      btnBg: valido ? '#FFFFFF' : '#ECEDF1',
+      btnFg: valido ? '#16181D' : '#5B6170',
+      btnBorda: valido ? '#16181D' : '#ECEDF1',
+      convidar: function () {
+        if (!valido) { return; }
+        self.setState({ convidados: convidados.concat([{ email: limpo, papel: papel }]), email: '', enviado: limpo });
+      },
+      ajudaAberta: ajuda,
+      abrirAjuda: function () { self.setState({ ajuda: true }); },
+      fecharAjuda: function () { self.setState({ ajuda: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

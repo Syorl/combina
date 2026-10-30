@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Avaliar fornecedor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span aria-hidden="true" style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <nav aria-label="Você está em" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: #5B6170">
+      <a href="WebMeusEventos.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 700; color: #A82A14">Meus eventos</a>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      <span>Aniversário de 30 anos</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      <span aria-current="page" style="font-weight: 700; color: #16181D">Avaliar Doce Encontro</span>
+    </nav>
+
+    <div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+
+      <sc-if value="{{naoEnviada}}" hint-placeholder-val="{{ true }}">
+        <section aria-labelledby="av-titulo" style="background: #FFFFFF; border-radius: 24px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: #F4F5F7; border-radius: 16px; padding: 14px 16px">
+            <span role="img" aria-label="Foto ilustrativa de Doce Encontro" style="width: 56px; height: 56px; border-radius: 14px; background: #FCEBE7; color: #16181D; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17v4M17 19h4"></path></svg>
+            </span>
+            <span style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 800">Doce Encontro</span>
+              <span style="font-size: 13px; color: #5B6170">Doces · 6 km · Aniversário de 30 anos · 17 out 2026</span>
+            </span>
+            <span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 10px; border-radius: 999px">Novo na plataforma</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h1 id="av-titulo" style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Como foi com Doce Encontro?</h1>
+            <p style="margin: 0; font-size: 15px; line-height: 22px; color: #3F4450">Sua opinião ajuda outras pessoas a escolher bem. Dê de 1 a 5 estrelas em cada ponto.</p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 13px; font-weight: 700; color: #3F4450">
+              <span>{{feitos}} de 5 critérios avaliados</span>
+              <span style="color: #5B6170; font-weight: 600">Toque na estrela para dar a nota</span>
+            </div>
+            <div role="img" aria-label="{{feitos}} de 5 critérios avaliados" style="height: 8px; border-radius: 999px; background: #ECEDF1; overflow: hidden">
+              <div style="height: 8px; border-radius: 999px; background: #D9381E; width: {{progresso}}"></div>
+            </div>
+          </div>
+
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{criterios}}" as="c" hint-placeholder-count="5">
+              <li style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 14px 0; border-top: 1px solid #ECEDF1">
+                <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span id="crit-{{c.id}}" style="font-size: 15px; font-weight: 700">{{c.nome}}</span>
+                  <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{c.desc}}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <div role="group" aria-labelledby="crit-{{c.id}}" style="display: flex">
+                    <sc-for list="{{c.estrelas}}" as="e" hint-placeholder-count="5">
+                      <button type="button" aria-label="{{e.n}} de 5" aria-pressed="{{e.pressed}}" onClick="{{e.pick}}" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center">
+                        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" style="fill: {{e.fill}}; stroke: {{e.stroke}}; stroke-width: 1.8; stroke-linejoin: round"></path></svg>
+                      </button>
+                    </sc-for>
+                  </div>
+                  <span style="width: 96px; font-size: 13px; font-weight: 700; color: {{c.valorCor}}">{{c.valorTexto}}</span>
+                </div>
+              </li>
+            </sc-for>
+          </ul>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="av-comentario" style="font-size: 15px; font-weight: 800">Comentário <span style="font-weight: 600; color: #5B6170">(opcional)</span></label>
+            <textarea id="av-comentario" rows="4" maxlength="500" placeholder="Conte como foi. Evite dados pessoais, como telefone e endereço." value="{{comentario}}" onChange="{{aoComentario}}" style="width: 100%; box-sizing: border-box; min-height: 116px; resize: vertical; padding: 14px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 15px; line-height: 22px; color: #16181D"></textarea>
+            <span style="align-self: flex-end; font-size: 13px; color: #5B6170">{{qtd}}/500</span>
+          </div>
+
+          <div style="display: flex; gap: 12px; background: #E8EEFD; border-radius: 14px; padding: 14px 16px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 21px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px"><strong>Sua avaliação fica oculta até Doce Encontro avaliar você ou até 2 nov.</strong>
+                <button type="button" onClick="{{alternaAjuda}}" aria-label="Por que a avaliação fica oculta?" aria-expanded="{{ajuda}}" style="width: 44px; height: 44px; margin: -10px -6px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #1D4ED8; color: #1D4ED8; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+              </span>
+              <sc-if value="{{ajuda}}" hint-placeholder-val="{{ false }}">
+                <span style="color: #3F4450">Assim uma nota não influencia a outra. Se a outra parte não avaliar, a sua aparece depois de 14 dias.</span>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; border-top: 1px solid #ECEDF1; padding-top: 24px">
+            <a href="WebMeusEventos.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Avaliar depois</a>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; flex: 1 1 280px">
+              <span role="status" aria-live="polite" style="font-size: 13px; line-height: 19px; color: #5B6170; text-align: right">{{faltaTexto}}</span>
+              <button type="button" onClick="{{enviar}}" disabled="{{bloqueado}}" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; background: {{btnBg}}; color: {{btnCor}}; cursor: {{btnCursor}}">Enviar avaliação</button>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{enviada}}" hint-placeholder-val="{{ false }}">
+        <section role="status" aria-labelledby="av-ok-titulo" style="background: #FFFFFF; border-radius: 24px; padding: 40px 32px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+            <span style="width: 72px; height: 72px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            </span>
+            <h1 id="av-ok-titulo" style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Avaliação enviada</h1>
+            <p style="margin: 0; max-width: 520px; font-size: 15px; line-height: 23px; color: #3F4450">Obrigada, Marina. Ela fica oculta até Doce Encontro avaliar você ou até 2 nov, o que vier primeiro.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; background: #F4F5F7; border-radius: 16px; padding: 4px 20px">
+            <sc-for list="{{resumo}}" as="r" hint-placeholder-count="5">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid #E3E5EA; font-size: 14px">
+                <span style="font-weight: 600; color: #3F4450">{{r.nome}}</span>
+                <span style="font-weight: 800">{{r.valor}}</span>
+              </div>
+            </sc-for>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 52px; padding: 6px 0; font-size: 15px">
+              <span style="font-weight: 800">Sua média</span>
+              <span style="font-weight: 800">{{media}} de 5</span>
+            </div>
+          </div>
+          <sc-if value="{{temComentario}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; font-weight: 700; color: #5B6170">Seu comentário</span>
+              <p style="margin: 0; padding: 12px 14px; border-left: 3px solid #DADDE3; border-radius: 0 12px 12px 0; background: #F4F5F7; font-size: 14px; line-height: 21px; overflow-wrap: anywhere">{{comentarioTexto}}</p>
+            </div>
+          </sc-if>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px">
+            <button type="button" onClick="{{editar}}" style="min-height: 52px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Editar avaliação</button>
+            <a href="WebMeusEventos.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Voltar para Meus eventos</a>
+          </div>
+        </section>
+      </sc-if>
+
+      <p style="margin: 0; text-align: center; font-size: 13px; line-height: 19px; color: #5B6170">Avaliações seguem as regras da comunidade. Ofensas e dados pessoais são removidos pela moderação.</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var notas = s.notas || {};
+    var comentario = s.comentario || '';
+    var enviada = !!s.enviada;
+    var ajuda = !!s.ajuda;
+
+    var palavras = ['', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente'];
+    var base = [
+      { id: 'qualidade', nome: 'Qualidade', desc: 'Sabor, aparência e acabamento dos doces.' },
+      { id: 'pontualidade', nome: 'Pontualidade', desc: 'Entregou no horário combinado.' },
+      { id: 'comunicacao', nome: 'Comunicação', desc: 'Respondeu rápido e com clareza.' },
+      { id: 'proposta', nome: 'Cumpriu a proposta', desc: 'Entregou o que estava na proposta aceita.' },
+      { id: 'custo', nome: 'Custo-benefício', desc: 'O valor pago valeu o que você recebeu.' }
+    ];
+
+    var feitos = 0;
+    var soma = 0;
+    base.forEach(function (c) { if (notas[c.id]) { feitos = feitos + 1; soma = soma + notas[c.id]; } });
+
+    var criterios = base.map(function (c) {
+      var nota = notas[c.id] || 0;
+      var estrelas = [1, 2, 3, 4, 5].map(function (n) {
+        var cheia = n <= nota;
+        return {
+          n: n,
+          pressed: n === nota,
+          fill: cheia ? '#C98A00' : 'none',
+          stroke: cheia ? '#C98A00' : '#5B6170',
+          pick: function () {
+            var novo = Object.assign({}, notas);
+            novo[c.id] = n;
+            self.setState({ notas: novo });
+          }
+        };
+      });
+      return {
+        id: c.id, nome: c.nome, desc: c.desc, estrelas: estrelas,
+        valorTexto: nota ? (nota + ' de 5 · ' + palavras[nota]) : 'Sem nota',
+        valorCor: nota ? '#16181D' : '#5B6170'
+      };
+    });
+
+    var faltam = 5 - feitos;
+    var bloqueado = faltam > 0;
+    var faltaTexto = bloqueado
+      ? (faltam === 1 ? 'Falta avaliar 1 critério para enviar.' : 'Faltam ' + faltam + ' critérios para enviar.')
+      : 'Tudo pronto. Você pode enviar.';
+
+    var resumo = base.map(function (c) {
+      var nota = notas[c.id] || 0;
+      return { nome: c.nome, valor: nota + ' de 5 · ' + palavras[nota] };
+    });
+    var mediaNum = feitos ? soma / feitos : 0;
+
+    return {
+      naoEnviada: !enviada,
+      enviada: enviada,
+      criterios: criterios,
+      feitos: feitos,
+      progresso: String(feitos * 20) + '%',
+      comentario: comentario,
+      qtd: comentario.length,
+      aoComentario: function (e) { self.setState({ comentario: e.target.value }); },
+      ajuda: ajuda,
+      alternaAjuda: function () { self.setState({ ajuda: !ajuda }); },
+      bloqueado: bloqueado,
+      faltaTexto: faltaTexto,
+      btnBg: bloqueado ? '#ECEDF1' : '#D9381E',
+      btnCor: bloqueado ? '#5B6170' : '#FFFFFF',
+      btnCursor: bloqueado ? 'not-allowed' : 'pointer',
+      enviar: function () { if (!bloqueado) { self.setState({ enviada: true }); } },
+      editar: function () { self.setState({ enviada: false }); },
+      resumo: resumo,
+      media: mediaNum.toFixed(1).replace('.', ','),
+      temComentario: comentario.trim().length > 0,
+      comentarioTexto: comentario.trim()
+    };
+  }
+}
+</script>
+</body>
+</html>

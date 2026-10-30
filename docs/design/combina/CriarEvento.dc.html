@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Criar evento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 16px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="MeusEventos.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </a>
+    <span style="font-size: 16px; font-weight: 800">Novo evento</span>
+    <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F; width: 96px; justify-content: flex-end">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      Rascunho salvo
+    </span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" aria-hidden="true">
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+    </div>
+    <span style="font-size: 13px; color: #5B6170">Etapa 2 de 5 · <strong style="color: #16181D">Planejamento</strong></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">Quando e onde vai ser?</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Dá para mudar depois. Nada vai para fornecedores sem você pedir.</p>
+  </div>
+  <div style="align-self: flex-start; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 6px 12px 6px 6px; font-size: 13px">
+    <span style="width: 26px; height: 26px; border-radius: 999px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg>
+    </span>
+    <span><strong>Casamento no Campo</strong> · Casamento</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="ev-data" style="font-size: 14px; font-weight: 700">Data do evento</label>
+    <input id="ev-data" type="date" value="{{data}}" onChange="{{onData}}" disabled="{{semData}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+    <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3F4450; min-height: 28px; cursor: pointer">
+      <input type="checkbox" checked="{{semData}}" onChange="{{toggleSemData}}" style="width: 20px; height: 20px; accent-color: #D9381E; margin: 0">
+      Ainda não definimos a data
+    </label>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="ev-local" style="font-size: 14px; font-weight: 700">Cidade ou região</label>
+    <div style="position: relative">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 14px; top: 16px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      <input id="ev-local" type="text" value="{{cidade}}" onChange="{{onCidade}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px 0 40px; font-family: inherit; font-size: 16px; color: #16181D">
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span id="ev-conv-label" style="font-size: 14px; font-weight: 700">Convidados estimados</span>
+      <span style="font-size: 12px; color: #5B6170">Filtra espaços pela capacidade</span>
+    </div>
+    <div role="group" aria-labelledby="ev-conv-label" style="display: flex; align-items: center; gap: 4px; background: #FFFFFF; border-radius: 14px; padding: 4px">
+      <button type="button" aria-label="Menos 10 convidados" onClick="{{menos}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #F4F5F7; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">−</button>
+      <span aria-live="polite" style="min-width: 48px; text-align: center; font-size: 18px; font-weight: 800">{{convidados}}</span>
+      <button type="button" aria-label="Mais 10 convidados" onClick="{{mais}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #F4F5F7; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">+</button>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="ev-orc" style="font-size: 14px; font-weight: 700">Orçamento total</label>
+    <div style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 14px">
+      <span style="font-size: 16px; font-weight: 700; color: #5B6170">R$</span>
+      <input id="ev-orc" type="text" inputmode="numeric" value="{{orcamento}}" onChange="{{onOrcamento}}" style="flex: 1; min-width: 0; border: 0; background: transparent; font-family: inherit; font-size: 16px; font-weight: 700; color: #16181D">
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-for list="{{faixas}}" as="item" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 34px; box-sizing: border-box; border-radius: 999px; padding: 0 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">{{item.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; gap: 10px">
+    <a href="Evento1.dc.html" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Voltar</a>
+    <a href="Evento3.dc.html" style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Continuar</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var convidados = typeof s.convidados === 'number' ? s.convidados : 150;
+    var faixa = s.faixa || 'meio';
+    var defs = [
+      { id: 'baixo', label: 'Até R$ 30 mil' },
+      { id: 'meio', label: 'R$ 30 a 60 mil' },
+      { id: 'alto', label: 'Acima de R$ 60 mil' }
+    ];
+    return {
+      data: typeof s.data === 'string' ? s.data : '2027-03-20',
+      onData: function (e) { self.setState({ data: e.target.value }); },
+      semData: !!s.semData,
+      toggleSemData: function () { self.setState({ semData: !s.semData }); },
+      cidade: typeof s.cidade === 'string' ? s.cidade : 'Salvador, BA',
+      onCidade: function (e) { self.setState({ cidade: e.target.value }); },
+      convidados: convidados,
+      menos: function () { self.setState({ convidados: Math.max(10, convidados - 10) }); },
+      mais: function () { self.setState({ convidados: Math.min(2000, convidados + 10) }); },
+      orcamento: typeof s.orcamento === 'string' ? s.orcamento : '60.000',
+      onOrcamento: function (e) { self.setState({ orcamento: e.target.value }); },
+      faixas: defs.map(function (d) {
+        var on = d.id === faixa;
+        return {
+          label: d.label,
+          on: on,
+          bg: on ? '#16181D' : '#FFFFFF',
+          fg: on ? '#FFFFFF' : '#16181D',
+          borda: on ? '#16181D' : '#DADDE3',
+          pick: function () { self.setState({ faixa: d.id }); }
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Proposta do Atelier Ramo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1280px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Pedidos.dc.html" aria-label="Voltar para as propostas" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Atelier Ramo</h1>
+      <span style="font-size: 13px; line-height: 18px; color: #5B6170">Decoração · Casamento no Campo</span>
+    </div>
+  </div>
+
+  <section aria-label="Resumo da proposta" style="background: #FFFFFF; border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column">
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px">
+      <span style="font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 3px 8px; border-radius: 999px">Versão 2</span>
+      <span style="display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+        Expira em 5 dias
+      </span>
+      <span role="status" aria-live="polite" style="display: flex">
+        <sc-if value="{{temContra}}" hint-placeholder-val="{{ false }}">
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 3px 8px; border-radius: 999px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            {{contraTag}}
+          </span>
+        </sc-if>
+      </span>
+    </div>
+    <span style="font-size: 13px; line-height: 18px; color: #5B6170">Valor total</span>
+    <span style="margin-top: 2px; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.5px">R$ 7.200</span>
+    <span style="margin-top: 4px; font-size: 12px; line-height: 17px; color: #5B6170"><strong style="color: #17663F">R$ 600 a menos</strong> que a versão 1 (R$ 7.800)</span>
+    <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #ECEDF1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 12px; line-height: 16px; color: #5B6170">Sinal agora · 40%</span>
+        <span style="font-size: 17px; line-height: 24px; font-weight: 800">R$ 2.880</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">confirma a contratação</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 12px; line-height: 16px; color: #5B6170">Restante</span>
+        <span style="font-size: 17px; line-height: 24px; font-weight: 800">R$ 4.320</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">até 20 fev 2027</span>
+      </div>
+    </div>
+    <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #ECEDF1; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: #3F4450">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+      <span><strong style="color: #16181D">4,9</strong> (102 avaliações) · nenhum cancelamento</span>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <a href="Conversa.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+      Conversar
+    </a>
+    <a href="Propostas.dc.html" style="height: 48px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
+      Comparar
+    </a>
+  </div>
+
+  <section aria-labelledby="t-inclui" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column">
+    <h2 id="t-inclui" style="margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 800">O que está incluso</h2>
+    <div style="min-height: 32px; display: flex; align-items: center; gap: 10px; font-size: 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      <span>Arranjos de flores</span>
+    </div>
+    <div style="min-height: 32px; display: flex; align-items: center; gap: 10px; font-size: 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      <span>Arco da cerimônia</span>
+    </div>
+    <div style="min-height: 32px; display: flex; align-items: center; gap: 10px; font-size: 14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      <span>Mesas decoradas</span>
+    </div>
+    <div style="margin-top: 10px; padding-top: 12px; border-top: 1px solid #ECEDF1; display: flex; align-items: flex-start; gap: 10px">
+      <span style="color: #8A4B00; margin-top: 1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg></span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+        <span style="font-size: 14px; line-height: 20px; font-weight: 700">Não inclui: iluminação</span>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">O Atelier Ramo oferece incluir por +R$ 600. A oferta foi feita no chat.</span>
+        <a href="Conversa.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Falar sobre a iluminação</a>
+      </div>
+    </div>
+    <div style="margin-top: 4px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Deslocamento</span>
+      <span style="font-size: 14px; font-weight: 700; text-align: right">Incluso no valor</span>
+    </div>
+    <div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Validade</span>
+      <span style="font-size: 14px; font-weight: 700; text-align: right">Até 2 nov · expira em 5 dias</span>
+    </div>
+    <div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Cancelamento</span>
+      <span style="display: flex; align-items: center; gap: 0">
+        <span style="font-size: 14px; font-weight: 700">Moderada</span>
+        <button type="button" onClick="{{abrirPolitica}}" aria-label="O que significa a política Moderada?" style="width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+          <span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #3F4450; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+        </button>
+      </span>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-hist" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column">
+    <h2 id="t-hist" style="margin: 0 0 14px; font-size: 15px; line-height: 22px; font-weight: 800">Histórico de versões</h2>
+    <div style="display: flex; gap: 12px">
+      <div style="display: flex; flex-direction: column; align-items: center; width: 14px; flex-shrink: 0">
+        <span style="width: 12px; height: 12px; box-sizing: border-box; margin-top: 4px; border-radius: 999px; border: 2px solid #5B6170; background: #FFFFFF"></span>
+        <span style="flex: 1; width: 2px; margin: 4px 0; background: #E3E5EA"></span>
+      </div>
+      <div style="flex: 1; min-width: 0; padding-bottom: 16px; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 14px; line-height: 20px; font-weight: 700">Versão 1</span><span style="font-size: 14px; font-weight: 800">R$ 7.800</span></div>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">22 out · Atelier Ramo enviou a primeira proposta</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px">
+      <div style="display: flex; flex-direction: column; align-items: center; width: 14px; flex-shrink: 0">
+        <span style="width: 12px; height: 12px; box-sizing: border-box; margin-top: 4px; border-radius: 999px; border: 2px solid #1D4ED8; background: #FFFFFF"></span>
+        <span style="flex: 1; width: 2px; margin: 4px 0; background: #E3E5EA"></span>
+      </div>
+      <div style="flex: 1; min-width: 0; padding-bottom: 16px; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 14px; line-height: 20px; font-weight: 700">Sua contraproposta</span><span style="font-size: 14px; font-weight: 800">R$ 7.000</span></div>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">24 out · Você pediu um valor menor</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px">
+      <div style="display: flex; flex-direction: column; align-items: center; width: 14px; flex-shrink: 0">
+        <span style="width: 12px; height: 12px; margin-top: 4px; border-radius: 999px; background: #D9381E"></span>
+      </div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; line-height: 20px; font-weight: 700">Versão 2</span><span style="font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 2px 8px; border-radius: 999px">Atual</span></span>
+          <span style="font-size: 14px; font-weight: 800">R$ 7.200</span>
+        </div>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">26 out · Atelier Ramo enviou a versão 2, com as mesas incluídas</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="flex: 1; min-height: 120px"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; gap: 10px">
+    <button type="button" onClick="{{abrirContra}}" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Contraproposta</button>
+    <button type="button" onClick="{{abrirAceitar}}" style="height: 52px; flex: 1.6; box-sizing: border-box; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">Aceitar proposta</button>
+  </div>
+
+  <sc-if value="{{modalAceitar}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="aceitar-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+        <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <h2 id="aceitar-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Aceitar a proposta do Atelier Ramo?</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 20px; color: #3F4450">
+          <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg><span>A data de 20 mar fica <strong style="color: #16181D">pré-reservada por 48 h</strong> até você pagar o sinal.</span></span>
+          <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg><span><strong style="color: #16181D">R$ 7.200 entram no orçamento como reservado.</strong> Só viram contratados depois do sinal de <strong style="color: #16181D">R$ 2.880</strong>.</span></span>
+          <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg><span><strong style="color: #16181D">As outras 2 propostas de Decoração serão encerradas.</strong> Flor de Sal e Casa Verbena serão avisadas.</span></span>
+          <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span>Sem o sinal em 48 h, a pré-reserva termina e o valor reservado volta para o orçamento livre.</span></span>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px">
+          <button type="button" onClick="{{fechar}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Revisar</button>
+          <a href="Pagamento.dc.html" style="height: 52px; flex: 1.6; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Confirmar e pré-reservar</a>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{modalContra}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="contra-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+        <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 id="contra-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Fazer uma contraproposta</h2>
+          <button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; border: 0; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <sc-if value="{{faseForm}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4450">A proposta atual é de <strong style="color: #16181D">R$ 7.200</strong> (versão 2). O Atelier Ramo responde por aqui.</p>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="cp-valor" style="font-size: 13px; line-height: 18px; font-weight: 700">Valor que você propõe</label>
+              <div style="position: relative">
+                <span aria-hidden="true" style="position: absolute; left: 14px; top: 0; height: 50px; display: flex; align-items: center; font-size: 16px; font-weight: 700; color: #5B6170">R$</span>
+                <input id="cp-valor" type="text" inputmode="numeric" autocomplete="off" value="{{cValor}}" onChange="{{aoValor}}" aria-describedby="cp-ajuda" aria-invalid="{{cErro}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid {{cBorda}}; background: #FFFFFF; padding: 0 12px 0 42px; font-family: inherit; font-size: 16px; font-weight: 600; color: #16181D">
+              </div>
+              <span id="cp-ajuda" aria-live="polite" style="min-height: 17px; font-size: 12px; line-height: 17px; font-weight: {{cPeso}}; color: {{cCor}}">{{cMsg}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="cp-msg" style="font-size: 13px; line-height: 18px; font-weight: 700">Mensagem <span style="font-weight: 500; color: #5B6170">(opcional)</span></label>
+              <textarea id="cp-msg" rows="3" maxlength="300" value="{{cTexto}}" onChange="{{aoTexto}}" placeholder="Ex.: Fecho hoje se a iluminação entrar no valor." style="width: 100%; height: 84px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px">
+              <button type="button" onClick="{{fechar}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+              <button type="button" disabled="{{cBloqueado}}" onClick="{{enviarContra}}" style="height: 52px; flex: 1.6; border-radius: 14px; border: 0; background: {{cBtnBg}}; font-family: inherit; font-size: 15px; font-weight: 700; color: {{cBtnCor}}; cursor: {{cBtnCursor}}">Enviar contraproposta</button>
+            </div>
+          </div>
+        </sc-if>
+        <div role="status" aria-live="polite">
+          <sc-if value="{{faseOk}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <div style="border-radius: 14px; background: #E6F4EC; color: #17663F; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; font-weight: 700">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>Contraproposta enviada. Você propôs {{contraValorTexto}}.</span>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4450">A versão 2 de R$ 7.200 continua valendo até 2 nov. O Atelier Ramo vai responder na conversa.</p>
+              <button type="button" onClick="{{fechar}}" style="height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Fechar</button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{modalPolitica}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="politica-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+        <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 id="politica-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Política de cancelamento Moderada</h2>
+          <button type="button" onClick="{{fechar}}" aria-label="Fechar" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; border: 0; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="background: #E6F4EC; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; line-height: 20px; font-weight: 800; color: #17663F">Até 19 jan 2027 · 60 dias antes</span>
+            <span style="font-size: 13px; line-height: 19px; color: #16181D">Você recebe de volta 100% do que pagou.</span>
+          </div>
+          <div style="background: #FFF1DB; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; line-height: 20px; font-weight: 800; color: #8A4B00">Depois de 19 jan 2027</span>
+            <span style="font-size: 13px; line-height: 19px; color: #16181D">Você recebe de volta 50% do que pagou.</span>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4450">Com o sinal de <strong style="color: #16181D">R$ 2.880</strong> pago: até 19 jan você recebe R$ 2.880; depois, R$ 1.440. Se o fornecedor cancelar, o reembolso é sempre integral.</p>
+        <button type="button" onClick="{{fechar}}" style="height: 52px; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">Entendi</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var modal = s.modal || '';
+    var fase = s.cFase || 'form';
+    var cValor = s.cValor === undefined ? '6.900' : s.cValor;
+    var cTexto = s.cTexto || '';
+    var contra = s.contra || '';
+
+    function num(v) { return parseInt(String(v).replace(/\D/g, ''), 10) || 0; }
+    var n = num(cValor);
+    var igual = n === 7200;
+    var vazio = n <= 0;
+    var cErro = igual || vazio;
+    var msg = 'O Atelier Ramo pode aceitar, recusar ou responder com outro valor.';
+    if (vazio) { msg = 'Digite o valor que você propõe.'; }
+    else if (igual) { msg = 'Esse é o valor da proposta atual. Digite outro valor.'; }
+    var valido = !cErro;
+
+    return {
+      modalAceitar: modal === 'aceitar',
+      modalContra: modal === 'contra',
+      modalPolitica: modal === 'politica',
+      abrirAceitar: function () { self.setState({ modal: 'aceitar' }); },
+      abrirContra: function () { self.setState({ modal: 'contra', cFase: 'form' }); },
+      abrirPolitica: function () { self.setState({ modal: 'politica' }); },
+      fechar: function () { self.setState({ modal: '' }); },
+      faseForm: fase === 'form',
+      faseOk: fase === 'ok',
+      cValor: cValor,
+      cTexto: cTexto,
+      cErro: cErro,
+      cMsg: msg,
+      cCor: cErro ? '#B42318' : '#5B6170',
+      cPeso: cErro ? '700' : '400',
+      cBorda: cErro ? '#B42318' : '#DADDE3',
+      cBloqueado: !valido,
+      cBtnBg: valido ? '#D9381E' : '#E3E5EA',
+      cBtnCor: valido ? '#FFFFFF' : '#5B6170',
+      cBtnCursor: valido ? 'pointer' : 'not-allowed',
+      aoValor: function (e) { self.setState({ cValor: e.target.value }); },
+      aoTexto: function (e) { self.setState({ cTexto: e.target.value }); },
+      enviarContra: function () {
+        if (valido) { self.setState({ cFase: 'ok', contra: 'R$ ' + n.toLocaleString('pt-BR') }); }
+      },
+      temContra: !!contra,
+      contraTag: 'Você propôs ' + contra,
+      contraValorTexto: contra
+    };
+  }
+}
+</script>
+</body>
+</html>

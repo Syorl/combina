@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Cancelar o buffet (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+a.pri:hover{color:#FFFFFF}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; box-shadow: 0 0 0 2px #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <sc-if value="{{naoCancelado}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <a href="WebDashboard.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: #A82A14">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            Voltar para Casamento no Campo
+          </a>
+          <h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.6px">Cancelar o buffet</h1>
+          <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Sabor &amp; Arte Buffet · Casamento no Campo · sáb, 20 mar 2027</p>
+        </div>
+
+        <dl style="margin: 0; background: #FFFFFF; border-radius: 22px; padding: 20px 28px; display: flex; flex-wrap: wrap; gap: 16px 40px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 13px; font-weight: 600; color: #5B6170">Contratado</dt><dd style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">R$ 15.000</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 13px; font-weight: 600; color: #5B6170">Você já pagou</dt><dd style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">R$ 4.200</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 13px; font-weight: 600; color: #5B6170">Ainda a pagar</dt><dd style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">R$ 10.800</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <dt style="font-size: 13px; font-weight: 600; color: #5B6170; display: flex; align-items: center; gap: 2px">Política de cancelamento
+              <button type="button" onClick="{{alternarAjuda}}" aria-label="O que significa a política Moderada?" aria-expanded="{{ajudaAberta}}" aria-controls="ajuda-politica" style="width: 44px; height: 44px; margin: -12px 0; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit"><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #5B6170; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+            </dt>
+            <dd style="margin: 0"><span style="font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; color: #8A4B00; background: #FFF1DB">Moderada</span></dd>
+          </div>
+        </dl>
+        <sc-if value="{{ajudaAberta}}" hint-placeholder-val="{{ false }}">
+          <div id="ajuda-politica" style="margin-top: -8px; background: #FFFFFF; border: 1.5px solid #DADDE3; border-radius: 16px; padding: 16px 20px; font-size: 14px; line-height: 21px; color: #3F4450">
+            <strong style="color: #16181D">Como funciona a política Moderada.</strong> Se você cancelar até 60 dias antes do evento, recebe 100% do que pagou de volta. Depois disso, recebe 50%. As outras políticas são Flexível (100% até 30 dias antes) e Rígida (50% até 90 dias antes).
+          </div>
+        </sc-if>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+          <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+            <section aria-labelledby="linha-titulo" style="background: #FFFFFF; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <h2 id="linha-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Quanto você recebe, conforme a data</h2>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Quanto mais cedo você cancela, mais você recebe de volta.</p>
+              </div>
+              <div style="position: relative; padding-top: 40px">
+                <span style="position: absolute; left: 0; top: 0; height: 28px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; white-space: nowrap">Você está aqui</span>
+                <span style="position: absolute; left: 20px; top: 28px; width: 2px; height: 12px; background: #16181D"></span>
+                <div style="display: flex; gap: 3px; height: 52px">
+                  <div style="flex: 83 1 0; min-width: 0; background: #E6F4EC; color: #17663F; border-radius: 12px 4px 4px 12px; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                    Devolve 100%
+                  </div>
+                  <div style="flex: 60 1 0; min-width: 0; background: #FFF1DB; color: #8A4B00; border-radius: 4px 12px 12px 4px; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">Devolve 50%</div>
+                </div>
+                <div style="position: relative; height: 44px; margin-top: 8px; font-size: 13px; line-height: 18px; color: #3F4450">
+                  <span style="position: absolute; left: 0; top: 0"><strong style="display: block; color: #16181D">Hoje</strong>28 out 2026</span>
+                  <span style="position: absolute; left: 58%; top: 0; transform: translateX(-50%); text-align: center; white-space: nowrap"><strong style="display: block; color: #16181D">19 jan 2027</strong>60 dias antes</span>
+                  <span style="position: absolute; right: 0; top: 0; text-align: right"><strong style="display: block; color: #16181D">Evento</strong>20 mar 2027</span>
+                </div>
+              </div>
+              <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid #ECEDF1">
+                <li style="min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; border-bottom: 1px solid #ECEDF1; padding: 8px 0">
+                  <span style="font-size: 14px; font-weight: 700; flex: 1 1 220px">Até 19 jan 2027</span>
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #FFFFFF; background: #16181D">Você está aqui</span>
+                  <span style="font-size: 14px; font-weight: 800; color: #17663F">Devolve 100% do que você pagou</span>
+                </li>
+                <li style="min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 0">
+                  <span style="font-size: 14px; font-weight: 700; flex: 1 1 220px">De 20 jan a 20 mar 2027</span>
+                  <span style="font-size: 14px; font-weight: 800; color: #8A4B00">Devolve 50% do que você pagou</span>
+                </li>
+              </ol>
+            </section>
+
+            <section aria-labelledby="sim-titulo" style="background: #FFFFFF; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <h2 id="sim-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Simulação: cancelando hoje</h2>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Valores calculados com a política Moderada. Nada muda até você confirmar.</p>
+              </div>
+              <div style="display: flex; flex-direction: column; border-top: 1px solid #ECEDF1">
+                <div style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #ECEDF1; font-size: 15px"><span style="color: #3F4450">Você pagou (sinal de 15 set)</span><strong>R$ 4.200</strong></div>
+                <div style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #ECEDF1; font-size: 15px"><span style="color: #3F4450">Taxa da plataforma</span><strong>R$ 0</strong></div>
+                <div style="min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #ECEDF1"><span style="font-size: 15px; font-weight: 700">Reembolso</span><strong style="font-size: 24px; letter-spacing: -0.4px; color: #17663F">R$ 4.200</strong></div>
+                <div style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px"><span style="color: #3F4450">Crédito de compensação</span><strong style="color: #5B6170">—</strong></div>
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">O reembolso cai em até 5 dias úteis, no mesmo meio de pagamento. A parcela de R$ 5.400 de 10 jan deixa de existir.</p>
+              <div style="background: #FFF1DB; color: #8A4B00; border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; font-size: 14px; line-height: 20px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                <span><strong>E se eu esperar?</strong> Depois de 19 jan 2027 a política devolve só 50%. Com a parcela de 10 jan já paga (R$ 9.600), o reembolso seria de R$ 4.800.</span>
+              </div>
+            </section>
+          </div>
+
+          <section aria-labelledby="conf-titulo" style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border-radius: 22px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+            <h2 id="conf-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Confirmar o cancelamento</h2>
+
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="motivo" style="font-size: 14px; font-weight: 700">Por que você está cancelando? (obrigatório)</label>
+              <select id="motivo" value="{{motivo}}" onChange="{{aoMotivo}}" style="height: 50px; box-sizing: border-box; width: 100%; border: 1.5px solid #DADDE3; border-radius: 14px; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D; background: #FFFFFF">
+                <option value="">Escolha um motivo</option>
+                <option value="plano">Mudei o plano do evento</option>
+                <option value="outra-opcao">Encontrei outra opção</option>
+                <option value="orcamento">Preciso reduzir o orçamento</option>
+                <option value="fornecedor">Tive um problema com o fornecedor</option>
+                <option value="evento">O evento foi cancelado</option>
+                <option value="outro">Outro motivo</option>
+              </select>
+              <a href="WebDenunciar.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg>
+                Também quero fazer uma denúncia
+              </a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; border-top: 1px solid #ECEDF1">
+              <h3 style="margin: 16px 0 8px; font-size: 15px; font-weight: 800">O que acontece ao cancelar</h3>
+              <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 20px; color: #3F4450">
+                <li style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg><span>A data de <strong>20 mar 2027</strong> é liberada na agenda do buffet. Sabor &amp; Arte é avisado agora.</span></li>
+                <li style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg><span>O buffet sai do orçamento: contratado de <strong>R$ 33.000 para R$ 18.000</strong> e livre de R$ 27.000 para <strong>R$ 42.000</strong>.</span></li>
+                <li style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Reembolso de <strong>R$ 4.200</strong> em até 5 dias úteis.</span></li>
+              </ul>
+            </div>
+
+            <label for="entendi" style="min-height: 44px; display: flex; align-items: flex-start; gap: 12px; background: #F4F5F7; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 20px; font-weight: 700; cursor: pointer">
+              <input id="entendi" type="checkbox" checked="{{entendi}}" onChange="{{alternarEntendi}}" style="width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: #B42318">
+              <span>Entendi que a data será liberada e o buffet sai do meu orçamento.</span>
+            </label>
+
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <button type="button" onClick="{{cancelar}}" disabled="{{travado}}" aria-describedby="porque-travado" style="height: 56px; border-radius: 16px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: {{cancelarBg}}; color: {{cancelarFg}}">Cancelar e liberar a data</button>
+              <div id="porque-travado" aria-live="polite" style="min-height: 19px; font-size: 13px; line-height: 19px; font-weight: 600; text-align: center; color: {{motivoCor}}">{{explica}}</div>
+              <a href="WebDashboard.dc.html" style="height: 52px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Manter contratação</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{cancelado}}" hint-placeholder-val="{{ false }}">
+      <section aria-labelledby="ok-titulo" style="max-width: 720px; width: 100%; margin: 24px auto 0; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+        <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+          <span style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+          <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <h1 id="ok-titulo" style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.5px">Buffet cancelado</h1>
+            <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Sabor &amp; Arte Buffet foi avisado e a data de sáb, 20 mar 2027 foi liberada.</p>
+          </div>
+        </div>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid #ECEDF1">
+          <li style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #ECEDF1; font-size: 15px"><span style="color: #3F4450">Reembolso a caminho</span><strong style="color: #17663F">R$ 4.200 em até 5 dias úteis</strong></li>
+          <li style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #ECEDF1; font-size: 15px"><span style="color: #3F4450">Contratado no orçamento</span><strong>R$ 18.000</strong></li>
+          <li style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px"><span style="color: #3F4450">Livre no orçamento</span><strong>R$ 42.000</strong></li>
+        </ul>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a href="WebDashboard.dc.html" style="height: 52px; flex: 1 1 200px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Voltar para o evento</a>
+          <a class="pri" href="WebBusca.dc.html" style="height: 52px; flex: 1 1 200px; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Buscar outro buffet</a>
+        </div>
+      </section>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+
+    var motivo = s.motivo || '';
+    var entendi = !!s.entendi;
+    var cancelado = !!s.cancelado;
+
+    var explica = '';
+    var motivoCor = '#5B6170';
+    if (!motivo) { explica = 'Escolha o motivo para continuar.'; }
+    else if (!entendi) { explica = 'Marque a confirmação acima para liberar o botão.'; }
+    else { explica = 'Pronto. Depois de cancelar, não dá para desfazer.'; motivoCor = '#B42318'; }
+    var travado = !(motivo && entendi);
+
+    return {
+      naoCancelado: !cancelado,
+      cancelado: cancelado,
+      ajudaAberta: !!s.ajuda,
+      alternarAjuda: function () { self.setState({ ajuda: !s.ajuda }); },
+      motivo: motivo,
+      aoMotivo: function (e) { self.setState({ motivo: e.target.value }); },
+      entendi: entendi,
+      alternarEntendi: function (e) { self.setState({ entendi: !!e.target.checked }); },
+      travado: travado,
+      cancelarBg: travado ? '#ECEDF1' : '#B42318',
+      cancelarFg: travado ? '#5B6170' : '#FFFFFF',
+      explica: explica,
+      motivoCor: motivoCor,
+      cancelar: function () { if (!travado) { self.setState({ cancelado: true }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

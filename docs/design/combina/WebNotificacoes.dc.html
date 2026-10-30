@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Notificações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-current="page" aria-label="{{sinoRotulo}}" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #A82A14; background: #FCEBE7; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <sc-if value="{{temNaoLidas}}" hint-placeholder-val="{{ true }}">
+          <span aria-hidden="true" style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FCEBE7"></span>
+        </sc-if>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Notificações</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #3F4450">Avisos sobre propostas, pagamentos e prazos dos seus eventos.</p>
+      </div>
+      <button type="button" onClick="{{marcarTodas}}" disabled="{{semNaoLidas}}" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; gap: 8px; cursor: pointer; opacity: {{marcarOpac}}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        Marcar todas como lidas
+      </button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div role="group" aria-label="Filtrar notificações" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{filtros}}" as="f" hint-placeholder-count="5">
+            <button type="button" aria-pressed="{{f.ativo}}" onClick="{{f.pick}}" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; border: 1.5px solid {{f.borda}}; background: {{f.bg}}; color: {{f.cor}}">
+              {{f.nome}}
+              <span style="font-size: 12px; font-weight: 800; min-width: 22px; box-sizing: border-box; text-align: center; padding: 1px 6px; border-radius: 999px; background: {{f.contaBg}}; color: {{f.contaCor}}">{{f.total}}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div role="status" aria-live="polite">
+          <sc-if value="{{temMsg}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; background: #E6F4EC; color: #17663F; border-radius: 14px; padding: 4px 8px 4px 16px; min-height: 48px; box-sizing: border-box; font-size: 14px; font-weight: 700">
+              <span style="display: flex; align-items: center; gap: 10px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                {{msg}}
+              </span>
+              <button type="button" onClick="{{desfazer}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 800; color: #17663F; text-decoration: underline; cursor: pointer">Desfazer</button>
+            </div>
+          </sc-if>
+        </div>
+
+        <sc-for list="{{grupos}}" as="g" hint-placeholder-count="2">
+          <section aria-labelledby="grupo-{{g.id}}" style="background: #FFFFFF; border-radius: 20px; overflow: hidden">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 20px 12px">
+              <h2 id="grupo-{{g.id}}" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">{{g.titulo}}</h2>
+              <span style="font-size: 13px; color: #5B6170">{{g.contagem}}</span>
+            </div>
+            <ul style="list-style: none; margin: 0; padding: 0">
+              <sc-for list="{{g.itens}}" as="n" hint-placeholder-count="3">
+                <li style="display: flex; align-items: stretch; border-top: 1px solid #ECEDF1; border-left: 4px solid {{n.faixa}}">
+                  <a href="{{n.href}}" style="flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 14px; padding: 16px 8px 16px 16px; color: #16181D">
+                    <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{n.toneBg}}; color: {{n.toneCor}}">
+                      <sc-if value="{{n.icAlerta}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg></sc-if>
+                      <sc-if value="{{n.icRelogio}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></sc-if>
+                      <sc-if value="{{n.icCarteira}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></sc-if>
+                      <sc-if value="{{n.icMsg}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg></sc-if>
+                      <sc-if value="{{n.icDoc}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg></sc-if>
+                      <sc-if value="{{n.icEstrela}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg></sc-if>
+                    </span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                      <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+                        <span style="font-size: 15px; line-height: 21px; font-weight: {{n.peso}}">{{n.titulo}}</span>
+                        <sc-if value="{{n.naoLida}}" hint-placeholder-val="{{ true }}">
+                          <span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 2px 8px; border-radius: 999px">Nova</span>
+                        </sc-if>
+                      </span>
+                      <span style="font-size: 14px; line-height: 20px; color: #3F4450">{{n.texto}}</span>
+                      <span style="font-size: 12px; color: #5B6170">{{n.tipo}} · {{n.quando}}</span>
+                    </span>
+                  </a>
+                  <div style="width: 60px; flex-shrink: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 16px">
+                    <sc-if value="{{n.naoLida}}" hint-placeholder-val="{{ true }}">
+                      <button type="button" onClick="{{n.marcar}}" aria-label="{{n.rotuloMarcar}}" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; color: #3F4450; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                      </button>
+                    </sc-if>
+                  </div>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+        </sc-for>
+
+        <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+          <section style="background: #FFFFFF; border-radius: 20px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+            <span style="width: 56px; height: 56px; border-radius: 999px; background: #F4F5F7; color: #3F4450; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+            </span>
+            <h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">{{vazioTitulo}}</h2>
+            <p style="margin: 0; max-width: 360px; font-size: 14px; line-height: 21px; color: #5B6170">{{vazioTexto}}</p>
+            <button type="button" onClick="{{verTodas}}" style="margin-top: 8px; min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Ver todas as notificações</button>
+          </section>
+        </sc-if>
+      </div>
+
+      <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <section aria-labelledby="not-resumo" style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="not-resumo" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Resumo</h2>
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <span style="font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.6px">{{qtdNaoLidas}}</span>
+            <span style="font-size: 14px; color: #5B6170">{{rotuloNaoLidas}}</span>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; font-size: 14px; border-top: 1px solid #ECEDF1; padding-top: 14px">
+            <dt style="color: #3F4450">Propostas</dt><dd style="margin: 0; font-weight: 800">{{totalPropostas}}</dd>
+            <dt style="color: #3F4450">Pagamentos</dt><dd style="margin: 0; font-weight: 800">{{totalPagamentos}}</dd>
+            <dt style="color: #3F4450">Alertas</dt><dd style="margin: 0; font-weight: 800">{{totalAlertas}}</dd>
+          </dl>
+        </section>
+        <section aria-labelledby="not-prefs" style="background: #FFFFFF; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="not-prefs" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">O que você recebe</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Você escolhe os avisos por e-mail. Avisos de cancelamento e de ocorrência sempre chegam.</p>
+          <a href="WebConta.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #A82A14">
+            Ajustar notificações
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </a>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var filtro = s.filtro || 'todas';
+    var lidas = s.lidas || {};
+    var msg = s.msg || '';
+
+    var tons = {
+      erro: { bg: '#FDECEA', cor: '#B42318' },
+      atencao: { bg: '#FFF1DB', cor: '#8A4B00' },
+      sucesso: { bg: '#E6F4EC', cor: '#17663F' },
+      info: { bg: '#E8EEFD', cor: '#1D4ED8' }
+    };
+    var tipos = { alertas: 'Alerta', propostas: 'Proposta', pagamentos: 'Pagamento' };
+
+    var todas = [
+      { id: 'luz', grupo: 'hoje', cat: 'propostas', inicial: false, ic: 'msg', tom: 'info', href: 'WebMensagens.dc.html', titulo: 'Luz do Campo recebeu seu pedido', texto: '“Recebi seu pedido, respondo ainda hoje.”', quando: 'Hoje, 10:20' },
+      { id: 'reembolso', grupo: 'hoje', cat: 'pagamentos', inicial: false, ic: 'carteira', tom: 'sucesso', href: 'WebOrcamento.dc.html', titulo: 'Reembolso de R$ 1.620 em processamento', texto: 'Sinal da Lente Viva Fotografia. Cai em até 5 dias úteis.', quando: 'Hoje, 08:41' },
+      { id: 'lente', grupo: 'hoje', cat: 'alertas', inicial: true, ic: 'alerta', tom: 'erro', href: 'WebFornecedorCancelou.dc.html', titulo: 'Lente Viva Fotografia cancelou', texto: 'Há 3 fotógrafos livres em 20 mar. Veja os substitutos.', quando: 'Hoje, 08:40' },
+      { id: 'flor', grupo: 'hoje', cat: 'propostas', inicial: true, ic: 'relogio', tom: 'atencao', href: 'WebComparar.dc.html', titulo: 'A proposta da Flor de Sal expira em 3 dias', texto: 'Decoração do Casamento no Campo. Compare antes de decidir.', quando: 'Hoje, 07:30' },
+      { id: 'sinal', grupo: 'semana', cat: 'pagamentos', inicial: false, ic: 'carteira', tom: 'sucesso', href: 'WebOrcamento.dc.html', titulo: 'Sinal do buffet confirmado', texto: 'Ana Souza anexou o comprovante de R$ 4.200 da Sabor & Arte Buffet.', quando: 'Ter, 27 out, 16:20' },
+      { id: 'avaliar', grupo: 'semana', cat: 'alertas', inicial: false, ic: 'estrela', tom: 'atencao', href: 'WebAvaliar.dc.html', titulo: 'Avalie Doce Encontro', texto: 'Aniversário de 30 anos. Sua avaliação fica oculta até 2 nov.', quando: 'Ter, 27 out, 09:00' },
+      { id: 'oc', grupo: 'semana', cat: 'alertas', inicial: false, ic: 'alerta', tom: 'atencao', href: 'WebOcorrencias.dc.html', titulo: 'Ocorrência OC-0213 em análise', texto: 'Decisão prevista até 4 nov. O valor de R$ 1.200 segue congelado.', quando: 'Ter, 27 out, 08:15' },
+      { id: 'atelier', grupo: 'semana', cat: 'propostas', inicial: true, ic: 'doc', tom: 'info', href: 'WebPedidos.dc.html', titulo: 'Atelier Ramo enviou a versão 2', texto: 'Decoração · R$ 7.200 · expira em 5 dias.', quando: 'Seg, 26 out, 14:02' }
+    ];
+
+    function naoLida(n) { return n.inicial && !lidas[n.id]; }
+
+    var contaTodas = todas.length;
+    var contaNaoLidas = todas.filter(naoLida).length;
+    function contaCat(c) { return todas.filter(function (n) { return n.cat === c; }).length; }
+
+    var defFiltros = [
+      { id: 'todas', nome: 'Todas', total: contaTodas },
+      { id: 'naolidas', nome: 'Não lidas', total: contaNaoLidas },
+      { id: 'propostas', nome: 'Propostas', total: contaCat('propostas') },
+      { id: 'pagamentos', nome: 'Pagamentos', total: contaCat('pagamentos') },
+      { id: 'alertas', nome: 'Alertas', total: contaCat('alertas') }
+    ];
+    var filtros = defFiltros.map(function (f) {
+      var ativo = f.id === filtro;
+      return {
+        nome: f.nome, total: f.total, ativo: ativo,
+        bg: ativo ? '#16181D' : '#FFFFFF',
+        cor: ativo ? '#FFFFFF' : '#16181D',
+        borda: ativo ? '#16181D' : '#DADDE3',
+        contaBg: ativo ? '#FFFFFF' : '#ECEDF1',
+        contaCor: '#16181D',
+        pick: function () { self.setState({ filtro: f.id }); }
+      };
+    });
+
+    function passa(n) {
+      if (filtro === 'todas') { return true; }
+      if (filtro === 'naolidas') { return naoLida(n); }
+      return n.cat === filtro;
+    }
+
+    function vm(n) {
+      var nl = naoLida(n);
+      var t = tons[n.tom];
+      return {
+        href: n.href, titulo: n.titulo, texto: n.texto, quando: n.quando, tipo: tipos[n.cat],
+        naoLida: nl,
+        peso: nl ? 800 : 600,
+        faixa: nl ? '#D9381E' : 'transparent',
+        toneBg: t.bg, toneCor: t.cor,
+        icAlerta: n.ic === 'alerta', icRelogio: n.ic === 'relogio', icCarteira: n.ic === 'carteira',
+        icMsg: n.ic === 'msg', icDoc: n.ic === 'doc', icEstrela: n.ic === 'estrela',
+        rotuloMarcar: 'Marcar como lida: ' + n.titulo,
+        marcar: function () {
+          var novo = Object.assign({}, lidas);
+          novo[n.id] = true;
+          self.setState({ lidas: novo, antes: lidas, msg: 'Notificação marcada como lida.' });
+        }
+      };
+    }
+
+    var defGrupos = [
+      { id: 'hoje', titulo: 'Hoje' },
+      { id: 'semana', titulo: 'Esta semana' }
+    ];
+    var totalVisiveis = 0;
+    var grupos = [];
+    defGrupos.forEach(function (g) {
+      var itens = todas.filter(function (n) { return n.grupo === g.id && passa(n); });
+      if (itens.length) {
+        totalVisiveis = totalVisiveis + itens.length;
+        grupos.push({
+          id: g.id, titulo: g.titulo,
+          contagem: itens.length === 1 ? '1 aviso' : itens.length + ' avisos',
+          itens: itens.map(vm)
+        });
+      }
+    });
+
+    var vazioTitulo = filtro === 'naolidas' ? 'Tudo em dia' : 'Nada por aqui';
+    var vazioTexto = filtro === 'naolidas'
+      ? 'Você leu todas as notificações. Quando algo novo chegar, aparece aqui.'
+      : 'Não há avisos nessa categoria agora. Veja todas para conferir o histórico.';
+
+    return {
+      sinoRotulo: contaNaoLidas > 0 ? 'Notificações, ' + contaNaoLidas + (contaNaoLidas === 1 ? ' nova' : ' novas') : 'Notificações, nenhuma nova',
+      temNaoLidas: contaNaoLidas > 0,
+      semNaoLidas: contaNaoLidas === 0,
+      marcarOpac: contaNaoLidas === 0 ? 0.5 : 1,
+      marcarTodas: function () {
+        if (contaNaoLidas === 0) { return; }
+        var novo = {};
+        todas.forEach(function (n) { novo[n.id] = true; });
+        self.setState({ lidas: novo, antes: lidas, msg: 'Todas as notificações foram marcadas como lidas.' });
+      },
+      desfazer: function () { self.setState({ lidas: s.antes || {}, msg: '' }); },
+      temMsg: !!msg,
+      msg: msg,
+      filtros: filtros,
+      grupos: grupos,
+      vazio: totalVisiveis === 0,
+      vazioTitulo: vazioTitulo,
+      vazioTexto: vazioTexto,
+      verTodas: function () { self.setState({ filtro: 'todas' }); },
+      qtdNaoLidas: contaNaoLidas,
+      rotuloNaoLidas: contaNaoLidas === 1 ? 'notificação nova' : 'notificações novas',
+      totalPropostas: contaCat('propostas'),
+      totalPagamentos: contaCat('pagamentos'),
+      totalAlertas: contaCat('alertas')
+    };
+  }
+}
+</script>
+</body>
+</html>

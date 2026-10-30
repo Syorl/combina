@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Criar conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1080px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 16px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <a href="Main.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Criar conta</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Leva menos de um minuto.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="conta-nome" style="font-size: 14px; font-weight: 700">Nome completo</label>
+    <input id="conta-nome" type="text" autocomplete="name" value="{{nome}}" onChange="{{aoNome}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="conta-email" style="font-size: 14px; font-weight: 700">E-mail</label>
+    <input id="conta-email" type="email" autocomplete="email" inputmode="email" value="{{email}}" onChange="{{aoEmail}}" aria-invalid="{{emailInvalido}}" aria-describedby="conta-email-erro" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid {{emailBorda}}; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+    <sc-if value="{{emailInvalido}}" hint-placeholder-val="{{ false }}">
+      <span id="conta-email-erro" role="alert" style="display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+        <span>Falta o @ ou o final do endereço. Exemplo: nome@exemplo.com</span>
+      </span>
+    </sc-if>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="conta-senha" style="font-size: 14px; font-weight: 700">Crie uma senha</label>
+    <div style="position: relative">
+      <input id="conta-senha" type="{{tipoSenha}}" autocomplete="new-password" value="{{senha}}" onChange="{{aoSenha}}" aria-describedby="conta-requisitos" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 56px 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+      <button type="button" aria-label="Mostrar senha" aria-pressed="{{mostrar}}" onClick="{{alternarSenha}}" style="position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; border: 0; border-radius: 11px; background: transparent; color: #3F4450; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <sc-if value="{{senhaOculta}}" hint-placeholder-val="{{ true }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </sc-if>
+        <sc-if value="{{mostrar}}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle><path d="M3 3l18 18"></path></svg>
+        </sc-if>
+      </button>
+    </div>
+    <ul id="conta-requisitos" aria-label="Requisitos da senha" style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{requisitos}}" as="item" hint-placeholder-count="3">
+        <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 16px; color: {{item.cor}}; font-weight: {{item.peso}}">
+          <span aria-hidden="true" style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{item.bg}}; border: 1.5px solid {{item.borda}}">
+            <sc-if value="{{item.ok}}" hint-placeholder-val="{{ false }}">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            </sc-if>
+          </span>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{item.sr}}</span>
+          <span>{{item.texto}}</span>
+        </li>
+      </sc-for>
+    </ul>
+  </div>
+  <div role="radiogroup" aria-labelledby="conta-perfil-rotulo" style="display: flex; flex-direction: column; gap: 8px">
+    <span id="conta-perfil-rotulo" style="font-size: 14px; font-weight: 700">Como você vai usar o Combina?</span>
+    <sc-for list="{{perfis}}" as="item" hint-placeholder-count="2">
+      <button type="button" role="radio" aria-checked="{{item.on}}" onClick="{{item.pick}}" style="min-height: 80px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px 14px; border-radius: 16px; font-family: inherit; color: #16181D; cursor: pointer; background: {{item.bg}}; border: 2px solid {{item.borda}}">
+        <span style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: {{item.tileBg}}; color: {{item.tileFg}}">
+          <sc-if value="{{item.ehOrganizador}}" hint-placeholder-val="{{ true }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.ehFornecedor}}" hint-placeholder-val="{{ false }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+          </sc-if>
+        </span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 700">{{item.titulo}}</span>
+          <span style="font-size: 13px; line-height: 18px; color: #3F4450">{{item.desc}}</span>
+        </span>
+        <span aria-hidden="true" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{item.indBg}}; border: 2px solid {{item.indBorda}}">
+          <sc-if value="{{item.on}}" hint-placeholder-val="{{ false }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          </sc-if>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+  <label for="conta-aceite" style="display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 14px; line-height: 20px; color: #3F4450; cursor: pointer">
+    <input id="conta-aceite" type="checkbox" aria-required="true" checked="{{aceitou}}" onChange="{{aoAceite}}" style="width: 24px; height: 24px; flex-shrink: 0; margin: 0; accent-color: #D9381E">
+    <span>Li e aceito os <span style="font-weight: 700; color: #A82A14; text-decoration: underline">Termos</span> e a <span style="font-weight: 700; color: #A82A14; text-decoration: underline">Política de Privacidade</span>.</span>
+  </label>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <p id="conta-dica" role="status" aria-live="polite" style="margin: 0; font-size: 13px; line-height: 18px; color: {{dicaCor}}; font-weight: {{dicaPeso}}">{{dica}}</p>
+    <sc-if value="{{podeCriar}}" hint-placeholder-val="{{ false }}">
+      <a href="{{destino}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Criar conta</a>
+    </sc-if>
+    <sc-if value="{{naoPodeCriar}}" hint-placeholder-val="{{ true }}">
+      <button type="button" disabled="{{travado}}" aria-describedby="conta-dica" style="height: 56px; box-sizing: border-box; border-radius: 16px; border: 0; background: #ECEDF1; color: #5B6170; font-family: inherit; font-size: 16px; font-weight: 700; cursor: not-allowed">Criar conta</button>
+    </sc-if>
+    <p style="margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; line-height: 17px; color: #5B6170">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+      <span>Vamos enviar um e-mail de confirmação.</span>
+    </p>
+  </div>
+  <div style="flex: 1"></div>
+  <p style="margin: 0 0 20px; text-align: center; font-size: 14px; color: #3F4450">Já tem conta? <a href="Entrar.dc.html" style="display: inline-block; padding: 12px 6px; font-weight: 700; color: #A82A14; text-decoration: underline">Entrar</a></p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var nome = typeof s.nome === 'string' ? s.nome : 'Marina Alves';
+    var email = typeof s.email === 'string' ? s.email : 'marina@exemplo.com';
+    var senha = typeof s.senha === 'string' ? s.senha : 'marina2';
+    var mostrar = !!s.mostrar;
+    var perfil = s.perfil || 'organizador';
+    var aceitou = !!s.aceitou;
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    var emailInvalido = typeof s.email === 'string' && !emailOk;
+    var nomeOk = nome.trim().length >= 2;
+    var reqs = [
+      { texto: '8 ou mais caracteres', ok: senha.length >= 8 },
+      { texto: 'Pelo menos uma letra', ok: /[a-zA-ZÀ-ÿ]/.test(senha) },
+      { texto: 'Pelo menos um número', ok: /[0-9]/.test(senha) }
+    ];
+    var senhaOk = reqs.every(function (r) { return r.ok; });
+    var faltas = [];
+    if (!nomeOk) faltas.push('o seu nome');
+    if (!emailOk) faltas.push('um e-mail válido');
+    if (!senhaOk) faltas.push('uma senha que cumpra os 3 requisitos');
+    if (!aceitou) faltas.push('aceitar os Termos');
+    var juntar = function (lista) {
+      if (lista.length === 1) return lista[0];
+      return lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1];
+    };
+    var pode = faltas.length === 0;
+    var defsPerfil = [
+      { id: 'organizador', titulo: 'Quero organizar eventos', desc: 'Planeje, compare propostas e acompanhe pagamentos.' },
+      { id: 'fornecedor', titulo: 'Sou fornecedor', desc: 'Receba pedidos, envie propostas e cuide da sua agenda.' }
+    ];
+    return {
+      nome: nome,
+      email: email,
+      senha: senha,
+      mostrar: mostrar,
+      senhaOculta: !mostrar,
+      tipoSenha: mostrar ? 'text' : 'password',
+      emailInvalido: emailInvalido,
+      emailBorda: emailInvalido ? '#B42318' : '#DADDE3',
+      aceitou: aceitou,
+      requisitos: reqs.map(function (r) {
+        return {
+          texto: r.texto,
+          ok: r.ok,
+          sr: r.ok ? 'Atendido: ' : 'Pendente: ',
+          cor: r.ok ? '#17663F' : '#5B6170',
+          peso: r.ok ? '700' : '500',
+          bg: r.ok ? '#17663F' : '#FFFFFF',
+          borda: r.ok ? '#17663F' : '#5B6170'
+        };
+      }),
+      perfis: defsPerfil.map(function (p) {
+        var on = perfil === p.id;
+        return {
+          titulo: p.titulo,
+          desc: p.desc,
+          on: on,
+          ehOrganizador: p.id === 'organizador',
+          ehFornecedor: p.id === 'fornecedor',
+          bg: on ? '#FCEBE7' : '#FFFFFF',
+          borda: on ? '#D9381E' : '#DADDE3',
+          tileBg: on ? '#FFFFFF' : '#F4F5F7',
+          tileFg: on ? '#A82A14' : '#16181D',
+          indBg: on ? '#D9381E' : '#FFFFFF',
+          indBorda: on ? '#D9381E' : '#5B6170',
+          pick: function () { self.setState({ perfil: p.id }); }
+        };
+      }),
+      podeCriar: pode,
+      naoPodeCriar: !pode,
+      travado: true,
+      destino: perfil === 'fornecedor' ? 'FornecedorPainel.dc.html' : 'Inicio.dc.html',
+      dica: pode ? 'Tudo certo. Pode criar a conta.' : 'Falta: ' + juntar(faltas) + '.',
+      dicaCor: pode ? '#17663F' : '#5B6170',
+      dicaPeso: pode ? '700' : '500',
+      aoNome: function (e) { self.setState({ nome: e.target.value }); },
+      aoEmail: function (e) { self.setState({ email: e.target.value }); },
+      aoSenha: function (e) { self.setState({ senha: e.target.value }); },
+      alternarSenha: function () { self.setState({ mostrar: !mostrar }); },
+      aoAceite: function (e) { self.setState({ aceitou: !!e.target.checked }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

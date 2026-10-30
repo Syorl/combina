@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Solicitação recebida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1720px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="FornecedorPainel.dc.html" aria-label="Voltar ao painel" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Solicitação</h1>
+      <span style="font-size: 13px; color: #5B6170">Recebida há 2 h · Sabor &amp; Arte Buffet</span>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+      <sc-if value="{{aberto}}" hint-placeholder-val="{{ true }}">
+        <span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Responda em 22 h</span>
+      </sc-if>
+      <sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Proposta enviada</span>
+      </sc-if>
+      <sc-if value="{{recusado}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 11px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 3px 8px; border-radius: 999px">Recusada</span>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Casamento Bianca e Léo</h2>
+        <span style="font-size: 13px; color: #5B6170">Pedido de Bianca e Léo · Casamento</span>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px">
+      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #5B6170">Data</span><span style="font-size: 14px; font-weight: 700">sáb, 24 abr 2027</span></div>
+      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #5B6170">Local</span><span style="font-size: 14px; font-weight: 700">Itapuã, Salvador</span></div>
+      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #5B6170">Convidados</span><span style="font-size: 14px; font-weight: 700">120 pessoas</span></div>
+      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #5B6170">Orçamento deles</span><span style="font-size: 14px; font-weight: 700">R$ 14 a 18 mil</span></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; background: #E6F4EC; color: #17663F; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 18px; font-weight: 700">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg>
+      <span>Data livre na sua agenda (1 de 2 equipes)</span>
+    </div>
+    <sc-if value="{{aberto}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 8px">
+        <a href="Conversa.dc.html" style="height: 44px; flex: 1; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 6px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+          Pedir detalhes
+        </a>
+        <button type="button" onClick="{{abrirRecusa}}" style="height: 44px; flex: 1; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Recusar</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{aberto}}" hint-placeholder-val="{{ true }}">
+    <div role="group" aria-label="Seção da solicitação" style="background: #FFFFFF; border-radius: 16px; padding: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+      <button type="button" aria-pressed="{{abaPedido}}" onClick="{{irPedido}}" style="height: 44px; border-radius: 12px; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{pedidoBg}}; color: {{pedidoFg}}">Pedido</button>
+      <button type="button" aria-pressed="{{abaMontar}}" onClick="{{irMontar}}" style="height: 44px; border-radius: 12px; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{montarBg}}; color: {{montarFg}}">Montar proposta</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{mostraPedido}}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 800">O que pediram</h2>
+      <p style="margin: 0; border-left: 3px solid #D9381E; padding: 2px 0 2px 12px; font-size: 16px; line-height: 24px; font-weight: 600">“Jantar completo e coquetel de entrada.”</p>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">O endereço completo só aparece depois que eles contratarem. Por enquanto, você vê o bairro.</p>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column">
+      <h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 800">Confere com a sua loja</h2>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid #ECEDF1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        <span style="font-size: 14px; line-height: 20px"><strong>Data livre.</strong> <span style="color: #3F4450">1 de 2 equipes ocupada em 24 abr.</span></span>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid #ECEDF1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        <span style="font-size: 14px; line-height: 20px"><strong>Dentro do raio.</strong> <span style="color: #3F4450">Itapuã fica a 18 km; você atende até 50 km.</span></span>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid #ECEDF1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        <span style="font-size: 14px; line-height: 20px"><strong>Acima do mínimo.</strong> <span style="color: #3F4450">120 pessoas; o jantar completo pede 50.</span></span>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid #ECEDF1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        <span style="font-size: 14px; line-height: 20px"><strong>Deslocamento incluso.</strong> <span style="color: #3F4450">Até 30 km, sem custo extra.</span></span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{mostraMontar}}" hint-placeholder-val="{{ true }}">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="sr-pacote" style="font-size: 14px; font-weight: 700">Pacote</label>
+        <select id="sr-pacote" value="{{pacote}}" onChange="{{onPacote}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+          <option value="jantar">Jantar completo · R$ 120/pessoa</option>
+          <option value="coquetel">Coquetel volante · R$ 85/pessoa</option>
+          <option value="coffee">Coffee break · R$ 42/pessoa</option>
+        </select>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span id="sr-pessoas-label" style="font-size: 14px; font-weight: 700">Pessoas</span>
+            <span style="font-size: 12px; color: #5B6170">Eles pediram para 120</span>
+          </div>
+          <div role="group" aria-labelledby="sr-pessoas-label" style="display: flex; align-items: center; gap: 4px; background: #F4F5F7; border-radius: 14px; padding: 4px">
+            <button type="button" aria-label="Menos 10 pessoas" onClick="{{menos}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #FFFFFF; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">−</button>
+            <span aria-live="polite" style="min-width: 52px; text-align: center; font-size: 18px; font-weight: 800">{{pessoas}}</span>
+            <button type="button" aria-label="Mais 10 pessoas" onClick="{{mais}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #FFFFFF; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">+</button>
+          </div>
+        </div>
+        <span role="status" style="font-size: 13px; line-height: 18px; font-weight: {{hintPeso}}; color: {{hintCor}}">{{hintPessoas}}</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 16px 6px; display: flex; flex-direction: column">
+      <h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 800">Adicionais</h2>
+      <sc-for list="{{adicionais}}" as="item" hint-placeholder-count="3">
+        <label style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #ECEDF1; cursor: pointer">
+          <input type="checkbox" checked="{{item.on}}" onChange="{{item.toggle}}" style="width: 22px; height: 22px; accent-color: #D9381E; margin: 0; flex-shrink: 0">
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">{{item.nome}}</span>
+            <sc-if value="{{item.temNota}}" hint-placeholder-val="{{ true }}">
+              <span style="font-size: 12px; color: #5B6170">{{item.nota}}</span>
+            </sc-if>
+          </span>
+          <span style="font-size: 14px; font-weight: 800; white-space: nowrap">{{item.valor}}</span>
+        </label>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 800">Condições</h2>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="sr-sinal" style="font-size: 14px; font-weight: 700">Sinal</label>
+          <select id="sr-sinal" value="{{sinalPct}}" onChange="{{onSinal}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+            <option value="20">20%</option>
+            <option value="30">30%</option>
+            <option value="40">40%</option>
+          </select>
+          <span style="font-size: 13px; color: #3F4450">= <strong style="color: #16181D">{{sinalValor}}</strong></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="sr-validade" style="font-size: 14px; font-weight: 700">Validade</label>
+          <select id="sr-validade" value="{{validade}}" onChange="{{onValidade}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+            <option value="3">3 dias</option>
+            <option value="5">5 dias</option>
+            <option value="7">7 dias</option>
+          </select>
+          <span style="font-size: 13px; color: #3F4450">Até <strong style="color: #16181D">{{validadeData}}</strong></span>
+        </div>
+      </div>
+      <div style="border-top: 1px solid #ECEDF1; display: flex; align-items: center; gap: 10px; min-height: 52px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 12px; color: #5B6170">Política de cancelamento</span>
+          <span style="font-size: 14px; font-weight: 700">Moderada (padrão da loja)</span>
+        </span>
+        <button type="button" aria-label="O que significa a política Moderada?" aria-expanded="{{ajudaAberta}}" onClick="{{toggleAjuda}}" style="width: 44px; height: 44px; border-radius: 999px; border: 0; background: #FCEBE7; color: #A82A14; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer">?</button>
+      </div>
+      <sc-if value="{{ajudaAberta}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: -4px 0 0; background: #FCEBE7; color: #A82A14; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 19px; font-weight: 600">Moderada: o cliente recebe 100% de volta até 60 dias antes do evento e 50% depois disso.</p>
+      </sc-if>
+      <div style="border-top: 1px solid #ECEDF1; display: flex; align-items: center; gap: 10px; min-height: 52px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 12px; color: #5B6170">Deslocamento</span>
+          <span style="font-size: 14px; font-weight: 700">Incluso (Itapuã a 18 km)</span>
+        </span>
+      </div>
+    </div>
+
+    <div style="background: #16181D; color: #FFFFFF; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div aria-live="polite" aria-atomic="true" style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #C9CCD4">Total da proposta</span>
+        <span style="font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.5px">{{total}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 18px">
+        <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">{{linhaBase}}</span><span style="font-weight: 700; white-space: nowrap">{{valorBase}}</span></div>
+        <sc-for list="{{linhasExtras}}" as="item" hint-placeholder-count="1">
+          <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">{{item.nome}}</span><span style="font-weight: 700; white-space: nowrap">{{item.valor}}</span></div>
+        </sc-for>
+        <div style="border-top: 1px solid #2C2F38; padding-top: 8px; display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">{{rotuloSinal}}</span><span style="font-weight: 800; white-space: nowrap">{{sinalValor}}</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">Restante</span><span style="font-weight: 700; white-space: nowrap">{{restante}}</span></div>
+      </div>
+      <span role="status" style="align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: {{faixaFg}}; background: {{faixaBg}}">{{faixaTxt}}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="background: #FFFFFF; border-radius: 22px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+      <span style="width: 64px; height: 64px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      </span>
+      <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">Proposta enviada</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #3F4450">Bianca e Léo receberam a proposta de <strong style="color: #16181D">{{total}}</strong>. Ela vale até <strong style="color: #16181D">{{validadeData}}</strong>.</p>
+      <div style="align-self: stretch; background: #F4F5F7; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px">
+        <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #5B6170">{{rotuloSinal}}</span><strong>{{sinalValor}}</strong></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #5B6170">Política</span><strong>Moderada</strong></div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Se eles aceitarem, a data fica pré-reservada por 48 h até o sinal ser pago.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{recusado}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="background: #FFFFFF; border-radius: 22px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+      <span style="width: 64px; height: 64px; border-radius: 999px; background: #ECEDF1; color: #3F4450; display: flex; align-items: center; justify-content: center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </span>
+      <h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">Pedido recusado</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #3F4450">Bianca e Léo foram avisados. Motivo informado: <strong style="color: #16181D">{{motivoTxt}}</strong>.</p>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">A data de 24 abr continua livre na sua agenda.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{barraPedido}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex">
+      <button type="button" onClick="{{irMontar}}" style="height: 52px; flex: 1; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 16px; font-weight: 700; color: #FFFFFF; cursor: pointer">Montar proposta</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{barraMontar}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; align-items: center; gap: 14px">
+      <div aria-live="polite" style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+        <span style="font-size: 12px; font-weight: 600; color: {{barraCor}}">{{barraRotulo}}</span>
+        <span style="font-size: 17px; font-weight: 800">{{total}}</span>
+      </div>
+      <button type="button" disabled="{{bloqueado}}" onClick="{{enviar}}" style="height: 52px; flex: 1; border-radius: 14px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: {{enviarBg}}; color: {{enviarFg}}">Enviar proposta</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{barraSaida}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex">
+      <a href="FornecedorPainel.dc.html" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 16px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Voltar ao painel</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{recusaAberta}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="recusa-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <h2 id="recusa-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Recusar o pedido de Bianca e Léo?</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4450">Escolha um motivo. Eles serão avisados e poderão pedir proposta a outros fornecedores.</p>
+        <div role="radiogroup" aria-label="Motivo da recusa" style="display: flex; flex-direction: column">
+          <sc-for list="{{motivos}}" as="item" hint-placeholder-count="5">
+            <label style="min-height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid #ECEDF1; font-size: 15px; font-weight: 600; cursor: pointer">
+              <input type="radio" name="sr-motivo" checked="{{item.on}}" onChange="{{item.pick}}" style="width: 22px; height: 22px; accent-color: #D9381E; margin: 0; flex-shrink: 0">
+              {{item.label}}
+            </label>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px">
+          <button type="button" onClick="{{fecharRecusa}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Voltar</button>
+          <button type="button" disabled="{{semMotivo}}" onClick="{{confirmarRecusa}}" style="height: 52px; flex: 1.4; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: {{recusaBg}}; color: {{recusaFg}}">Recusar pedido</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var brl = function (n) { return 'R$ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+
+    var tab = s.tab || 'montar';
+    var pacoteId = s.pacote || 'jantar';
+    var pessoas = typeof s.pessoas === 'number' ? s.pessoas : 120;
+    var sinalPct = typeof s.sinal === 'number' ? s.sinal : 30;
+    var validade = typeof s.validade === 'number' ? s.validade : 5;
+    var extras = s.extras || { coquetel: true, bartender: false, bolo: false };
+    var enviado = !!s.enviado;
+    var recusado = !!s.recusado;
+    var aberto = !enviado && !recusado;
+
+    var pacotes = {
+      jantar: { nome: 'Jantar completo', preco: 120, minimo: 50 },
+      coquetel: { nome: 'Coquetel volante', preco: 85, minimo: 0 },
+      coffee: { nome: 'Coffee break', preco: 42, minimo: 0 }
+    };
+    var p = pacotes[pacoteId] || pacotes.jantar;
+    var defs = [
+      { id: 'coquetel', nome: 'Coquetel de entrada', valor: 1800, nota: 'Pedido por Bianca e Léo' },
+      { id: 'bartender', nome: 'Bartender', valor: 950, nota: '' },
+      { id: 'bolo', nome: 'Bolo de 3 andares', valor: 680, nota: '' }
+    ];
+    var datas = { 3: 'sáb, 31 out', 5: 'seg, 2 nov', 7: 'qua, 4 nov' };
+
+    var base = pessoas * p.preco;
+    var linhasExtras = [];
+    var soma = 0;
+    defs.forEach(function (d) {
+      if (extras[d.id]) {
+        soma += d.valor;
+        linhasExtras.push({ nome: d.nome, valor: '+ ' + brl(d.valor) });
+      }
+    });
+    var total = base + soma;
+    var sinalValor = Math.round(total * sinalPct / 100);
+    var restante = total - sinalValor;
+
+    var bloqueado = p.minimo > 0 && pessoas < p.minimo;
+    var hint;
+    if (bloqueado) {
+      hint = 'O ' + p.nome.toLowerCase() + ' pede no mínimo ' + p.minimo + ' pessoas. Aumente para continuar.';
+    } else if (p.minimo > 0) {
+      hint = 'Mínimo deste pacote: ' + p.minimo + ' pessoas.';
+    } else {
+      hint = 'Este pacote não tem mínimo de pessoas.';
+    }
+
+    var faixaTxt = 'Dentro da faixa deles: R$ 14 a 18 mil';
+    var faixaFg = '#17663F';
+    var faixaBg = '#E6F4EC';
+    if (total < 14000) {
+      faixaTxt = 'Abaixo da faixa deles: R$ 14 a 18 mil';
+      faixaFg = '#8A4B00';
+      faixaBg = '#FFF1DB';
+    } else if (total > 18000) {
+      faixaTxt = 'Acima da faixa deles: R$ 14 a 18 mil';
+      faixaFg = '#8A4B00';
+      faixaBg = '#FFF1DB';
+    }
+
+    var motivoLista = ['Data indisponível', 'Fora da minha área de atendimento', 'Orçamento abaixo do que pratico', 'Não atendo esse tipo de evento', 'Outro motivo'];
+    var motivo = typeof s.motivo === 'number' ? s.motivo : -1;
+
+    return {
+      aberto: aberto,
+      enviado: enviado,
+      recusado: recusado,
+      mostraPedido: aberto && tab === 'pedido',
+      mostraMontar: aberto && tab === 'montar',
+      abaPedido: tab === 'pedido',
+      abaMontar: tab === 'montar',
+      pedidoBg: tab === 'pedido' ? '#16181D' : 'transparent',
+      pedidoFg: tab === 'pedido' ? '#FFFFFF' : '#3F4450',
+      montarBg: tab === 'montar' ? '#16181D' : 'transparent',
+      montarFg: tab === 'montar' ? '#FFFFFF' : '#3F4450',
+      irPedido: function () { self.setState({ tab: 'pedido' }); },
+      irMontar: function () { self.setState({ tab: 'montar' }); },
+
+      pacote: pacoteId,
+      onPacote: function (e) { self.setState({ pacote: e.target.value }); },
+      pessoas: pessoas,
+      menos: function () { self.setState({ pessoas: Math.max(10, pessoas - 10) }); },
+      mais: function () { self.setState({ pessoas: Math.min(1000, pessoas + 10) }); },
+      hintPessoas: hint,
+      hintCor: bloqueado ? '#B42318' : '#5B6170',
+      hintPeso: bloqueado ? '700' : '500',
+
+      adicionais: defs.map(function (d) {
+        return {
+          nome: d.nome,
+          nota: d.nota,
+          temNota: d.nota !== '',
+          valor: '+ ' + brl(d.valor),
+          on: !!extras[d.id],
+          toggle: function () {
+            var n = Object.assign({}, extras);
+            n[d.id] = !extras[d.id];
+            self.setState({ extras: n });
+          }
+        };
+      }),
+
+      sinalPct: String(sinalPct),
+      onSinal: function (e) { self.setState({ sinal: parseInt(e.target.value, 10) }); },
+      validade: String(validade),
+      onValidade: function (e) { self.setState({ validade: parseInt(e.target.value, 10) }); },
+      validadeData: datas[validade] || datas[5],
+      ajudaAberta: !!s.ajuda,
+      toggleAjuda: function () { self.setState({ ajuda: !s.ajuda }); },
+
+      total: brl(total),
+      linhaBase: pessoas + ' pessoas × ' + brl(p.preco),
+      valorBase: brl(base),
+      linhasExtras: linhasExtras,
+      rotuloSinal: 'Sinal (' + sinalPct + '%)',
+      sinalValor: brl(sinalValor),
+      restante: brl(restante),
+      faixaTxt: faixaTxt,
+      faixaFg: faixaFg,
+      faixaBg: faixaBg,
+
+      barraPedido: aberto && tab === 'pedido',
+      barraMontar: aberto && tab === 'montar',
+      barraSaida: !aberto,
+      barraRotulo: bloqueado ? 'Corrija o mínimo de pessoas' : 'Total da proposta',
+      barraCor: bloqueado ? '#B42318' : '#5B6170',
+      bloqueado: bloqueado,
+      enviarBg: bloqueado ? '#ECEDF1' : '#D9381E',
+      enviarFg: bloqueado ? '#5B6170' : '#FFFFFF',
+      enviar: function () { if (!bloqueado) { self.setState({ enviado: true }); } },
+
+      recusaAberta: !!s.recusaAberta && aberto,
+      abrirRecusa: function () { self.setState({ recusaAberta: true }); },
+      fecharRecusa: function () { self.setState({ recusaAberta: false }); },
+      motivos: motivoLista.map(function (m, i) {
+        return { label: m, on: motivo === i, pick: function () { self.setState({ motivo: i }); } };
+      }),
+      semMotivo: motivo < 0,
+      recusaBg: motivo < 0 ? '#ECEDF1' : '#B42318',
+      recusaFg: motivo < 0 ? '#5B6170' : '#FFFFFF',
+      motivoTxt: motivo >= 0 ? motivoLista[motivo].toLowerCase() : '',
+      confirmarRecusa: function () { if (motivo >= 0) { self.setState({ recusado: true, recusaAberta: false }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

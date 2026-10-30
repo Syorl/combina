@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Moderação: fila</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 248px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E5EA; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <a href="WebAdmin.dc.html" aria-label="Combina, visão geral da moderação" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+    </a>
+    <div style="background: #F4F5F7; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">EC</span>
+      <div style="min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px">
+        <span style="font-size: 14px; font-weight: 800">Equipe Combina</span>
+        <span style="font-size: 11px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px">Moderação</span>
+      </div>
+    </div>
+    <nav aria-label="Menu da moderação" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebAdmin.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        <span>Visão geral</span>
+      </a>
+      <a href="WebAdminFila.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg>
+        <span style="flex: 1">Fila de moderação</span>
+        <span style="min-width: 22px; box-sizing: border-box; text-align: center; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #16181D; padding: 3px 7px; border-radius: 999px">9<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"> itens abertos</span></span>
+      </a>
+      <a href="WebAdminUsuarios.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Usuários e fornecedores</span>
+      </a>
+      <a href="WebAdminAuditoria.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+        <span>Auditoria</span>
+      </a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <p style="margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 17px; color: #5B6170">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Área restrita. Cada ação sua fica registrada na auditoria.</span>
+      </p>
+      <a href="WebBoasVindas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5M21 12H9"></path></svg>
+        <span>Sair da moderação</span>
+      </a>
+    </div>
+  </aside>
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <a href="WebAdmin.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; margin-bottom: -8px; font-size: 14px; font-weight: 700; color: #A82A14">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Visão geral
+      </a>
+      <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">Fila de moderação</h1>
+      <p style="margin: 0; font-size: 15px; color: #5B6170">9 itens abertos. Escolha um item para ver a evidência e registrar a decisão.</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section aria-labelledby="lista-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; display: flex; flex-direction: column">
+          <div style="padding: 20px 20px 4px">
+            <h2 id="lista-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Itens da fila</h2>
+          </div>
+          <div role="group" aria-label="Filtrar por tipo" style="padding: 12px 20px 16px; display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+              <button type="button" aria-pressed="{{c.ativo}}" onClick="{{c.pick}}" style="min-height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{c.borda}}; background: {{c.bg}}; color: {{c.cor}}; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{c.rotulo}}</button>
+            </sc-for>
+          </div>
+          <div style="overflow-x: auto; border-top: 1px solid #ECEDF1">
+            <table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px">
+              <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Itens abertos da fila de moderação</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style="padding: 12px 8px 12px 20px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Prioridade</th>
+                  <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Protocolo</th>
+                  <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Tipo</th>
+                  <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Alvo (selecione para abrir)</th>
+                  <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Aberto há</th>
+                  <th scope="col" style="padding: 12px 20px 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="display: {{r1.display}}; background: {{r1.bg}}">
+                  <td style="padding: 8px 8px 8px 20px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; box-shadow: {{r1.sombra}}"><span style="display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #B42318; background: #FDECEA">Alta</span></td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">DN-0457</td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; color: #3F4450">Denúncia</td>
+                  <td style="padding: 4px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1">
+                    <button type="button" aria-pressed="{{r1.pressed}}" onClick="{{r1.abrir}}" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 4px 0; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: #16181D">
+                      <span style="font-size: 14px; font-weight: 700">Foto Express Promo</span>
+                      <span style="font-size: 12px; color: #5B6170">pagamento fora da plataforma</span>
+                    </button>
+                  </td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; white-space: nowrap; font-weight: 600">3 h</td>
+                  <td style="padding: 8px 20px 8px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{r1.eCor}}; background: {{r1.eBg}}">{{r1.estado}}</span></td>
+                </tr>
+                <tr style="display: {{r2.display}}; background: {{r2.bg}}">
+                  <td style="padding: 8px 8px 8px 20px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; box-shadow: {{r2.sombra}}"><span style="display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #8A4B00; background: #FFF1DB">Média</span></td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">OC-0213</td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; color: #3F4450">Disputa</td>
+                  <td style="padding: 4px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1">
+                    <button type="button" aria-pressed="{{r2.pressed}}" onClick="{{r2.abrir}}" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 4px 0; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: #16181D">
+                      <span style="font-size: 14px; font-weight: 700">Som Alto Eventos</span>
+                      <span style="font-size: 12px; color: #5B6170">atraso de 1 h 30</span>
+                    </button>
+                  </td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; white-space: nowrap; font-weight: 600">7 dias</td>
+                  <td style="padding: 8px 20px 8px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{r2.eCor}}; background: {{r2.eBg}}">{{r2.estado}}</span></td>
+                </tr>
+                <tr style="display: {{r3.display}}; background: {{r3.bg}}">
+                  <td style="padding: 8px 8px 8px 20px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; box-shadow: {{r3.sombra}}"><span style="display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #3F4450; background: #ECEDF1">Baixa</span></td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">DN-0452</td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; color: #3F4450">Denúncia</td>
+                  <td style="padding: 4px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1">
+                    <button type="button" aria-pressed="{{r3.pressed}}" onClick="{{r3.abrir}}" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 4px 0; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: #16181D">
+                      <span style="font-size: 14px; font-weight: 700">Estúdio Maré</span>
+                      <span style="font-size: 12px; color: #5B6170">avaliação ofensiva</span>
+                    </button>
+                  </td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; white-space: nowrap; font-weight: 600">1 dia</td>
+                  <td style="padding: 8px 20px 8px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{r3.eCor}}; background: {{r3.eBg}}">{{r3.estado}}</span></td>
+                </tr>
+                <tr style="display: {{r4.display}}; background: {{r4.bg}}">
+                  <td style="padding: 8px 8px 8px 20px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; box-shadow: {{r4.sombra}}"><span style="display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #8A4B00; background: #FFF1DB">Média</span></td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">DN-0449</td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; color: #3F4450">Denúncia</td>
+                  <td style="padding: 4px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1">
+                    <button type="button" aria-pressed="{{r4.pressed}}" onClick="{{r4.abrir}}" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 4px 0; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; color: #16181D">
+                      <span style="font-size: 14px; font-weight: 700">Buffet Delícia Total</span>
+                      <span style="font-size: 12px; color: #5B6170">informação falsa no perfil</span>
+                    </button>
+                  </td>
+                  <td style="padding: 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1; white-space: nowrap; font-weight: 600">2 dias</td>
+                  <td style="padding: 8px 20px 8px 8px; vertical-align: middle; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{r4.eCor}}; background: {{r4.eBg}}">{{r4.estado}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p role="status" aria-live="polite" style="margin: 0; padding: 14px 20px 16px; font-size: 13px; line-height: 19px; color: #5B6170">{{rodape}}</p>
+        </section>
+        <section aria-labelledby="regras-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="regras-titulo" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Regras da moderação</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 21px; color: #3F4450">
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span><strong style="color: #16181D">Denúncia não bane sozinha.</strong> Só uma pessoa da equipe decide, depois de ler a evidência.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span><strong style="color: #16181D">Toda decisão tem justificativa</strong> e fica na auditoria, sem edição nem exclusão.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span><strong style="color: #16181D">Suspender e banir pedem confirmação extra.</strong> O perfil pode responder antes.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span><strong style="color: #16181D">CPF e documentos aparecem mascarados,</strong> como ***.***.***-12.</span></span>
+          </div>
+        </section>
+      </div>
+      <section aria-labelledby="det-titulo" style="flex: 1 1 440px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; display: flex; flex-direction: column">
+        <div style="padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+            <span style="font-size: 13px; font-weight: 800; color: #3F4450">{{d.id}}</span>
+            <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{d.pCor}}; background: {{d.pBg}}">Prioridade {{d.prio}}</span>
+            <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{d.eCor}}; background: {{d.eBg}}">{{d.estado}}</span>
+          </div>
+          <h2 id="det-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">{{d.alvo}}</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">{{d.sub}}</p>
+        </div>
+        <div style="padding: 16px 20px; border-top: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-size: 14px; font-weight: 800">{{d.evTitulo}}</h3>
+          <blockquote style="margin: 0; background: #F4F5F7; border-left: 3px solid #16181D; border-radius: 0 12px 12px 0; padding: 12px 14px; font-size: 15px; line-height: 22px; color: #16181D">“{{d.evTexto}}”</blockquote>
+          <span style="font-size: 13px; line-height: 19px; color: #5B6170">{{d.evFonte}}</span>
+        </div>
+        <div style="padding: 16px 20px; border-top: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <h3 style="margin: 0; font-size: 14px; font-weight: 800">{{d.respTitulo}}</h3>
+            <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{d.rCor}}; background: {{d.rBg}}">{{d.respTag}}</span>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450">{{d.respTexto}}</p>
+        </div>
+        <div style="padding: 16px 20px; border-top: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-size: 14px; font-weight: 800">Histórico do perfil</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{d.hist}}" as="h" hint-placeholder-count="3">
+              <span style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 21px; color: #3F4450">
+                <span aria-hidden="true" style="width: 6px; height: 6px; margin-top: 8px; flex-shrink: 0; border-radius: 999px; background: #5B6170"></span>
+                <span>{{h.t}}</span>
+              </span>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{pendente}}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 16px 20px; border-top: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 20px">
+            <sc-if value="{{podeOcultar}}" hint-placeholder-val="{{ true }}">
+              <div style="background: #F4F5F7; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span id="ocultar-label" style="font-size: 15px; font-weight: 800">Ocultar preventivamente</span>
+                  <span style="font-size: 13px; line-height: 19px; color: #3F4450">{{d.ocultarAjuda}}</span>
+                  <span role="status" aria-live="polite" style="font-size: 13px; font-weight: 700; color: #8A4B00">{{ocultarStatus}}</span>
+                </span>
+                <button type="button" role="switch" aria-checked="{{oculto}}" aria-labelledby="ocultar-label" onClick="{{toggleOcultar}}" style="width: 52px; height: 32px; flex-shrink: 0; border-radius: 999px; border: 0; padding: 3px; background: {{trilho}}; display: flex; justify-content: {{lado}}; cursor: pointer">
+                  <span style="width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(22, 24, 29, 0.3)"></span>
+                </button>
+              </div>
+            </sc-if>
+            <sc-if value="{{eDisputa}}" hint-placeholder-val="{{ false }}">
+              <div style="background: #E8EEFD; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span style="font-size: 14px; line-height: 21px; color: #16181D"><strong>Valor de {{d.congelado}} congelado</strong> até a decisão. Diga na justificativa se ele volta ao organizador ou segue para o fornecedor.</span>
+              </div>
+            </sc-if>
+            <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+              <legend style="padding: 0; margin-bottom: 10px; font-size: 15px; font-weight: 800">Decisão</legend>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{decisoes}}" as="dc" hint-placeholder-count="5">
+                  <label style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 12px; border: {{dc.borda}}; background: {{dc.bg}}; font-size: 14px; font-weight: 700; cursor: pointer">
+                    <input type="radio" name="decisao" value="{{dc.id}}" checked="{{dc.on}}" onChange="{{dc.pick}}" style="width: 18px; height: 18px; margin: 0; accent-color: #D9381E">
+                    <span>{{dc.rotulo}}</span>
+                    <sc-if value="{{dc.sancao}}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: #B42318; background: #FDECEA">sanção</span>
+                    </sc-if>
+                  </label>
+                </sc-for>
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 19px; color: #3F4450">{{decisaoAjuda}}</p>
+              <sc-if value="{{temNotaDecisao}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-size: 13px; line-height: 19px; color: #8A4B00; font-weight: 600">{{d.notaDecisao}}</p>
+              </sc-if>
+            </fieldset>
+            <sc-if value="{{sancao}}" hint-placeholder-val="{{ false }}">
+              <label for="confirmo" style="background: #FDECEA; border-radius: 14px; padding: 12px 14px; min-height: 44px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 21px; color: #16181D; cursor: pointer">
+                <input id="confirmo" type="checkbox" checked="{{confirmo}}" onChange="{{aoConfirmo}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: #B42318">
+                <span><strong>Revisei a evidência, o histórico e a resposta do perfil.</strong> Entendo que esta decisão é uma sanção e fica na auditoria.</span>
+              </label>
+            </sc-if>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="justificativa" style="font-size: 15px; font-weight: 800">Justificativa <span style="font-weight: 600; color: #5B6170">(obrigatória)</span></label>
+              <textarea id="justificativa" value="{{just}}" onChange="{{aoJust}}" placeholder="Explique o que você viu e por que decidiu assim. Esse texto vai para a auditoria." style="width: 100%; box-sizing: border-box; min-height: 112px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 15px; line-height: 22px; color: #16181D; resize: vertical"></textarea>
+              <span style="font-size: 13px; color: #5B6170">{{contador}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <button type="button" disabled="{{bloqueado}}" onClick="{{registrar}}" style="height: 52px; width: 100%; border-radius: 14px; border: 0; background: {{btnBg}}; color: {{btnCor}}; font-family: inherit; font-size: 16px; font-weight: 700; cursor: {{btnCursor}}">Registrar decisão</button>
+              <p role="status" aria-live="polite" style="margin: 0; font-size: 13px; line-height: 19px; color: {{faltaCor}}">{{faltaTexto}}</p>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{registrada}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px 20px 20px; border-top: 1px solid #ECEDF1; display: flex; flex-direction: column; gap: 14px">
+            <div role="status" style="background: #E6F4EC; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+              <span style="display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; color: #17663F">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                Decisão registrada na auditoria
+              </span>
+              <span style="font-size: 14px; line-height: 21px; color: #16181D"><strong>{{d.id}} · {{rLabel}}</strong> · {{d.alvo}}</span>
+              <span style="font-size: 14px; line-height: 21px; color: #3F4450">“{{rJust}}”</span>
+              <span style="font-size: 13px; color: #3F4450">Equipe Combina · {{rHora}}. O registro não pode ser editado nem apagado.</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <sc-if value="{{temProximo}}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{proximo}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Ir para o próximo item</button>
+              </sc-if>
+              <a href="WebAdminAuditoria.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #A82A14">Ver na auditoria
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </a>
+            </div>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var sel = s.sel || 'DN-0457';
+    var filtro = s.filtro || 'todos';
+    var reg = s.reg || {};
+    var ocultos = s.ocultos || {};
+    var decisao = s.decisao || '';
+    var just = s.just || '';
+    var confirmo = !!s.confirmo;
+    var MIN = 20;
+    var PRIO = {
+      Alta: { c: '#B42318', b: '#FDECEA' },
+      'Média': { c: '#8A4B00', b: '#FFF1DB' },
+      Baixa: { c: '#3F4450', b: '#ECEDF1' }
+    };
+    var EST = {
+      Novo: { c: '#8A4B00', b: '#FFF1DB' },
+      'Em análise': { c: '#1D4ED8', b: '#E8EEFD' },
+      Decidido: { c: '#17663F', b: '#E6F4EC' }
+    };
+    var ORDEM = ['DN-0457', 'OC-0213', 'DN-0452', 'DN-0449'];
+    var ITENS = {
+      'DN-0457': {
+        id: 'DN-0457', cat: 'denuncias', prio: 'Alta', estado: 'Novo', alvo: 'Foto Express Promo',
+        sub: 'Denúncia · perfil de Fotografia · aberta há 3 h',
+        evTitulo: 'Mensagem citada na denúncia',
+        evTexto: 'Me paga direto no Pix que faço 20% de desconto.',
+        evFonte: 'Conversa no app, hoje às 09:05. Quem denunciou fica com a identidade protegida.',
+        respTitulo: 'Resposta do denunciado', respTag: 'Ainda não respondeu', rCor: '#8A4B00', rBg: '#FFF1DB',
+        respTexto: 'Prazo de 48 h para responder, até 30 out às 09:18. Você pode decidir antes, mas a resposta ajuda.',
+        hist: [
+          { t: 'Perfil criado em 12 set 2026. Sem avaliações.' },
+          { t: 'Verificação: telefone confirmado; identidade pendente (CPF ***.***.***-12).' },
+          { t: 'Histórico: nenhuma sanção; 1 denúncia anterior arquivada (DN-0398, 30 set).' }
+        ],
+        podeOcultar: true, ocultarAjuda: 'Tira o perfil das buscas enquanto você analisa. Não é sanção e vale até a decisão.',
+        congelado: '', notaDecisao: ''
+      },
+      'OC-0213': {
+        id: 'OC-0213', cat: 'disputas', prio: 'Média', estado: 'Em análise', alvo: 'Som Alto Eventos',
+        sub: 'Disputa · Aniversário de 30 anos, 17 out · em análise desde 21 out',
+        evTitulo: 'Relato do organizador',
+        evTexto: 'O DJ chegou 1 h 30 atrasado ao Aniversário de 30 anos.',
+        evFonte: 'Ocorrência aberta em 18 out, 10:12, com 1 anexo (print-conversa.png).',
+        respTitulo: 'Resposta do fornecedor', respTag: 'Respondeu em 20 out', rCor: '#3F4450', rBg: '#ECEDF1',
+        respTexto: 'Trânsito na Paralela, avisamos às 19h.',
+        hist: [
+          { t: 'Música (DJ) · nota 4,2 em 18 avaliações.' },
+          { t: 'Verificação: identidade confirmada (CNPJ **.***.***/****-45).' },
+          { t: 'Histórico: nenhuma sanção; 1 ocorrência anterior resolvida com orientação (OC-0187, 4 ago).' }
+        ],
+        podeOcultar: false, ocultarAjuda: '',
+        congelado: 'R$ 1.200', notaDecisao: 'Decisão prevista até 4 nov.'
+      },
+      'DN-0452': {
+        id: 'DN-0452', cat: 'denuncias', prio: 'Baixa', estado: 'Novo', alvo: 'Estúdio Maré',
+        sub: 'Denúncia · avaliação ofensiva em perfil de Fotografia · aberta há 1 dia',
+        evTitulo: 'Avaliação denunciada',
+        evTexto: 'Atendimento péssimo, gente sem educação e sem noção.',
+        evFonte: 'Avaliação de 1 estrela, publicada em 26 out. Denunciada pelo fornecedor avaliado.',
+        respTitulo: 'Resposta do denunciado', respTag: 'Ainda não respondeu', rCor: '#8A4B00', rBg: '#FFF1DB',
+        respTexto: 'Prazo de 48 h para responder, até 29 out às 12:30.',
+        hist: [
+          { t: 'Fotografia · nota 4,6 em 41 avaliações · Verificado.' },
+          { t: 'Autor da avaliação: organizador com 3 eventos concluídos.' },
+          { t: 'Histórico: nenhuma sanção nem denúncia anterior.' }
+        ],
+        podeOcultar: true, ocultarAjuda: 'Esconde só esta avaliação da loja enquanto você analisa. Não é sanção.',
+        congelado: '', notaDecisao: ''
+      },
+      'DN-0449': {
+        id: 'DN-0449', cat: 'denuncias', prio: 'Média', estado: 'Em análise', alvo: 'Buffet Delícia Total',
+        sub: 'Denúncia · informação falsa no perfil · aberta há 2 dias',
+        evTitulo: 'Trecho do perfil denunciado',
+        evTexto: 'Buffet premiado, verificado e com 15 anos de mercado.',
+        evFonte: 'Descrição do perfil. O selo Verificado não consta: a identidade está pendente.',
+        respTitulo: 'Resposta do denunciado', respTag: 'Respondeu em 27 out', rCor: '#3F4450', rBg: '#ECEDF1',
+        respTexto: 'Estamos concluindo a verificação e já enviamos os documentos.',
+        hist: [
+          { t: 'Perfil criado em 3 out 2026. Sem avaliações.' },
+          { t: 'Verificação: identidade pendente (CNPJ **.***.***/****-63).' },
+          { t: 'Histórico: nenhuma sanção; primeira denúncia.' }
+        ],
+        podeOcultar: true, ocultarAjuda: 'Tira o perfil das buscas enquanto você analisa. Não é sanção e vale até a decisão.',
+        congelado: '', notaDecisao: ''
+      }
+    };
+    var DEC = [
+      { id: 'arquivar', rotulo: 'Arquivar', sancao: false, ajuda: 'Sem violação. O caso é encerrado e quem denunciou é avisado.' },
+      { id: 'orientar', rotulo: 'Orientar', sancao: false, ajuda: 'Envia uma orientação ao perfil, sem sanção. O caso fica no histórico dele.' },
+      { id: 'advertir', rotulo: 'Advertir', sancao: false, ajuda: 'Registra uma advertência no perfil. Reincidência pode levar à suspensão.' },
+      { id: 'suspender', rotulo: 'Suspender', sancao: true, ajuda: 'Tira o perfil das buscas por prazo definido. O perfil pode contestar.' },
+      { id: 'banir', rotulo: 'Banir', sancao: true, ajuda: 'Encerra a conta de forma definitiva. Use só em caso grave.' }
+    ];
+    var item = ITENS[sel];
+    var feito = reg[sel] || null;
+    var decAtual = DEC.filter(function (d) { return d.id === decisao; })[0] || null;
+    var sancao = !!(decAtual && decAtual.sancao);
+    var reset = { decisao: '', just: '', confirmo: false };
+    var abrir = function (id) {
+      return function () { self.setState(Object.assign({ sel: id }, reset)); };
+    };
+    var noFiltro = function (id, f) { return f === 'todos' || ITENS[id].cat === f; };
+
+    var chips = [
+      { id: 'todos', rotulo: 'Todos (9)' },
+      { id: 'denuncias', rotulo: 'Denúncias (7)' },
+      { id: 'disputas', rotulo: 'Disputas (2)' }
+    ].map(function (c) {
+      var on = filtro === c.id;
+      return {
+        rotulo: c.rotulo,
+        ativo: on,
+        bg: on ? '#16181D' : '#FFFFFF',
+        cor: on ? '#FFFFFF' : '#16181D',
+        borda: on ? '#16181D' : '#DADDE3',
+        pick: function () {
+          var prox = { filtro: c.id };
+          if (!noFiltro(sel, c.id)) {
+            prox.sel = ORDEM.filter(function (id) { return noFiltro(id, c.id); })[0];
+            prox.decisao = ''; prox.just = ''; prox.confirmo = false;
+          }
+          self.setState(prox);
+        }
+      };
+    });
+
+    var linha = function (id) {
+      var it = ITENS[id];
+      var on = sel === id;
+      var est = EST[reg[id] ? 'Decidido' : it.estado];
+      return {
+        display: noFiltro(id, filtro) ? 'table-row' : 'none',
+        bg: on ? '#F4F5F7' : '#FFFFFF',
+        sombra: on ? 'inset 3px 0 0 #D9381E' : 'none',
+        pressed: on,
+        abrir: abrir(id),
+        estado: reg[id] ? 'Decidido' : it.estado,
+        eCor: est.c,
+        eBg: est.b
+      };
+    };
+
+    var rodape = 'Mostrando 4 de 9 itens. Os outros 5 aguardam resposta da outra parte e voltam para a fila quando ela responder.';
+    if (filtro === 'denuncias') { rodape = 'Mostrando 3 de 7 denúncias. As outras 4 aguardam resposta da outra parte.'; }
+    if (filtro === 'disputas') { rodape = 'Mostrando 1 de 2 disputas. A outra aguarda resposta da outra parte.'; }
+
+    var falta = [];
+    if (!decAtual) { falta.push('escolha a decisão'); }
+    var restam = MIN - just.trim().length;
+    if (restam > 0) { falta.push('escreva a justificativa (faltam ' + restam + ' caracteres)'); }
+    if (sancao && !confirmo) { falta.push('marque a confirmação'); }
+    var valido = falta.length === 0;
+
+    var proximoId = ORDEM.filter(function (id) { return !reg[id] && id !== sel; })[0] || null;
+    var oculto = !!ocultos[sel];
+    var d = Object.assign({}, item, {
+      pCor: PRIO[item.prio].c,
+      pBg: PRIO[item.prio].b,
+      eCor: EST[feito ? 'Decidido' : item.estado].c,
+      eBg: EST[feito ? 'Decidido' : item.estado].b,
+      estado: feito ? 'Decidido' : item.estado
+    });
+
+    return {
+      chips: chips,
+      r1: linha('DN-0457'),
+      r2: linha('OC-0213'),
+      r3: linha('DN-0452'),
+      r4: linha('DN-0449'),
+      rodape: rodape,
+      d: d,
+      pendente: !feito,
+      registrada: !!feito,
+      podeOcultar: item.podeOcultar,
+      eDisputa: !item.podeOcultar,
+      temNotaDecisao: !!item.notaDecisao,
+      oculto: oculto,
+      trilho: oculto ? '#8A4B00' : '#C4C8D0',
+      lado: oculto ? 'flex-end' : 'flex-start',
+      ocultarStatus: oculto ? 'Oculto das buscas. A ação foi registrada na auditoria.' : '',
+      toggleOcultar: function () {
+        var n = Object.assign({}, ocultos);
+        n[sel] = !oculto;
+        self.setState({ ocultos: n });
+      },
+      decisoes: DEC.map(function (dc) {
+        var on = decisao === dc.id;
+        return {
+          id: dc.id,
+          rotulo: dc.rotulo,
+          sancao: dc.sancao,
+          on: on,
+          borda: on ? '2px solid #16181D' : '1.5px solid #DADDE3',
+          bg: on ? '#F4F5F7' : '#FFFFFF',
+          pick: function () { self.setState({ decisao: dc.id, confirmo: false }); }
+        };
+      }),
+      decisaoAjuda: decAtual ? decAtual.ajuda : 'Escolha uma opção para ver o que ela faz.',
+      sancao: sancao,
+      confirmo: confirmo,
+      aoConfirmo: function (e) { self.setState({ confirmo: !!e.target.checked }); },
+      just: just,
+      aoJust: function (e) { self.setState({ just: e.target.value }); },
+      contador: just.trim().length + ' de ' + MIN + ' caracteres no mínimo',
+      bloqueado: !valido,
+      btnBg: valido ? (sancao ? '#B42318' : '#D9381E') : '#ECEDF1',
+      btnCor: valido ? '#FFFFFF' : '#5B6170',
+      btnCursor: valido ? 'pointer' : 'not-allowed',
+      faltaTexto: valido ? 'Tudo certo. A decisão será gravada na auditoria e não poderá ser editada.' : 'Para registrar: ' + falta.join('; ') + '.',
+      faltaCor: valido ? '#17663F' : '#3F4450',
+      registrar: function () {
+        if (!valido) { return; }
+        var n = Object.assign({}, reg);
+        n[sel] = { label: decAtual.rotulo, just: just.trim(), hora: 'hoje, 12:34' };
+        self.setState(Object.assign({ reg: n }, reset));
+      },
+      rLabel: feito ? feito.label : '',
+      rJust: feito ? feito.just : '',
+      rHora: feito ? feito.hora : '',
+      temProximo: !!proximoId,
+      proximo: function () {
+        if (proximoId) { self.setState(Object.assign({ sel: proximoId }, reset)); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

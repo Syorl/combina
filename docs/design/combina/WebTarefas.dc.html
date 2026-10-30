@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Tarefas do evento (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <nav aria-label="Trilha de navegação" style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 14px">
+          <a href="WebMeusEventos.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #3F4450">Meus eventos</a>
+          <span aria-hidden="true" style="color: #5B6170">/</span>
+          <a href="WebDashboard.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #3F4450">Casamento no Campo</a>
+        </nav>
+        <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Tarefas</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Quem faz o quê até 20 mar 2027. Mova os cartões com os botões de cada tarefa.</p>
+      </div>
+      <button type="button" onClick="{{abrirDialogo}}" style="min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 14px; border: 0; background: #D9381E; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Nova tarefa
+      </button>
+    </div>
+
+    <nav aria-label="Seções do evento" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E3E5EA">
+      <a href="WebDashboard.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: #3F4450; border-bottom: 3px solid transparent">Visão geral</a>
+      <a href="WebOrcamento.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: #3F4450; border-bottom: 3px solid transparent">Orçamento</a>
+      <a href="WebTarefas.dc.html" aria-current="page" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 800; color: #16181D; border-bottom: 3px solid #D9381E">Tarefas</a>
+      <a href="WebMensagens.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: #3F4450; border-bottom: 3px solid transparent">Mensagens</a>
+    </nav>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+      <div role="group" aria-label="Filtrar tarefas" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{filtros}}" as="item" hint-placeholder-count="3">
+          <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 44px; box-sizing: border-box; border-radius: 999px; padding: 0 18px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">
+            {{item.label}}
+            <span style="font-size: 12px; font-weight: 800; min-width: 22px; box-sizing: border-box; text-align: center; padding: 2px 6px; border-radius: 999px; background: {{item.contaBg}}; color: {{item.contaFg}}">{{item.n}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #5B6170">{{resumo}}</p>
+    </div>
+
+    <div role="status" aria-live="polite" style="min-height: 24px; font-size: 14px; line-height: 20px; font-weight: 600; color: #17663F; margin-top: -8px">{{msg}}</div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <div style="flex: 999 1 640px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: start">
+
+        <section aria-labelledby="col-a" style="background: #ECEDF1; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 0">
+            <h2 id="col-a" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 800"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 999px; background: #5B6170"></span>A fazer</h2>
+            <span style="font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #FFFFFF; color: #16181D">{{nA}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{colA}}" as="item" hint-placeholder-count="4">
+              <article style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+                <h3 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">{{item.titulo}}</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #F4F5F7; color: #3F4450">{{item.serv}}</span>
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: {{item.prazoBg}}; color: {{item.prazoFg}}">{{item.prazoTexto}}</span>
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: {{item.prioBg}}; color: {{item.prioFg}}">{{item.prio}}</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3F4450"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: {{item.avBg}}; color: {{item.avFg}}">{{item.ini}}</span>{{item.resp}}</span>
+                  <button type="button" aria-label="{{item.avancarLabel}}" onClick="{{item.avancar}}" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">Avançar<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+                </div>
+              </article>
+            </sc-for>
+            <sc-if value="{{vazioA}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; padding: 20px 12px; text-align: center; font-size: 14px; line-height: 20px; color: #5B6170">{{vazioATexto}}</p>
+            </sc-if>
+          </div>
+        </section>
+
+        <section aria-labelledby="col-b" style="background: #ECEDF1; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 0">
+            <h2 id="col-b" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 800"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 999px; background: #1D4ED8"></span>Fazendo</h2>
+            <span style="font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #FFFFFF; color: #16181D">{{nB}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{colB}}" as="item" hint-placeholder-count="2">
+              <article style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+                <h3 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700">{{item.titulo}}</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #F4F5F7; color: #3F4450">{{item.serv}}</span>
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: {{item.prazoBg}}; color: {{item.prazoFg}}">{{item.prazoTexto}}</span>
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: {{item.prioBg}}; color: {{item.prioFg}}">{{item.prio}}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3F4450; flex: 1; min-width: 0"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: {{item.avBg}}; color: {{item.avFg}}">{{item.ini}}</span>{{item.resp}}</span>
+                  <button type="button" aria-label="{{item.voltarLabel}}" onClick="{{item.voltar}}" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; color: #16181D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+                  <button type="button" aria-label="{{item.avancarLabel}}" onClick="{{item.avancar}}" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">Avançar<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+                </div>
+              </article>
+            </sc-for>
+            <sc-if value="{{vazioB}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; padding: 20px 12px; text-align: center; font-size: 14px; line-height: 20px; color: #5B6170">{{vazioBTexto}}</p>
+            </sc-if>
+          </div>
+        </section>
+
+        <section aria-labelledby="col-c" style="background: #ECEDF1; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 0">
+            <h2 id="col-c" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 800"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 999px; background: #17663F"></span>Feito</h2>
+            <span style="font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #FFFFFF; color: #16181D">{{nC}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{colC}}" as="item" hint-placeholder-count="1">
+              <article style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+                <h3 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: #5B6170; text-decoration: line-through">{{item.titulo}}</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #F4F5F7; color: #3F4450">{{item.serv}}</span>
+                  <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #E6F4EC; color: #17663F">Feita</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3F4450"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: {{item.avBg}}; color: {{item.avFg}}">{{item.ini}}</span>{{item.resp}}</span>
+                  <button type="button" aria-label="{{item.voltarLabel}}" onClick="{{item.voltar}}" style="min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Reabrir</button>
+                </div>
+              </article>
+            </sc-for>
+            <sc-if value="{{vazioC}}" hint-placeholder-val="{{ true }}">
+              <p style="margin: 0; padding: 20px 12px; text-align: center; font-size: 14px; line-height: 20px; color: #5B6170">{{vazioCTexto}}</p>
+            </sc-if>
+          </div>
+        </section>
+      </div>
+
+      <aside aria-labelledby="eq-titulo" style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+          <h2 id="eq-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">Equipe</h2>
+          <span style="font-size: 14px; color: #5B6170">{{equipeN}} pessoas</span>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <sc-for list="{{membros}}" as="item" hint-placeholder-count="3">
+            <div style="min-height: 68px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #ECEDF1">
+              <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: {{item.avBg}}; color: {{item.avFg}}">{{item.ini}}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 15px; line-height: 20px; font-weight: 700">{{item.nome}}</span>
+                <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{item.papel}} · {{item.tarefasTexto}}</span>
+              </span>
+              <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: {{item.tagBg}}; color: {{item.tagFg}}">{{item.tag}}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #F4F5F7; border-radius: 16px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 800">Convidar para a equipe</h3>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="eq-email" style="font-size: 13px; font-weight: 700">E-mail</label>
+            <input id="eq-email" type="email" autocomplete="off" placeholder="nome@exemplo.com" value="{{email}}" onChange="{{onEmail}}" style="width: 100%; height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="eq-papel" style="font-size: 13px; font-weight: 700">Papel</label>
+            <select id="eq-papel" value="{{papel}}" onChange="{{onPapel}}" style="width: 100%; height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+              <option value="Coorganizador">Coorganizador</option>
+              <option value="Financeiro">Financeiro</option>
+              <option value="Responsável por fornecedor">Responsável por fornecedor</option>
+              <option value="Visualizador">Visualizador</option>
+            </select>
+          </div>
+          <button type="button" onClick="{{convidar}}" disabled="{{conviteBloqueado}}" style="min-height: 48px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: {{conviteBg}}; color: {{conviteFg}}; border: 1.5px solid {{conviteBorda}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>
+            Convidar
+          </button>
+          <p role="status" aria-live="polite" style="margin: 0; min-height: 18px; font-size: 13px; line-height: 18px; font-weight: 600; color: {{conviteCor}}">{{conviteMsg}}</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <button type="button" aria-expanded="{{permissoes}}" onClick="{{togglePermissoes}}" style="align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">
+            <span aria-hidden="true" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #A82A14; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">?</span>
+            O que cada papel pode fazer?
+          </button>
+          <sc-if value="{{permissoes}}" hint-placeholder-val="{{ false }}">
+            <div style="overflow-x: auto; border: 1px solid #ECEDF1; border-radius: 12px">
+              <table style="width: 100%; min-width: 300px; border-collapse: collapse; font-size: 13px">
+                <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Permissões de cada papel na equipe do evento</caption>
+                <thead>
+                  <tr style="background: #F4F5F7">
+                    <th scope="col" style="text-align: left; padding: 10px 12px; font-weight: 700; color: #5B6170">Papel</th>
+                    <th scope="col" style="text-align: left; padding: 10px 8px; font-weight: 700; color: #5B6170">Editar</th>
+                    <th scope="col" style="text-align: left; padding: 10px 8px; font-weight: 700; color: #5B6170">Pagar</th>
+                    <th scope="col" style="text-align: left; padding: 10px 8px; font-weight: 700; color: #5B6170">Ver</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style="text-align: left; padding: 10px 12px; border-top: 1px solid #ECEDF1; font-weight: 700">Proprietária</th>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="text-align: left; padding: 10px 12px; border-top: 1px solid #ECEDF1; font-weight: 700">Coorganizador</th>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; color: #5B6170">Não</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="text-align: left; padding: 10px 12px; border-top: 1px solid #ECEDF1; font-weight: 700">Financeiro</th>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; color: #5B6170">Não</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="text-align: left; padding: 10px 12px; border-top: 1px solid #ECEDF1; font-weight: 700">Responsável por fornecedor</th>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #8A4B00">Só os seus</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; color: #5B6170">Não</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="text-align: left; padding: 10px 12px; border-top: 1px solid #ECEDF1; font-weight: 700">Visualizador</th>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; color: #5B6170">Não</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; color: #5B6170">Não</td>
+                    <td style="padding: 10px 8px; border-top: 1px solid #ECEDF1; font-weight: 700; color: #17663F">Sim</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <sc-if value="{{dialogo}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; background: rgba(22, 24, 29, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; overflow-y: auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="nt-titulo" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="nt-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">Nova tarefa</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Casamento no Campo · entra em “A fazer”.</p>
+          </div>
+          <button type="button" aria-label="Fechar sem criar a tarefa" onClick="{{fecharDialogo}}" style="width: 44px; height: 44px; border-radius: 14px; border: 0; background: #F4F5F7; color: #16181D; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="nt-titulo-campo" style="font-size: 14px; font-weight: 700">O que precisa ser feito?</label>
+          <input id="nt-titulo-campo" type="text" maxlength="80" placeholder="Ex.: Reservar o ensaio de fotos" value="{{ntitulo}}" onChange="{{onTitulo}}" aria-describedby="nt-titulo-erro" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 0 16px; font-family: inherit; font-size: 16px; color: #16181D; border: 1.5px solid {{tituloBorda}}">
+          <span id="nt-titulo-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroTitulo}}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="nt-resp" style="font-size: 14px; font-weight: 700">Responsável</label>
+            <select id="nt-resp" value="{{nresp}}" onChange="{{onResp}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+              <option value="Marina">Marina</option>
+              <option value="João">João</option>
+              <option value="Ana">Ana</option>
+            </select>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="nt-prazo" style="font-size: 14px; font-weight: 700">Prazo <span style="font-weight: 500; color: #5B6170">(opcional)</span></label>
+            <input id="nt-prazo" type="date" value="{{nprazo}}" onChange="{{onPrazo}}" aria-describedby="nt-prazo-erro" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D; border: 1.5px solid {{prazoBorda}}">
+            <span id="nt-prazo-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroPrazo}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="nt-prio" style="font-size: 14px; font-weight: 700">Prioridade</label>
+            <select id="nt-prio" value="{{nprio}}" onChange="{{onPrio}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+              <option value="Alta">Alta</option>
+              <option value="Média">Média</option>
+              <option value="Baixa">Baixa</option>
+            </select>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="nt-serv" style="font-size: 14px; font-weight: 700">Serviço ligado</label>
+            <select id="nt-serv" value="{{nserv}}" onChange="{{onServ}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+              <option value="Geral">Geral (sem serviço)</option>
+              <option value="Espaço">Espaço</option>
+              <option value="Buffet">Buffet</option>
+              <option value="Fotografia">Fotografia</option>
+              <option value="Decoração">Decoração</option>
+              <option value="Transporte">Transporte</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px">
+          <button type="button" onClick="{{fecharDialogo}}" style="min-height: 52px; flex: 1 1 140px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+          <button type="button" onClick="{{criar}}" disabled="{{criarBloqueado}}" style="min-height: 52px; flex: 1 1 180px; padding: 0 20px; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: {{criarBg}}; color: {{criarFg}}">Criar tarefa</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var HOJE = '2026-10-28';
+    var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    var okIso = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); };
+    var fmtCurto = function (iso) { var p = iso.split('-'); return (+p[2]) + ' ' + MESES[+p[1] - 1]; };
+    var diasAte = function (iso) {
+      var p = iso.split('-');
+      return Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(2026, 9, 28)) / 86400000);
+    };
+
+    var filtro = s.filtro || 'todas';
+    var tarefas = s.tarefas || [
+      { id: 't1', titulo: 'Confirmar cardápio da degustação', resp: 'Marina', serv: 'Buffet', iso: '2026-10-25', prio: 'Alta', col: 'fazendo' },
+      { id: 't2', titulo: 'Escolher a decoração', resp: 'Marina', serv: 'Decoração', iso: '2026-10-31', prio: 'Alta', col: 'fazendo' },
+      { id: 't3', titulo: 'Contratar fotógrafo substituto', resp: 'Marina', serv: 'Fotografia', iso: '2026-11-04', prio: 'Alta', col: 'afazer' },
+      { id: 't4', titulo: 'Pesquisar transporte dos convidados', resp: 'João', serv: 'Transporte', iso: '2026-11-30', prio: 'Média', col: 'afazer' },
+      { id: 't5', titulo: 'Pagar 2ª parcela do buffet', resp: 'Ana', serv: 'Buffet', iso: '2027-01-10', prio: 'Média', col: 'afazer' },
+      { id: 't6', titulo: 'Enviar lista de convidados ao espaço', resp: 'João', serv: 'Espaço', iso: '2027-02-15', prio: 'Baixa', col: 'afazer' }
+    ];
+    var membros = s.membros || [
+      { id: 'ma', nome: 'Marina Alves', ini: 'MA', papel: 'Proprietária', status: 'dona', resp: 'Marina' },
+      { id: 'jp', nome: 'João Pereira', ini: 'JP', papel: 'Coorganizador', status: 'enviado', resp: 'João' },
+      { id: 'as', nome: 'Ana Souza', ini: 'AS', papel: 'Financeiro', status: 'aceito', resp: 'Ana' }
+    ];
+    var email = typeof s.email === 'string' ? s.email : '';
+    var papel = s.papel || 'Coorganizador';
+
+    var ORDEM = ['afazer', 'fazendo', 'feito'];
+    var NOMES = { afazer: 'A fazer', fazendo: 'Fazendo', feito: 'Feito' };
+    var atrasada = function (t) { return t.col !== 'feito' && !!t.iso && t.iso < HOJE; };
+    var avatar = function (resp) {
+      if (resp === 'Marina') { return { ini: 'MA', bg: '#16181D', fg: '#FFFFFF' }; }
+      if (resp === 'João') { return { ini: 'JP', bg: '#D9381E', fg: '#FFFFFF' }; }
+      if (resp === 'Ana') { return { ini: 'AS', bg: '#E6E8ED', fg: '#16181D' }; }
+      return { ini: resp.slice(0, 2).toUpperCase(), bg: '#E6E8ED', fg: '#16181D' };
+    };
+
+    var passa = function (t) {
+      if (filtro === 'minhas') { return t.resp === 'Marina'; }
+      if (filtro === 'atrasadas') { return atrasada(t); }
+      return true;
+    };
+    var mover = function (t, delta) {
+      var i = ORDEM.indexOf(t.col) + delta;
+      if (i < 0 || i > 2) { return; }
+      var novoCol = ORDEM[i];
+      var novas = tarefas.map(function (x) { return x.id === t.id ? Object.assign({}, x, { col: novoCol }) : x; });
+      self.setState({ tarefas: novas, msg: '“' + t.titulo + '” foi para ' + NOMES[novoCol] + '.' });
+    };
+    var cartao = function (t) {
+      var atr = atrasada(t);
+      var dias = t.iso ? diasAte(t.iso) : null;
+      var prazoTexto = 'Sem prazo';
+      var prazoBg = '#ECEDF1';
+      var prazoFg = '#3F4450';
+      if (t.iso) {
+        prazoTexto = (atr ? 'Atrasada · venceu ' : 'Até ') + fmtCurto(t.iso);
+        if (atr) { prazoBg = '#FDECEA'; prazoFg = '#B42318'; }
+        else if (dias <= 7) { prazoBg = '#FFF1DB'; prazoFg = '#8A4B00'; }
+      }
+      var av = avatar(t.resp);
+      var i = ORDEM.indexOf(t.col);
+      return {
+        titulo: t.titulo,
+        serv: t.serv,
+        resp: t.resp,
+        ini: av.ini, avBg: av.bg, avFg: av.fg,
+        prazoTexto: prazoTexto, prazoBg: prazoBg, prazoFg: prazoFg,
+        prio: 'Prioridade ' + t.prio.toLowerCase(),
+        prioBg: t.prio === 'Alta' ? '#FCEBE7' : '#ECEDF1',
+        prioFg: t.prio === 'Alta' ? '#A82A14' : '#3F4450',
+        avancarLabel: 'Avançar “' + t.titulo + '” para ' + (i < 2 ? NOMES[ORDEM[i + 1]] : ''),
+        voltarLabel: (t.col === 'feito' ? 'Reabrir' : 'Voltar') + ' “' + t.titulo + '” para ' + (i > 0 ? NOMES[ORDEM[i - 1]] : ''),
+        avancar: function () { mover(t, 1); },
+        voltar: function () { mover(t, -1); }
+      };
+    };
+    var coluna = function (col) { return tarefas.filter(function (t) { return t.col === col && passa(t); }).map(cartao); };
+    var totalCol = function (col) { return tarefas.filter(function (t) { return t.col === col; }).length; };
+
+    var colA = coluna('afazer');
+    var colB = coluna('fazendo');
+    var colC = coluna('feito');
+    var vazioTexto = function (col, padrao) { return totalCol(col) > 0 ? 'Nenhuma tarefa aqui com esse filtro.' : padrao; };
+
+    var nTodas = tarefas.length;
+    var nMinhas = tarefas.filter(function (t) { return t.resp === 'Marina'; }).length;
+    var nAtr = tarefas.filter(atrasada).length;
+    var nFeitas = totalCol('feito');
+    var defsFiltro = [
+      { id: 'todas', label: 'Todas', n: nTodas },
+      { id: 'minhas', label: 'Minhas', n: nMinhas },
+      { id: 'atrasadas', label: 'Atrasadas', n: nAtr }
+    ];
+
+    /* equipe */
+    var emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+    var conviteMsg = s.conviteMsg || '';
+    var conviteCor = s.conviteTom === 'erro' ? '#B42318' : '#17663F';
+    if (!conviteMsg && email.trim() !== '' && !emailOk) { conviteMsg = 'Digite o e-mail completo, como nome@exemplo.com.'; conviteCor = '#8A4B00'; }
+    var membrosLista = membros.map(function (m) {
+      var n = tarefas.filter(function (t) { return t.resp === m.resp; }).length;
+      var tag = 'Convite enviado';
+      var tagBg = '#FFF1DB';
+      var tagFg = '#8A4B00';
+      if (m.status === 'dona') { tag = 'Você'; tagBg = '#FCEBE7'; tagFg = '#A82A14'; }
+      if (m.status === 'aceito') { tag = 'Aceitou'; tagBg = '#E6F4EC'; tagFg = '#17663F'; }
+      var av = avatar(m.resp);
+      return {
+        nome: m.nome, papel: m.papel, ini: m.ini || av.ini, avBg: av.bg, avFg: av.fg,
+        tarefasTexto: n === 1 ? '1 tarefa' : n + ' tarefas',
+        tag: tag, tagBg: tagBg, tagFg: tagFg
+      };
+    });
+
+    /* diálogo */
+    var ntitulo = typeof s.ntitulo === 'string' ? s.ntitulo : '';
+    var nresp = s.nresp || 'Marina';
+    var nprazo = typeof s.nprazo === 'string' ? s.nprazo : '';
+    var nprio = s.nprio || 'Média';
+    var nserv = s.nserv || 'Geral';
+    var tituloOk = ntitulo.trim().length >= 3;
+    var erroTitulo = (typeof s.ntitulo === 'string' && !tituloOk) ? 'Escreva pelo menos 3 letras para a equipe entender a tarefa.' : '';
+    var erroPrazo = (nprazo !== '' && okIso(nprazo) && nprazo < HOJE) ? 'Esse prazo já passou. Escolha uma data a partir de hoje.' : '';
+    var valido = tituloOk && erroPrazo === '';
+
+    var resumo = nTodas + (nTodas === 1 ? ' tarefa' : ' tarefas') + ' · ' + nAtr + (nAtr === 1 ? ' atrasada' : ' atrasadas') + ' · ' + nFeitas + (nFeitas === 1 ? ' concluída' : ' concluídas');
+
+    return {
+      filtros: defsFiltro.map(function (d) {
+        var on = d.id === filtro;
+        return {
+          label: d.label, n: d.n, on: on,
+          bg: on ? '#16181D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16181D', borda: on ? '#16181D' : '#DADDE3',
+          contaBg: on ? '#2C2F38' : '#ECEDF1', contaFg: on ? '#FFFFFF' : '#3F4450',
+          pick: function () { self.setState({ filtro: d.id, msg: '' }); }
+        };
+      }),
+      resumo: resumo,
+      msg: s.msg || '',
+      colA: colA, colB: colB, colC: colC,
+      nA: colA.length, nB: colB.length, nC: colC.length,
+      vazioA: colA.length === 0, vazioB: colB.length === 0, vazioC: colC.length === 0,
+      vazioATexto: vazioTexto('afazer', 'Nada na fila. Crie uma tarefa em “Nova tarefa”.'),
+      vazioBTexto: vazioTexto('fazendo', 'Nada em andamento. Avance uma tarefa de “A fazer”.'),
+      vazioCTexto: vazioTexto('feito', 'Nada concluído ainda. Avance uma tarefa de “Fazendo”.'),
+
+      equipeN: membros.length,
+      membros: membrosLista,
+      email: email,
+      onEmail: function (e) { self.setState({ email: e.target.value, conviteMsg: '', conviteTom: 'ok' }); },
+      papel: papel,
+      onPapel: function (e) { self.setState({ papel: e.target.value }); },
+      conviteBloqueado: !emailOk,
+      conviteBg: emailOk ? '#16181D' : '#ECEDF1',
+      conviteFg: emailOk ? '#FFFFFF' : '#5B6170',
+      conviteBorda: emailOk ? '#16181D' : '#ECEDF1',
+      conviteMsg: conviteMsg,
+      conviteCor: conviteCor,
+      convidar: function () {
+        if (!emailOk) { return; }
+        var mail = email.trim();
+        var repetido = membros.some(function (m) { return m.email && m.email.toLowerCase() === mail.toLowerCase(); });
+        if (repetido) { self.setState({ conviteMsg: 'Esse e-mail já foi convidado. Use outro endereço.', conviteTom: 'erro' }); return; }
+        var partes = mail.split('@')[0].split(/[._-]+/).filter(function (p) { return p !== ''; });
+        var nome = partes.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' ');
+        var ini = partes.slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join('') || 'CV';
+        var novo = { id: 'n' + membros.length + mail.length, nome: nome, ini: ini, papel: papel, status: 'enviado', resp: nome.split(' ')[0], email: mail };
+        self.setState({ membros: membros.concat([novo]), email: '', conviteMsg: 'Convite enviado para ' + mail + '. Ele expira em 7 dias.', conviteTom: 'ok' });
+      },
+      permissoes: !!s.permissoes,
+      togglePermissoes: function () { self.setState({ permissoes: !s.permissoes }); },
+
+      dialogo: !!s.dialogo,
+      abrirDialogo: function () { self.setState({ dialogo: true, msg: '' }); },
+      fecharDialogo: function () { self.setState({ dialogo: false, ntitulo: undefined, nprazo: '' }); },
+      ntitulo: ntitulo,
+      onTitulo: function (e) { self.setState({ ntitulo: e.target.value }); },
+      erroTitulo: erroTitulo,
+      tituloBorda: erroTitulo !== '' ? '#B42318' : '#DADDE3',
+      nresp: nresp,
+      onResp: function (e) { self.setState({ nresp: e.target.value }); },
+      nprazo: nprazo,
+      onPrazo: function (e) { self.setState({ nprazo: e.target.value }); },
+      erroPrazo: erroPrazo,
+      prazoBorda: erroPrazo !== '' ? '#B42318' : '#DADDE3',
+      nprio: nprio,
+      onPrio: function (e) { self.setState({ nprio: e.target.value }); },
+      nserv: nserv,
+      onServ: function (e) { self.setState({ nserv: e.target.value }); },
+      criarBloqueado: !valido,
+      criarBg: valido ? '#D9381E' : '#ECEDF1',
+      criarFg: valido ? '#FFFFFF' : '#5B6170',
+      criar: function () {
+        if (!valido) { return; }
+        var nova = {
+          id: 'n' + tarefas.length + ntitulo.length,
+          titulo: ntitulo.trim(),
+          resp: nresp,
+          serv: nserv,
+          iso: nprazo !== '' && okIso(nprazo) ? nprazo : '',
+          prio: nprio,
+          col: 'afazer'
+        };
+        self.setState({
+          tarefas: tarefas.concat([nova]),
+          dialogo: false,
+          ntitulo: undefined,
+          nprazo: '',
+          nresp: 'Marina',
+          nprio: 'Média',
+          nserv: 'Geral',
+          filtro: 'todas',
+          msg: 'Tarefa criada: “' + nova.titulo + '”. Ela está em A fazer.'
+        });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

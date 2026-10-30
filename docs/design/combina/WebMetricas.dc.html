@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Métricas do fornecedor (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 248px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E5EA; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <a href="WebPainelFornecedor.dc.html" aria-label="Combina, ir para o painel" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #F4F5F7">
+      <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 800; line-height: 18px">Sabor &amp; Arte Buffet</span>
+        <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          Fornecedor verificado
+        </span>
+      </div>
+    </div>
+    <nav aria-label="Menu do fornecedor" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebPainelFornecedor.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        Painel
+      </a>
+      <a href="WebSolicitacaoRecebida.dc.html" aria-label="Solicitações, 3 novas" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+        Solicitações
+        <span aria-hidden="true" style="margin-left: auto; min-width: 22px; box-sizing: border-box; padding: 2px 6px; border-radius: 999px; background: #D9381E; color: #FFFFFF; font-size: 12px; font-weight: 700; text-align: center">3</span>
+      </a>
+      <a href="WebAgenda.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        Agenda
+      </a>
+      <a href="WebMinhaLoja.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+        Minha loja
+      </a>
+      <a href="WebFinanceiro.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        Financeiro
+      </a>
+      <a href="WebAvaliacoesRecebidas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+        Avaliações
+      </a>
+      <a href="WebMetricas.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 16v-4M12 16V8M17 16v-7"></path></svg>
+        Métricas
+      </a>
+      <a href="WebVerificacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        Verificação
+      </a>
+    </nav>
+    <a href="WebInicio.dc.html" style="margin-top: auto; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      Ver como organizador
+    </a>
+  </aside>
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">Métricas</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Últimos 90 dias, de 30 jul a 28 out 2026. Atualizado hoje às 09:00.</p>
+    </div>
+
+    <section aria-label="Números dos últimos 90 dias" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Solicitações</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">38</span>
+        <span style="font-size: 13px; line-height: 18px; color: #5B6170">pedidos recebidos</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Respondidas</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">96%</span>
+        <span style="font-size: 13px; line-height: 18px; color: #17663F; font-weight: 700">Acima da meta de 90%</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Tempo médio de resposta</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">1 h 40</span>
+        <span style="font-size: 13px; line-height: 18px; color: #17663F; font-weight: 700">Dentro da meta de 2 h</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Propostas aceitas</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">13 <span style="font-size: 17px; color: #5B6170">(34%)</span></span>
+        <span style="font-size: 13px; line-height: 18px; color: #5B6170">34% das solicitações</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Visualizações da loja</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">1.240</span>
+        <span style="font-size: 13px; line-height: 18px; color: #5B6170">pessoas viram seu perfil</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Cancelamentos</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">0</span>
+        <span style="font-size: 13px; line-height: 18px; color: #17663F; font-weight: 700">Nenhum feito por você</span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <section aria-labelledby="graf-titulo" style="flex: 1 1 440px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px">
+          <h2 id="graf-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Solicitações por mês</h2>
+          <div role="group" aria-label="Forma de exibição" style="display: flex; gap: 8px">
+            <button type="button" aria-pressed="{{verGrafico}}" onClick="{{irGrafico}}" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{grafBg}}; color: {{grafFg}}; border: 1.5px solid {{grafBorda}}">Gráfico</button>
+            <button type="button" aria-pressed="{{verTabela}}" onClick="{{irTabela}}" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{tabBg}}; color: {{tabFg}}; border: 1.5px solid {{tabBorda}}">Tabela</button>
+          </div>
+        </div>
+        <sc-if value="{{verGrafico}}" hint-placeholder-val="{{ true }}">
+          <div role="img" aria-label="Gráfico de barras. Solicitações por mês: agosto 9, setembro 14, outubro 15, até o dia 28." style="height: 280px; display: flex; align-items: flex-end">
+            <sc-for list="{{meses}}" as="m" hint-placeholder-count="3">
+              <div style="flex: 1 1 0; min-width: 0; padding: 0 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+                <span style="font-size: 17px; font-weight: 800">{{m.valor}}</span>
+                <span style="width: 64px; max-width: 100%; height: {{m.altura}}px; background: {{m.cor}}; border-radius: 10px 10px 0 0"></span>
+                <span style="width: 100%; box-sizing: border-box; border-top: 2px solid #16181D; padding-top: 8px; text-align: center; font-size: 14px; font-weight: 700">{{m.nome}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{verTabela}}" hint-placeholder-val="{{ false }}">
+          <div style="overflow-x: auto">
+            <table style="width: 100%; min-width: 320px; border-collapse: collapse; text-align: left; font-size: 14px">
+              <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Solicitações recebidas por mês</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Mês</th>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA; text-align: right">Solicitações</th>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Em relação ao mês anterior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700">Agosto</th>
+                  <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 800">9</td>
+                  <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; color: #5B6170">Sem comparação</td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700">Setembro</th>
+                  <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 800">14</td>
+                  <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">5 a mais (56%)</td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700">Outubro (até dia 28)</th>
+                  <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 800">15</td>
+                  <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">1 a mais (7%)</td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 12px; font-weight: 800">Total</th>
+                  <td style="padding: 12px; text-align: right; font-weight: 800">38</td>
+                  <td style="padding: 12px"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+        <span style="font-size: 13px; line-height: 19px; color: #5B6170">Outubro está em andamento e já passou de setembro.</span>
+      </section>
+
+      <section aria-labelledby="fun-titulo" style="flex: 1 1 440px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <h2 id="fun-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Do perfil à contratação</h2>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-size: 14px; font-weight: 700">Visualizações da loja</span><strong style="font-size: 17px">1.240</strong></div>
+          <span aria-hidden="true" style="display: block; height: 14px; border-radius: 999px; background: #ECEDF1"><span style="display: block; width: 100%; height: 14px; border-radius: 999px; background: #16181D"></span></span>
+          <span style="font-size: 13px; color: #5B6170">Ponto de partida</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-size: 14px; font-weight: 700">Solicitações</span><strong style="font-size: 17px">38</strong></div>
+          <span aria-hidden="true" style="display: block; height: 14px; border-radius: 999px; background: #ECEDF1"><span style="display: block; width: 3.1%; min-width: 8px; height: 14px; border-radius: 999px; background: #16181D"></span></span>
+          <span style="font-size: 13px; color: #5B6170">3,1% das visualizações viram pedido</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-size: 14px; font-weight: 700">Propostas enviadas</span><strong style="font-size: 17px">31</strong></div>
+          <span aria-hidden="true" style="display: block; height: 14px; border-radius: 999px; background: #ECEDF1"><span style="display: block; width: 2.5%; min-width: 8px; height: 14px; border-radius: 999px; background: #16181D"></span></span>
+          <span style="font-size: 13px; color: #5B6170">82% das solicitações receberam proposta</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><span style="font-size: 14px; font-weight: 700">Contratações</span><strong style="font-size: 17px; color: #17663F">13</strong></div>
+          <span aria-hidden="true" style="display: block; height: 14px; border-radius: 999px; background: #ECEDF1"><span style="display: block; width: 1.05%; min-width: 8px; height: 14px; border-radius: 999px; background: #17663F"></span></span>
+          <span style="font-size: 13px; color: #5B6170">42% das propostas foram aceitas</span>
+        </div>
+        <span style="font-size: 13px; line-height: 19px; color: #5B6170; background: #F4F5F7; border-radius: 12px; padding: 10px 12px">As barras estão em escala real. Muita gente vê o perfil e poucas pedem proposta, e isso é normal.</span>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <section aria-labelledby="conf-titulo" style="flex: 1 1 360px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+          <h2 id="conf-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Confiabilidade</h2>
+          <span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Alta</span>
+        </div>
+        <span aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+          <span style="height: 8px; border-radius: 999px; background: #17663F"></span>
+          <span style="height: 8px; border-radius: 999px; background: #17663F"></span>
+          <span style="height: 8px; border-radius: 999px; background: #17663F"></span>
+          <span style="height: 8px; border-radius: 999px; background: #17663F"></span>
+        </span>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450">4 de 4 sinais em dia. Organizadores veem estes números como confiança no seu perfil.</p>
+        <dl style="margin: 0; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1"><dt style="font-size: 14px">Respostas no prazo</dt><dd style="margin: 0; font-size: 14px; font-weight: 800">96%</dd></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1"><dt style="font-size: 14px">Tempo médio de resposta</dt><dd style="margin: 0; font-size: 14px; font-weight: 800">1 h 40</dd></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1"><dt style="font-size: 14px">Cancelamentos feitos por você</dt><dd style="margin: 0; font-size: 14px; font-weight: 800">0</dd></div>
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1"><dt style="font-size: 14px">Nota média</dt><dd style="margin: 0; font-size: 14px; font-weight: 800">4,9 (210)</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="exc-titulo" style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px">
+          <div style="display: flex; align-items: center; gap: 4px">
+            <h2 id="exc-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Selo Excelência</h2>
+            <button type="button" aria-label="O que é o selo Excelência?" aria-expanded="{{ajExc}}" onClick="{{toggleAjExc}}" style="width: 44px; height: 44px; margin: -12px 0; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <span style="width: 22px; height: 22px; border-radius: 999px; background: #ECEDF1; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+            </button>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Ativo · 5 de 5 critérios</span>
+        </div>
+        <sc-if value="{{ajExc}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 13px; line-height: 19px; color: #3F4450; background: #F4F5F7; border-radius: 12px; padding: 10px 12px">O selo aparece no seu perfil e nas buscas. Ele é revisto a cada 90 dias com os critérios abaixo. Se algum deixar de ser cumprido, você é avisado antes de perder o selo.</span>
+        </sc-if>
+        <span aria-hidden="true" style="display: block; height: 8px; border-radius: 999px; background: #ECEDF1"><span style="display: block; width: 100%; height: 8px; border-radius: 999px; background: #17663F"></span></span>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+          <li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span style="flex: 1; font-size: 14px; line-height: 20px">Nota média de 4,8 ou mais</span>
+            <strong style="font-size: 14px; color: #17663F">Você: 4,9</strong>
+          </li>
+          <li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span style="flex: 1; font-size: 14px; line-height: 20px">Responder 90% ou mais das solicitações</span>
+            <strong style="font-size: 14px; color: #17663F">Você: 96%</strong>
+          </li>
+          <li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span style="flex: 1; font-size: 14px; line-height: 20px">Responder em até 2 h, em média</span>
+            <strong style="font-size: 14px; color: #17663F">Você: 1 h 40</strong>
+          </li>
+          <li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span style="flex: 1; font-size: 14px; line-height: 20px">Nenhum cancelamento feito por você em 90 dias</span>
+            <strong style="font-size: 14px; color: #17663F">Você: 0</strong>
+          </li>
+          <li style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <span style="flex: 1; font-size: 14px; line-height: 20px">10 ou mais contratações em 90 dias</span>
+            <strong style="font-size: 14px; color: #17663F">Você: 13</strong>
+          </li>
+        </ul>
+        <span style="font-size: 13px; color: #5B6170">Próxima revisão do selo: 26 jan 2027.</span>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var vista = s.vista || 'grafico';
+    var grafico = vista === 'grafico';
+    var dados = [
+      { nome: 'Agosto', valor: 9 },
+      { nome: 'Setembro', valor: 14 },
+      { nome: 'Outubro', valor: 15 }
+    ];
+    var meses = dados.map(function (m, i) {
+      return {
+        nome: m.nome,
+        valor: m.valor,
+        altura: Math.round(m.valor / 16 * 170),
+        cor: i === 2 ? '#D9381E' : '#16181D'
+      };
+    });
+    return {
+      verGrafico: grafico,
+      verTabela: !grafico,
+      irGrafico: function () { self.setState({ vista: 'grafico' }); },
+      irTabela: function () { self.setState({ vista: 'tabela' }); },
+      grafBg: grafico ? '#16181D' : '#FFFFFF',
+      grafFg: grafico ? '#FFFFFF' : '#16181D',
+      grafBorda: grafico ? '#16181D' : '#DADDE3',
+      tabBg: grafico ? '#FFFFFF' : '#16181D',
+      tabFg: grafico ? '#16181D' : '#FFFFFF',
+      tabBorda: grafico ? '#DADDE3' : '#16181D',
+      meses: meses,
+      ajExc: !!s.ajExc,
+      toggleAjExc: function () { self.setState({ ajExc: !s.ajExc }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

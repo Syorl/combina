@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Loja do fornecedor (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 16px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+    <a href="WebBusca.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #3F4450">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      Voltar para a busca de Fotografia
+    </a>
+
+    <section aria-label="Galeria de fotos" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 168px; gap: 8px; border-radius: 24px; overflow: hidden">
+      <div role="img" aria-label="Foto 1 de 5: casal caminhando por um gramado ao entardecer, com a fazenda ao fundo" style="grid-column: span 2; grid-row: span 2; position: relative; background: #D9DFE8; color: #5B6170; display: flex; align-items: center; justify-content: center">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+        <span style="position: absolute; left: 16px; bottom: 16px; font-size: 12px; font-weight: 700; background: rgba(22, 24, 29, 0.78); color: #FFFFFF; padding: 5px 12px; border-radius: 999px">Portfólio · 24 fotos</span>
+      </div>
+      <div role="img" aria-label="Foto 2 de 5: mesa de jantar com arranjos de flores brancas em casamento ao ar livre" style="background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+      </div>
+      <div role="img" aria-label="Foto 3 de 5: noivos trocando alianças diante de convidados sentados no gramado" style="background: #E8EEFD; color: #1D4ED8; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+      </div>
+      <div role="img" aria-label="Foto 4 de 5: crianças dançando na pista durante a festa de aniversário" style="background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+      </div>
+      <div role="img" aria-label="Foto 5 de 5: detalhe das mãos de uma noiva segurando um buquê de flores do campo" style="background: #FFF1DB; color: #8A4B00; display: flex; align-items: center; justify-content: center">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+        <section aria-labelledby="titulo-loja" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: center; gap: 16px">
+            <span style="width: 64px; height: 64px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-hidden="true">LC</span>
+            <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+              <h1 id="titulo-loja" style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.8px">Luz do Campo Fotografia</h1>
+              <p style="margin: 0; font-size: 15px; color: #5B6170">Fotografia de casamentos e festas · Rio Vermelho, Salvador</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px">
+            <span style="display: flex; align-items: center; gap: 2px">
+              <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 6px 12px; border-radius: 999px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                Verificado
+              </span>
+              <button type="button" aria-label="O que é o selo Verificado?" aria-expanded="{{ajudaVerif}}" onClick="{{abrirVerif}}" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #3F4450; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+              </button>
+            </span>
+            <span style="display: flex; align-items: center; gap: 2px">
+              <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 6px 12px; border-radius: 999px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg>
+                Disponível hoje
+              </span>
+              <button type="button" aria-label="O que significa Disponível hoje?" aria-expanded="{{ajudaHoje}}" onClick="{{abrirHoje}}" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #3F4450; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+              </button>
+            </span>
+            <span style="display: flex; align-items: center; gap: 2px">
+              <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 6px 12px; border-radius: 999px">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                Responde em ~2 h
+              </span>
+              <button type="button" aria-label="Como é calculado o tempo de resposta?" aria-expanded="{{ajudaResposta}}" onClick="{{abrirResposta}}" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #3F4450; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+              </button>
+            </span>
+          </div>
+          <div aria-live="polite">
+            <sc-if value="{{temAjuda}}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 16px; padding: 14px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+                <span style="font-size: 14px; line-height: 21px; color: #3F4450">{{ajudaTxt}}</span>
+                <button type="button" aria-label="Fechar explicação" onClick="{{fecharAjuda}}" style="width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; border-radius: 12px; background: transparent; color: #3F4450; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+              </div>
+            </sc-if>
+          </div>
+        </section>
+
+        <section aria-label="Resumo da reputação" style="background: #FFFFFF; border-radius: 22px; padding: 18px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px 0">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 8px">
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 800">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+              4,9
+            </span>
+            <span style="font-size: 13px; color: #5B6170">87 avaliações</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 8px; border-left: 1px solid #ECEDF1">
+            <span style="font-size: 22px; font-weight: 800">0</span>
+            <span style="font-size: 13px; color: #5B6170">cancelamentos</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 8px; border-left: 1px solid #ECEDF1">
+            <span style="font-size: 22px; font-weight: 800">60 km</span>
+            <span style="font-size: 13px; color: #5B6170">raio de atendimento</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="titulo-sobre" style="background: #FFFFFF; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="titulo-sobre" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Sobre</h2>
+          <p style="margin: 0; font-size: 15px; line-height: 24px; color: #3F4450">Fotografamos casamentos e festas com luz natural e pouca pose. A equipe de dois fotógrafos acompanha cerimônia, retratos e festa, e entrega a galeria online em até 30 dias.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 4px 10px; border-radius: 999px">Casamento</span>
+            <span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 4px 10px; border-radius: 999px">Aniversário</span>
+            <span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 4px 10px; border-radius: 999px">Formatura</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="titulo-pacotes" style="background: #FFFFFF; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="titulo-pacotes" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Pacotes</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+            <div style="border: 1.5px solid #16181D; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+                <span style="font-size: 17px; font-weight: 800">Cobertura completa</span>
+                <span style="font-size: 12px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px">Mais pedido</span>
+              </div>
+              <span style="font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">R$ 4.800</span>
+              <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #3F4450">
+                <li style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>10 h de cobertura</li>
+                <li style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>2 fotógrafos</li>
+                <li style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Álbum digital</li>
+              </ul>
+              <a href="WebSolicitar.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Pedir proposta deste pacote</a>
+            </div>
+            <div style="border: 1.5px solid #DADDE3; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+                <span style="font-size: 17px; font-weight: 800">Cerimônia e festa</span>
+              </div>
+              <span style="font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">R$ 3.200</span>
+              <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #3F4450">
+                <li style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>6 h de cobertura</li>
+                <li style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>1 fotógrafo</li>
+                <li style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Galeria online</li>
+              </ul>
+              <a href="WebSolicitar.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Pedir proposta deste pacote</a>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Deslocamento incluso até 30 km do ponto-base. O valor final aparece na proposta.</p>
+        </section>
+
+        <section aria-labelledby="titulo-agenda" style="background: #FFFFFF; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
+            <h2 id="titulo-agenda" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Disponibilidade</h2>
+            <span style="font-size: 14px; font-weight: 600; color: #5B6170">março de 2027</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center; font-size: 12px; font-weight: 700; color: #5B6170">
+            <span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span style="color: #A82A14">sáb</span><span>dom</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{dias}}" as="item" hint-placeholder-count="31">
+              <button type="button" aria-pressed="{{item.on}}" aria-label="{{item.aria}}" onClick="{{item.pick}}" style="height: 52px; box-sizing: border-box; border-radius: 12px; padding: 0; font-family: inherit; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; font-weight: {{item.peso}}; background: {{item.bg}}; color: {{item.fg}}; border: {{item.borda}}; text-decoration: {{item.deco}}; box-shadow: {{item.anel}}">
+                <span>{{item.n}}</span>
+                <sc-if value="{{item.suaData}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 10px; font-weight: 800; text-decoration: none; letter-spacing: 0.2px">sua data</span>
+                </sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <div role="status" aria-live="polite" style="background: #F4F5F7; border-radius: 14px; padding: 12px 16px; font-size: 14px; line-height: 21px; color: #16181D">{{diaTxt}}</div>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #3F4450">
+            <li style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 5px; background: #E6F4EC"></span>Disponível</li>
+            <li style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 5px; background: #FFF1DB; border: 1.5px dashed #8A4B00"></span>Sob consulta</li>
+            <li style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 5px; background: #E8EEFD; border: 1.5px solid #1D4ED8"></span>Pré-reservado</li>
+            <li style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 5px; background: #ECEDF1; color: #5B6170; font-size: 10px; line-height: 16px; text-align: center; text-decoration: line-through">9</span>Indisponível</li>
+            <li style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 5px; background: #E6F4EC; box-shadow: 0 0 0 2px #16181D"></span>Sua data</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="titulo-avaliacoes" style="background: #FFFFFF; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
+            <h2 id="titulo-avaliacoes" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Avaliações</h2>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+              4,9 · 87 avaliações
+            </span>
+          </div>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 20px">
+            <li style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid #ECEDF1">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 40px; height: 40px; border-radius: 999px; background: #E8EEFD; color: #1D4ED8; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-hidden="true">P</span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 15px; font-weight: 700">Paula R.</span>
+                  <span style="font-size: 13px; color: #5B6170">Casamento · ago 2026</span>
+                </span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800"><svg width="14" height="14" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>5,0</span>
+              </div>
+              <p style="margin: 0; font-size: 15px; line-height: 23px; color: #3F4450">Entregaram a galeria antes do prazo e captaram cada detalhe da cerimônia ao ar livre. Os dois fotógrafos passaram despercebidos, e a gente nem sentiu que estava sendo fotografada.</p>
+              <div style="margin-left: 20px; background: #F4F5F7; border-left: 3px solid #16181D; border-radius: 0 14px 14px 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 800; color: #3F4450">Resposta de Luz do Campo Fotografia</span>
+                <span style="font-size: 14px; line-height: 21px; color: #3F4450">Obrigada, Paula! Foi um privilégio acompanhar o dia de vocês.</span>
+              </div>
+            </li>
+            <li style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid #ECEDF1">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 40px; height: 40px; border-radius: 999px; background: #FFF1DB; color: #8A4B00; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-hidden="true">R</span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 15px; font-weight: 700">Rafael M.</span>
+                  <span style="font-size: 13px; color: #5B6170">Aniversário de 15 anos · set 2026</span>
+                </span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800"><svg width="14" height="14" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>5,0</span>
+              </div>
+              <p style="margin: 0; font-size: 15px; line-height: 23px; color: #3F4450">Pontuais e muito atenciosos com os convidados mais velhos. Fotos naturais, sem aquela pose forçada.</p>
+              <div style="margin-left: 20px; background: #F4F5F7; border-left: 3px solid #16181D; border-radius: 0 14px 14px 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 800; color: #3F4450">Resposta de Luz do Campo Fotografia</span>
+                <span style="font-size: 14px; line-height: 21px; color: #3F4450">Valeu, Rafael! Foi uma festa muito divertida de fotografar.</span>
+              </div>
+            </li>
+            <li style="display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <span style="width: 40px; height: 40px; border-radius: 999px; background: #E6F4EC; color: #17663F; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-hidden="true">C</span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 15px; font-weight: 700">Camila S.</span>
+                  <span style="font-size: 13px; color: #5B6170">Formatura · jun 2026</span>
+                </span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800"><svg width="14" height="14" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>4,0</span>
+              </div>
+              <p style="margin: 0; font-size: 15px; line-height: 23px; color: #3F4450">As fotos ficaram lindas. Só achei que o álbum demorou um pouco mais do que o combinado.</p>
+              <div style="margin-left: 20px; background: #F4F5F7; border-left: 3px solid #16181D; border-radius: 0 14px 14px 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 12px; font-weight: 800; color: #3F4450">Resposta de Luz do Campo Fotografia</span>
+                <span style="font-size: 14px; line-height: 21px; color: #3F4450">Obrigada pelo retorno, Camila. Agora combinamos o prazo do álbum por escrito, já na contratação.</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <a href="WebDenunciar.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #3F4450; text-decoration: underline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg>
+          Denunciar perfil
+        </a>
+      </div>
+
+      <aside aria-label="Pedir proposta" style="flex: 1 1 340px; max-width: 420px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; color: #5B6170">a partir de</span>
+          <span style="font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.8px">R$ 4.800</span>
+        </div>
+        <div style="background: #F4F5F7; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+          <span style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; color: #16181D; display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 700; color: #5B6170">Sua data</span>
+            <span style="font-size: 15px; font-weight: 800">Sáb, 20 mar 2027</span>
+            <span style="font-size: 12px; color: #5B6170">Casamento no Campo · 150 convidados</span>
+          </span>
+          <span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Disponível</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <a href="WebSolicitar.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 16px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Pedir proposta</a>
+          <a href="WebMensagens.dc.html" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #16181D; background: #FFFFFF; color: #16181D; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+            Conversar
+          </a>
+          <p style="margin: 0; text-align: center; font-size: 13px; color: #5B6170">Conversar não reserva a data.</p>
+        </div>
+        <div style="border-top: 1px solid #ECEDF1; padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <span style="font-size: 14px; color: #3F4450">Cancelamento <strong style="color: #16181D">Moderada</strong></span>
+            <button type="button" aria-label="O que é a política Moderada?" aria-expanded="{{ajudaPolitica}}" onClick="{{alternarPolitica}}" style="width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+              <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #3F4450; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+            </button>
+          </div>
+          <div aria-live="polite">
+            <sc-if value="{{ajudaPolitica}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 4px 0 4px; background: #F4F5F7; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 19px; color: #3F4450">Se você cancelar até 60 dias antes do evento, recebe 100% de volta. Depois disso, 50%. Se o fornecedor cancelar, o reembolso é sempre integral.</p>
+            </sc-if>
+          </div>
+          <span style="font-size: 14px; color: #3F4450">Deslocamento incluso até 30 km</span>
+        </div>
+        <div style="border-top: 1px solid #ECEDF1; padding-top: 14px; display: flex; flex-direction: column; gap: 6px">
+          <button type="button" aria-pressed="{{fav}}" onClick="{{alternarFav}}" style="height: 48px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="{{favFill}}" stroke="{{favStroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg>
+            {{favRotulo}}
+          </button>
+          <div role="status" aria-live="polite" style="min-height: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; font-size: 13px; color: #17663F; font-weight: 600">
+            <span>{{favMsg}}</span>
+            <sc-if value="{{fav}}" hint-placeholder-val="{{ false }}">
+              <a href="WebFavoritos.dc.html" style="font-weight: 700; color: #A82A14; text-decoration: underline">Ver favoritos</a>
+            </sc-if>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var ajuda = s.ajuda || '';
+    var politica = !!s.politica;
+    var fav = !!s.fav;
+    var sel = typeof s.sel === 'number' ? s.sel : 20;
+
+    var ajudas = {
+      verif: 'Selo Verificado: a equipe do Combina conferiu identidade, telefone, comprovante de endereço e um portfólio com 3 ou mais fotos descritas.',
+      hoje: 'Disponível hoje: o fornecedor marcou que pode atender pedidos para hoje. A data do seu evento continua dependendo da agenda dele.',
+      resposta: 'Tempo médio que o fornecedor levou para responder os pedidos dos últimos 90 dias.'
+    };
+    function toggleAjuda(chave) {
+      return function () { self.setState({ ajuda: ajuda === chave ? '' : chave }); };
+    }
+
+    var semana = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+    var indisp = [3, 9, 17, 21, 28];
+    var consulta = [7, 18, 27];
+    var pre = [12, 19, 26];
+    function estadoDe(d) {
+      if (indisp.indexOf(d) !== -1) return 'indisponível';
+      if (consulta.indexOf(d) !== -1) return 'sob consulta';
+      if (pre.indexOf(d) !== -1) return 'pré-reservado';
+      return 'disponível';
+    }
+    var explic = {
+      'disponível': 'Disponível. Você pode pedir uma proposta para essa data.',
+      'sob consulta': 'Sob consulta. O fornecedor confirma pelo chat se consegue atender.',
+      'pré-reservado': 'Pré-reservado por outro cliente. A data pode voltar a ficar livre em 48 horas.',
+      'indisponível': 'Indisponível. Escolha outra data ou outro fornecedor.'
+    };
+    var dias = [];
+    for (var i = 1; i <= 31; i++) {
+      (function (d) {
+        var est = estadoDe(d);
+        var bg = '#E6F4EC';
+        var fg = '#17663F';
+        var borda = '1.5px solid transparent';
+        var deco = 'none';
+        if (est === 'sob consulta') { bg = '#FFF1DB'; fg = '#8A4B00'; borda = '1.5px dashed #8A4B00'; }
+        if (est === 'pré-reservado') { bg = '#E8EEFD'; fg = '#1D4ED8'; borda = '1.5px solid #1D4ED8'; }
+        if (est === 'indisponível') { bg = '#ECEDF1'; fg = '#5B6170'; deco = 'line-through'; }
+        var suaData = d === 20;
+        var on = d === sel;
+        var nomeDia = semana[(d - 1) % 7];
+        dias.push({
+          n: d,
+          bg: bg,
+          fg: fg,
+          borda: borda,
+          deco: deco,
+          peso: (suaData || on) ? '800' : '600',
+          anel: on ? '0 0 0 2px #16181D' : (suaData ? '0 0 0 2px #16181D' : 'none'),
+          suaData: suaData,
+          on: on,
+          aria: d + ' de março, ' + nomeDia + ', ' + est + (suaData ? ', sua data' : ''),
+          pick: function () { self.setState({ sel: d }); }
+        });
+      })(i);
+    }
+    var estSel = estadoDe(sel);
+    var diaTxt = semana[(sel - 1) % 7] + ', ' + sel + ' mar: ' + explic[estSel] + (sel === 20 ? ' É a data do seu evento.' : '');
+
+    return {
+      ajudaVerif: ajuda === 'verif',
+      ajudaHoje: ajuda === 'hoje',
+      ajudaResposta: ajuda === 'resposta',
+      abrirVerif: toggleAjuda('verif'),
+      abrirHoje: toggleAjuda('hoje'),
+      abrirResposta: toggleAjuda('resposta'),
+      temAjuda: !!ajuda,
+      ajudaTxt: ajuda ? ajudas[ajuda] : '',
+      fecharAjuda: function () { self.setState({ ajuda: '' }); },
+
+      dias: dias,
+      diaTxt: diaTxt,
+
+      ajudaPolitica: politica,
+      alternarPolitica: function () { self.setState({ politica: !politica }); },
+
+      fav: fav,
+      favFill: fav ? '#D9381E' : 'none',
+      favStroke: fav ? '#D9381E' : 'currentColor',
+      favRotulo: fav ? 'Salvo nos favoritos' : 'Salvar nos favoritos',
+      favMsg: fav ? 'Salvo em Casamento no Campo.' : '',
+      alternarFav: function () { self.setState({ fav: !fav }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

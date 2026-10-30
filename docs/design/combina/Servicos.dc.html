@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Serviços e pacotes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1380px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="MinhaLoja.dc.html" aria-label="Voltar para Minha loja" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Serviços e pacotes</h1>
+      <span style="font-size: 13px; color: #5B6170">Sabor &amp; Arte Buffet</span>
+    </div>
+  </div>
+
+  <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Pacotes</h2>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{pacotes}}" as="p" hint-placeholder-count="3">
+      <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <h3 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">{{p.nome}}</h3>
+            <span style="font-size: 13px; color: #5B6170">{{p.minTxt}}</span>
+          </div>
+          <div style="flex-shrink: 0; text-align: right; display: flex; flex-direction: column">
+            <span style="font-size: 20px; line-height: 24px; font-weight: 800">{{p.preco}}</span>
+            <span style="font-size: 12px; color: #5B6170">por pessoa</span>
+          </div>
+        </div>
+        <p style="margin: 0; font-size: 13px; line-height: 19px; color: #3F4450"><strong style="color: #16181D">Inclui:</strong> {{p.inclusos}}</p>
+        <button type="button" aria-label="{{p.aria}}" onClick="{{p.editar}}" style="height: 44px; align-self: flex-start; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; gap: 8px; cursor: pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+          Editar
+        </button>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 16px 6px; display: flex; flex-direction: column">
+    <h2 style="margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 800">Adicionais</h2>
+    <sc-for list="{{adicionais}}" as="a" hint-placeholder-count="3">
+      <div style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid #ECEDF1">
+        <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">{{a.nome}}</span>
+        <span style="font-size: 14px; font-weight: 800; white-space: nowrap">{{a.valor}}</span>
+        <button type="button" aria-label="{{a.aria}}" onClick="{{a.editar}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 0; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <h2 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 800">Política de cancelamento</h2>
+      <span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Moderada</span>
+    </div>
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+      <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Prazo de cancelamento e devolução ao cliente na política Moderada</caption>
+      <thead>
+        <tr>
+          <th scope="col" style="padding: 8px 0; text-align: left; font-size: 12px; font-weight: 600; color: #5B6170">Cancelamento feito</th>
+          <th scope="col" style="padding: 8px 0; text-align: right; font-size: 12px; font-weight: 600; color: #5B6170">Devolução ao cliente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-top: 1px solid #ECEDF1">
+          <th scope="row" style="padding: 12px 0; text-align: left; font-weight: 600">Até 60 dias antes do evento</th>
+          <td style="padding: 12px 0; text-align: right; font-weight: 800; color: #17663F">100%</td>
+        </tr>
+        <tr style="border-top: 1px solid #ECEDF1">
+          <th scope="row" style="padding: 12px 0; text-align: left; font-weight: 600">Depois disso</th>
+          <td style="padding: 12px 0; text-align: right; font-weight: 800; color: #8A4B00">50%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Vale para todos os pacotes. O cliente vê esta regra antes de aceitar a sua proposta.</p>
+    <a href="MinhaLoja.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Alterar política em Minha loja</a>
+  </div>
+
+  <div style="height: 90px; flex-shrink: 0"></div>
+
+  <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 96px">
+    <sc-if value="{{temMsg}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #16181D; color: #FFFFFF; border-radius: 14px; padding: 6px 6px 6px 16px; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 600; padding: 6px 0">{{msg}}</span>
+        <button type="button" aria-label="Fechar aviso" onClick="{{fecharMsg}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex">
+    <button type="button" onClick="{{abrirNovo}}" style="height: 52px; flex: 1; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 16px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Novo pacote
+    </button>
+  </div>
+
+  <sc-if value="{{folha}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="sv-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <h2 id="sv-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">{{folhaTitulo}}</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="sv-nome" style="font-size: 14px; line-height: 20px; font-weight: 700">Nome</label>
+          <input id="sv-nome" type="text" value="{{fNome}}" onChange="{{onNome}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="sv-preco" style="font-size: 14px; line-height: 20px; font-weight: 700">{{precoRotulo}}</label>
+          <div style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 14px">
+            <span style="font-size: 16px; font-weight: 700; color: #5B6170">R$</span>
+            <input id="sv-preco" type="text" inputmode="numeric" value="{{fPreco}}" onChange="{{onPreco}}" style="flex: 1; min-width: 0; border: 0; background: transparent; font-family: inherit; font-size: 16px; font-weight: 700; color: #16181D">
+          </div>
+        </div>
+        <sc-if value="{{ehPacote}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="sv-min" style="font-size: 14px; line-height: 20px; font-weight: 700">Mínimo de pessoas</label>
+            <input id="sv-min" type="text" inputmode="numeric" value="{{fMin}}" onChange="{{onMin}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+            <span style="font-size: 12px; color: #5B6170">Digite 0 se o pacote não tem mínimo.</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="sv-inc" style="font-size: 14px; line-height: 20px; font-weight: 700">O que está incluso</label>
+            <textarea id="sv-inc" value="{{fInc}}" onChange="{{onInc}}" style="width: 100%; height: 88px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D"></textarea>
+            <span style="font-size: 12px; color: #5B6170">Um item por linha, até 6 itens.</span>
+          </div>
+        </sc-if>
+        <span role="status" style="min-height: 18px; font-size: 13px; line-height: 18px; font-weight: 700; color: #B42318">{{erro}}</span>
+        <div style="display: flex; gap: 10px">
+          <button type="button" onClick="{{fechar}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+          <button type="button" disabled="{{bloqueado}}" onClick="{{salvar}}" style="height: 52px; flex: 1.6; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: {{salvarBg}}; color: {{salvarFg}}">{{salvarTxt}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var brl = function (n) { return 'R$ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var soNumeros = function (t) { return String(t).replace(/\D/g, ''); };
+
+    var pacotes = s.pacotes || [
+      { nome: 'Jantar completo', preco: 120, min: 50, inc: ['Entrada, prato principal e sobremesa', 'Equipe de garçons', 'Louça, talheres e toalhas'] },
+      { nome: 'Coquetel volante', preco: 85, min: 0, inc: ['Canapés e finger foods variados', 'Equipe volante de garçons', 'Bebidas sem álcool'] },
+      { nome: 'Coffee break corporativo', preco: 42, min: 0, inc: ['Café, chás e sucos', 'Salgados, doces e frutas', 'Montagem e reposição'] }
+    ];
+    var adic = s.adic || [
+      { nome: 'Coquetel de entrada', preco: 1800 },
+      { nome: 'Bartender', preco: 950 },
+      { nome: 'Bolo de 3 andares', preco: 680 }
+    ];
+    var ftipo = s.ftipo || '';
+    var fidx = typeof s.fidx === 'number' ? s.fidx : -1;
+    var fNome = typeof s.fNome === 'string' ? s.fNome : '';
+    var fPreco = typeof s.fPreco === 'string' ? s.fPreco : '';
+    var fMin = typeof s.fMin === 'string' ? s.fMin : '';
+    var fInc = typeof s.fInc === 'string' ? s.fInc : '';
+    var msg = s.msg || '';
+    var ehPacote = ftipo === 'pacote';
+
+    var preco = parseInt(soNumeros(fPreco) || '0', 10);
+    var minimo = soNumeros(fMin) === '' ? NaN : parseInt(soNumeros(fMin), 10);
+    var linhas = fInc.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l !== ''; });
+
+    var erro = '';
+    if (fNome.trim() === '') {
+      erro = ehPacote ? 'Dê um nome ao pacote.' : 'Dê um nome ao adicional.';
+    } else if (!(preco > 0)) {
+      erro = 'Informe um preço maior que zero.';
+    } else if (ehPacote && isNaN(minimo)) {
+      erro = 'Informe o mínimo de pessoas (0 se não houver).';
+    } else if (ehPacote && linhas.length === 0) {
+      erro = 'Liste pelo menos um item incluso.';
+    }
+    var bloqueado = erro !== '';
+
+    var titulo = 'Novo pacote';
+    if (ftipo === 'adicional') { titulo = 'Editar adicional'; }
+    else if (fidx >= 0) { titulo = 'Editar pacote'; }
+
+    return {
+      pacotes: pacotes.map(function (p, i) {
+        return {
+          nome: p.nome,
+          preco: brl(p.preco),
+          minTxt: p.min > 0 ? 'Mínimo de ' + p.min + ' pessoas' : 'Sem mínimo de pessoas',
+          inclusos: p.inc.join(' · '),
+          aria: 'Editar pacote ' + p.nome,
+          editar: function () {
+            self.setState({ ftipo: 'pacote', fidx: i, fNome: p.nome, fPreco: String(p.preco), fMin: String(p.min), fInc: p.inc.join('\n') });
+          }
+        };
+      }),
+      adicionais: adic.map(function (a, i) {
+        return {
+          nome: a.nome,
+          valor: '+ ' + brl(a.preco),
+          aria: 'Editar adicional ' + a.nome,
+          editar: function () {
+            self.setState({ ftipo: 'adicional', fidx: i, fNome: a.nome, fPreco: String(a.preco), fMin: '', fInc: '' });
+          }
+        };
+      }),
+      abrirNovo: function () {
+        self.setState({ ftipo: 'pacote', fidx: -1, fNome: '', fPreco: '', fMin: '', fInc: '' });
+      },
+      temMsg: msg !== '',
+      msg: msg,
+      fecharMsg: function () { self.setState({ msg: '' }); },
+
+      folha: ftipo !== '',
+      folhaTitulo: titulo,
+      ehPacote: ehPacote,
+      precoRotulo: ehPacote ? 'Preço por pessoa' : 'Preço do adicional',
+      fNome: fNome,
+      fPreco: fPreco,
+      fMin: fMin,
+      fInc: fInc,
+      onNome: function (e) { self.setState({ fNome: e.target.value }); },
+      onPreco: function (e) { self.setState({ fPreco: soNumeros(e.target.value) }); },
+      onMin: function (e) { self.setState({ fMin: soNumeros(e.target.value) }); },
+      onInc: function (e) { self.setState({ fInc: e.target.value }); },
+      erro: erro,
+      bloqueado: bloqueado,
+      salvarBg: bloqueado ? '#ECEDF1' : '#D9381E',
+      salvarFg: bloqueado ? '#5B6170' : '#FFFFFF',
+      salvarTxt: fidx >= 0 || ftipo === 'adicional' ? 'Salvar' : 'Adicionar pacote',
+      fechar: function () { self.setState({ ftipo: '' }); },
+      salvar: function () {
+        if (bloqueado) { return; }
+        if (ftipo === 'adicional') {
+          var na = adic.map(function (a, i) { return i === fidx ? { nome: fNome.trim(), preco: preco } : a; });
+          self.setState({ adic: na, ftipo: '', msg: 'Adicional salvo.' });
+          return;
+        }
+        var novo = { nome: fNome.trim(), preco: preco, min: minimo, inc: linhas.slice(0, 6) };
+        var np;
+        if (fidx >= 0) {
+          np = pacotes.map(function (p, i) { return i === fidx ? novo : p; });
+        } else {
+          np = pacotes.concat([novo]);
+        }
+        self.setState({ pacotes: np, ftipo: '', msg: fidx >= 0 ? 'Pacote salvo.' : 'Pacote adicionado. Ele já aparece na sua loja.' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

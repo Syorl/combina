@@ -38,6 +38,18 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
 13. **Deploy em VPS com Docker**: compose de produção + nginx com HTTPS (Let's Encrypt) + backup do banco.
 14. **E-mail por SMTP genérico** configurado por variáveis; o modo simulado continua no desenvolvimento.
 
+## Decisões da Fase 6 — Combina (30/10/2026)
+
+15. **Nome e visual:** o produto se chama **Combina**; o front segue o design em `docs/design/combina/`
+    (celular/PWA e computador), **inteiro**, incluindo as funcionalidades novas que ele mostra.
+16. **Pagamento passa a ser de sinal** (substitui a decisão 4). Percentual e regras do restante: ver
+    `docs/design/combina/funcionalidades-novas.md` (a confirmar pelo usuário).
+17. **Localização por cidade + raio** (estilo OLX): base local de municípios do IBGE com coordenadas, fornecedor
+    define cidade-base e raio de atendimento, organizador usa GPS (cidade mais próxima) ou digita a cidade; mapa com
+    Leaflet/OpenStreetMap (a mesma base do folium). Endereço exato nunca é público.
+18. **Carga de exemplo** só em desenvolvimento: ~100 fornecedores fictícios em Salvador, São Paulo, Rio, BH e Recife.
+19. **Repositório** privado `combina` no GitHub.
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação

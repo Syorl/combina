@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Pagar o sinal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 980px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="PropostaDetalhe.dc.html" aria-label="Voltar para a proposta" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Pagar o sinal</h1>
+      <span style="font-size: 13px; line-height: 18px; color: #5B6170">Decoração · Casamento no Campo</span>
+    </div>
+  </div>
+
+  <div style="min-height: 44px; box-sizing: border-box; background: #FFF1DB; border-radius: 14px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; color: #8A4B00; font-size: 13px; line-height: 18px; font-weight: 700">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+    <span>Pagamento simulado para demonstração</span>
+  </div>
+
+  <section aria-labelledby="t-contagem" style="background: #E8EEFD; border-radius: 20px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px">
+    <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #1D4ED8; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+    </span>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <span id="t-contagem" style="font-size: 13px; line-height: 18px; color: #3F4450">A data fica guardada por</span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px; color: #1D4ED8">47 h 52 min</span>
+      <span style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #16181D">Sem o sinal, a pré-reserva termina e os R$ 7.200 reservados voltam para o orçamento livre.</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-resumo" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px">
+      <span aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">AR</span>
+      <div style="display: flex; flex-direction: column; gap: 1px">
+        <h2 id="t-resumo" style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 800">Atelier Ramo</h2>
+        <span style="font-size: 12px; line-height: 17px; color: #5B6170">Decoração · versão 2</span>
+      </div>
+    </div>
+    <div style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Total da proposta</span>
+      <span style="font-size: 15px; font-weight: 700">R$ 7.200</span>
+    </div>
+    <div style="min-height: 52px; box-sizing: border-box; margin: 4px 0; padding: 0 0 0 12px; border-radius: 12px; background: #FCEBE7; display: flex; align-items: center; justify-content: space-between; gap: 4px">
+      <span style="display: flex; align-items: center; gap: 0">
+        <span style="font-size: 13px; font-weight: 700; color: #A82A14">Sinal agora · 40%</span>
+        <button type="button" aria-expanded="{{ajuda}}" onClick="{{alternaAjuda}}" aria-label="O que é o sinal?" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit">
+          <span aria-hidden="true" style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #A82A14; color: #A82A14; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+        </button>
+      </span>
+      <span style="padding-right: 12px; font-size: 17px; font-weight: 800; color: #A82A14">R$ 2.880</span>
+    </div>
+    <sc-if value="{{ajuda}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0 0 8px; padding: 0 2px; font-size: 13px; line-height: 19px; color: #3F4450">Sinal é a primeira parte do valor. Ele confirma a contratação e garante a data. O restante é pago até 20 fev 2027.</p>
+    </sc-if>
+    <div style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Restante</span>
+      <span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 15px; font-weight: 700">R$ 4.320</span><span style="font-size: 12px; line-height: 17px; color: #5B6170">até 20 fev 2027</span></span>
+    </div>
+    <div style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #ECEDF1">
+      <span style="font-size: 13px; color: #5B6170">Cancelamento</span>
+      <span style="display: flex; flex-direction: column; align-items: flex-end"><span style="font-size: 15px; font-weight: 700">Moderada</span><span style="font-size: 12px; line-height: 17px; color: #5B6170">100% de volta até 19 jan 2027</span></span>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 id="t-forma" style="margin: 0 0 2px; font-size: 15px; line-height: 22px; font-weight: 800">Forma de pagamento</h2>
+    <div role="radiogroup" aria-labelledby="t-forma" style="display: flex; flex-direction: column; gap: 8px">
+      <label for="forma-pix" style="min-height: 64px; box-sizing: border-box; padding: 0 14px; border-radius: 16px; background: #FFFFFF; border: 2px solid {{pixBorda}}; display: flex; align-items: center; gap: 12px; cursor: pointer">
+        <input id="forma-pix" type="radio" name="forma" value="pix" checked="{{pixOn}}" onChange="{{escolhePix}}" style="width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: #D9381E">
+        <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg>
+        </span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 700">Pix</span>
+          <span style="font-size: 12px; line-height: 17px; color: #5B6170">Aprovação na hora</span>
+        </span>
+      </label>
+      <label for="forma-cartao" style="min-height: 64px; box-sizing: border-box; padding: 0 14px; border-radius: 16px; background: #FFFFFF; border: 2px solid {{cartaoBorda}}; display: flex; align-items: center; gap: 12px; cursor: pointer">
+        <input id="forma-cartao" type="radio" name="forma" value="cartao" checked="{{cartaoOn}}" onChange="{{escolheCartao}}" style="width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: #D9381E">
+        <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        </span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+          <span style="font-size: 15px; line-height: 20px; font-weight: 700">Cartão de crédito</span>
+          <span style="font-size: 12px; line-height: 17px; color: #5B6170">Cobrado agora, em 1 vez</span>
+        </span>
+      </label>
+    </div>
+    <p aria-live="polite" style="margin: 0; min-height: 38px; padding: 0 2px; font-size: 13px; line-height: 19px; color: #3F4450">{{formaDetalhe}}</p>
+  </section>
+
+  <div style="flex: 1; min-height: 100px"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; gap: 10px">
+    <a href="PropostaDetalhe.dc.html" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Voltar</a>
+    <a href="Contratado.dc.html" style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Pagar R$ 2.880</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var forma = s.forma || 'pix';
+    var pix = forma === 'pix';
+    return {
+      pixOn: pix,
+      cartaoOn: !pix,
+      pixBorda: pix ? '#16181D' : '#DADDE3',
+      cartaoBorda: pix ? '#DADDE3' : '#16181D',
+      escolhePix: function () { self.setState({ forma: 'pix' }); },
+      escolheCartao: function () { self.setState({ forma: 'cartao' }); },
+      formaDetalhe: pix
+        ? 'Você verá um QR Code na próxima etapa. Na demonstração, o pagamento é aprovado na hora.'
+        : 'Será usado o cartão de teste com final 4242. Na demonstração, a cobrança é aprovada na hora.',
+      ajuda: !!s.ajuda,
+      alternaAjuda: function () { self.setState({ ajuda: !s.ajuda }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

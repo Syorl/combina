@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1340px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Conta</h1>
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px">
+    <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{iniciais}}</span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; align-items: flex-start">
+      <span style="font-size: 17px; line-height: 22px; font-weight: 800; letter-spacing: -0.2px">{{nome}}</span>
+      <span style="font-size: 13px; color: #5B6170">marina@exemplo.com</span>
+      <span style="font-size: 11px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px">Organizadora</span>
+    </span>
+  </div>
+  <a href="FornecedorPainel.dc.html" style="min-height: 52px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; color: #16181D; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+    <span>Trocar para perfil de fornecedor</span>
+  </a>
+
+  <section aria-labelledby="sec-perfil" style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+      <h2 id="sec-perfil" style="margin: 0; font-size: 15px; font-weight: 800">Perfil</h2>
+      <span role="status" aria-live="polite" style="font-size: 12px; font-weight: 700; color: #17663F">{{avisoPerfil}}</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+      <button type="button" onClick="{{abrirDados}}" style="width: 100%; min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; border-bottom: 1px solid #ECEDF1; background: #FFFFFF; font-family: inherit; text-align: left; color: #16181D; cursor: pointer">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; line-height: 20px; font-weight: 700">Dados pessoais</span><span style="font-size: 12px; line-height: 16px; color: #5B6170; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nome}} · marina@exemplo.com</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
+      <a href="Localizacao.dc.html" style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; line-height: 20px; font-weight: 700; color: #16181D">Localização padrão</span><span style="font-size: 12px; line-height: 16px; color: #5B6170">Salvador, BA</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-notif" style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+      <h2 id="sec-notif" style="margin: 0; font-size: 15px; font-weight: 800">Notificações por e-mail</h2>
+      <span role="status" aria-live="polite" style="font-size: 12px; font-weight: 700; color: #17663F">{{avisoNotif}}</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+      <sc-for list="{{notificacoes}}" as="item" hint-placeholder-count="3">
+        <div style="min-height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 6px 0 14px; border-bottom: 1px solid #ECEDF1">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <sc-if value="{{item.ehPropostas}}" hint-placeholder-val="{{ true }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+            </sc-if>
+            <sc-if value="{{item.ehPagamentos}}" hint-placeholder-val="{{ false }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+            </sc-if>
+            <sc-if value="{{item.ehLembretes}}" hint-placeholder-val="{{ false }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+            </sc-if>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; line-height: 20px; font-weight: 700">{{item.titulo}}</span><span style="font-size: 12px; line-height: 16px; color: #5B6170; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{item.sub}}</span></span>
+          <button type="button" role="switch" aria-checked="{{item.on}}" aria-label="{{item.titulo}}" onClick="{{item.toggle}}" style="height: 44px; border: 0; background: transparent; padding: 0 8px 0 0; display: flex; align-items: center; gap: 8px; font-family: inherit; cursor: pointer">
+            <span style="width: 62px; text-align: right; font-size: 12px; font-weight: 700; color: #3F4450">{{item.estado}}</span>
+            <span style="width: 44px; height: 26px; box-sizing: border-box; border-radius: 999px; padding: 3px; display: flex; align-items: center; justify-content: {{item.just}}; background: {{item.trilho}}; border: 2px solid {{item.trilhoBorda}}">
+              <span style="width: 16px; height: 16px; border-radius: 999px; background: {{item.botao}}"></span>
+            </span>
+          </button>
+        </div>
+      </sc-for>
+      <div style="min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 14px">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #E8EEFD; color: #1D4ED8; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>
+        <span style="flex: 1; min-width: 0; font-size: 13px; line-height: 19px; color: #3F4450">Avisos de cancelamento sempre chegam, mesmo com tudo desligado.</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-priv" style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+      <h2 id="sec-priv" style="margin: 0; font-size: 15px; font-weight: 800">Privacidade e dados</h2>
+      <span role="status" aria-live="polite" style="font-size: 12px; font-weight: 700; color: #17663F">{{avisoPriv}}</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+      <button type="button" onClick="{{exportar}}" style="width: 100%; min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; border-bottom: 1px solid #ECEDF1; background: #FFFFFF; font-family: inherit; text-align: left; color: #16181D; cursor: pointer">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; line-height: 20px; font-weight: 700">Exportar meus dados</span><span style="font-size: 12px; line-height: 16px; color: #5B6170; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{exportarSub}}</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
+      <button type="button" onClick="{{abrirPolitica}}" style="width: 100%; min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; background: #FFFFFF; font-family: inherit; text-align: left; color: #16181D; cursor: pointer">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg></span>
+        <span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700">Política de privacidade</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-acess" style="display: flex; flex-direction: column; gap: 8px">
+    <h2 id="sec-acess" style="margin: 0; font-size: 15px; font-weight: 800">Acessibilidade</h2>
+    <div style="background: #FFFFFF; border-radius: 18px; min-height: 72px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 14px">
+      <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+      <span style="flex: 1; min-width: 0; font-size: 13px; line-height: 19px; color: #3F4450">Animações seguem a preferência de movimento reduzido do seu celular.</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-app" style="display: flex; flex-direction: column; gap: 8px">
+    <h2 id="sec-app" style="margin: 0; font-size: 15px; font-weight: 800">App e ajuda</h2>
+    <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+      <a href="InstalarApp.dc.html" style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid #ECEDF1">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; line-height: 20px; font-weight: 700; color: #16181D">Instalar o app</span><span style="font-size: 12px; line-height: 16px; color: #5B6170">Abra o Combina direto da tela inicial</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </a>
+      <button type="button" onClick="{{abrirAjuda}}" style="width: 100%; min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; background: #FFFFFF; font-family: inherit; text-align: left; color: #16181D; cursor: pointer">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg></span>
+        <span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700">Ajuda</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
+    </div>
+  </section>
+
+  <div style="background: #FFFFFF; border-radius: 18px; overflow: hidden">
+    <a href="Main.dc.html" style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid #ECEDF1">
+      <span style="width: 36px; height: 36px; border-radius: 10px; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5M21 12H9"></path></svg></span>
+      <span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: #16181D">Sair</span>
+    </a>
+    <button type="button" onClick="{{abrirExcluir}}" style="width: 100%; min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; background: #FFFFFF; font-family: inherit; text-align: left; color: #B42318; cursor: pointer">
+      <span style="width: 36px; height: 36px; border-radius: 10px; background: #FDECEA; color: #B42318; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span>
+      <span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px; font-weight: 700">Excluir conta</span>
+    </button>
+  </div>
+  <div style="flex: 1 0 100px"></div>
+
+  <nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 8px 8px 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <a href="Inicio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg>
+      <span>Início</span>
+    </a>
+    <a href="MeusEventos.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+      <span>Eventos</span>
+    </a>
+    <a href="Pedidos.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+      <span>Propostas</span>
+    </a>
+    <a href="Mensagens.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+      <span>Mensagens</span>
+    </a>
+    <a href="Conta.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #D9381E">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>
+      <span>Conta</span>
+    </a>
+  </nav>
+
+  <sc-if value="{{temFolha}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <sc-if value="{{folhaDados}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-labelledby="folha-dados-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+          <h2 id="folha-dados-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Dados pessoais</h2>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="folha-nome" style="font-size: 14px; font-weight: 700">Nome completo</label>
+            <input id="folha-nome" type="text" autocomplete="name" value="{{rascunho}}" onChange="{{aoRascunho}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Seu e-mail de acesso é marina@exemplo.com. Ele não aparece para fornecedores.</p>
+          <div style="display: flex; gap: 10px; margin-top: 4px">
+            <button type="button" onClick="{{fecharFolha}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+            <button type="button" onClick="{{salvarDados}}" disabled="{{salvarTravado}}" style="height: 52px; flex: 1.6; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: {{salvarBg}}; color: {{salvarFg}}">Salvar</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{folhaAjuda}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-labelledby="folha-ajuda-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+          <h2 id="folha-ajuda-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Ajuda</h2>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; line-height: 20px">O que é o sinal?</strong><span style="font-size: 14px; line-height: 20px; color: #3F4450">É a primeira parte do valor. Ao pagar, a data fica reservada para você.</span></div>
+            <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; line-height: 20px">O que é a pré-reserva?</strong><span style="font-size: 14px; line-height: 20px; color: #3F4450">Ao aceitar uma proposta, a data fica guardada por 48 h até o sinal ser pago.</span></div>
+            <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; line-height: 20px">Como funciona a política de cancelamento?</strong><span style="font-size: 14px; line-height: 20px; color: #3F4450">Ela define quanto você recebe de volta. Flexível, Moderada ou Rígida: o prazo aparece em cada proposta.</span></div>
+          </div>
+          <button type="button" onClick="{{fecharFolha}}" style="height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Fechar</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{folhaPolitica}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-labelledby="folha-politica-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+          <h2 id="folha-politica-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Política de privacidade</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 20px; color: #3F4450">
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Usamos seus dados para organizar seus eventos e ligar você a fornecedores.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>O endereço exato do evento só aparece para o fornecedor depois da contratação.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Você pode exportar ou excluir seus dados quando quiser.</span></span>
+          </div>
+          <button type="button" onClick="{{fecharFolha}}" style="height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Fechar</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{folhaExcluir}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-labelledby="folha-excluir-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+          <h2 id="folha-excluir-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Excluir sua conta?</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 20px; color: #3F4450">
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg><span>Seus eventos, propostas e conversas são apagados. Isso não pode ser desfeito.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg><span>Os serviços contratados no <strong>Casamento no Campo</strong> são cancelados pela política de cada fornecedor.</span></span>
+          </div>
+          <label for="excluir-ok" style="display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 14px; line-height: 20px; color: #16181D; cursor: pointer">
+            <input id="excluir-ok" type="checkbox" checked="{{excluirOk}}" onChange="{{aoExcluirOk}}" style="width: 24px; height: 24px; flex-shrink: 0; margin: 0; accent-color: #B42318">
+            <span>Entendi que a exclusão é definitiva.</span>
+          </label>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-if value="{{podeExcluir}}" hint-placeholder-val="{{ false }}">
+              <a href="Main.dc.html" style="height: 52px; box-sizing: border-box; border-radius: 14px; background: #B42318; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Excluir minha conta</a>
+            </sc-if>
+            <sc-if value="{{naoPodeExcluir}}" hint-placeholder-val="{{ true }}">
+              <button type="button" disabled="{{travado}}" style="height: 52px; border-radius: 14px; border: 0; background: #ECEDF1; color: #5B6170; font-family: inherit; font-size: 15px; font-weight: 700; cursor: not-allowed">Excluir minha conta</button>
+            </sc-if>
+            <button type="button" onClick="{{fecharFolha}}" style="height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Manter minha conta</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var nome = typeof s.nome === 'string' ? s.nome : 'Marina Alves';
+    var rascunho = typeof s.rascunho === 'string' ? s.rascunho : nome;
+    var folha = s.folha || null;
+    var notif = s.notif || { propostas: true, pagamentos: true, lembretes: false };
+    var partes = nome.trim().split(/\s+/).filter(function (p) { return p.length > 0; });
+    var iniciais = partes.length === 0 ? 'M' : (partes[0].charAt(0) + (partes.length > 1 ? partes[partes.length - 1].charAt(0) : '')).toUpperCase();
+    var defsN = [
+      { id: 'propostas', titulo: 'Propostas', sub: 'Versões e prazos' },
+      { id: 'pagamentos', titulo: 'Pagamentos', sub: 'Sinais e parcelas' },
+      { id: 'lembretes', titulo: 'Lembretes', sub: 'Tarefas e datas' }
+    ];
+    var excluirOk = !!s.excluirOk;
+    var rascunhoOk = rascunho.trim().length >= 2;
+    return {
+      nome: nome,
+      iniciais: iniciais,
+      avisoPerfil: s.avisoPerfil || '',
+      avisoNotif: s.avisoNotif || '',
+      avisoPriv: s.avisoPriv || '',
+      exportarSub: s.exportado ? 'Enviaremos o arquivo por e-mail.' : 'Baixe uma cópia dos seus dados',
+      notificacoes: defsN.map(function (d) {
+        var on = !!notif[d.id];
+        return {
+          titulo: d.titulo,
+          sub: d.sub,
+          on: on,
+          ehPropostas: d.id === 'propostas',
+          ehPagamentos: d.id === 'pagamentos',
+          ehLembretes: d.id === 'lembretes',
+          estado: on ? 'Ligado' : 'Desligado',
+          just: on ? 'flex-end' : 'flex-start',
+          trilho: on ? '#16181D' : '#FFFFFF',
+          trilhoBorda: on ? '#16181D' : '#5B6170',
+          botao: on ? '#FFFFFF' : '#5B6170',
+          toggle: function () {
+            var n = Object.assign({}, notif);
+            n[d.id] = !on;
+            self.setState({ notif: n, avisoNotif: 'Preferência salva' });
+          }
+        };
+      }),
+      temFolha: !!folha,
+      folhaDados: folha === 'dados',
+      folhaAjuda: folha === 'ajuda',
+      folhaPolitica: folha === 'politica',
+      folhaExcluir: folha === 'excluir',
+      rascunho: rascunho,
+      aoRascunho: function (e) { self.setState({ rascunho: e.target.value }); },
+      salvarTravado: !rascunhoOk,
+      salvarBg: rascunhoOk ? '#D9381E' : '#ECEDF1',
+      salvarFg: rascunhoOk ? '#FFFFFF' : '#5B6170',
+      abrirDados: function () { self.setState({ folha: 'dados', rascunho: nome }); },
+      abrirAjuda: function () { self.setState({ folha: 'ajuda' }); },
+      abrirPolitica: function () { self.setState({ folha: 'politica' }); },
+      abrirExcluir: function () { self.setState({ folha: 'excluir', excluirOk: false }); },
+      fecharFolha: function () { self.setState({ folha: null }); },
+      salvarDados: function () {
+        if (!rascunhoOk) return;
+        self.setState({ nome: rascunho.trim(), folha: null, avisoPerfil: 'Dados salvos' });
+      },
+      exportar: function () { self.setState({ exportado: true, avisoPriv: 'Pedido enviado' }); },
+      excluirOk: excluirOk,
+      aoExcluirOk: function (e) { self.setState({ excluirOk: !!e.target.checked }); },
+      podeExcluir: excluirOk,
+      naoPodeExcluir: !excluirOk,
+      travado: true
+    };
+  }
+}
+</script>
+</body>
+</html>

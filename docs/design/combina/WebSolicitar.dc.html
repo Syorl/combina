@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Pedir proposta (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <nav aria-label="Trilha de navegação" style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 14px">
+          <a href="WebBusca.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #3F4450">Fotografia</a>
+          <span aria-hidden="true" style="color: #5B6170">/</span>
+          <a href="WebFornecedor.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #3F4450">Luz do Campo Fotografia</a>
+        </nav>
+        <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Pedir proposta</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Conte o que você precisa. A Luz do Campo responde com valores e condições.</p>
+      </div>
+      <a href="WebFornecedor.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: inline-flex; align-items: center; gap: 8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Voltar à loja
+      </a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <div role="status" aria-live="polite" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+
+        <sc-if value="{{naoEnviado}}" hint-placeholder-val="{{ true }}">
+          <section aria-labelledby="form-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 24px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+            <h2 id="form-titulo" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0">Formulário de pedido de proposta</h2>
+
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+                <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Dados do evento</h3>
+                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 4px 10px; border-radius: 999px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                  Já preenchidos
+                </span>
+              </div>
+              <dl style="margin: 0; background: #F4F5F7; border-radius: 18px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 24px">
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <dt style="font-size: 13px; color: #5B6170">Evento</dt>
+                  <dd style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 700">Casamento no Campo · Casamento</dd>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <dt style="font-size: 13px; color: #5B6170">Data</dt>
+                  <dd style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; line-height: 22px; font-weight: 700">Sáb, 20 mar 2027 <span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Disponível para você</span></dd>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <dt style="font-size: 13px; color: #5B6170">Local</dt>
+                  <dd style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 700">Fazenda Vale Verde, Salvador</dd>
+                  <dd style="margin: 0; font-size: 13px; line-height: 18px; color: #5B6170">Endereço exato só depois da contratação.</dd>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <dt style="font-size: 13px; color: #5B6170">Convidados</dt>
+                  <dd style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 700">150 pessoas</dd>
+                </div>
+              </dl>
+              <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Esses dados vêm do seu evento. Para mudar a data, use <a href="WebAlterarData.dc.html" style="font-weight: 700; color: #A82A14; text-decoration: underline">Mudar data</a> no painel.</p>
+            </div>
+
+            <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+              <legend style="padding: 0; margin-bottom: 14px; font-size: 17px; line-height: 24px; font-weight: 800">Faixa de orçamento para a fotografia</legend>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px">
+                <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                  <label for="sol-min" style="font-size: 14px; font-weight: 700">Valor mínimo</label>
+                  <div style="height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1.5px solid {{faixaBorda}}">
+                    <span style="font-size: 16px; font-weight: 700; color: #5B6170">R$</span>
+                    <input id="sol-min" type="text" inputmode="numeric" value="{{minimo}}" onChange="{{onMin}}" aria-invalid="{{faixaInvalida}}" aria-describedby="sol-faixa-erro" style="flex: 1; min-width: 0; border: 0; background: transparent; font-family: inherit; font-size: 16px; font-weight: 700; color: #16181D">
+                  </div>
+                </div>
+                <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                  <label for="sol-max" style="font-size: 14px; font-weight: 700">Valor máximo</label>
+                  <div style="height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1.5px solid {{faixaBorda}}">
+                    <span style="font-size: 16px; font-weight: 700; color: #5B6170">R$</span>
+                    <input id="sol-max" type="text" inputmode="numeric" value="{{maximo}}" onChange="{{onMax}}" aria-invalid="{{faixaInvalida}}" aria-describedby="sol-faixa-erro" style="flex: 1; min-width: 0; border: 0; background: transparent; font-family: inherit; font-size: 16px; font-weight: 700; color: #16181D">
+                  </div>
+                </div>
+              </div>
+              <span id="sol-faixa-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroFaixa}}</span>
+              <span style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 19px; color: {{avisoCor}}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+                {{faixaNota}}
+              </span>
+            </fieldset>
+
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">O que você precisa?</h3>
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <span id="sol-inc-label" style="font-size: 14px; font-weight: 700">O que incluir</span>
+                <div role="group" aria-labelledby="sol-inc-label" style="display: flex; flex-wrap: wrap; gap: 10px">
+                  <sc-for list="{{inclusoes}}" as="item" hint-placeholder-count="5">
+                    <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 44px; box-sizing: border-box; border-radius: 999px; padding: 0 16px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">
+                      <sc-if value="{{item.on}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+                      {{item.label}}
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+                  <label for="sol-texto" style="font-size: 14px; font-weight: 700">Conte os detalhes</label>
+                  <span aria-live="polite" style="font-size: 13px; color: #5B6170">{{textoN}}/500</span>
+                </div>
+                <textarea id="sol-texto" rows="5" maxlength="500" placeholder="Ex.: Cobertura da cerimônia e da festa, com entrega das fotos em até 30 dias." value="{{texto}}" onChange="{{onTexto}}" aria-describedby="sol-texto-erro" style="width: 100%; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 14px 16px; font-family: inherit; font-size: 16px; line-height: 24px; color: #16181D; resize: vertical; border: 1.5px solid {{textoBorda}}"></textarea>
+                <span id="sol-texto-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroTexto}}</span>
+                <span style="font-size: 13px; line-height: 19px; color: #5B6170">Dica: cite horários, duração da cobertura e o que não pode faltar.</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px">
+                <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Referências <span style="font-weight: 500; color: #5B6170">(opcional)</span></h3>
+                <span style="font-size: 13px; color: #5B6170">JPG, PNG ou PDF até 5 MB · até 3 arquivos</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+                <button type="button" onClick="{{anexar}}" disabled="{{anexoBloqueado}}" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; background: {{anexoBg}}; color: {{anexoFg}}; border: 1.5px solid {{anexoBorda}}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                  Anexar referência
+                </button>
+                <span role="status" aria-live="polite" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #5B6170">{{anexoMsg}}</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <sc-for list="{{anexos}}" as="item" hint-placeholder-count="2">
+                  <span style="min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; border-radius: 999px; background: #F4F5F7; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 600; color: #16181D">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+                    {{item.nome}}
+                    <button type="button" aria-label="{{item.removeLabel}}" onClick="{{item.remove}}" style="width: 36px; height: 36px; border-radius: 999px; border: 0; background: transparent; color: #3F4450; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+                  </span>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; background: #E8EEFD; border-radius: 16px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              <p style="margin: 0; font-size: 14px; line-height: 21px; color: #16181D"><strong>Conversar não reserva a data.</strong> Ela só fica guardada quando você aceita uma proposta e paga o sinal. Nada é cobrado agora.</p>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #ECEDF1; padding-top: 24px">
+              <a href="WebFornecedor.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: inline-flex; align-items: center">Cancelar</a>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 16px; flex: 1 1 300px">
+                <p role="status" aria-live="polite" style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: #8A4B00; text-align: right">{{motivo}}</p>
+                <button type="button" onClick="{{enviar}}" disabled="{{enviarBloqueado}}" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; background: {{enviarBg}}; color: {{enviarFg}}">
+                  Enviar pedido
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}">
+          <section aria-labelledby="ok-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 24px; padding: 40px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+              <span style="width: 64px; height: 64px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              </span>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <h2 id="ok-titulo" style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 800; letter-spacing: -0.5px">Pedido enviado</h2>
+                <p style="margin: 0; font-size: 17px; line-height: 26px; color: #3F4450">Luz do Campo costuma responder em ~2 h.</p>
+              </div>
+            </div>
+
+            <div style="background: #F4F5F7; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+              <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #5B6170">O que você enviou</span>
+              <div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 22px">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #5B6170">Evento</span><strong>Casamento no Campo · sáb, 20 mar 2027</strong></div>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #5B6170">Convidados</span><strong>150 pessoas</strong></div>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #5B6170">Faixa de orçamento</span><strong>{{faixaResumo}}</strong></div>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #5B6170">Inclui</span><strong>{{inclusoesResumo}}</strong></div>
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #5B6170">Referências</span><strong>{{anexosResumo}}</strong></div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">E agora?</h3>
+              <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 22px; color: #3F4450">
+                <li>A resposta chega em Mensagens e em Propostas. Avisamos por notificação.</li>
+                <li>Compare com outros fotógrafos antes de decidir.</li>
+                <li>A data só fica guardada quando você aceitar uma proposta e pagar o sinal.</li>
+              </ol>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+              <a href="WebPedidos.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px">
+                Ver meus pedidos
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </a>
+              <a href="WebBusca.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: inline-flex; align-items: center">Pedir a outro fotógrafo</a>
+              <a href="WebDashboard.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Voltar ao evento</a>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+
+      <aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+        <section aria-labelledby="forn-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 22px; overflow: hidden">
+          <div role="img" aria-label="Foto do portfólio da Luz do Campo Fotografia" style="height: 128px; background: #E8EEFD; color: #1D4ED8; display: flex; align-items: center; justify-content: center">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+          </div>
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 id="forn-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">Luz do Campo Fotografia</h2>
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; color: #3F4450">
+                <span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #16181D"><svg width="14" height="14" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>4,9 <span style="font-weight: 500; color: #5B6170">(87)</span></span>
+                <span>12 km de você</span>
+              </span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Verificado</span>
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg>Disponível hoje</span>
+              <span style="font-size: 12px; font-weight: 700; color: {{statusFg}}; background: {{statusBg}}; padding: 3px 8px; border-radius: 999px">{{statusTexto}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #ECEDF1; padding-top: 16px; font-size: 14px; line-height: 20px">
+              <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #5B6170">Preço</span><strong>a partir de R$ 4.800</strong></div>
+              <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #5B6170">Resposta</span><strong>~2 h</strong></div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+                <span style="display: flex; align-items: center; color: #5B6170">Cancelamento
+                  <button type="button" aria-label="O que significa a política Moderada?" aria-expanded="{{ajudaPolitica}}" onClick="{{toggleAjuda}}" style="width: 44px; height: 32px; margin: -4px 0; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #5B6170; color: #3F4450; font-family: inherit; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+                </span>
+                <strong>Moderada</strong>
+              </div>
+            </div>
+            <sc-if value="{{ajudaPolitica}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; padding: 12px 14px; background: #E8EEFD; border-radius: 12px; font-size: 13px; line-height: 19px; color: #16181D">Moderada: você recebe 100% de volta se cancelar até 60 dias antes do evento. Depois disso, recebe 50%.</p>
+            </sc-if>
+            <a href="WebFornecedor.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver a loja completa</a>
+          </div>
+        </section>
+
+        <section aria-labelledby="dicas-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="dicas-titulo" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Dicas para um bom pedido</h2>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+            <li style="display: flex; align-items: flex-start; gap: 12px">
+              <span style="width: 32px; height: 32px; border-radius: 10px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+              <span style="font-size: 14px; line-height: 21px; color: #3F4450"><strong style="color: #16181D">Diga a duração.</strong> Quantas horas de cobertura você quer?</span>
+            </li>
+            <li style="display: flex; align-items: flex-start; gap: 12px">
+              <span style="width: 32px; height: 32px; border-radius: 10px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg></span>
+              <span style="font-size: 14px; line-height: 21px; color: #3F4450"><strong style="color: #16181D">Cite o que não pode faltar.</strong> Momentos, pessoas e lugares importantes.</span>
+            </li>
+            <li style="display: flex; align-items: flex-start; gap: 12px">
+              <span style="width: 32px; height: 32px; border-radius: 10px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></span>
+              <span style="font-size: 14px; line-height: 21px; color: #3F4450"><strong style="color: #16181D">Anexe referências.</strong> Duas ou três fotos já mostram o estilo que você gosta.</span>
+            </li>
+            <li style="display: flex; align-items: flex-start; gap: 12px">
+              <span style="width: 32px; height: 32px; border-radius: 10px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span>
+              <span style="font-size: 14px; line-height: 21px; color: #3F4450"><strong style="color: #16181D">Use uma faixa real.</strong> Quem sabe seu orçamento responde mais rápido.</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var milhar = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var brl = function (n) { return 'R$ ' + milhar(n); };
+
+    var texto = typeof s.texto === 'string' ? s.texto : 'Cobertura da cerimônia e da festa, das 15h às 23h, com entrega de 300 fotos tratadas em até 30 dias.';
+    var minStr = typeof s.minimo === 'string' ? s.minimo : '4.000';
+    var maxStr = typeof s.maximo === 'string' ? s.maximo : '6.000';
+    var minN = parseInt(minStr.replace(/\D/g, ''), 10) || 0;
+    var maxN = parseInt(maxStr.replace(/\D/g, ''), 10) || 0;
+    var inclui = s.inclui || { cerim: true, festa: true, making: false, ensaio: false, album: false };
+    var anexos = s.anexos || [];
+    var enviado = !!s.enviado;
+
+    var ARQUIVOS = ['referencia-luz-natural.jpg', 'referencia-casal.png', 'moodboard-casamento.pdf'];
+    var INCS = [
+      { id: 'cerim', label: 'Cerimônia' },
+      { id: 'festa', label: 'Festa' },
+      { id: 'making', label: 'Making of' },
+      { id: 'ensaio', label: 'Ensaio dos noivos' },
+      { id: 'album', label: 'Álbum impresso' }
+    ];
+
+    var erroFaixa = '';
+    if (minN <= 0 || maxN <= 0) { erroFaixa = 'Informe os dois valores, maiores que zero.'; }
+    else if (minN > maxN) { erroFaixa = 'O valor mínimo não pode ser maior que o máximo. Troque os valores.'; }
+    var faixaNota = 'A Luz do Campo começa em R$ 4.800. Você pode ajustar a faixa antes de enviar.';
+    var avisoCor = '#5B6170';
+    if (erroFaixa === '' && maxN < 4800) {
+      faixaNota = 'O valor inicial da Luz do Campo é R$ 4.800. Com esse teto, ela pode não conseguir atender.';
+      avisoCor = '#8A4B00';
+    }
+
+    var tituloTocado = typeof s.texto === 'string';
+    var textoOk = texto.trim().length >= 10;
+    var erroTexto = (tituloTocado && !textoOk) ? 'Conte um pouco mais, com pelo menos 10 letras, para o fornecedor entender o pedido.' : '';
+
+    var valido = textoOk && erroFaixa === '';
+    var motivo = '';
+    if (!valido) { motivo = erroFaixa !== '' ? erroFaixa : 'Descreva o que você precisa para enviar o pedido.'; }
+
+    var selecionadas = INCS.filter(function (i) { return !!inclui[i.id]; }).map(function (i) { return i.label; });
+
+    return {
+      naoEnviado: !enviado,
+      enviado: enviado,
+
+      minimo: minStr,
+      maximo: maxStr,
+      onMin: function (e) {
+        var d = String(e.target.value).replace(/\D/g, '').slice(0, 7);
+        self.setState({ minimo: d === '' ? '' : milhar(parseInt(d, 10)) });
+      },
+      onMax: function (e) {
+        var d = String(e.target.value).replace(/\D/g, '').slice(0, 7);
+        self.setState({ maximo: d === '' ? '' : milhar(parseInt(d, 10)) });
+      },
+      erroFaixa: erroFaixa,
+      faixaInvalida: erroFaixa !== '',
+      faixaBorda: erroFaixa !== '' ? '#B42318' : '#DADDE3',
+      faixaNota: faixaNota,
+      avisoCor: avisoCor,
+
+      inclusoes: INCS.map(function (i) {
+        var on = !!inclui[i.id];
+        return {
+          label: i.label, on: on,
+          bg: on ? '#16181D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16181D', borda: on ? '#16181D' : '#DADDE3',
+          pick: function () { var n = Object.assign({}, inclui); n[i.id] = !on; self.setState({ inclui: n }); }
+        };
+      }),
+      texto: texto,
+      textoN: texto.length,
+      onTexto: function (e) { self.setState({ texto: String(e.target.value).slice(0, 500) }); },
+      erroTexto: erroTexto,
+      textoBorda: erroTexto !== '' ? '#B42318' : '#DADDE3',
+
+      anexos: anexos.map(function (nome) {
+        return {
+          nome: nome,
+          removeLabel: 'Remover arquivo ' + nome,
+          remove: function () {
+            self.setState({ anexos: anexos.filter(function (x) { return x !== nome; }), anexoMsg: nome + ' foi removido.' });
+          }
+        };
+      }),
+      anexoBloqueado: anexos.length >= 3,
+      anexoBg: anexos.length >= 3 ? '#ECEDF1' : '#FFFFFF',
+      anexoFg: anexos.length >= 3 ? '#5B6170' : '#16181D',
+      anexoBorda: anexos.length >= 3 ? '#ECEDF1' : '#16181D',
+      anexoMsg: anexos.length >= 3 ? 'Limite de 3 arquivos. Remova um para anexar outro.' : (s.anexoMsg || ''),
+      anexar: function () {
+        if (anexos.length >= 3) { return; }
+        var nome = ARQUIVOS[anexos.length];
+        self.setState({ anexos: anexos.concat([nome]), anexoMsg: nome + ' anexado.' });
+      },
+
+      motivo: motivo,
+      enviarBloqueado: !valido,
+      enviarBg: valido ? '#D9381E' : '#ECEDF1',
+      enviarFg: valido ? '#FFFFFF' : '#5B6170',
+      enviar: function () { if (!valido) { return; } self.setState({ enviado: true }); },
+
+      faixaResumo: brl(minN) + ' a ' + brl(maxN),
+      inclusoesResumo: selecionadas.length ? selecionadas.join(', ') : 'Nada marcado',
+      anexosResumo: anexos.length === 0 ? 'Nenhuma' : (anexos.length === 1 ? '1 arquivo' : anexos.length + ' arquivos'),
+
+      statusTexto: enviado ? 'Pedido enviado' : 'Pedido ainda não enviado',
+      statusBg: enviado ? '#E8EEFD' : '#ECEDF1',
+      statusFg: enviado ? '#1D4ED8' : '#3F4450',
+
+      ajudaPolitica: !!s.ajudaPolitica,
+      toggleAjuda: function () { self.setState({ ajudaPolitica: !s.ajudaPolitica }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

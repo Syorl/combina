@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Denunciar perfil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1170px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 16px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <sc-if value="{{naoEnviado}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px; min-width: 0">
+        <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">Denunciar Foto Express Promo</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Conte o que aconteceu. Leva menos de um minuto.</p>
+      </div>
+      <a href="Conversa.dc.html" aria-label="Fechar e voltar para a conversa" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </a>
+    </div>
+    <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 700">Qual é o motivo?</legend>
+      <div style="display: flex; flex-direction: column; gap: 1px; background: #ECEDF1; border-radius: 18px; overflow: hidden">
+        <sc-for list="{{motivos}}" as="item" hint-placeholder-count="5">
+          <label style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 14px; cursor: pointer; background: {{item.bg}}">
+            <input type="radio" name="motivo" value="{{item.id}}" checked="{{item.on}}" onChange="{{item.pick}}" style="width: 22px; height: 22px; flex-shrink: 0; margin: 0; accent-color: #D9381E">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 14px; line-height: 20px; font-weight: 700; color: #16181D">{{item.titulo}}</span>
+              <span style="font-size: 12px; line-height: 16px; color: #5B6170">{{item.sub}}</span>
+            </span>
+          </label>
+        </sc-for>
+      </div>
+    </fieldset>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="den-texto" style="font-size: 14px; font-weight: 700">Quer contar mais? <span style="font-weight: 500; color: #5B6170">(opcional)</span></label>
+      <textarea id="den-texto" maxlength="500" value="{{texto}}" onChange="{{aoTexto}}" aria-describedby="den-contador" style="width: 100%; height: 104px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D"></textarea>
+      <span id="den-contador" style="align-self: flex-end; font-size: 12px; color: #5B6170">{{contador}}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+        <span>Evidência anexada automaticamente</span>
+      </span>
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+        <figure style="margin: 0; display: flex; flex-direction: column; gap: 6px">
+          <blockquote style="margin: 0; background: #ECEDF1; border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: 14px; line-height: 20px; color: #16181D">Me paga direto no Pix que faço 20% de desconto.</blockquote>
+          <figcaption style="font-size: 12px; line-height: 16px; color: #5B6170">Mensagem de Foto Express Promo, na sua conversa com o perfil.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div style="background: #E8EEFD; border-radius: 18px; padding: 14px; display: flex; gap: 12px">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: #FFFFFF; color: #1D4ED8; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+      </span>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #16181D"><strong>Denúncia não bane ninguém automaticamente.</strong> A moderação analisa e o perfil pode responder. Seus dados não são mostrados ao denunciado.</p>
+    </div>
+    <label for="den-bloquear" style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 18px; background: #FFFFFF; cursor: pointer">
+      <input id="den-bloquear" type="checkbox" checked="{{bloquear}}" onChange="{{aoBloquear}}" style="width: 24px; height: 24px; flex-shrink: 0; margin: 0; accent-color: #D9381E">
+      <span style="display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 14px; line-height: 20px; font-weight: 700">Bloquear este perfil também</span>
+        <span style="font-size: 12px; line-height: 16px; color: #5B6170">Ele não poderá mais enviar mensagens para você.</span>
+      </span>
+    </label>
+  </sc-if>
+  <div role="status" aria-live="polite" style="display: flex; flex-direction: column; gap: 16px">
+    <sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px">
+        <span style="width: 64px; height: 64px; border-radius: 20px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        </span>
+        <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Denúncia enviada</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #3F4450">Recebemos sua denúncia sobre <strong style="color: #16181D">Foto Express Promo</strong>. A moderação vai analisar o caso.</p>
+        <div style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; font-weight: 600; color: #5B6170">Protocolo</span>
+          <span style="font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: 0.5px">DN-0457</span>
+          <span style="font-size: 13px; line-height: 18px; color: #5B6170">Guarde este número para acompanhar o caso.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 20px; color: #3F4450">
+          <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>O perfil pode responder à moderação. Seus dados não aparecem para ele.</span></span>
+          <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Nenhuma conta é banida automaticamente. Cada caso é analisado por pessoas.</span></span>
+          <sc-if value="{{bloquear}}" hint-placeholder-val="{{ false }}">
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Perfil bloqueado: ele não pode mais enviar mensagens para você.</span></span>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 8px">
+    <sc-if value="{{naoEnviado}}" hint-placeholder-val="{{ true }}">
+      <p id="den-dica" role="status" aria-live="polite" style="margin: 0; text-align: center; font-size: 13px; line-height: 18px; color: #5B6170">{{dica}}</p>
+      <div style="display: flex; gap: 10px">
+        <a href="Conversa.dc.html" style="height: 56px; flex: 1; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #16181D; background: #FFFFFF; color: #16181D; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Cancelar</a>
+        <button type="button" onClick="{{enviar}}" disabled="{{travado}}" aria-describedby="den-dica" style="height: 56px; flex: 2; box-sizing: border-box; border-radius: 16px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: {{btnBg}}; color: {{btnFg}}">Enviar denúncia</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}">
+      <a href="Conversa.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 16px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Voltar para a conversa</a>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1170}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var motivo = s.motivo || null;
+    var texto = typeof s.texto === 'string' ? s.texto : '';
+    var bloquear = !!s.bloquear;
+    var enviado = !!s.enviado;
+    var defs = [
+      { id: 'pix', titulo: 'Pagamento fora da plataforma', sub: 'Pediu Pix ou transferência direta' },
+      { id: 'falsa', titulo: 'Informação falsa', sub: 'Dados ou promessas enganosas' },
+      { id: 'ofensivo', titulo: 'Conteúdo ofensivo', sub: 'Mensagens, fotos ou textos' },
+      { id: 'golpe', titulo: 'Golpe ou fraude', sub: 'Cobrança ou oferta suspeita' },
+      { id: 'outro', titulo: 'Outro', sub: 'Explique no campo abaixo' }
+    ];
+    var pronto = !!motivo;
+    return {
+      enviado: enviado,
+      naoEnviado: !enviado,
+      motivos: defs.map(function (d) {
+        var on = motivo === d.id;
+        return {
+          id: d.id,
+          titulo: d.titulo,
+          sub: d.sub,
+          on: on,
+          bg: on ? '#FCEBE7' : '#FFFFFF',
+          pick: function () { self.setState({ motivo: d.id }); }
+        };
+      }),
+      texto: texto,
+      contador: texto.length + ' de 500',
+      aoTexto: function (e) { self.setState({ texto: e.target.value }); },
+      bloquear: bloquear,
+      aoBloquear: function (e) { self.setState({ bloquear: !!e.target.checked }); },
+      travado: !pronto,
+      btnBg: pronto ? '#D9381E' : '#ECEDF1',
+      btnFg: pronto ? '#FFFFFF' : '#5B6170',
+      dica: pronto ? '' : 'Escolha um motivo para enviar.',
+      enviar: function () { if (pronto) self.setState({ enviado: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

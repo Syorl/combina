@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Instalar o app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 16px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px">combina</span>
+      </div>
+      <span style="width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      </span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.5px">Olá, Marina</span>
+      <span style="font-size: 14px; color: #5B6170">Seu casamento é daqui a 143 dias.</span>
+    </div>
+    <div style="height: 52px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 0 16px; color: #5B6170; font-size: 15px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <span>O que você procura?</span>
+    </div>
+    <div style="background: #16181D; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; color: #C9CCD4">Casamento no Campo · sáb, 20 mar 2027</span>
+      <span style="font-size: 20px; font-weight: 800; color: #FFFFFF">2 de 5 serviços contratados</span>
+      <div style="height: 8px; border-radius: 999px; background: #2C2F38; overflow: hidden"><div style="width: 40%; height: 8px; background: #D9381E"></div></div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <span style="height: 72px; border-radius: 16px; background: #FFFFFF"></span>
+      <span style="height: 72px; border-radius: 16px; background: #FFFFFF"></span>
+      <span style="height: 72px; border-radius: 16px; background: #FFFFFF"></span>
+      <span style="height: 72px; border-radius: 16px; background: #FFFFFF"></span>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+    <div role="dialog" aria-modal="true" aria-labelledby="instalar-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+      <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <span role="img" aria-label="Ícone do app Combina" style="width: 64px; height: 64px; border-radius: 16px; background: #D9381E; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="38" height="28" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#FFFFFF"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#FFFFFF" stroke-width="2.5"></circle></svg>
+        </span>
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <h2 id="instalar-titulo" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">Instale o Combina</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Seu evento na tela inicial, a um toque.</p>
+        </div>
+      </div>
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+        <li style="display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: #16181D">
+          <span style="width: 28px; height: 28px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+          <span>Abre em tela cheia, como um app</span>
+        </li>
+        <li style="display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: #16181D">
+          <span style="width: 28px; height: 28px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+          <span>Avisos de propostas e prazos</span>
+        </li>
+        <li style="display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: #16181D">
+          <span style="width: 28px; height: 28px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+          <span>Continua funcionando com internet fraca</span>
+        </li>
+      </ul>
+      <div role="group" aria-label="Qual é o seu celular?" style="display: flex; background: #E6E8ED; border-radius: 16px; padding: 4px; gap: 4px">
+        <button type="button" aria-pressed="{{ehAndroid}}" onClick="{{verAndroid}}" style="height: 44px; flex: 1; border: 0; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; background: {{androidBg}}">Android</button>
+        <button type="button" aria-pressed="{{ehIphone}}" onClick="{{verIphone}}" style="height: 44px; flex: 1; border: 0; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; background: {{iphoneBg}}">iPhone</button>
+      </div>
+
+      <sc-if value="{{ehAndroid}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p role="status" aria-live="polite" style="margin: 0; min-height: 18px; text-align: center; font-size: 13px; line-height: 18px; font-weight: 700; color: #17663F">{{statusInstalar}}</p>
+          <sc-if value="{{naoInstalado}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{instalar}}" disabled="{{instalando}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; background: {{instalarBg}}; color: {{instalarFg}}">{{instalarTexto}}</button>
+            <a href="Inicio.dc.html" style="min-height: 48px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #A82A14; text-decoration: underline">Agora não</a>
+          </sc-if>
+          <sc-if value="{{instalado}}" hint-placeholder-val="{{ false }}">
+            <a href="Inicio.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 16px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Abrir o Combina</a>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ehIphone}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <ol aria-label="Como instalar no iPhone" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <li style="display: flex; align-items: center; gap: 12px; background: #F4F5F7; border-radius: 16px; padding: 10px 14px; min-height: 56px; box-sizing: border-box">
+              <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">1</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; line-height: 20px; font-weight: 700">Toque em Compartilhar</span><span style="font-size: 12px; line-height: 16px; color: #5B6170">É o quadrado com uma seta, na barra do navegador.</span></span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+            </li>
+            <li style="display: flex; align-items: center; gap: 12px; background: #F4F5F7; border-radius: 16px; padding: 10px 14px; min-height: 56px; box-sizing: border-box">
+              <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; line-height: 20px; font-weight: 700">Adicionar à Tela de Início</span><span style="font-size: 12px; line-height: 16px; color: #5B6170">Role a lista de opções se não encontrar.</span></span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M12 8v8M8 12h8"></path></svg>
+            </li>
+            <li style="display: flex; align-items: center; gap: 12px; background: #F4F5F7; border-radius: 16px; padding: 10px 14px; min-height: 56px; box-sizing: border-box">
+              <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0">3</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; line-height: 20px; font-weight: 700">Toque em Adicionar</span><span style="font-size: 12px; line-height: 16px; color: #5B6170">O ícone do Combina aparece na sua tela inicial.</span></span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            </li>
+          </ol>
+          <a href="Inicio.dc.html" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #16181D; background: #FFFFFF; color: #16181D; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Agora não</a>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var plataforma = s.plataforma || 'android';
+    var fase = s.fase || 'parado';
+    var instalando = fase === 'instalando';
+    var statusMap = { parado: '', instalando: 'Instalando…', pronto: 'Pronto. O ícone do Combina já está na sua tela inicial.' };
+    return {
+      ehAndroid: plataforma === 'android',
+      ehIphone: plataforma === 'iphone',
+      androidBg: plataforma === 'android' ? '#FFFFFF' : 'transparent',
+      iphoneBg: plataforma === 'iphone' ? '#FFFFFF' : 'transparent',
+      verAndroid: function () { self.setState({ plataforma: 'android' }); },
+      verIphone: function () { self.setState({ plataforma: 'iphone' }); },
+      naoInstalado: fase !== 'pronto',
+      instalado: fase === 'pronto',
+      instalando: instalando,
+      instalarTexto: instalando ? 'Instalando…' : 'Instalar',
+      instalarBg: instalando ? '#ECEDF1' : '#D9381E',
+      instalarFg: instalando ? '#5B6170' : '#FFFFFF',
+      statusInstalar: statusMap[fase],
+      instalar: function () {
+        if (fase === 'instalando') return;
+        self.setState({ fase: 'instalando' });
+        setTimeout(function () { self.setState({ fase: 'pronto' }); }, 1400);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Comparar propostas (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+a.pri:hover{color:#FFFFFF}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,div:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; box-shadow: 0 0 0 2px #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <a href="WebPedidos.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: #A82A14">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          Voltar para Propostas
+        </a>
+        <h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.6px">Comparar propostas de Decoração</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Casamento no Campo · sáb, 20 mar 2027 · 150 convidados · 3 de 3 propostas</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 10px 14px; border-radius: 12px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+          Flor de Sal Decor expira em 3 dias
+        </span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <label for="so-dif" style="min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #3F4450; cursor: pointer">
+        <input id="so-dif" type="checkbox" checked="{{soDif}}" onChange="{{alternarDif}}" style="width: 20px; height: 20px; margin: 0; accent-color: #D9381E">
+        Esconder o que é igual nas três propostas
+      </label>
+      <span style="font-size: 13px; color: #5B6170">Role para o lado se a tabela não couber na tela.</span>
+    </div>
+
+    <div role="region" aria-label="Tabela de comparação das propostas de Decoração" tabindex="0" style="background: #FFFFFF; border-radius: 22px; overflow-x: auto">
+      <table style="width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 20px">
+        <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Comparação de preço, sinal, itens inclusos, reputação, logística, cancelamento e validade entre Flor de Sal Decor, Atelier Ramo e Casa Verbena</caption>
+        <colgroup><col style="width: 180px"><col><col><col></colgroup>
+        <thead>
+          <tr>
+            <th scope="col" style="padding: 20px; text-align: left; vertical-align: bottom; font-size: 13px; font-weight: 600; color: #5B6170; border-bottom: 1px solid #E3E5EA">Critério</th>
+            <th scope="col" style="padding: 20px; text-align: left; vertical-align: top; border-bottom: 1px solid #E3E5EA">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #E8EEFD; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-hidden="true">FS</span><span style="font-size: 17px; line-height: 22px; font-weight: 800">Flor de Sal Decor</span></span>
+              <span style="display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 3px 8px; border-radius: 999px">Mais flexível</span>
+            </th>
+            <th scope="col" style="padding: 20px; text-align: left; vertical-align: top; border-bottom: 1px solid #E3E5EA">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #FCEBE7; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-hidden="true">AR</span><span style="font-size: 17px; line-height: 22px; font-weight: 800">Atelier Ramo</span></span>
+              <span style="display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Menor preço</span>
+              <span style="display: inline-block; margin-top: 8px; margin-left: 4px; font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Nova versão (v2)</span>
+            </th>
+            <th scope="col" style="padding: 20px; text-align: left; vertical-align: top; border-bottom: 1px solid #E3E5EA">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #FFF1DB; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center" aria-hidden="true">CV</span><span style="font-size: 17px; line-height: 22px; font-weight: 800">Casa Verbena</span></span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Preço total</th>
+            <td style="padding: 16px 20px; vertical-align: top; font-size: 20px; line-height: 26px; font-weight: 800">R$ 8.500</td>
+            <td style="padding: 16px 20px; vertical-align: top; font-size: 20px; line-height: 26px; font-weight: 800; color: #17663F">R$ 7.200 <span style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #5B6170">R$ 1.300 a menos que a Flor de Sal</span></td>
+            <td style="padding: 16px 20px; vertical-align: top; font-size: 20px; line-height: 26px; font-weight: 800">R$ 9.900</td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEDF1">
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Sinal para reservar</th>
+            <td style="padding: 16px 20px; vertical-align: top">30% · <strong>R$ 2.550</strong></td>
+            <td style="padding: 16px 20px; vertical-align: top">40% · <strong>R$ 2.880</strong></td>
+            <td style="padding: 16px 20px; vertical-align: top">30% · <strong>R$ 2.970</strong></td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEDF1">
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Restante</th>
+            <td style="padding: 16px 20px; vertical-align: top">R$ 5.950 até 20 fev 2027</td>
+            <td style="padding: 16px 20px; vertical-align: top">R$ 4.320 até 20 fev 2027</td>
+            <td style="padding: 16px 20px; vertical-align: top">R$ 6.930 até 20 fev 2027</td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEDF1">
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Inclui</th>
+            <td style="padding: 16px 20px; vertical-align: top">Arranjos, arco da cerimônia e iluminação</td>
+            <td style="padding: 16px 20px; vertical-align: top">Arranjos, arco da cerimônia e mesas</td>
+            <td style="padding: 16px 20px; vertical-align: top">Arranjos, arco da cerimônia, mesas e iluminação</td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEDF1">
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Não inclui</th>
+            <td style="padding: 16px 20px; vertical-align: top">Desmontagem após 23 h</td>
+            <td style="padding: 16px 20px; vertical-align: top; color: #8A4B00; font-weight: 700">Iluminação <span style="display: block; font-weight: 600">+R$ 600, oferecido no chat</span></td>
+            <td style="padding: 16px 20px; vertical-align: top">Desmontagem após o evento</td>
+          </tr>
+            <tr style="border-top: 1px solid #ECEDF1; display: {{displayIguais}}">
+              <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Disponibilidade</th>
+              <td style="padding: 16px 20px; vertical-align: top"><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Disponível</span> <span style="display: block; margin-top: 4px; font-size: 13px; color: #5B6170">Livre em sáb, 20 mar 2027</span></td>
+              <td style="padding: 16px 20px; vertical-align: top"><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Disponível</span> <span style="display: block; margin-top: 4px; font-size: 13px; color: #5B6170">Livre em sáb, 20 mar 2027</span></td>
+              <td style="padding: 16px 20px; vertical-align: top"><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Disponível</span> <span style="display: block; margin-top: 4px; font-size: 13px; color: #5B6170">Livre em sáb, 20 mar 2027</span></td>
+            </tr>
+            <tr style="border-top: 1px solid #ECEDF1; display: {{displayIguais}}">
+              <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Logística</th>
+              <td style="padding: 16px 20px; vertical-align: top">Deslocamento e montagem inclusos</td>
+              <td style="padding: 16px 20px; vertical-align: top">Deslocamento e montagem inclusos</td>
+              <td style="padding: 16px 20px; vertical-align: top">Deslocamento e montagem inclusos</td>
+            </tr>
+          <tr style="border-top: 1px solid #ECEDF1">
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Reputação</th>
+            <td style="padding: 16px 20px; vertical-align: top">4,7 (54) <span style="display: block; color: #8A4B00; font-weight: 700">1 cancelamento</span></td>
+            <td style="padding: 16px 20px; vertical-align: top">4,9 (102) <span style="display: block; color: #17663F; font-weight: 700">Nenhum cancelamento</span></td>
+            <td style="padding: 16px 20px; vertical-align: top">4,8 (77) <span style="display: block; color: #17663F; font-weight: 700">Nenhum cancelamento</span></td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEDF1">
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Cancelamento</th>
+            <td style="padding: 16px 20px; vertical-align: top"><strong>Flexível</strong><span style="display: block; color: #3F4450">100% até 30 dias antes (18 fev 2027), depois 0</span></td>
+            <td style="padding: 16px 20px; vertical-align: top"><strong>Moderada</strong><span style="display: block; color: #3F4450">100% até 60 dias antes (19 jan 2027), depois 50%</span></td>
+            <td style="padding: 16px 20px; vertical-align: top"><strong>Rígida</strong><span style="display: block; color: #3F4450">50% até 90 dias antes (20 dez 2026), depois 0</span></td>
+          </tr>
+          <tr style="border-top: 1px solid #ECEDF1">
+            <th scope="row" style="padding: 16px 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Validade</th>
+            <td style="padding: 16px 20px; vertical-align: top; color: #B42318; font-weight: 700">Expira em 3 dias <span style="display: block; font-weight: 600; color: #5B6170">31 out</span></td>
+            <td style="padding: 16px 20px; vertical-align: top; font-weight: 700">Expira em 5 dias <span style="display: block; font-weight: 600; color: #5B6170">2 nov</span></td>
+            <td style="padding: 16px 20px; vertical-align: top; font-weight: 700">Expira em 4 dias <span style="display: block; font-weight: 600; color: #5B6170">1 nov</span></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr style="border-top: 1px solid #E3E5EA">
+            <th scope="row" style="padding: 20px; text-align: left; vertical-align: top; font-size: 13px; font-weight: 600; color: #5B6170">Decisão</th>
+            <td style="padding: 20px; vertical-align: top">
+              <button type="button" onClick="{{aceitarFs}}" aria-label="Aceitar a proposta da Flor de Sal Decor" style="width: 100%; height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Aceitar</button>
+              <a href="WebPedidos.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver detalhes</a>
+            </td>
+            <td style="padding: 20px; vertical-align: top">
+              <button type="button" onClick="{{aceitarAr}}" aria-label="Aceitar a proposta do Atelier Ramo" style="width: 100%; height: 52px; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">Aceitar</button>
+              <a href="WebPedidos.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver detalhes</a>
+            </td>
+            <td style="padding: 20px; vertical-align: top">
+              <button type="button" onClick="{{aceitarCv}}" aria-label="Aceitar a proposta da Casa Verbena" style="width: 100%; height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Aceitar</button>
+              <a href="WebPedidos.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver detalhes</a>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section aria-labelledby="sim-titulo" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 22px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 id="sim-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Impacto no orçamento</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Veja como o seu orçamento fica se aceitar cada proposta. Nada é cobrado agora.</p>
+        </div>
+        <div role="group" aria-label="Simular aceite de" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{simOpcoes}}" as="item" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 44px; box-sizing: border-box; border-radius: 999px; padding: 0 16px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">{{item.nome}}</button>
+          </sc-for>
+        </div>
+        <div aria-live="polite" style="display: flex; flex-direction: column">
+          <div style="min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; border-bottom: 1px solid #ECEDF1; font-size: 14px">
+            <span style="color: #3F4450">Reservado ao aceitar</span>
+            <span style="display: flex; align-items: center; gap: 8px"><span style="color: #5B6170">R$ 0</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><strong style="font-size: 16px; color: #1D4ED8">{{sim.preco}}</strong></span>
+          </div>
+          <div style="min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; border-bottom: 1px solid #ECEDF1; font-size: 14px">
+            <span style="color: #3F4450">Livre no orçamento</span>
+            <span style="display: flex; align-items: center; gap: 8px"><span style="color: #5B6170">R$ 27.000</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><strong style="font-size: 16px; color: #17663F">{{sim.livre}}</strong></span>
+          </div>
+          <div style="min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; border-bottom: 1px solid #ECEDF1; font-size: 14px">
+            <span style="color: #3F4450">Contratado</span>
+            <span style="display: flex; align-items: center; gap: 8px"><strong style="font-size: 16px">R$ 33.000</strong><span style="color: #5B6170">muda só depois do sinal</span></span>
+          </div>
+          <div style="min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 14px">
+            <span style="color: #3F4450">Sinal a pagar em até 48 h</span>
+            <strong style="font-size: 16px">{{sim.sinal}}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="dec-titulo" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border-radius: 22px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="dec-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">O que pesa na decisão</h2>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 21px; color: #3F4450">
+          <li style="display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg><span><strong style="color: #16181D">Preço com iluminação.</strong> Atelier Ramo fica em R$ 7.800 com a iluminação (+R$ 600), ainda R$ 700 abaixo da Flor de Sal.</span></li>
+          <li style="display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg><span><strong style="color: #16181D">Flexibilidade.</strong> Flor de Sal devolve 100% até 30 dias antes. Casa Verbena devolve só 50% e só até 90 dias antes.</span></li>
+          <li style="display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span><strong style="color: #16181D">Prazo.</strong> A Flor de Sal expira primeiro, em 3 dias. O Atelier Ramo aguarda a sua resposta no chat até amanhã.</span></li>
+        </ul>
+        <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170; border-top: 1px solid #ECEDF1; padding-top: 14px">Ao aceitar uma proposta, as outras 2 de Decoração são encerradas e os fornecedores avisados. Você revê tudo antes de confirmar.</p>
+      </section>
+    </div>
+  </main>
+
+  <sc-if value="{{temAceite}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; background: rgba(22, 24, 29, 0.45); overflow-y: auto; padding: 24px; box-sizing: border-box">
+      <div role="dialog" aria-modal="true" aria-labelledby="confirma-titulo" style="max-width: 560px; width: 100%; margin: 48px auto; background: #FFFFFF; border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+        <h2 id="confirma-titulo" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">Aceitar a proposta de {{ac.nome}}?</h2>
+        <div style="display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 21px; color: #3F4450">
+          <span style="display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg><span>A data de <strong>sáb, 20 mar 2027</strong> fica <strong>pré-reservada por 48 h</strong>, até você pagar o sinal.</span></span>
+          <span style="display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg><span><strong>{{ac.preco}}</strong> entram no orçamento como <strong>reservado</strong>. Eles viram contratado só depois do sinal de <strong>{{ac.sinal}}</strong>.</span></span>
+          <span style="display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg><span>As outras 2 propostas de Decoração (<strong>{{ac.outras}}</strong>) serão <strong>encerradas</strong> e os fornecedores avisados.</span></span>
+          <span style="display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg><span>Cancelamento pela política <strong>{{ac.politica}}</strong>: {{ac.regra}}</span></span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px">
+          <button type="button" onClick="{{revisar}}" style="height: 52px; flex: 1 1 140px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Revisar</button>
+          <a class="pri" href="WebPagamento.dc.html" style="height: 52px; flex: 2 1 220px; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Confirmar e pré-reservar</a>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+
+    var props = {
+      fs: { nome: 'Flor de Sal Decor', preco: 'R$ 8.500', sinal: 'R$ 2.550', livre: 'R$ 18.500', politica: 'Flexível', regra: 'devolução integral até 30 dias antes (18 fev 2027), depois 0.', outras: 'Atelier Ramo e Casa Verbena' },
+      ar: { nome: 'Atelier Ramo', preco: 'R$ 7.200', sinal: 'R$ 2.880', livre: 'R$ 19.800', politica: 'Moderada', regra: 'devolução integral até 60 dias antes (19 jan 2027), depois 50%.', outras: 'Flor de Sal Decor e Casa Verbena' },
+      cv: { nome: 'Casa Verbena', preco: 'R$ 9.900', sinal: 'R$ 2.970', livre: 'R$ 17.100', politica: 'Rígida', regra: '50% até 90 dias antes (20 dez 2026), depois 0.', outras: 'Flor de Sal Decor e Atelier Ramo' }
+    };
+
+    var sim = s.sim || 'ar';
+    var soDif = !!s.soDif;
+    var ac = s.aceite ? props[s.aceite] : null;
+
+    var simOpcoes = ['fs', 'ar', 'cv'].map(function (id) {
+      var on = id === sim;
+      return {
+        nome: props[id].nome,
+        on: on,
+        bg: on ? '#16181D' : '#FFFFFF',
+        fg: on ? '#FFFFFF' : '#16181D',
+        borda: on ? '#16181D' : '#DADDE3',
+        pick: function () { self.setState({ sim: id }); }
+      };
+    });
+
+    return {
+      soDif: soDif,
+      mostraIguais: !soDif,
+      displayIguais: soDif ? 'none' : 'table-row',
+      alternarDif: function (e) { self.setState({ soDif: !!e.target.checked }); },
+      simOpcoes: simOpcoes,
+      sim: props[sim],
+      aceitarFs: function () { self.setState({ aceite: 'fs' }); },
+      aceitarAr: function () { self.setState({ aceite: 'ar' }); },
+      aceitarCv: function () { self.setState({ aceite: 'cv' }); },
+      revisar: function () { self.setState({ aceite: null }); },
+      temAceite: !!ac,
+      ac: ac || { nome: '', preco: '', sinal: '', politica: '', regra: '', outras: '' }
+    };
+  }
+}
+</script>
+</body>
+</html>

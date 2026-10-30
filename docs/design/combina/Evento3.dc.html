@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Novo evento, etapa 3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1040px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 16px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="MeusEventos.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </a>
+    <span style="font-size: 16px; font-weight: 800">Novo evento</span>
+    <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F; width: 96px; justify-content: flex-end">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      Rascunho salvo
+    </span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" aria-hidden="true">
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #D9381E"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+      <span style="height: 5px; border-radius: 999px; background: #DADDE3"></span>
+    </div>
+    <span style="font-size: 13px; color: #5B6170">Etapa 3 de 5 · <strong style="color: #16181D">Necessidades</strong></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.6px">O que você precisa contratar?</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Marque tudo o que o evento pede. Dá para mudar depois.</p>
+  </div>
+  <div style="align-self: flex-start; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 6px 12px 6px 6px; font-size: 13px">
+    <span style="width: 26px; height: 26px; border-radius: 999px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg>
+    </span>
+    <span><strong>Casamento no Campo</strong> · Casamento</span>
+  </div>
+  <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+    <span id="nec-titulo" style="font-size: 14px; font-weight: 700">Necessidades do evento</span>
+    <span aria-live="polite" style="font-size: 14px; font-weight: 800; color: {{contagemCor}}">{{contagem}}</span>
+  </div>
+  <div role="group" aria-labelledby="nec-titulo" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: -4px">
+    <sc-for list="{{itens}}" as="item" hint-placeholder-count="10">
+      <button type="button" aria-pressed="{{item.on}}" onClick="{{item.toggle}}" style="position: relative; min-height: 92px; box-sizing: border-box; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 10px; text-align: left; font-family: inherit; color: #16181D; cursor: pointer; background: {{item.bg}}; border: 1.5px solid {{item.borda}}">
+        <span style="width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{item.tile}}; color: {{item.icone}}">
+          <sc-if value="{{item.i_local}}" hint-placeholder-val="{{ true }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.i_buffet}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.i_foto}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+          </sc-if>
+          <sc-if value="{{item.i_deco}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17v4M17 19h4"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.i_musica}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          </sc-if>
+          <sc-if value="{{item.i_equipe}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.i_transp}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>
+          </sc-if>
+          <sc-if value="{{item.i_hosp}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.i_bolo}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"></path><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"></path><path d="M2 21h20"></path><path d="M7 8v3M12 8v3M17 8v3"></path></svg>
+          </sc-if>
+          <sc-if value="{{item.i_outros}}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>
+          </sc-if>
+        </span>
+        <span style="font-size: 14px; line-height: 18px; font-weight: 700">{{item.label}}</span>
+        <span style="position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{item.checkBg}}; border: 1.5px solid {{item.checkBorda}}">
+          <sc-if value="{{item.on}}" hint-placeholder-val="{{ false }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          </sc-if>
+        </span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border-radius: 14px; padding: 12px 14px">
+    <span style="width: 32px; height: 32px; border-radius: 10px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17v4M17 19h4"></path></svg>
+    </span>
+    <span style="font-size: 13px; line-height: 18px; color: #3F4450">Cada necessidade vira um serviço no seu painel.</span>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; gap: 10px">
+    <a href="CriarEvento.dc.html" style="height: 52px; flex: 1; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #16181D; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Voltar</a>
+    <sc-if value="{{temSel}}" hint-placeholder-val="{{ true }}">
+      <a href="Evento4.dc.html" style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Continuar</a>
+    </sc-if>
+    <sc-if value="{{semSel}}" hint-placeholder-val="{{ false }}">
+      <button type="button" disabled style="height: 52px; flex: 2; box-sizing: border-box; border-radius: 14px; border: 0; background: #ECEDF1; font-family: inherit; font-size: 15px; font-weight: 700; color: #5B6170; cursor: not-allowed">Continuar</button>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var sel = s.sel || ['local', 'buffet', 'foto', 'deco', 'transp'];
+    var defs = [
+      { id: 'local', label: 'Local' },
+      { id: 'buffet', label: 'Buffet' },
+      { id: 'foto', label: 'Fotografia' },
+      { id: 'deco', label: 'Decoração' },
+      { id: 'musica', label: 'Música' },
+      { id: 'equipe', label: 'Equipe' },
+      { id: 'transp', label: 'Transporte' },
+      { id: 'hosp', label: 'Hospedagem' },
+      { id: 'bolo', label: 'Bolo e doces' },
+      { id: 'outros', label: 'Outros' }
+    ];
+    var n = sel.length;
+    var itens = defs.map(function (d) {
+      var on = sel.indexOf(d.id) >= 0;
+      var o = {
+        label: d.label,
+        on: on,
+        bg: on ? '#FCEBE7' : '#FFFFFF',
+        borda: on ? '#D9381E' : '#DADDE3',
+        tile: on ? '#FFFFFF' : '#F4F5F7',
+        icone: on ? '#A82A14' : '#16181D',
+        checkBg: on ? '#D9381E' : '#FFFFFF',
+        checkBorda: on ? '#D9381E' : '#5B6170',
+        toggle: function () {
+          if (on) {
+            self.setState({ sel: sel.filter(function (x) { return x !== d.id; }) });
+          } else {
+            self.setState({ sel: sel.concat([d.id]) });
+          }
+        }
+      };
+      o['i_' + d.id] = true;
+      return o;
+    });
+    return {
+      itens: itens,
+      contagem: n === 0 ? 'Escolha pelo menos uma' : (n === 1 ? '1 selecionado' : n + ' selecionados'),
+      contagemCor: n === 0 ? '#B42318' : '#16181D',
+      temSel: n > 0,
+      semSel: n === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

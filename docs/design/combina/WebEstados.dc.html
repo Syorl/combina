@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Estados da interface</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span aria-hidden="true" style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <a href="WebInicio.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #A82A14">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Voltar ao início
+      </a>
+      <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Estados da interface</h1>
+      <p style="margin: 0; max-width: 720px; font-size: 15px; line-height: 22px; color: #3F4450">Referência de como o Combina se comporta quando algo carrega, falta, falha ou termina. Cada exemplo abaixo é interativo e diz quando usar.</p>
+    </div>
+
+    <nav aria-label="Ir para um estado" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <a href="#carregando" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Carregando</a>
+      <a href="#vazio" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Vazio</a>
+      <a href="#erro" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Erro</a>
+      <a href="#offline" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Sem internet</a>
+      <a href="#sucesso" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Sucesso</a>
+      <a href="#instalar" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Instalar o app</a>
+      <a href="#destrutiva" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Confirmação destrutiva</a>
+    </nav>
+
+    <section id="carregando" aria-labelledby="t-carregando" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 id="t-carregando" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Carregando</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450"><strong>Quando usar:</strong> a lista ou a página ainda está chegando. O esqueleto tem a forma do conteúdo, então nada pula de lugar quando ele aparece.</p>
+      </div>
+      <div role="status" aria-busy="true" style="background: #F4F5F7; border-radius: 16px; padding: 20px">
+        <span style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0">Carregando fornecedores</span>
+        <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px">
+          <sc-for list="{{esqueletos}}" as="e" hint-placeholder-count="3">
+            <div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+              <div style="height: 120px; border-radius: 12px; background: #E6E8ED"></div>
+              <div style="height: 16px; border-radius: 999px; background: #E6E8ED; width: {{e.l1}}"></div>
+              <div style="height: 12px; border-radius: 999px; background: #E6E8ED; width: {{e.l2}}"></div>
+              <div style="height: 12px; border-radius: 999px; background: #E6E8ED; width: 40%"></div>
+              <div style="display: flex; gap: 8px"><div style="height: 24px; width: 72px; border-radius: 999px; background: #E6E8ED"></div><div style="height: 24px; width: 56px; border-radius: 999px; background: #E6E8ED"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Se passar de 10 segundos sem resposta, troque o esqueleto pelo estado de erro.</p>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <section id="vazio" aria-labelledby="t-vazio" style="scroll-margin-top: 24px; flex: 1 1 440px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 id="t-vazio" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Vazio</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450"><strong>Quando usar:</strong> a busca ou o filtro não achou nada. Diga por quê e ofereça um caminho.</p>
+        </div>
+        <div style="flex: 1; min-height: 300px; box-sizing: border-box; background: #F4F5F7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+          <sc-if value="{{semResultados}}" hint-placeholder-val="{{ true }}">
+            <span style="width: 56px; height: 56px; border-radius: 999px; background: #FFFFFF; color: #3F4450; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            </span>
+            <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Nenhum fornecedor com esses filtros</h3>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Tire um filtro ou aumente o raio.</p>
+          </sc-if>
+          <sc-if value="{{temResultados}}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+              <span style="width: 56px; height: 56px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              </span>
+              <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">{{resultadosTexto}}</h3>
+            </div>
+          </sc-if>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+            <sc-for list="{{filtros}}" as="f" hint-placeholder-count="3">
+              <button type="button" onClick="{{f.remover}}" aria-label="{{f.rotulo}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px 0 14px; border-radius: 999px; border: 1.5px solid #16181D; background: #16181D; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer">
+                {{f.nome}}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{semFiltros}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{refazerVazio}}" style="min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Refazer exemplo</button>
+          </sc-if>
+          <sc-if value="{{temFiltros}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{limparFiltros}}" style="min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Limpar filtros</button>
+          </sc-if>
+        </div>
+      </section>
+
+      <section id="erro" aria-labelledby="t-erro" style="scroll-margin-top: 24px; flex: 1 1 440px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 id="t-erro" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Erro</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450"><strong>Quando usar:</strong> algo falhou e o usuário pode tentar de novo. Diga o que fazer, sem código técnico.</p>
+        </div>
+        <div style="flex: 1; min-height: 300px; box-sizing: border-box; background: #F4F5F7; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+          <sc-if value="{{erroAtivo}}" hint-placeholder-val="{{ true }}">
+            <span style="width: 56px; height: 56px; border-radius: 999px; background: #FDECEA; color: #B42318; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+            </span>
+            <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Não conseguimos carregar agora</h3>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Verifique a conexão e tente de novo.</p>
+            <button type="button" onClick="{{tentar}}" style="min-height: 52px; padding: 0 28px; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">Tentar de novo</button>
+          </sc-if>
+          <sc-if value="{{erroResolvido}}" hint-placeholder-val="{{ false }}">
+            <span style="width: 56px; height: 56px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            </span>
+            <h3 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Pronto, carregamos de novo</h3>
+            <button type="button" onClick="{{refazerErro}}" style="min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Refazer exemplo</button>
+          </sc-if>
+          <div role="status" aria-live="polite" style="min-height: 20px; font-size: 13px; font-weight: 700; color: #B42318">{{erroMsg}}</div>
+        </div>
+      </section>
+    </div>
+
+    <section id="offline" aria-labelledby="t-offline" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 id="t-offline" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Sem internet</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450"><strong>Quando usar:</strong> o app instalado perdeu a conexão. Mostre o que está salvo, diga quando foi salvo e explique por que cada ação está desligada.</p>
+      </div>
+      <div style="background: #F4F5F7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: #FFF1DB; color: #8A4B00; border-radius: 14px; padding: 12px 16px; min-height: 52px; box-sizing: border-box; font-size: 14px; font-weight: 700">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.17-2.8M19 13a10 10 0 0 0-2.17-1.6M2 8.82a15 15 0 0 1 4.17-2.65M22 8.82a15 15 0 0 0-11.29-3.76"></path><path d="M12 20h.01"></path></svg>
+          <span>Você está sem internet. Mostrando o que foi salvo.</span>
+        </div>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{salvos}}" as="r" hint-placeholder-count="3">
+            <li style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px">
+              <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px">
+                  <span style="font-size: 15px; font-weight: 700">{{r.nome}}</span>
+                  <span style="font-size: 11px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 3px 8px; border-radius: 999px">Salvo às 09:12</span>
+                </span>
+                <span style="font-size: 13px; line-height: 19px; color: #5B6170">{{r.detalhe}}</span>
+              </div>
+              <div style="flex: 0 1 280px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+                <button type="button" disabled="disabled" aria-describedby="motivo-{{r.id}}" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; border: 0; background: #ECEDF1; color: #5B6170; font-family: inherit; font-size: 14px; font-weight: 700; cursor: not-allowed">{{r.acao}}</button>
+                <span id="motivo-{{r.id}}" style="font-size: 12px; line-height: 17px; color: #5B6170">{{r.motivo}}</span>
+              </div>
+            </li>
+          </sc-for>
+        </ul>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+          <button type="button" onClick="{{reconectar}}" style="min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; gap: 8px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.17-2.8M19 13a10 10 0 0 0-2.17-1.6M2 8.82a15 15 0 0 1 4.17-2.65M22 8.82a15 15 0 0 0-11.29-3.76"></path><path d="M12 20h.01"></path></svg>
+            Tentar reconectar
+          </button>
+          <div role="status" aria-live="polite" style="font-size: 13px; font-weight: 700; color: #8A4B00">{{offlineMsg}}</div>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <section id="sucesso" aria-labelledby="t-sucesso" style="scroll-margin-top: 24px; flex: 1 1 440px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 id="t-sucesso" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Sucesso</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450"><strong>Quando usar:</strong> uma ação rápida deu certo e o usuário continua na mesma página. O aviso oferece desfazer.</p>
+        </div>
+        <div style="position: relative; flex: 1; min-height: 240px; box-sizing: border-box; background: #F4F5F7; border-radius: 16px; padding: 20px; overflow: hidden">
+          <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="height: 16px; width: 55%; border-radius: 999px; background: #E6E8ED"></div>
+            <div style="height: 12px; width: 85%; border-radius: 999px; background: #E6E8ED"></div>
+            <div style="height: 12px; width: 70%; border-radius: 999px; background: #E6E8ED"></div>
+            <div style="height: 64px; border-radius: 14px; background: #FFFFFF"></div>
+          </div>
+          <div role="status" aria-live="polite" style="position: absolute; left: 16px; right: 16px; bottom: 16px">
+            <sc-if value="{{toastVisivel}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: center; gap: 12px; background: #16181D; color: #FFFFFF; border-radius: 14px; padding: 6px 6px 6px 14px; min-height: 56px; box-sizing: border-box; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+                <span style="width: 28px; height: 28px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                </span>
+                <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 700">{{toastMsg}}</span>
+                <sc-if value="{{toastDesfazer}}" hint-placeholder-val="{{ true }}">
+                  <button type="button" onClick="{{desfazerToast}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 800; color: #FFFFFF; text-decoration: underline; cursor: pointer">Desfazer</button>
+                </sc-if>
+                <button type="button" onClick="{{fecharToast}}" aria-label="Fechar aviso" style="width: 44px; height: 44px; border: 0; background: transparent; color: #C9CCD4; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <div>
+          <button type="button" onClick="{{mostrarToast}}" style="min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Mostrar o aviso de novo</button>
+        </div>
+      </section>
+
+      <section id="instalar" aria-labelledby="t-instalar" style="scroll-margin-top: 24px; flex: 1 1 440px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 id="t-instalar" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Instalar o app</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450"><strong>Quando usar:</strong> o navegador permite instalar o Combina. Mostre uma vez, sem bloquear a tela, e respeite o “Agora não”.</p>
+        </div>
+        <div style="flex: 1; min-height: 240px; box-sizing: border-box; background: #F4F5F7; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 12px">
+          <sc-if value="{{instalarInicio}}" hint-placeholder-val="{{ true }}">
+            <div style="background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+              <div style="display: flex; align-items: center; gap: 16px">
+                <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Ícone do app Combina"><rect width="64" height="64" rx="16" fill="#D9381E"></rect><circle cx="26" cy="32" r="11" fill="#FFFFFF"></circle><circle cx="38" cy="32" r="10" fill="none" stroke="#FFFFFF" stroke-width="3"></circle></svg>
+                <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                  <span style="font-size: 17px; line-height: 24px; font-weight: 800">Instale o Combina</span>
+                  <span style="font-size: 13px; line-height: 19px; color: #5B6170">Abre em tela cheia, avisa quando uma proposta está perto de vencer e funciona com internet fraca.</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <button type="button" onClick="{{instalarAgora}}" style="min-height: 52px; padding: 0 28px; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">Instalar</button>
+                <button type="button" onClick="{{instalarDepois}}" style="min-height: 52px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Agora não</button>
+              </div>
+            </div>
+          </sc-if>
+          <div role="status" aria-live="polite">
+            <sc-if value="{{instalado}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; background: #E6F4EC; color: #17663F; border-radius: 16px; padding: 18px 20px; font-size: 14px; line-height: 21px; font-weight: 700">
+                <span>Instalado. O Combina agora está na sua tela inicial.</span>
+                <button type="button" onClick="{{refazerInstalar}}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #17663F; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #17663F; cursor: pointer">Refazer exemplo</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{instalarAdiado}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 16px; padding: 18px 20px; font-size: 14px; line-height: 21px; color: #16181D">
+                <span>Tudo bem. Você pode instalar depois, em <a href="WebConta.dc.html" style="font-weight: 700; color: #A82A14; text-decoration: underline">Sua conta</a>.</span>
+                <button type="button" onClick="{{refazerInstalar}}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Refazer exemplo</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="destrutiva" aria-labelledby="t-destrutiva" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 id="t-destrutiva" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Confirmação destrutiva</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450"><strong>Quando usar:</strong> a ação cancela, apaga ou não dá para desfazer. Mostre o que muda em números e só libere o botão depois que a pessoa confirmar que entendeu.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+        <div style="flex: 999 1 460px; min-width: 0; box-sizing: border-box; background: rgba(22, 24, 29, 0.45); border-radius: 16px; padding: 32px 20px; display: flex; justify-content: center; align-items: center">
+          <sc-if value="{{destPendente}}" hint-placeholder-val="{{ true }}">
+            <div role="group" aria-labelledby="dest-titulo" style="width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+              <div style="display: flex; align-items: flex-start; gap: 14px">
+                <span style="width: 44px; height: 44px; border-radius: 12px; background: #FDECEA; color: #B42318; display: flex; align-items: center; justify-content: center">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+                </span>
+                <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                  <span id="dest-titulo" style="font-size: 20px; line-height: 28px; font-weight: 800">Cancelar o buffet?</span>
+                  <span style="font-size: 13px; color: #5B6170">Sabor &amp; Arte Buffet · contratado R$ 15.000</span>
+                </div>
+              </div>
+              <dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; background: #F4F5F7; border-radius: 14px; padding: 14px 16px; font-size: 14px">
+                <dt style="color: #3F4450">Você pagou</dt><dd style="margin: 0; font-weight: 700">R$ 4.200</dd>
+                <dt style="color: #3F4450">Taxa da plataforma</dt><dd style="margin: 0; font-weight: 700">R$ 0</dd>
+                <dt style="color: #16181D; font-weight: 700">Reembolso</dt><dd style="margin: 0; font-weight: 800; color: #17663F">R$ 4.200</dd>
+              </dl>
+              <label style="min-height: 44px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 14px; line-height: 21px; color: #16181D">
+                <input type="checkbox" checked="{{destOk}}" onChange="{{aoDest}}" style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #D9381E; flex-shrink: 0">
+                Entendi que a data será liberada e o buffet sai do meu orçamento.
+              </label>
+              <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+                <button type="button" onClick="{{destManter}}" style="min-height: 52px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Manter contratação</button>
+                <button type="button" onClick="{{destConfirmar}}" disabled="{{destBloqueado}}" style="min-height: 52px; padding: 0 20px; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; background: {{destBg}}; color: {{destCor}}; cursor: {{destCursor}}">Cancelar e liberar a data</button>
+              </div>
+            </div>
+          </sc-if>
+          <div role="status" aria-live="polite" style="width: 100%; max-width: 480px">
+            <sc-if value="{{destFeito}}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
+                <span style="font-size: 17px; line-height: 24px; font-weight: 800">Exemplo concluído</span>
+                <span style="font-size: 14px; line-height: 21px; color: #3F4450">Em uma tela real, o buffet seria cancelado e R$ 4.200 voltariam para você em até 5 dias úteis.</span>
+                <button type="button" onClick="{{refazerDest}}" style="min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Refazer exemplo</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{destMantido}}" hint-placeholder-val="{{ false }}">
+              <div style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
+                <span style="font-size: 17px; line-height: 24px; font-weight: 800">Contratação mantida</span>
+                <span style="font-size: 14px; line-height: 21px; color: #3F4450">Nada mudou. Sair do diálogo sempre deixa tudo como estava.</span>
+                <button type="button" onClick="{{refazerDest}}" style="min-height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Refazer exemplo</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <h3 style="margin: 0; font-size: 15px; line-height: 22px; font-weight: 800">Regras deste padrão</h3>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+            <li style="display: flex; gap: 10px; font-size: 14px; line-height: 21px; color: #3F4450"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>O título repete a ação em forma de pergunta.</span></li>
+            <li style="display: flex; gap: 10px; font-size: 14px; line-height: 21px; color: #3F4450"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>O valor que volta e o que se perde aparecem em reais.</span></li>
+            <li style="display: flex; gap: 10px; font-size: 14px; line-height: 21px; color: #3F4450"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>O botão vermelho só liga depois da caixa de confirmação.</span></li>
+            <li style="display: flex; gap: 10px; font-size: 14px; line-height: 21px; color: #3F4450"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>A saída segura (“Manter”) vem primeiro e tem o mesmo tamanho.</span></li>
+            <li style="display: flex; gap: 10px; font-size: 14px; line-height: 21px; color: #3F4450"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Em telas reais, o diálogo usa role dialog e prende o foco.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+
+    var todosFiltros = ['Disponível hoje', 'Verificado', 'Até R$ 3.000'];
+    var filtrosAtivos = s.filtrosAtivos || todosFiltros;
+    var tentativas = s.tentativas || 0;
+    var offlineMsg = s.offlineMsg || '';
+    var toastVisivel = s.toastVisivel !== false;
+    var toastMsg = s.toastMsg || 'Proposta enviada';
+    var toastDesfazer = s.toastDesfazer !== false;
+    var instalarEstado = s.instalarEstado || 'inicio';
+    var destOk = !!s.destOk;
+    var destEstado = s.destEstado || 'pendente';
+
+    var esqueletos = [
+      { l1: '70%', l2: '92%' },
+      { l1: '58%', l2: '84%' },
+      { l1: '66%', l2: '76%' }
+    ];
+
+    var filtros = filtrosAtivos.map(function (nome) {
+      return {
+        nome: nome,
+        rotulo: 'Remover filtro ' + nome,
+        remover: function () {
+          self.setState({ filtrosAtivos: filtrosAtivos.filter(function (n) { return n !== nome; }) });
+        }
+      };
+    });
+    var qtdFiltros = filtrosAtivos.length;
+    var resultados = qtdFiltros >= 2 ? 0 : (qtdFiltros === 1 ? 2 : 4);
+    var resultadosTexto = resultados === 1 ? '1 fotógrafo encontrado' : resultados + ' fotógrafos encontrados';
+
+    var erroMsg = '';
+    if (tentativas === 1) { erroMsg = 'Ainda sem resposta. Tentativa 1. Tente de novo em instantes.'; }
+
+    var salvos = [
+      { id: 'atelier', nome: 'Atelier Ramo', detalhe: 'Proposta v2 de decoração · R$ 7.200 · expira em 5 dias', acao: 'Aceitar proposta', motivo: 'Precisa de internet para confirmar. Aceite quando a conexão voltar.' },
+      { id: 'sabor', nome: 'Sabor & Arte Buffet', detalhe: 'Degustação confirmada para 9 nov, às 15h', acao: 'Enviar mensagem', motivo: 'Precisa de internet para enviar.' },
+      { id: 'fazenda', nome: 'Fazenda Vale Verde', detalhe: 'Mapa de mesas recebido em 21 out', acao: 'Baixar mapa', motivo: 'Disponível só com internet.' }
+    ];
+
+    var destBloqueado = !destOk;
+
+    return {
+      esqueletos: esqueletos,
+      filtros: filtros,
+      semResultados: resultados === 0,
+      temResultados: resultados > 0,
+      resultadosTexto: resultadosTexto,
+      temFiltros: qtdFiltros > 0,
+      semFiltros: qtdFiltros === 0,
+      limparFiltros: function () { self.setState({ filtrosAtivos: [] }); },
+      refazerVazio: function () { self.setState({ filtrosAtivos: todosFiltros }); },
+      erroAtivo: tentativas < 2,
+      erroResolvido: tentativas >= 2,
+      erroMsg: erroMsg,
+      tentar: function () { self.setState({ tentativas: tentativas + 1 }); },
+      refazerErro: function () { self.setState({ tentativas: 0 }); },
+      salvos: salvos,
+      offlineMsg: offlineMsg,
+      reconectar: function () { self.setState({ offlineMsg: 'Ainda sem conexão. Tentamos de novo quando a internet voltar.' }); },
+      toastVisivel: toastVisivel,
+      toastMsg: toastMsg,
+      toastDesfazer: toastDesfazer,
+      desfazerToast: function () { self.setState({ toastMsg: 'Envio desfeito', toastDesfazer: false }); },
+      fecharToast: function () { self.setState({ toastVisivel: false }); },
+      mostrarToast: function () { self.setState({ toastVisivel: true, toastMsg: 'Proposta enviada', toastDesfazer: true }); },
+      instalarInicio: instalarEstado === 'inicio',
+      instalado: instalarEstado === 'instalado',
+      instalarAdiado: instalarEstado === 'depois',
+      instalarAgora: function () { self.setState({ instalarEstado: 'instalado' }); },
+      instalarDepois: function () { self.setState({ instalarEstado: 'depois' }); },
+      refazerInstalar: function () { self.setState({ instalarEstado: 'inicio' }); },
+      destPendente: destEstado === 'pendente',
+      destFeito: destEstado === 'feito',
+      destMantido: destEstado === 'mantido',
+      destOk: destOk,
+      aoDest: function (e) { self.setState({ destOk: e.target.checked }); },
+      destBloqueado: destBloqueado,
+      destBg: destBloqueado ? '#ECEDF1' : '#B42318',
+      destCor: destBloqueado ? '#5B6170' : '#FFFFFF',
+      destCursor: destBloqueado ? 'not-allowed' : 'pointer',
+      destManter: function () { self.setState({ destEstado: 'mantido' }); },
+      destConfirmar: function () { if (destOk) { self.setState({ destEstado: 'feito' }); } },
+      refazerDest: function () { self.setState({ destEstado: 'pendente', destOk: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

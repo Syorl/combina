@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Estados da interface</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Inicio.dc.html" aria-label="Voltar para o início" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+      <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Estados da interface</h1>
+      <span style="font-size: 13px; color: #5B6170">Como o app responde quando algo muda</span>
+    </div>
+  </div>
+  <div role="group" aria-label="Escolha um estado para ver" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 0 20px">
+    <sc-for list="{{abas}}" as="item" hint-placeholder-count="4">
+      <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 44px; flex: 0 0 auto; box-sizing: border-box; border-radius: 999px; padding: 0 13px; font-family: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">{{item.label}}</button>
+    </sc-for>
+  </div>
+  <p style="margin: 0; background: #FFFFFF; border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 19px; color: #3F4450"><strong style="color: #16181D">Quando usar:</strong> {{quando}}</p>
+
+  <sc-if value="{{ehCarregando}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Carregando fornecedores</span>
+      <sc-for list="{{esqueletos}}" as="item" hint-placeholder-count="3">
+        <div aria-hidden="true" style="background: #FFFFFF; border-radius: 18px; padding: 12px; display: flex; gap: 12px">
+          <span style="width: 84px; height: 84px; flex-shrink: 0; border-radius: 14px; background: #E6E8ED"></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+            <span style="height: 14px; border-radius: 6px; background: #E6E8ED; width: {{item.a}}"></span>
+            <span style="height: 12px; border-radius: 6px; background: #E6E8ED; width: {{item.b}}"></span>
+            <span style="height: 12px; border-radius: 6px; background: #E6E8ED; width: {{item.c}}"></span>
+          </span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ehVazio}}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 32px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <span style="width: 56px; height: 56px; border-radius: 18px; background: #F4F5F7; color: #5B6170; display: flex; align-items: center; justify-content: center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      </span>
+      <h2 style="margin: 4px 0 0; font-size: 17px; line-height: 24px; font-weight: 800">Nenhum fornecedor com esses filtros</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Tire um filtro ou aumente o raio</p>
+      <button type="button" onClick="{{limparFiltros}}" style="margin-top: 8px; height: 48px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Limpar filtros</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ehErro}}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 32px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <span style="width: 56px; height: 56px; border-radius: 18px; background: #FDECEA; color: #B42318; display: flex; align-items: center; justify-content: center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+      </span>
+      <div role="alert" style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+        <h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Não conseguimos carregar agora</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Verifique a conexão e tente de novo</p>
+      </div>
+      <button type="button" onClick="{{tentarDeNovo}}" style="margin-top: 8px; height: 52px; padding: 0 28px; border-radius: 14px; border: 0; background: #D9381E; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">Tentar de novo</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ehOffline}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div role="status" style="background: #FFF1DB; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; color: #8A4B00">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.17-2.8M19 13a10 10 0 0 0-2.17-1.6M2 8.82a15 15 0 0 1 4.17-2.65M22 8.82a15 15 0 0 0-11.29-3.76"></path><path d="M12 20h.01"></path></svg>
+        <span style="font-size: 13px; line-height: 18px; font-weight: 700">Você está sem internet. Mostrando o que foi salvo.</span>
+      </div>
+      <sc-for list="{{salvos}}" as="item" hint-placeholder-count="2">
+        <div style="background: #FFFFFF; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; gap: 12px">
+            <span role="img" aria-label="Foto salva de {{item.nome}}" style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; background: {{item.cor}}; color: #16181D; display: flex; align-items: center; justify-content: center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+                <span style="font-size: 15px; font-weight: 700">{{item.nome}}</span>
+                <span style="font-size: 14px; font-weight: 800; white-space: nowrap">{{item.preco}}</span>
+              </span>
+              <span style="font-size: 12px; color: #5B6170">{{item.nota}}</span>
+              <span style="align-self: flex-start; font-size: 11px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 3px 8px; border-radius: 999px">Salvo às 09:12</span>
+            </span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #ECEDF1; padding-top: 12px">
+            <button type="button" disabled="{{travado}}" aria-describedby="{{item.motivoId}}" style="height: 44px; flex-shrink: 0; padding: 0 16px; border-radius: 12px; border: 0; background: #ECEDF1; color: #5B6170; font-family: inherit; font-size: 14px; font-weight: 700; cursor: not-allowed">Pedir proposta</button>
+            <span id="{{item.motivoId}}" style="font-size: 12px; line-height: 16px; color: #5B6170">Precisa de internet. Volta a funcionar quando a conexão voltar.</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ehOk}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div role="status" style="background: #E6F4EC; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; color: #17663F">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        <span style="font-size: 13px; line-height: 18px; font-weight: 700">Pronto. 4 fotógrafos atendem o local na data.</span>
+      </div>
+      <sc-for list="{{salvos}}" as="item" hint-placeholder-count="2">
+        <div style="background: #FFFFFF; border-radius: 18px; padding: 12px; display: flex; gap: 12px">
+          <span role="img" aria-label="Foto de {{item.nome}}" style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; background: {{item.cor}}; color: #16181D; display: flex; align-items: center; justify-content: center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <span style="font-size: 15px; font-weight: 700">{{item.nome}}</span>
+              <span style="font-size: 14px; font-weight: 800; white-space: nowrap">{{item.preco}}</span>
+            </span>
+            <span style="font-size: 12px; color: #5B6170">{{item.nota}}</span>
+            <span style="align-self: flex-start; font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span>
+          </span>
+        </div>
+      </sc-for>
+      <p style="margin: 0; font-size: 13px; line-height: 18px; color: #5B6170">Escolha outro estado acima para ver como ele aparece.</p>
+    </div>
+  </sc-if>
+
+  <div role="status" aria-live="polite" style="position: absolute; left: 20px; right: 20px; bottom: 24px">
+    <sc-if value="{{temToast}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #16181D; color: #FFFFFF; border-radius: 16px; padding: 6px 6px 6px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="width: 28px; height: 28px; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        </span>
+        <span style="flex: 1; font-size: 14px; font-weight: 700">Proposta enviada</span>
+        <button type="button" aria-label="Fechar aviso" onClick="{{fecharToast}}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #C9CCD4; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+    <sc-if value="{{semToast}}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{mostrarToast}}" style="width: 100%; min-height: 48px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Mostrar o aviso de sucesso de novo</button>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var aba = s.aba || 'carregando';
+    var toast = s.toast !== false;
+    var defs = [
+      { id: 'carregando', label: 'Carregando', quando: 'a lista ainda está chegando. Mostre o formato do que vem, sem tela em branco.' },
+      { id: 'vazio', label: 'Vazio', quando: 'a busca não achou nada. Diga o motivo e ofereça uma saída.' },
+      { id: 'erro', label: 'Erro', quando: 'algo falhou. Diga o que fazer e ofereça tentar de novo.' },
+      { id: 'offline', label: 'Sem internet', quando: 'o aparelho perdeu a conexão. Mostre o que foi salvo e explique o que está pausado.' }
+    ];
+    var atual = defs.filter(function (d) { return d.id === aba; })[0];
+    var quando = atual ? atual.quando : 'a ação deu certo. Confirme em poucas palavras e deixe o usuário seguir.';
+    var carregarDepois = function () {
+      self.setState({ aba: 'carregando' });
+      setTimeout(function () { self.setState({ aba: 'ok' }); }, 1400);
+    };
+    return {
+      abas: defs.map(function (d) {
+        var on = aba === d.id;
+        return {
+          label: d.label,
+          on: on,
+          bg: on ? '#16181D' : '#FFFFFF',
+          fg: on ? '#FFFFFF' : '#16181D',
+          borda: on ? '#16181D' : '#DADDE3',
+          pick: function () { self.setState({ aba: d.id }); }
+        };
+      }),
+      quando: quando,
+      ehCarregando: aba === 'carregando',
+      ehVazio: aba === 'vazio',
+      ehErro: aba === 'erro',
+      ehOffline: aba === 'offline',
+      ehOk: aba === 'ok',
+      esqueletos: [
+        { a: '70%', b: '40%', c: '55%' },
+        { a: '60%', b: '45%', c: '50%' },
+        { a: '75%', b: '35%', c: '60%' }
+      ],
+      salvos: [
+        { nome: 'Luz do Campo Fotografia', preco: 'R$ 4.800', nota: '4,9 · 87 avaliações · a 12 km', cor: '#FCEBE7', motivoId: 'motivo-luz' },
+        { nome: 'Ateliê Retrato', preco: 'R$ 3.900', nota: 'Sem avaliações ainda · a 21 km', cor: '#E8EEFD', motivoId: 'motivo-atelie' }
+      ],
+      travado: true,
+      limparFiltros: carregarDepois,
+      tentarDeNovo: carregarDepois,
+      temToast: toast,
+      semToast: !toast,
+      fecharToast: function () { self.setState({ toast: false }); },
+      mostrarToast: function () { self.setState({ toast: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Agenda do fornecedor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1100px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.5px">Agenda</h1>
+    <span style="font-size: 13px; color: #5B6170">Sabor &amp; Arte Buffet · 2 eventos por data</span>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+    <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg>
+    </span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <span id="ag-hoje-label" style="font-size: 15px; font-weight: 800">Disponível hoje</span>
+      <span style="font-size: 12px; line-height: 16px; color: #5B6170">{{hojeTexto}}</span>
+    </span>
+    <button type="button" role="switch" aria-checked="{{hoje}}" aria-labelledby="ag-hoje-label" onClick="{{toggleHoje}}" style="width: 52px; height: 44px; flex-shrink: 0; border: 0; padding: 0; background: transparent; display: flex; align-items: center; cursor: pointer">
+      <span style="width: 52px; height: 32px; box-sizing: border-box; border-radius: 999px; padding: 3px; background: {{trilho}}; display: flex; justify-content: {{lado}}">
+        <span style="width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(22, 24, 29, 0.3)"></span>
+      </span>
+    </button>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 10px 8px 14px; display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px">
+      <button type="button" aria-label="Mês anterior" disabled="{{semAnterior}}" onClick="{{anterior}}" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{opAnterior}}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </button>
+      <h2 aria-live="polite" style="margin: 0; font-size: 17px; font-weight: 800">{{mesTitulo}}</h2>
+      <button type="button" aria-label="Próximo mês" disabled="{{semProximo}}" onClick="{{proximo}}" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: #F4F5F7; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{opProximo}}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
+    </div>
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 12px; font-weight: 600; color: #5B6170">
+      <span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span>
+    </div>
+    <div role="group" aria-label="Dias do mês" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{celulas}}" as="c" hint-placeholder-count="35">
+        <sc-if value="{{c.vazio}}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="height: 44px"></span>
+        </sc-if>
+        <sc-if value="{{c.real}}" hint-placeholder-val="{{ true }}">
+          <button type="button" aria-label="{{c.aria}}" aria-pressed="{{c.sel}}" onClick="{{c.pick}}" style="height: 44px; min-width: 0; box-sizing: border-box; border-radius: 10px; padding: 0; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: {{c.bg}}; color: {{c.fg}}; border: {{c.borda}}; box-shadow: {{c.sombra}}">
+            <span style="font-size: 15px; line-height: 17px; font-weight: 700; text-decoration: {{c.risco}}">{{c.dia}}</span>
+            <span style="font-size: 11px; line-height: 12px; font-weight: 800">{{c.glifo}}</span>
+          </button>
+        </sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <div aria-live="polite" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <sc-if value="{{temDia}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+        <h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">{{diaTitulo}}</h2>
+        <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; box-sizing: border-box; background: {{tagBg}}; color: {{tagFg}}; border: {{tagBorda}}">{{tagTxt}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <span style="font-size: 15px; font-weight: 700">{{detTitulo}}</span>
+        <span style="font-size: 14px; line-height: 20px; color: #3F4450">{{detTexto}}</span>
+      </div>
+      <sc-if value="{{temAcao}}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{acao}}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">{{acaoTxt}}</button>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{semDia}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 14px; line-height: 20px; color: #5B6170">Toque em um dia para ver o que está marcado nele.</span>
+    </sc-if>
+  </div>
+
+  <button type="button" onClick="{{abrirFolha}}" style="height: 52px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    Bloquear datas
+  </button>
+
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 15px; font-weight: 800">Como ler as cores</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px">
+      <sc-for list="{{legenda}}" as="l" hint-placeholder-count="7">
+        <span style="display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; line-height: 16px; color: #16181D">
+          <span aria-hidden="true" style="width: 28px; height: 28px; box-sizing: border-box; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: {{l.bg}}; color: {{l.fg}}; border: {{l.borda}}; text-decoration: {{l.risco}}">{{l.num}}</span>
+          <span>{{l.nome}}</span>
+        </span>
+      </sc-for>
+    </div>
+  </div>
+
+  <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 92px">
+    <sc-if value="{{temMsg}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #16181D; color: #FFFFFF; border-radius: 14px; padding: 6px 6px 6px 16px; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 600">{{msg}}</span>
+        <button type="button" aria-label="Fechar aviso" onClick="{{fecharMsg}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+  </div>
+
+  <nav aria-label="Navegação do fornecedor" style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 8px 8px 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="FornecedorPainel.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+      <span>Painel</span>
+    </a>
+    <a href="Agenda.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #D9381E">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+      <span>Agenda</span>
+    </a>
+    <a href="MinhaLoja.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+      <span>Minha loja</span>
+    </a>
+    <a href="Financeiro.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+      <span>Financeiro</span>
+    </a>
+  </nav>
+
+  <sc-if value="{{folha}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-modal="true" aria-labelledby="bloq-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+        <h2 id="bloq-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Bloquear datas</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4450">Clientes não conseguem pedir proposta nas datas bloqueadas. Datas com evento ou pré-reserva não mudam.</p>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="ag-de" style="font-size: 14px; font-weight: 700">De</label>
+            <input id="ag-de" type="date" value="{{de}}" onChange="{{onDe}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="ag-ate" style="font-size: 14px; font-weight: 700">Até</label>
+            <input id="ag-ate" type="date" value="{{ate}}" onChange="{{onAte}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 10px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="ag-motivo" style="font-size: 14px; font-weight: 700">Motivo (só você vê)</label>
+          <select id="ag-motivo" value="{{motivoB}}" onChange="{{onMotivo}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+            <option value="Folga">Folga</option>
+            <option value="Feriado">Feriado</option>
+            <option value="Manutenção de equipamentos">Manutenção de equipamentos</option>
+            <option value="Outro motivo">Outro motivo</option>
+          </select>
+        </div>
+        <span role="status" style="min-height: 18px; font-size: 13px; line-height: 18px; font-weight: 700; color: #B42318">{{erroFolha}}</span>
+        <div style="display: flex; gap: 10px">
+          <button type="button" onClick="{{fecharFolha}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+          <button type="button" disabled="{{folhaInvalida}}" onClick="{{aplicarBloqueio}}" style="height: 52px; flex: 1.6; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; background: {{bloqBg}}; color: {{bloqFg}}">Bloquear datas</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var mes = typeof s.mes === 'number' ? s.mes : 3;
+    var dia = s.dia === undefined ? '2027-03-20' : s.dia;
+    var hoje = !!s.hoje;
+    var over = s.over || {};
+    var razao = s.razao || {};
+    var msg = s.msg || '';
+
+    var base = {
+      '2027-03-13': 'prereserva',
+      '2027-03-14': 'negociacao',
+      '2027-03-19': 'consulta',
+      '2027-03-20': 'confirmado',
+      '2027-03-21': 'indisponivel',
+      '2027-03-28': 'indisponivel'
+    };
+    var nomesMes = { 2: 'fevereiro', 3: 'março', 4: 'abril' };
+    var abrMes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    var abrDia = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    var meta = { 2: { dias: 28, ini: 1 }, 3: { dias: 31, ini: 1 }, 4: { dias: 30, ini: 4 } };
+    var m = meta[mes];
+    var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+    var chave = function (mm, dd) { return '2027-' + pad(mm) + '-' + pad(dd); };
+    var estadoDe = function (k) { return over[k] || base[k] || 'disponivel'; };
+
+    var estilos = {
+      disponivel: { bg: '#E6F4EC', fg: '#17663F', borda: '1.5px solid transparent', risco: 'none', glifo: '', nome: 'disponível', tag: 'Disponível' },
+      consulta: { bg: '#FFF1DB', fg: '#8A4B00', borda: '1.5px solid transparent', risco: 'none', glifo: '?', nome: 'sob consulta', tag: 'Sob consulta' },
+      negociacao: { bg: '#FFFFFF', fg: '#1D4ED8', borda: '1.5px dashed #1D4ED8', risco: 'none', glifo: '', nome: 'em negociação', tag: 'Em negociação' },
+      prereserva: { bg: '#E8EEFD', fg: '#1D4ED8', borda: '1.5px solid transparent', risco: 'none', glifo: 'pré', nome: 'pré-reservado', tag: 'Pré-reservado' },
+      confirmado: { bg: '#16181D', fg: '#FFFFFF', borda: '1.5px solid transparent', risco: 'none', glifo: '✓', nome: 'confirmado', tag: 'Confirmado' },
+      indisponivel: { bg: '#ECEDF1', fg: '#5B6170', borda: '1.5px solid transparent', risco: 'line-through', glifo: '', nome: 'indisponível', tag: 'Indisponível' }
+    };
+
+    var celulas = [];
+    var i;
+    for (i = 0; i < m.ini; i++) {
+      celulas.push({ vazio: true, real: false });
+    }
+    var criar = function (d) {
+      var k = chave(mes, d);
+      var e = estilos[estadoDe(k)];
+      var sel = dia === k;
+      celulas.push({
+        vazio: false,
+        real: true,
+        dia: d,
+        aria: d + ' de ' + nomesMes[mes] + ', ' + e.nome,
+        sel: sel,
+        bg: e.bg,
+        fg: e.fg,
+        borda: e.borda,
+        risco: e.risco,
+        glifo: e.glifo,
+        sombra: sel ? 'inset 0 0 0 3px #D9381E' : 'none',
+        pick: function () { self.setState({ dia: k }); }
+      });
+    };
+    for (i = 1; i <= m.dias; i++) { criar(i); }
+
+    var legenda = [
+      { nome: 'Disponível', num: '12', bg: '#E6F4EC', fg: '#17663F', borda: '1.5px solid transparent', risco: 'none' },
+      { nome: 'Sob consulta', num: '12', bg: '#FFF1DB', fg: '#8A4B00', borda: '1.5px solid transparent', risco: 'none' },
+      { nome: 'Em negociação', num: '12', bg: '#FFFFFF', fg: '#1D4ED8', borda: '1.5px dashed #1D4ED8', risco: 'none' },
+      { nome: 'Pré-reservado', num: '12', bg: '#E8EEFD', fg: '#1D4ED8', borda: '1.5px solid transparent', risco: 'none' },
+      { nome: 'Confirmado', num: '12', bg: '#16181D', fg: '#FFFFFF', borda: '1.5px solid transparent', risco: 'none' },
+      { nome: 'Indisponível', num: '12', bg: '#ECEDF1', fg: '#5B6170', borda: '1.5px solid transparent', risco: 'line-through' },
+      { nome: 'Disponível hoje', num: '28', bg: '#FCEBE7', fg: '#A82A14', borda: '1.5px solid transparent', risco: 'none' }
+    ];
+
+    var det = { temDia: false };
+    var tagBg = '#E6F4EC';
+    var tagFg = '#17663F';
+    var tagBorda = '1.5px solid transparent';
+    var diaTitulo = '';
+    var tagTxt = '';
+    var detTitulo = '';
+    var detTexto = '';
+    var acaoTxt = '';
+    var acao = function () {};
+    if (dia) {
+      var st = estadoDe(dia);
+      var partes = dia.split('-');
+      var dm = parseInt(partes[1], 10);
+      var dd = parseInt(partes[2], 10);
+      var wd = new Date(Date.UTC(2027, dm - 1, dd)).getUTCDay();
+      diaTitulo = abrDia[wd] + ', ' + dd + ' ' + abrMes[dm - 1] + ' 2027';
+      tagTxt = estilos[st].tag;
+      if (st === 'disponivel') {
+        detTitulo = 'Nenhum evento marcado';
+        detTexto = 'As 2 equipes estão livres. Clientes podem pedir proposta para esta data.';
+        acaoTxt = 'Bloquear este dia';
+        acao = function () {
+          var o = Object.assign({}, over); o[dia] = 'indisponivel';
+          var r = Object.assign({}, razao); r[dia] = 'Bloqueado por você';
+          self.setState({ over: o, razao: r, msg: 'Dia ' + dd + ' de ' + nomesMes[dm] + ' bloqueado.' });
+        };
+      } else if (st === 'consulta') {
+        tagBg = '#FFF1DB'; tagFg = '#8A4B00';
+        detTitulo = 'Data sob consulta';
+        detTexto = 'Clientes podem pedir proposta, mas você decide caso a caso se atende.';
+      } else if (st === 'negociacao') {
+        tagBg = '#FFFFFF'; tagFg = '#1D4ED8'; tagBorda = '1.5px dashed #1D4ED8';
+        detTitulo = 'Aniversário de 15 anos Júlia';
+        detTexto = 'Em negociação. A data só fica reservada quando o cliente aceitar e pagar o sinal.';
+      } else if (st === 'prereserva') {
+        tagBg = '#E8EEFD'; tagFg = '#1D4ED8';
+        detTitulo = 'Chá revelação Costa';
+        detTexto = 'A pré-reserva vence em 36 h. Se o sinal não for pago, a data volta a ficar livre.';
+      } else if (st === 'confirmado') {
+        tagBg = '#16181D'; tagFg = '#FFFFFF';
+        detTitulo = 'Casamento no Campo';
+        detTexto = '1 de 2 equipes ocupada. Ainda cabe mais 1 evento nesta data.';
+      } else {
+        tagBg = '#ECEDF1'; tagFg = '#3F4450';
+        detTitulo = razao[dia] || 'Folga';
+        detTexto = 'Clientes não conseguem pedir proposta para esta data.';
+        acaoTxt = 'Liberar data';
+        acao = function () {
+          var o = Object.assign({}, over); o[dia] = 'disponivel';
+          self.setState({ over: o, msg: 'Dia ' + dd + ' de ' + nomesMes[dm] + ' liberado.' });
+        };
+      }
+    }
+
+    var de = typeof s.de === 'string' ? s.de : '2027-03-27';
+    var ate = typeof s.ate === 'string' ? s.ate : '2027-03-27';
+    var motivoB = s.motivoB || 'Folga';
+    var tDe = Date.parse(de + 'T00:00:00Z');
+    var tAte = Date.parse(ate + 'T00:00:00Z');
+    var erroFolha = '';
+    if (isNaN(tDe) || isNaN(tAte)) {
+      erroFolha = 'Escolha a data inicial e a final.';
+    } else if (tAte < tDe) {
+      erroFolha = 'A data final precisa ser igual ou depois da inicial.';
+    } else if (Math.round((tAte - tDe) / 86400000) + 1 > 60) {
+      erroFolha = 'Bloqueie até 60 dias de cada vez.';
+    }
+    var invalida = erroFolha !== '';
+
+    return {
+      hoje: hoje,
+      hojeTexto: hoje ? 'Você aparece em destaque para pedidos de última hora até 23h59.' : 'Ative para receber pedidos de última hora hoje.',
+      trilho: hoje ? '#17663F' : '#5B6170',
+      lado: hoje ? 'flex-end' : 'flex-start',
+      toggleHoje: function () { self.setState({ hoje: !hoje }); },
+
+      mesTitulo: nomesMes[mes] + ' de 2027',
+      semAnterior: mes <= 2,
+      semProximo: mes >= 4,
+      opAnterior: mes <= 2 ? '0.4' : '1',
+      opProximo: mes >= 4 ? '0.4' : '1',
+      anterior: function () { if (mes > 2) { self.setState({ mes: mes - 1, dia: null }); } },
+      proximo: function () { if (mes < 4) { self.setState({ mes: mes + 1, dia: null }); } },
+      celulas: celulas,
+      legenda: legenda,
+
+      temDia: !!dia,
+      semDia: !dia,
+      diaTitulo: diaTitulo,
+      tagTxt: tagTxt,
+      tagBg: tagBg,
+      tagFg: tagFg,
+      tagBorda: tagBorda,
+      detTitulo: detTitulo,
+      detTexto: detTexto,
+      temAcao: acaoTxt !== '',
+      acaoTxt: acaoTxt,
+      acao: acao,
+
+      temMsg: msg !== '',
+      msg: msg,
+      fecharMsg: function () { self.setState({ msg: '' }); },
+
+      folha: !!s.folha,
+      abrirFolha: function () { self.setState({ folha: true }); },
+      fecharFolha: function () { self.setState({ folha: false }); },
+      de: de,
+      ate: ate,
+      onDe: function (e) { self.setState({ de: e.target.value }); },
+      onAte: function (e) { self.setState({ ate: e.target.value }); },
+      motivoB: motivoB,
+      onMotivo: function (e) { self.setState({ motivoB: e.target.value }); },
+      erroFolha: erroFolha,
+      folhaInvalida: invalida,
+      bloqBg: invalida ? '#ECEDF1' : '#D9381E',
+      bloqFg: invalida ? '#5B6170' : '#FFFFFF',
+      aplicarBloqueio: function () {
+        if (invalida) { return; }
+        var o = Object.assign({}, over);
+        var r = Object.assign({}, razao);
+        var bloq = 0;
+        var mant = 0;
+        for (var t = tDe; t <= tAte; t += 86400000) {
+          var k = new Date(t).toISOString().slice(0, 10);
+          var atual = o[k] || base[k] || 'disponivel';
+          if (atual === 'disponivel') {
+            o[k] = 'indisponivel';
+            r[k] = motivoB;
+            bloq++;
+          } else if (atual !== 'indisponivel') {
+            mant++;
+          }
+        }
+        var texto = bloq + (bloq === 1 ? ' data bloqueada' : ' datas bloqueadas');
+        if (mant > 0) {
+          texto += '. ' + mant + (mant === 1 ? ' data com evento foi mantida.' : ' datas com evento foram mantidas.');
+        } else {
+          texto += '.';
+        }
+        self.setState({ over: o, razao: r, folha: false, msg: texto });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

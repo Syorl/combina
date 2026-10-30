@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Moderação: usuários e fornecedores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 248px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E5EA; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <a href="WebAdmin.dc.html" aria-label="Combina, visão geral da moderação" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+    </a>
+    <div style="background: #F4F5F7; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">EC</span>
+      <div style="min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px">
+        <span style="font-size: 14px; font-weight: 800">Equipe Combina</span>
+        <span style="font-size: 11px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px">Moderação</span>
+      </div>
+    </div>
+    <nav aria-label="Menu da moderação" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebAdmin.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        <span>Visão geral</span>
+      </a>
+      <a href="WebAdminFila.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg>
+        <span style="flex: 1">Fila de moderação</span>
+        <span style="min-width: 22px; box-sizing: border-box; text-align: center; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #16181D; padding: 3px 7px; border-radius: 999px">9<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"> itens abertos</span></span>
+      </a>
+      <a href="WebAdminUsuarios.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Usuários e fornecedores</span>
+      </a>
+      <a href="WebAdminAuditoria.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+        <span>Auditoria</span>
+      </a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <p style="margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 17px; color: #5B6170">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Área restrita. Cada ação sua fica registrada na auditoria.</span>
+      </p>
+      <a href="WebBoasVindas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5M21 12H9"></path></svg>
+        <span>Sair da moderação</span>
+      </a>
+    </div>
+  </aside>
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <a href="WebAdmin.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; margin-bottom: -8px; font-size: 14px; font-weight: 700; color: #A82A14">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Visão geral
+      </a>
+      <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">Usuários e fornecedores</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Suspender exige justificativa e fica na auditoria. CPF, CNPJ e e-mails aparecem mascarados. Documentos completos ficam no cofre de verificação, com registro de acesso.</p>
+    </div>
+    <div role="status" aria-live="polite">
+      <sc-if value="{{temAviso}}" hint-placeholder-val="{{ false }}">
+        <div style="background: #E6F4EC; border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          <span style="flex: 1 1 240px; font-size: 14px; line-height: 21px; font-weight: 700; color: #17663F">{{aviso}}</span>
+          <a href="WebAdminAuditoria.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14">Ver na auditoria</a>
+          <button type="button" onClick="{{fecharAviso}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #3F4450; cursor: pointer">Dispensar</button>
+        </div>
+      </sc-if>
+    </div>
+    <section aria-labelledby="tabela-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; display: flex; flex-direction: column">
+      <div style="padding: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 280px; max-width: 420px">
+          <h2 id="tabela-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Contas da plataforma</h2>
+          <label for="busca" style="font-size: 14px; font-weight: 700">Buscar por nome</label>
+          <div style="position: relative; display: flex; align-items: center">
+            <span style="position: absolute; left: 14px; display: flex; color: #5B6170">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            </span>
+            <input id="busca" type="text" value="{{q}}" onChange="{{aoBusca}}" placeholder="Ex.: Foto Express" autocomplete="off" style="width: 100%; height: 50px; box-sizing: border-box; padding: 0 14px 0 42px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+        </div>
+        <div role="group" aria-label="Filtrar por tipo" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+            <button type="button" aria-pressed="{{c.ativo}}" onClick="{{c.pick}}" style="min-height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{c.borda}}; background: {{c.bg}}; color: {{c.cor}}; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{c.rotulo}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="overflow-x: auto; border-top: 1px solid #ECEDF1">
+        <table style="width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px">
+          <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Usuários e fornecedores da plataforma</caption>
+          <thead>
+            <tr>
+              <th scope="col" style="padding: 12px 8px 12px 20px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Nome</th>
+              <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Tipo</th>
+              <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Cidade</th>
+              <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Desde</th>
+              <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Denúncias</th>
+              <th scope="col" style="padding: 12px 8px; text-align: left; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Estado</th>
+              <th scope="col" style="padding: 12px 20px 12px 8px; text-align: right; font-size: 12px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #ECEDF1">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="display: {{u1.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Marina Alves</span><span style="font-size: 12px; color: #5B6170">ma****@exemplo.com · CPF ***.***.***-34</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Organizador</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">mar 2026</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Nenhuma</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u1.eCor}}; background: {{u1.eBg}}">{{u1.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u1.aria}}" onClick="{{u1.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u1.acaoCor}}; cursor: pointer">{{u1.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u2.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">JP</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">João Pereira</span><span style="font-size: 12px; color: #5B6170">jo****@exemplo.com · CPF ***.***.***-57</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Organizador</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">out 2026</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Nenhuma</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u2.eCor}}; background: {{u2.eBg}}">{{u2.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u2.aria}}" onClick="{{u2.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u2.acaoCor}}; cursor: pointer">{{u2.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u3.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Sabor &amp; Arte Buffet</span><span style="font-size: 12px; color: #5B6170">CNPJ **.***.***/****-18 · dono: Carlos M.</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">jan 2025</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Nenhuma</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u3.eCor}}; background: {{u3.eBg}}">{{u3.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u3.aria}}" onClick="{{u3.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u3.acaoCor}}; cursor: pointer">{{u3.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u4.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">VV</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Fazenda Vale Verde</span><span style="font-size: 12px; color: #5B6170">CNPJ **.***.***/****-52</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">nov 2024</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Nenhuma</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u4.eCor}}; background: {{u4.eBg}}">{{u4.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u4.aria}}" onClick="{{u4.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u4.acaoCor}}; cursor: pointer">{{u4.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u5.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">LV</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Lente Viva Fotografia</span><span style="font-size: 12px; color: #5B6170">CNPJ **.***.***/****-77 · cancelou 1 serviço hoje</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">mar 2025</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Nenhuma</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u5.eCor}}; background: {{u5.eBg}}">{{u5.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u5.aria}}" onClick="{{u5.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u5.acaoCor}}; cursor: pointer">{{u5.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u6.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">AR</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Ateliê Retrato</span><span style="font-size: 12px; color: #5B6170">CPF ***.***.***-90 · novo na plataforma</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Camaçari, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">out 2026</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Nenhuma</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u6.eCor}}; background: {{u6.eBg}}">{{u6.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u6.aria}}" onClick="{{u6.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u6.acaoCor}}; cursor: pointer">{{u6.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u7.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">FE</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Foto Express Promo</span><span style="font-size: 12px; color: #5B6170">CPF ***.***.***-12</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">set 2026</td>
+              <td style="padding: 0 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><a href="WebAdminFila.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14">1 aberta (DN-0457)</a></td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u7.eCor}}; background: {{u7.eBg}}">{{u7.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u7.aria}}" onClick="{{u7.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u7.acaoCor}}; cursor: pointer">{{u7.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u8.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">SB</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Studio Brilho Fest</span><span style="font-size: 12px; color: #5B6170">CNPJ **.***.***/****-31 · suspenso em 19 out</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Lauro de Freitas, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">ago 2026</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">2 decididas</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u8.eCor}}; background: {{u8.eBg}}">{{u8.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u8.aria}}" onClick="{{u8.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u8.acaoCor}}; cursor: pointer">{{u8.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u9.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; border-bottom: 1px solid #ECEDF1; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Som Alto Eventos</span><span style="font-size: 12px; color: #5B6170">CNPJ **.***.***/****-45 · nota 4,2 (18)</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; color: #3F4450; white-space: nowrap">fev 2025</td>
+              <td style="padding: 0 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><a href="WebAdminFila.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14">1 disputa (OC-0213)</a></td>
+              <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u9.eCor}}; background: {{u9.eBg}}">{{u9.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u9.aria}}" onClick="{{u9.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u9.acaoCor}}; cursor: pointer">{{u9.acaoRotulo}}</button></td>
+            </tr>
+            <tr style="display: {{u10.display}}">
+              <th scope="row" style="padding: 12px 8px 12px 20px; text-align: left; font-weight: 400; vertical-align: middle">
+                <span style="display: flex; align-items: center; gap: 12px">
+                  <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #16181D; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">BD</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Buffet Delícia Total</span><span style="font-size: 12px; color: #5B6170">CNPJ **.***.***/****-63</span></span>
+                </span>
+              </th>
+              <td style="padding: 12px 8px; vertical-align: middle; color: #3F4450">Fornecedor</td>
+              <td style="padding: 12px 8px; vertical-align: middle; color: #3F4450; white-space: nowrap">Salvador, BA</td>
+              <td style="padding: 12px 8px; vertical-align: middle; color: #3F4450; white-space: nowrap">out 2026</td>
+              <td style="padding: 0 8px; vertical-align: middle"><a href="WebAdminFila.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14">1 aberta (DN-0449)</a></td>
+              <td style="padding: 12px 8px; vertical-align: middle"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{u10.eCor}}; background: {{u10.eBg}}">{{u10.estado}}</span></td>
+              <td style="padding: 4px 20px 4px 8px; vertical-align: middle; text-align: right"><button type="button" aria-label="{{u10.aria}}" onClick="{{u10.acao}}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: {{u10.acaoCor}}; cursor: pointer">{{u10.acaoRotulo}}</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <sc-if value="{{semResultados}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+          <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; color: #5B6170; display: flex; align-items: center; justify-content: center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </span>
+          <span style="font-size: 17px; font-weight: 800">Nenhuma conta encontrada</span>
+          <span style="font-size: 14px; color: #5B6170">Confira o nome ou troque o filtro de tipo.</span>
+          <button type="button" onClick="{{limpar}}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Limpar busca e filtros</button>
+        </div>
+      </sc-if>
+      <p role="status" aria-live="polite" style="margin: 0; padding: 14px 20px 16px; border-top: 1px solid #ECEDF1; font-size: 13px; color: #5B6170">{{contagem}}</p>
+    </section>
+  </main>
+  <sc-if value="{{dialogo}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; box-sizing: border-box; padding: 24px; background: rgba(22, 24, 29, 0.45); display: flex; align-items: center; justify-content: center; overflow-y: auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="dlg-titulo" style="width: 100%; max-width: 560px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+          <h2 id="dlg-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">{{dTitulo}}</h2>
+          <button type="button" aria-label="Fechar sem salvar" onClick="{{fechar}}" style="width: 44px; height: 44px; flex-shrink: 0; margin: -6px -8px 0 0; border-radius: 12px; border: 0; background: transparent; color: #16181D; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <p style="margin: 0; font-size: 15px; line-height: 23px; color: #3F4450">{{dTexto}}</p>
+        <sc-if value="{{dSuspender}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="prazo" style="font-size: 14px; font-weight: 700">Prazo da suspensão</label>
+            <select id="prazo" value="{{prazo}}" onChange="{{aoPrazo}}" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16181D">
+              <option value="7 dias">7 dias</option>
+              <option value="15 dias">15 dias</option>
+              <option value="30 dias">30 dias</option>
+              <option value="até nova decisão">Até nova decisão</option>
+            </select>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="dlg-just" style="font-size: 14px; font-weight: 700">Justificativa <span style="font-weight: 600; color: #5B6170">(obrigatória)</span></label>
+          <textarea id="dlg-just" value="{{just}}" onChange="{{aoJust}}" placeholder="Explique o motivo. Esse texto vai para a auditoria." style="width: 100%; box-sizing: border-box; min-height: 104px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 15px; line-height: 22px; color: #16181D; resize: vertical"></textarea>
+          <span style="font-size: 13px; color: {{faltaCor}}">{{faltaTexto}}</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px">
+          <button type="button" onClick="{{fechar}}" style="min-height: 52px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+          <button type="button" disabled="{{bloqueado}}" onClick="{{confirmar}}" style="min-height: 52px; padding: 0 22px; border-radius: 14px; border: 0; background: {{btnBg}}; color: {{btnCor}}; font-family: inherit; font-size: 15px; font-weight: 700; cursor: {{btnCursor}}">{{dBotao}}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var q = s.q || '';
+    var filtro = s.filtro || 'todos';
+    var over = s.over || {};
+    var dlg = s.dlg || null;
+    var just = s.just || '';
+    var prazo = s.prazo || '15 dias';
+    var aviso = s.aviso || '';
+    var MIN = 20;
+    var EST = {
+      'Ativo': { c: '#17663F', b: '#E6F4EC' },
+      'Suspenso': { c: '#B42318', b: '#FDECEA' },
+      'Verificação pendente': { c: '#8A4B00', b: '#FFF1DB' }
+    };
+    var BASE = [
+      { id: 'u1', nome: 'Marina Alves', cat: 'organizadores', estado: 'Ativo' },
+      { id: 'u2', nome: 'João Pereira', cat: 'organizadores', estado: 'Ativo' },
+      { id: 'u3', nome: 'Sabor & Arte Buffet', cat: 'fornecedores', estado: 'Ativo' },
+      { id: 'u4', nome: 'Fazenda Vale Verde', cat: 'fornecedores', estado: 'Ativo' },
+      { id: 'u5', nome: 'Lente Viva Fotografia', cat: 'fornecedores', estado: 'Ativo' },
+      { id: 'u6', nome: 'Ateliê Retrato', cat: 'fornecedores', estado: 'Verificação pendente' },
+      { id: 'u7', nome: 'Foto Express Promo', cat: 'fornecedores', estado: 'Verificação pendente' },
+      { id: 'u8', nome: 'Studio Brilho Fest', cat: 'fornecedores', estado: 'Suspenso' },
+      { id: 'u9', nome: 'Som Alto Eventos', cat: 'fornecedores', estado: 'Ativo' },
+      { id: 'u10', nome: 'Buffet Delícia Total', cat: 'fornecedores', estado: 'Verificação pendente' }
+    ];
+    var estadoDe = function (b) { return over[b.id] || b.estado; };
+    var visivel = function (b, f) {
+      var termo = q.trim().toLowerCase();
+      if (termo && b.nome.toLowerCase().indexOf(termo) < 0) { return false; }
+      if (f === 'organizadores') { return b.cat === 'organizadores'; }
+      if (f === 'fornecedores') { return b.cat === 'fornecedores'; }
+      if (f === 'suspensos') { return estadoDe(b) === 'Suspenso'; }
+      return true;
+    };
+    var nSusp = BASE.filter(function (b) { return estadoDe(b) === 'Suspenso'; }).length;
+    var chips = [
+      { id: 'todos', rotulo: 'Todos (10)' },
+      { id: 'organizadores', rotulo: 'Organizadores (2)' },
+      { id: 'fornecedores', rotulo: 'Fornecedores (8)' },
+      { id: 'suspensos', rotulo: 'Suspensos (' + nSusp + ')' }
+    ].map(function (c) {
+      var on = filtro === c.id;
+      return {
+        rotulo: c.rotulo,
+        ativo: on,
+        bg: on ? '#16181D' : '#FFFFFF',
+        cor: on ? '#FFFFFF' : '#16181D',
+        borda: on ? '#16181D' : '#DADDE3',
+        pick: function () { self.setState({ filtro: c.id }); }
+      };
+    });
+    var linhas = {};
+    BASE.forEach(function (b) {
+      var est = estadoDe(b);
+      var susp = est === 'Suspenso';
+      linhas[b.id] = {
+        display: visivel(b, filtro) ? 'table-row' : 'none',
+        estado: est,
+        eCor: EST[est].c,
+        eBg: EST[est].b,
+        acaoRotulo: susp ? 'Reativar' : 'Suspender',
+        acaoCor: susp ? '#16181D' : '#B42318',
+        aria: (susp ? 'Reativar ' : 'Suspender ') + b.nome,
+        acao: function () {
+          self.setState({ dlg: { id: b.id, tipo: susp ? 'reativar' : 'suspender' }, just: '', prazo: '15 dias' });
+        }
+      };
+    });
+    var qtd = BASE.filter(function (b) { return visivel(b, filtro); }).length;
+    var alvo = dlg ? BASE.filter(function (b) { return b.id === dlg.id; })[0] : null;
+    var suspender = !!(dlg && dlg.tipo === 'suspender');
+    var restam = MIN - just.trim().length;
+    var valido = restam <= 0;
+    var destrutivo = suspender;
+    var out = {
+      chips: chips,
+      q: q,
+      aoBusca: function (e) { self.setState({ q: e.target.value }); },
+      limpar: function () { self.setState({ q: '', filtro: 'todos' }); },
+      semResultados: qtd === 0,
+      contagem: 'Mostrando ' + qtd + ' de 10 contas',
+      temAviso: !!aviso,
+      aviso: aviso,
+      fecharAviso: function () { self.setState({ aviso: '' }); },
+      dialogo: !!dlg,
+      dSuspender: suspender,
+      dTitulo: alvo ? (suspender ? 'Suspender ' : 'Reativar ') + alvo.nome + '?' : '',
+      dTexto: suspender
+        ? 'O perfil sai das buscas e não recebe novos pedidos durante o prazo. Contratos em andamento seguem protegidos, e a pessoa é avisada por e-mail com o motivo.'
+        : 'O perfil volta às buscas e pode receber pedidos. A pessoa é avisada por e-mail.',
+      dBotao: suspender ? 'Suspender conta' : 'Reativar conta',
+      prazo: prazo,
+      aoPrazo: function (e) { self.setState({ prazo: e.target.value }); },
+      just: just,
+      aoJust: function (e) { self.setState({ just: e.target.value }); },
+      faltaTexto: valido ? 'Pronto. A decisão será gravada na auditoria.' : 'Faltam ' + restam + ' caracteres para registrar.',
+      faltaCor: valido ? '#17663F' : '#5B6170',
+      bloqueado: !valido,
+      btnBg: valido ? (destrutivo ? '#B42318' : '#D9381E') : '#ECEDF1',
+      btnCor: valido ? '#FFFFFF' : '#5B6170',
+      btnCursor: valido ? 'pointer' : 'not-allowed',
+      fechar: function () { self.setState({ dlg: null, just: '' }); },
+      confirmar: function () {
+        if (!valido || !alvo) { return; }
+        var n = Object.assign({}, over);
+        n[alvo.id] = suspender ? 'Suspenso' : 'Ativo';
+        self.setState({
+          over: n,
+          dlg: null,
+          just: '',
+          aviso: suspender
+            ? alvo.nome + ' suspenso por ' + prazo + '. Decisão registrada na auditoria.'
+            : alvo.nome + ' reativado. Decisão registrada na auditoria.'
+        });
+      }
+    };
+    BASE.forEach(function (b) { out[b.id] = linhas[b.id]; });
+    return out;
+  }
+}
+</script>
+</body>
+</html>

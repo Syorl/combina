@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Orçamento do evento (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <nav aria-label="Trilha de navegação" style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 14px">
+          <a href="WebMeusEventos.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #3F4450">Meus eventos</a>
+          <span aria-hidden="true" style="color: #5B6170">/</span>
+          <a href="WebDashboard.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: #3F4450">Casamento no Campo</a>
+        </nav>
+        <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Orçamento</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Casamento no Campo · sáb, 20 mar 2027 · 150 convidados</p>
+      </div>
+      <a href="WebDashboard.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: inline-flex; align-items: center; gap: 8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Voltar ao evento
+      </a>
+    </div>
+
+    <nav aria-label="Seções do evento" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E3E5EA">
+      <a href="WebDashboard.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: #3F4450; border-bottom: 3px solid transparent">Visão geral</a>
+      <a href="WebOrcamento.dc.html" aria-current="page" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 800; color: #16181D; border-bottom: 3px solid #D9381E">Orçamento</a>
+      <a href="WebTarefas.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: #3F4450; border-bottom: 3px solid transparent">Tarefas</a>
+      <a href="WebMensagens.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 16px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; color: #3F4450; border-bottom: 3px solid transparent">Mensagens</a>
+    </nav>
+
+    <section aria-labelledby="resumo-titulo" style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+        <h2 id="resumo-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">Resumo</h2>
+        <label style="min-height: 44px; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #3F4450; cursor: pointer">
+          <input type="checkbox" checked="{{sim}}" onChange="{{toggleSim}}" aria-describedby="sim-nota" style="width: 20px; height: 20px; accent-color: #D9381E; margin: 0">
+          Simular: aceitar a proposta do Atelier Ramo (R$ 7.200)
+        </label>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #5B6170">Total</span>
+          <span style="font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">R$ 60.000</span>
+          <span style="font-size: 13px; color: #5B6170">teto do evento</span>
+        </div>
+        <div style="border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; background: {{reservadoBg}}; border: 1px solid {{reservadoBorda}}">
+          <span style="display: flex; align-items: center; font-size: 13px; font-weight: 600; color: #5B6170">Reservado
+            <button type="button" aria-label="O que significa reservado?" aria-expanded="{{ajuda}}" onClick="{{toggleAjuda}}" style="width: 44px; height: 32px; margin: -4px 0; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #5B6170; color: #3F4450; font-family: inherit; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+          </span>
+          <span aria-live="polite" style="font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px; color: {{reservadoCor}}">{{reservado}}</span>
+          <span style="font-size: 13px; color: #5B6170">{{reservadoNota}}</span>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #5B6170">Contratado</span>
+          <span style="font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">R$ 33.000</span>
+          <span style="font-size: 13px; color: #5B6170">55% do total</span>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #5B6170">Pago</span>
+          <span style="font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">R$ 9.600</span>
+          <span style="font-size: 13px; color: #5B6170">29% do contratado</span>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #5B6170">A pagar</span>
+          <span style="font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">R$ 23.400</span>
+          <span style="font-size: 13px; color: #5B6170">em 4 parcelas</span>
+        </div>
+        <div style="background: #E6F4EC; border: 1px solid #E6F4EC; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #17663F">Livre</span>
+          <span aria-live="polite" style="font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px; color: #17663F">{{livre}}</span>
+          <span style="font-size: 13px; color: #17663F">{{livreNota}}</span>
+        </div>
+      </div>
+      <p id="sim-nota" role="status" aria-live="polite" style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4450">{{simNota}}</p>
+      <sc-if value="{{ajuda}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 14px 18px; background: #E8EEFD; border-radius: 14px; font-size: 14px; line-height: 20px; color: #16181D">Reservado é o valor de uma proposta aceita que espera o sinal. Ele só vira contratado depois que o sinal é pago. Enquanto isso, a data fica guardada por 48 horas.</p>
+      </sc-if>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <section aria-labelledby="dist-titulo" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+          <h2 id="dist-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">Distribuição por categoria</h2>
+          <button type="button" aria-expanded="{{tabela}}" onClick="{{toggleTabela}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 16v-4M12 16V8M17 16v-7"></path></svg>
+            {{tabelaRotulo}}
+          </button>
+        </div>
+
+        <sc-if value="{{mostraBarras}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 18px">
+            <sc-for list="{{linhas}}" as="item" hint-placeholder-count="6">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+                <div style="flex: 0 0 210px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 15px; line-height: 20px; font-weight: 700">{{item.nome}}</span>
+                  <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{item.sub}}</span>
+                </div>
+                <div role="img" aria-label="{{item.aria}}" style="flex: 1 1 200px; min-width: 0; height: 14px; border-radius: 999px; background: #ECEDF1; overflow: hidden">
+                  <div style="height: 14px; border-radius: 999px; width: {{item.largura}}; background: {{item.cor}}"></div>
+                </div>
+                <div style="flex: 0 0 132px; display: flex; flex-direction: column; align-items: flex-end; gap: 0">
+                  <span style="font-size: 15px; line-height: 20px; font-weight: 800">{{item.valor}}</span>
+                  <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{item.pct}} do total</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{tabela}}" hint-placeholder-val="{{ false }}">
+          <div style="overflow-x: auto; border: 1px solid #ECEDF1; border-radius: 14px">
+            <div role="table" aria-label="Distribuição do orçamento por categoria, em reais e em porcentagem do total" style="display: table; width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px">
+              <div role="rowgroup" style="display: table-header-group">
+                <div role="row" style="display: table-row; background: #F4F5F7">
+                  <div role="columnheader" style="display: table-cell; text-align: left; padding: 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">Categoria</div>
+                  <div role="columnheader" style="display: table-cell; text-align: left; padding: 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">Situação</div>
+                  <div role="columnheader" style="display: table-cell; text-align: right; padding: 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">Valor</div>
+                  <div role="columnheader" style="display: table-cell; text-align: right; padding: 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">% do total</div>
+                </div>
+              </div>
+              <div role="rowgroup" style="display: table-row-group">
+                <sc-for list="{{linhas}}" as="item" hint-placeholder-count="6">
+                  <div role="row" style="display: table-row">
+                    <div role="rowheader" style="display: table-cell; text-align: left; padding: 12px 16px; border-top: 1px solid #ECEDF1; font-weight: 700">{{item.nome}}</div>
+                    <div role="cell" style="display: table-cell; padding: 12px 16px; border-top: 1px solid #ECEDF1; color: #3F4450">{{item.sub}}</div>
+                    <div role="cell" style="display: table-cell; padding: 12px 16px; border-top: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">{{item.valor}}</div>
+                    <div role="cell" style="display: table-cell; padding: 12px 16px; border-top: 1px solid #ECEDF1; text-align: right; white-space: nowrap">{{item.pct}}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div role="rowgroup" style="display: table-footer-group">
+                <div role="row" style="display: table-row; background: #F4F5F7">
+                  <div role="rowheader" style="display: table-cell; text-align: left; padding: 12px 16px; border-top: 1px solid #DADDE3; font-weight: 800">Total do orçamento</div>
+                  <div role="cell" style="display: table-cell; padding: 12px 16px; border-top: 1px solid #DADDE3"></div>
+                  <div role="cell" style="display: table-cell; padding: 12px 16px; border-top: 1px solid #DADDE3; text-align: right; font-weight: 800; white-space: nowrap">R$ 60.000</div>
+                  <div role="cell" style="display: table-cell; padding: 12px 16px; border-top: 1px solid #DADDE3; text-align: right; font-weight: 800">100%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <p style="margin: 0; padding: 12px 16px; background: #F4F5F7; border-radius: 12px; font-size: 13px; line-height: 19px; color: #3F4450">Ainda não dividimos o orçamento por categoria. As barras mostram o que já foi contratado ou reservado. Você pode fazer essa divisão depois.</p>
+      </section>
+
+      <section aria-labelledby="pag-titulo" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 id="pag-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">Próximos pagamentos</h2>
+          <p style="margin: 0; font-size: 14px; color: #5B6170">4 parcelas somam R$ 23.400.</p>
+        </div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; min-width: 340px; border-collapse: collapse; font-size: 14px">
+            <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Calendário de pagamentos do Casamento no Campo</caption>
+            <thead>
+              <tr>
+                <th scope="col" style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Vence em</th>
+                <th scope="col" style="text-align: left; padding: 8px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Serviço</th>
+                <th scope="col" style="text-align: right; padding: 8px 0 8px 8px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" style="text-align: left; padding: 14px 8px 14px 0; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap"><span style="display: flex; flex-direction: column; gap: 4px">20 dez<span style="font-size: 12px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 2px 8px; border-radius: 999px; align-self: flex-start">em 53 dias</span></span></th>
+                <td style="padding: 14px 8px; border-bottom: 1px solid #ECEDF1"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">R$ 6.300</span><span style="font-size: 13px; color: #5B6170">Espaço · Fazenda Vale Verde</span></span></td>
+                <td style="padding: 14px 0 14px 8px; border-bottom: 1px solid #ECEDF1; text-align: right"><a href="WebPagamento.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; background: #D9381E; color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center">Pagar</a></td>
+              </tr>
+              <tr>
+                <th scope="row" style="text-align: left; padding: 14px 8px 14px 0; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap"><span style="display: flex; flex-direction: column; gap: 4px">10 jan<span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 2px 8px; border-radius: 999px; align-self: flex-start">agendada</span></span></th>
+                <td style="padding: 14px 8px; border-bottom: 1px solid #ECEDF1"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">R$ 5.400</span><span style="font-size: 13px; color: #5B6170">Buffet · Sabor &amp; Arte</span></span></td>
+                <td style="padding: 14px 0 14px 8px; border-bottom: 1px solid #ECEDF1; text-align: right; font-size: 13px; color: #5B6170">Em 74 dias</td>
+              </tr>
+              <tr>
+                <th scope="row" style="text-align: left; padding: 14px 8px 14px 0; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap"><span style="display: flex; flex-direction: column; gap: 4px">20 fev<span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 2px 8px; border-radius: 999px; align-self: flex-start">agendada</span></span></th>
+                <td style="padding: 14px 8px; border-bottom: 1px solid #ECEDF1"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">R$ 6.300</span><span style="font-size: 13px; color: #5B6170">Espaço · Fazenda Vale Verde</span></span></td>
+                <td style="padding: 14px 0 14px 8px; border-bottom: 1px solid #ECEDF1; text-align: right; font-size: 13px; color: #5B6170">Em 115 dias</td>
+              </tr>
+              <tr>
+                <th scope="row" style="text-align: left; padding: 14px 8px 14px 0; font-weight: 700; white-space: nowrap"><span style="display: flex; flex-direction: column; gap: 4px">10 mar<span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 2px 8px; border-radius: 999px; align-self: flex-start">agendada</span></span></th>
+                <td style="padding: 14px 8px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">R$ 5.400</span><span style="font-size: 13px; color: #5B6170">Buffet · Sabor &amp; Arte</span></span></td>
+                <td style="padding: 14px 0 14px 8px; text-align: right; font-size: 13px; color: #5B6170">Em 133 dias</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 19px; color: #5B6170">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          Pagamentos simulados para demonstração. Nenhum valor real é cobrado.
+        </p>
+      </section>
+    </div>
+
+    <section aria-labelledby="comp-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 22px; overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; padding: 24px 24px 16px">
+        <h2 id="comp-titulo" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.3px">Comprovantes</h2>
+        <span style="font-size: 14px; color: #5B6170">3 documentos</span>
+      </div>
+      <div style="overflow-x: auto">
+        <div role="table" aria-label="Comprovantes de pagamento e reembolso do Casamento no Campo" style="display: table; width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+          <div role="rowgroup" style="display: table-header-group">
+            <div role="row" style="display: table-row; background: #F4F5F7">
+              <div role="columnheader" style="display: table-cell; text-align: left; padding: 12px 16px 12px 24px; font-size: 13px; font-weight: 700; color: #5B6170">Documento</div>
+              <div role="columnheader" style="display: table-cell; text-align: left; padding: 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">Data</div>
+              <div role="columnheader" style="display: table-cell; text-align: right; padding: 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">Valor</div>
+              <div role="columnheader" style="display: table-cell; text-align: left; padding: 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">Situação</div>
+              <div role="columnheader" style="display: table-cell; text-align: right; padding: 12px 24px 12px 16px; font-size: 13px; font-weight: 700; color: #5B6170">Baixar</div>
+            </div>
+          </div>
+          <div role="rowgroup" style="display: table-row-group">
+            <sc-for list="{{comprovantes}}" as="item" hint-placeholder-count="3">
+              <div role="row" style="display: table-row">
+                <div role="rowheader" style="display: table-cell; vertical-align: middle; text-align: left; padding: 14px 16px 14px 24px; border-top: 1px solid #ECEDF1"><span style="display: flex; align-items: center; gap: 12px">
+                  <span style="width: 40px; height: 40px; border-radius: 12px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg></span>
+                  <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">{{item.titulo}}</span><span style="font-size: 13px; font-weight: 500; color: #5B6170">{{item.sub}}</span></span>
+                </span></div>
+                <div role="cell" style="display: table-cell; vertical-align: middle; padding: 14px 16px; border-top: 1px solid #ECEDF1; white-space: nowrap">{{item.data}}</div>
+                <div role="cell" style="display: table-cell; vertical-align: middle; padding: 14px 16px; border-top: 1px solid #ECEDF1; text-align: right; font-weight: 800; white-space: nowrap">{{item.valor}}</div>
+                <div role="cell" style="display: table-cell; vertical-align: middle; padding: 14px 16px; border-top: 1px solid #ECEDF1"><span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: {{item.tagBg}}; color: {{item.tagFg}}">{{item.tag}}</span></div>
+                <div role="cell" style="display: table-cell; vertical-align: middle; padding: 14px 24px 14px 16px; border-top: 1px solid #ECEDF1; text-align: right">
+                  <button type="button" onClick="{{item.baixar}}" disabled="{{item.bloqueado}}" aria-label="{{item.baixarLabel}}" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: {{item.btnBg}}; color: {{item.btnFg}}; border: 1.5px solid {{item.btnBorda}}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+                    {{item.btnTexto}}
+                  </button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div role="status" aria-live="polite" style="min-height: 52px; box-sizing: border-box; padding: 14px 24px; border-top: 1px solid #ECEDF1; font-size: 14px; line-height: 20px; font-weight: 600; color: #17663F">{{baixouTexto}}</div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var sim = !!s.sim;
+    var tabela = !!s.tabela;
+    var baixou = s.baixou || '';
+    var milhar = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var brl = function (n) { return 'R$ ' + milhar(n); };
+    var TOTAL = 60000;
+    var reservadoV = sim ? 7200 : 0;
+    var livreV = TOTAL - 33000 - reservadoV;
+    var pct = function (v) { return Math.round((v / TOTAL) * 100) + '%'; };
+
+    var base = [
+      { nome: 'Espaço', sub: 'Fazenda Vale Verde · contratado', v: 18000, cor: '#16181D' },
+      { nome: 'Buffet', sub: 'Sabor & Arte Buffet · contratado', v: 15000, cor: '#D9381E' },
+      { nome: 'Decoração', sub: sim ? 'Atelier Ramo · reservado até o sinal' : '3 propostas · nada reservado', v: reservadoV, cor: '#1D4ED8' },
+      { nome: 'Fotografia', sub: 'Lente Viva cancelou · R$ 1.620 em reembolso', v: 0, cor: '#B42318' },
+      { nome: 'Transporte', sub: 'Não pesquisado', v: 0, cor: '#5B6170' },
+      { nome: 'Livre', sub: 'Ainda sem destino', v: livreV, cor: '#17663F' }
+    ];
+    var linhas = base.map(function (b) {
+      return {
+        nome: b.nome,
+        sub: b.sub,
+        valor: brl(b.v),
+        pct: pct(b.v),
+        largura: pct(b.v),
+        cor: b.cor,
+        aria: b.nome + ': ' + brl(b.v) + ', ' + pct(b.v) + ' do orçamento total'
+      };
+    });
+
+    var docs = [
+      { id: 'c1', titulo: 'Sinal do espaço', sub: 'Fazenda Vale Verde', data: '2 set 2026', valor: 'R$ 5.400', tag: 'Pago', tagBg: '#E6F4EC', tagFg: '#17663F', ok: true },
+      { id: 'c2', titulo: 'Sinal do buffet', sub: 'Sabor & Arte Buffet', data: '15 set 2026', valor: 'R$ 4.200', tag: 'Pago', tagBg: '#E6F4EC', tagFg: '#17663F', ok: true },
+      { id: 'c3', titulo: 'Reembolso da fotografia', sub: 'Lente Viva Fotografia', data: '28 out 2026', valor: 'R$ 1.620', tag: 'Em processamento', tagBg: '#E8EEFD', tagFg: '#1D4ED8', ok: false }
+    ];
+    var comprovantes = docs.map(function (d) {
+      var feito = baixou === d.id;
+      return {
+        titulo: d.titulo,
+        sub: d.sub,
+        data: d.data,
+        valor: d.valor,
+        tag: d.tag,
+        tagBg: d.tagBg,
+        tagFg: d.tagFg,
+        bloqueado: !d.ok,
+        btnTexto: d.ok ? (feito ? 'Baixado' : 'Baixar') : 'Em breve',
+        baixarLabel: d.ok ? 'Baixar comprovante: ' + d.titulo + ', ' + d.sub : 'Comprovante indisponível até o reembolso ser concluído',
+        btnBg: d.ok ? '#FFFFFF' : '#ECEDF1',
+        btnFg: d.ok ? '#16181D' : '#5B6170',
+        btnBorda: d.ok ? '#16181D' : '#ECEDF1',
+        baixar: function () { self.setState({ baixou: d.id }); }
+      };
+    });
+    var feitoDoc = docs.filter(function (d) { return d.id === baixou; })[0];
+
+    return {
+      sim: sim,
+      toggleSim: function () { self.setState({ sim: !sim }); },
+      reservado: brl(reservadoV),
+      reservadoCor: sim ? '#1D4ED8' : '#16181D',
+      reservadoBg: sim ? '#E8EEFD' : '#FFFFFF',
+      reservadoBorda: sim ? '#E8EEFD' : '#ECEDF1',
+      reservadoNota: sim ? 'Atelier Ramo, até o sinal' : 'nada aguardando sinal',
+      livre: brl(livreV),
+      livreNota: sim ? 'caiu R$ 7.200 na simulação' : 'disponível para gastar',
+      simNota: sim
+        ? 'Simulação ligada. Se você aceitar o Atelier Ramo, R$ 7.200 ficam reservados e o livre cai para R$ 19.800. Nada foi aceito de verdade.'
+        : 'Ligue a simulação para ver o efeito de aceitar a proposta do Atelier Ramo (R$ 7.200) antes de decidir.',
+      ajuda: !!s.ajuda,
+      toggleAjuda: function () { self.setState({ ajuda: !s.ajuda }); },
+      linhas: linhas,
+      tabela: tabela,
+      mostraBarras: !tabela,
+      tabelaRotulo: tabela ? 'Ver como barras' : 'Ver como tabela',
+      toggleTabela: function () { self.setState({ tabela: !tabela }); },
+      comprovantes: comprovantes,
+      baixouTexto: feitoDoc ? 'Download iniciado: ' + feitoDoc.titulo + ' (' + feitoDoc.sub + ').' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Entrar ou criar conta (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+
+  <aside style="flex: 1 1 420px; min-width: 0; box-sizing: border-box; background: #16181D; color: #FFFFFF; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 48px">
+    <a href="WebBoasVindas.dc.html" aria-label="Combina, voltar para a página inicial" style="display: flex; align-items: center; gap: 8px; min-height: 44px; align-self: flex-start">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#FFFFFF" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF">combina</span>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 36px; max-width: 480px">
+      <p style="margin: 0; font-size: clamp(30px, 3.2vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -1px; color: #FFFFFF">Planeje, compare e contrate sem sair da plataforma.</p>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 22px">
+        <li style="display: flex; gap: 16px; align-items: flex-start">
+          <span style="width: 44px; height: 44px; border-radius: 14px; background: #2C2F38; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 17px; font-weight: 700; color: #FFFFFF">Compare propostas lado a lado</span>
+            <span style="font-size: 14px; line-height: 21px; color: #C9CCD4">Preço, o que está incluso e política de cancelamento numa só tabela.</span>
+          </span>
+        </li>
+        <li style="display: flex; gap: 16px; align-items: flex-start">
+          <span style="width: 44px; height: 44px; border-radius: 14px; background: #2C2F38; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 17px; font-weight: 700; color: #FFFFFF">A data fica guardada para você</span>
+            <span style="font-size: 14px; line-height: 21px; color: #C9CCD4">Pré-reserva de 48 horas e reembolso se o fornecedor cancelar.</span>
+          </span>
+        </li>
+        <li style="display: flex; gap: 16px; align-items: flex-start">
+          <span style="width: 44px; height: 44px; border-radius: 14px; background: #2C2F38; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 16v-4M12 16V8M17 16v-7"></path></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 17px; font-weight: 700; color: #FFFFFF">Orçamento e tarefas num só painel</span>
+            <span style="font-size: 14px; line-height: 21px; color: #C9CCD4">Veja quanto já foi pago, o que falta e quem cuida de cada coisa.</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+    <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9CCD4">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      Seu endereço exato só aparece depois da contratação.
+    </p>
+  </aside>
+
+  <main style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 32px 24px 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px">
+    <div style="width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 20px">
+      <a href="WebBoasVindas.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Voltar para o início
+      </a>
+
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+
+        <sc-if value="{{showTabs}}" hint-placeholder-val="{{ true }}">
+          <div role="tablist" aria-label="Entrar ou criar conta" style="display: flex; background: #ECEDF1; border-radius: 14px; padding: 4px; gap: 4px">
+            <button type="button" role="tab" id="aba-entrar" aria-selected="{{isEntrar}}" aria-controls="painel-acesso" onClick="{{irEntrar}}" style="flex: 1; height: 44px; border: 0; border-radius: 11px; font-family: inherit; font-size: 15px; cursor: pointer; font-weight: {{entrarPeso}}; background: {{entrarBg}}; color: {{entrarCor}}">Entrar</button>
+            <button type="button" role="tab" id="aba-criar" aria-selected="{{isCriar}}" aria-controls="painel-acesso" onClick="{{irCriar}}" style="flex: 1; height: 44px; border: 0; border-radius: 11px; font-family: inherit; font-size: 15px; cursor: pointer; font-weight: {{criarPeso}}; background: {{criarBg}}; color: {{criarCor}}">Criar conta</button>
+          </div>
+        </sc-if>
+
+        <div id="painel-acesso" role="tabpanel" style="display: flex; flex-direction: column; gap: 22px">
+
+          <sc-if value="{{isEntrar}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Entrar</h1>
+              <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Que bom ter você de volta.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="entrar-email" style="font-size: 14px; font-weight: 700">E-mail</label>
+              <input id="entrar-email" type="email" autocomplete="email" value="{{email}}" onChange="{{onEmail}}" style="height: 50px; box-sizing: border-box; width: 100%; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+              <sc-if value="{{entrarEmailErro}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>Confira o e-mail: falta o @ ou o final, como .com.</span>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="entrar-senha" style="font-size: 14px; font-weight: 700">Senha</label>
+              <div style="position: relative">
+                <input id="entrar-senha" type="{{tipoSenha}}" autocomplete="current-password" value="{{senha}}" onChange="{{onSenha}}" style="height: 50px; box-sizing: border-box; width: 100%; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 84px 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+                <button type="button" aria-pressed="{{mostrar}}" aria-label="Mostrar senha" onClick="{{alternarSenha}}" style="position: absolute; right: 4px; top: 3px; height: 44px; min-width: 72px; border: 0; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; cursor: pointer">{{mostrarTexto}}</button>
+              </div>
+              <span style="font-size: 13px; line-height: 19px; color: #5B6170">Pode colar a senha ou usar o gerenciador de senhas.</span>
+            </div>
+            <button type="button" onClick="{{irRecuperar}}" style="align-self: flex-start; min-height: 44px; margin: -8px 0 -4px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Esqueci minha senha</button>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-if value="{{entrarOk}}" hint-placeholder-val="{{ true }}">
+                <a href="WebInicio.dc.html" style="height: 56px; box-sizing: border-box; border-radius: 16px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Entrar</a>
+              </sc-if>
+              <sc-if value="{{entrarBloqueado}}" hint-placeholder-val="{{ false }}">
+                <button type="button" disabled="{{entrarBloqueado}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; border: 0; background: #ECEDF1; color: #5B6170; font-family: inherit; font-size: 16px; font-weight: 700; cursor: not-allowed">Entrar</button>
+              </sc-if>
+              <div aria-live="polite" style="min-height: 19px; font-size: 13px; color: #5B6170">{{entrarDica}}</div>
+            </div>
+            <p style="margin: 0; text-align: center; font-size: 14px; color: #3F4450">Ainda não tem conta? <button type="button" onClick="{{irCriar}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; text-decoration: underline; cursor: pointer">Criar conta</button></p>
+          </sc-if>
+
+          <sc-if value="{{isCriar}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Crie a sua conta</h1>
+              <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Leva menos de um minuto.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="criar-nome" style="font-size: 14px; font-weight: 700">Nome completo</label>
+              <input id="criar-nome" type="text" autocomplete="name" value="{{nome}}" onChange="{{onNome}}" style="height: 50px; box-sizing: border-box; width: 100%; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="criar-email" style="font-size: 14px; font-weight: 700">E-mail</label>
+              <input id="criar-email" type="email" autocomplete="email" value="{{emailC}}" onChange="{{onEmailC}}" style="height: 50px; box-sizing: border-box; width: 100%; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+              <sc-if value="{{criarEmailErro}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>Confira o e-mail: falta o @ ou o final, como .com.</span>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="criar-senha" style="font-size: 14px; font-weight: 700">Senha</label>
+              <div style="position: relative">
+                <input id="criar-senha" type="{{tipoSenhaC}}" autocomplete="new-password" value="{{senhaC}}" onChange="{{onSenhaC}}" style="height: 50px; box-sizing: border-box; width: 100%; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 84px 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+                <button type="button" aria-pressed="{{mostrarC}}" aria-label="Mostrar senha" onClick="{{alternarSenhaC}}" style="position: absolute; right: 4px; top: 3px; height: 44px; min-width: 72px; border: 0; border-radius: 10px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; cursor: pointer">{{mostrarTextoC}}</button>
+              </div>
+              <ul aria-label="Requisitos da senha" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+                <sc-for list="{{requisitos}}" as="item" hint-placeholder-count="3">
+                  <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: {{item.cor}}">
+                    <sc-if value="{{item.ok}}" hint-placeholder-val="{{ false }}">
+                      <span style="width: 18px; height: 18px; border-radius: 999px; background: #17663F; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+                    </sc-if>
+                    <sc-if value="{{item.pendente}}" hint-placeholder-val="{{ true }}">
+                      <span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 999px; border: 2px solid #9AA0AD"></span>
+                    </sc-if>
+                    <span>{{item.texto}}</span>
+                    <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{item.status}}</span>
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+            <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+              <legend style="padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 700">Como você vai usar o Combina?</legend>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <button type="button" aria-pressed="{{perfilOrg}}" onClick="{{escolherOrg}}" style="flex: 1 1 180px; min-height: 76px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; background: {{orgBg}}; border: 1.5px solid {{orgBorda}}">
+                  <span style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; color: #16181D; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+                  <span style="flex: 1">Quero organizar eventos</span>
+                  <sc-if value="{{perfilOrg}}" hint-placeholder-val="{{ true }}">
+                    <span style="width: 22px; height: 22px; border-radius: 999px; background: #D9381E; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+                  </sc-if>
+                </button>
+                <button type="button" aria-pressed="{{perfilForn}}" onClick="{{escolherForn}}" style="flex: 1 1 180px; min-height: 76px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; background: {{fornBg}}; border: 1.5px solid {{fornBorda}}">
+                  <span style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; color: #16181D; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg></span>
+                  <span style="flex: 1">Sou fornecedor</span>
+                  <sc-if value="{{perfilForn}}" hint-placeholder-val="{{ false }}">
+                    <span style="width: 22px; height: 22px; border-radius: 999px; background: #D9381E; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+                  </sc-if>
+                </button>
+              </div>
+            </fieldset>
+            <div style="display: flex; align-items: flex-start; gap: 4px">
+              <input id="criar-termos" type="checkbox" checked="{{termos}}" onChange="{{onTermos}}" style="width: 22px; height: 22px; margin: 11px 8px 11px 11px; accent-color: #D9381E; flex-shrink: 0">
+              <label for="criar-termos" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; line-height: 20px; color: #3F4450">Li e aceito os Termos e a Política de Privacidade</label>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <sc-if value="{{criarOk}}" hint-placeholder-val="{{ false }}">
+                <a href="{{destino}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Criar conta</a>
+              </sc-if>
+              <sc-if value="{{criarBloqueado}}" hint-placeholder-val="{{ true }}">
+                <button type="button" disabled="{{criarBloqueado}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; border: 0; background: #ECEDF1; color: #5B6170; font-family: inherit; font-size: 16px; font-weight: 700; cursor: not-allowed">Criar conta</button>
+              </sc-if>
+              <div aria-live="polite" style="min-height: 19px; font-size: 13px; line-height: 19px; color: #5B6170">{{criarDica}}</div>
+              <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5B6170">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+                Vamos enviar um e-mail de confirmação.
+              </p>
+            </div>
+            <p style="margin: 0; text-align: center; font-size: 14px; color: #3F4450">Já tem conta? <button type="button" onClick="{{irEntrar}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; text-decoration: underline; cursor: pointer">Entrar</button></p>
+          </sc-if>
+
+          <sc-if value="{{isRecuperar}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Recuperar senha</h1>
+              <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Digite o e-mail da sua conta. Enviamos um link para criar uma senha nova.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="recuperar-email" style="font-size: 14px; font-weight: 700">E-mail</label>
+              <input id="recuperar-email" type="email" autocomplete="email" value="{{emailR}}" onChange="{{onEmailR}}" style="height: 50px; box-sizing: border-box; width: 100%; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+              <sc-if value="{{recuperarErro}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>Confira o e-mail: falta o @ ou o final, como .com.</span>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <button type="button" onClick="{{enviarLink}}" disabled="{{recuperarBloqueado}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; background: {{recuperarBg}}; color: {{recuperarCor}}; cursor: {{recuperarCursor}}">Enviar link</button>
+              <button type="button" onClick="{{voltarEntrar}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; color: #16181D; cursor: pointer">Voltar para entrar</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isEnviado}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Confira o seu e-mail</h1>
+            </div>
+            <div role="status" style="background: #E6F4EC; border-radius: 16px; padding: 16px; display: flex; align-items: flex-start; gap: 12px">
+              <span style="width: 32px; height: 32px; border-radius: 999px; background: #17663F; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              <span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 21px; color: #16181D">
+                <span>Enviamos um link para <strong>{{emailR}}</strong>. Ele funciona uma única vez.</span>
+                <span style="font-size: 13px; color: #17663F; font-weight: 700">{{reenvioTexto}}</span>
+              </span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <button type="button" onClick="{{reenviar}}" style="height: 56px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; color: #16181D; cursor: pointer">Reenviar</button>
+              <button type="button" onClick="{{voltarEntrar}}" style="min-height: 44px; border: 0; background: transparent; font-family: inherit; font-size: 15px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Voltar para entrar</button>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var tab = s.tab || 'entrar';
+    var modo = s.modo || 'form';
+    var email = typeof s.email === 'string' ? s.email : 'marina@exemplo.com';
+    var senha = typeof s.senha === 'string' ? s.senha : 'combina2026';
+    var mostrar = !!s.mostrar;
+    var nome = typeof s.nome === 'string' ? s.nome : '';
+    var emailC = typeof s.emailC === 'string' ? s.emailC : '';
+    var senhaC = typeof s.senhaC === 'string' ? s.senhaC : '';
+    var mostrarC = !!s.mostrarC;
+    var perfil = s.perfil || 'org';
+    var termos = !!s.termos;
+    var emailR = typeof s.emailR === 'string' ? s.emailR : 'marina@exemplo.com';
+    var reenvios = s.reenvios || 0;
+    var reMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    var entrarEmailOk = reMail.test(email.trim());
+    var entrarOk = entrarEmailOk && senha.length > 0;
+    var entrarDica = '';
+    if (!entrarOk) {
+      entrarDica = !entrarEmailOk ? 'Preencha um e-mail válido para entrar.' : 'Digite a sua senha para entrar.';
+    }
+
+    var reqs = [
+      { texto: '8 ou mais caracteres', ok: senhaC.length >= 8 },
+      { texto: 'Pelo menos uma letra', ok: /[A-Za-zÀ-ſ]/.test(senhaC) },
+      { texto: 'Pelo menos um número', ok: /[0-9]/.test(senhaC) }
+    ].map(function (r) {
+      return { texto: r.texto, ok: r.ok, pendente: !r.ok, cor: r.ok ? '#17663F' : '#5B6170', status: r.ok ? '(atendido)' : '(ainda não atendido)' };
+    });
+    var senhaCOk = reqs.every(function (r) { return r.ok; });
+    var emailCOk = reMail.test(emailC.trim());
+    var nomeOk = nome.trim().length >= 2;
+    var criarOk = nomeOk && emailCOk && senhaCOk && termos;
+    var faltas = [];
+    if (!nomeOk) faltas.push('o nome');
+    if (!emailCOk) faltas.push('um e-mail válido');
+    if (!senhaCOk) faltas.push('uma senha que cumpra os requisitos');
+    if (!termos) faltas.push('aceitar os termos');
+    var criarDica = criarOk ? '' : 'Para criar a conta, falta: ' + faltas.join(', ') + '.';
+
+    var emailROk = reMail.test(emailR.trim());
+
+    return {
+      showTabs: modo === 'form',
+      isEntrar: modo === 'form' && tab === 'entrar',
+      isCriar: modo === 'form' && tab === 'criar',
+      isRecuperar: modo === 'recuperar',
+      isEnviado: modo === 'enviado',
+      entrarBg: tab === 'entrar' ? '#FFFFFF' : 'transparent',
+      entrarCor: tab === 'entrar' ? '#16181D' : '#3F4450',
+      entrarPeso: tab === 'entrar' ? '800' : '600',
+      criarBg: tab === 'criar' ? '#FFFFFF' : 'transparent',
+      criarCor: tab === 'criar' ? '#16181D' : '#3F4450',
+      criarPeso: tab === 'criar' ? '800' : '600',
+      irEntrar: function () { self.setState({ tab: 'entrar', modo: 'form' }); },
+      irCriar: function () { self.setState({ tab: 'criar', modo: 'form' }); },
+      irRecuperar: function () { self.setState({ modo: 'recuperar', emailR: email }); },
+      voltarEntrar: function () { self.setState({ tab: 'entrar', modo: 'form', reenvios: 0 }); },
+
+      email: email,
+      onEmail: function (e) { self.setState({ email: e.target.value }); },
+      senha: senha,
+      onSenha: function (e) { self.setState({ senha: e.target.value }); },
+      tipoSenha: mostrar ? 'text' : 'password',
+      mostrar: mostrar,
+      mostrarTexto: mostrar ? 'Ocultar' : 'Mostrar',
+      alternarSenha: function () { self.setState({ mostrar: !mostrar }); },
+      entrarEmailErro: email.trim().length > 0 && !entrarEmailOk,
+      entrarOk: entrarOk,
+      entrarBloqueado: !entrarOk,
+      entrarDica: entrarDica,
+
+      nome: nome,
+      onNome: function (e) { self.setState({ nome: e.target.value }); },
+      emailC: emailC,
+      onEmailC: function (e) { self.setState({ emailC: e.target.value }); },
+      criarEmailErro: emailC.trim().length > 0 && !emailCOk,
+      senhaC: senhaC,
+      onSenhaC: function (e) { self.setState({ senhaC: e.target.value }); },
+      tipoSenhaC: mostrarC ? 'text' : 'password',
+      mostrarC: mostrarC,
+      mostrarTextoC: mostrarC ? 'Ocultar' : 'Mostrar',
+      alternarSenhaC: function () { self.setState({ mostrarC: !mostrarC }); },
+      requisitos: reqs,
+      perfilOrg: perfil === 'org',
+      perfilForn: perfil === 'forn',
+      orgBg: perfil === 'org' ? '#FCEBE7' : '#FFFFFF',
+      orgBorda: perfil === 'org' ? '#D9381E' : '#DADDE3',
+      fornBg: perfil === 'forn' ? '#FCEBE7' : '#FFFFFF',
+      fornBorda: perfil === 'forn' ? '#D9381E' : '#DADDE3',
+      escolherOrg: function () { self.setState({ perfil: 'org' }); },
+      escolherForn: function () { self.setState({ perfil: 'forn' }); },
+      termos: termos,
+      onTermos: function (e) { self.setState({ termos: !!e.target.checked }); },
+      criarOk: criarOk,
+      criarBloqueado: !criarOk,
+      criarDica: criarDica,
+      destino: perfil === 'forn' ? 'WebPainelFornecedor.dc.html' : 'WebInicio.dc.html',
+
+      emailR: emailR,
+      onEmailR: function (e) { self.setState({ emailR: e.target.value }); },
+      recuperarErro: emailR.trim().length > 0 && !emailROk,
+      recuperarBloqueado: !emailROk,
+      recuperarBg: emailROk ? '#D9381E' : '#ECEDF1',
+      recuperarCor: emailROk ? '#FFFFFF' : '#5B6170',
+      recuperarCursor: emailROk ? 'pointer' : 'not-allowed',
+      enviarLink: function () { if (emailROk) self.setState({ modo: 'enviado', reenvios: 0 }); },
+      reenviar: function () { self.setState({ reenvios: reenvios + 1 }); },
+      reenvioTexto: reenvios > 0 ? 'Link reenviado (' + reenvios + 'x). O anterior deixou de valer.' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

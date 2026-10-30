@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Início (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+
+    <section aria-labelledby="titulo-saudacao" style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <p style="margin: 0; font-size: 15px; color: #5B6170">Olá, Marina</p>
+        <h1 id="titulo-saudacao" style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -0.8px">O que vamos organizar?</h1>
+      </div>
+      <div role="search" aria-label="Buscar fornecedores" style="display: flex; flex-wrap: wrap; gap: 12px">
+        <div style="flex: 1 1 360px; min-width: 0; position: relative">
+          <label for="busca-inicio" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar espaços, buffet, fotógrafos</label>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 18px; top: 18px"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="busca-inicio" type="search" placeholder="Buscar espaços, buffet, fotógrafos…" value="{{q}}" onChange="{{onQ}}" style="height: 56px; width: 100%; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 16px 0 48px; font-family: inherit; font-size: 16px; color: #16181D">
+        </div>
+        <a href="WebBusca.dc.html" style="flex: 0 0 auto; height: 56px; box-sizing: border-box; padding: 0 32px; border-radius: 16px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Buscar</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; color: #5B6170; margin-right: 4px">Falta contratar:</span>
+        <a href="WebBusca.dc.html" style="height: 40px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #16181D">Fotografia</a>
+        <a href="WebBusca.dc.html" style="height: 40px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #16181D">Decoração</a>
+        <a href="WebBusca.dc.html" style="height: 40px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #16181D">Transporte</a>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+
+        <section aria-label="Seu evento" style="border-radius: 24px; background: #16181D; color: #FFFFFF; overflow: hidden">
+          <a href="WebDashboard.dc.html" style="padding: 28px; display: flex; flex-wrap: wrap; gap: 24px 40px; color: #FFFFFF">
+            <span style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #C9CCD4">Seu evento</span>
+                <span style="font-size: 12px; font-weight: 700; background: #2C2F38; color: #FFFFFF; padding: 4px 10px; border-radius: 999px">faltam 143 dias</span>
+              </span>
+              <span style="display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Casamento no Campo</span>
+                <span style="font-size: 14px; color: #C9CCD4">Sáb, 20 mar 2027 · Fazenda Vale Verde, Salvador · 150 convidados</span>
+              </span>
+              <span style="display: flex; align-items: center; gap: 12px">
+                <span style="flex: 1; height: 6px; border-radius: 999px; background: #2C2F38; display: flex; overflow: hidden"><span style="width: 40%; background: #FF8A70"></span></span>
+                <span style="font-size: 13px; color: #C9CCD4; white-space: nowrap">2 de 5 serviços</span>
+              </span>
+            </span>
+            <span style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 10px; justify-content: center">
+              <span style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #C9CCD4"><span>Contratado</span><strong style="color: #FFFFFF">R$ 33.000</strong></span>
+              <span style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #C9CCD4"><span>Pago</span><strong style="color: #FFFFFF">R$ 9.600</strong></span>
+              <span style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #C9CCD4"><span>Livre no orçamento</span><strong style="color: #FFFFFF">R$ 27.000</strong></span>
+              <span style="height: 6px; border-radius: 999px; background: #2C2F38; display: flex; overflow: hidden"><span style="width: 55%; background: #FFFFFF"></span></span>
+              <span style="font-size: 12px; color: #C9CCD4">R$ 33.000 de R$ 60.000</span>
+            </span>
+          </a>
+          <a href="WebFornecedorCancelou.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 12px 28px; background: #2C2F38; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; color: #FFB4A3">
+            <span style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+              1 alerta: o fotógrafo cancelou
+            </span>
+            <span style="display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; text-decoration: underline">
+              Ver substitutos
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </span>
+          </a>
+        </section>
+
+        <section aria-labelledby="titulo-categorias" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+            <h2 id="titulo-categorias" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Categorias</h2>
+            <a href="WebBusca.dc.html" style="font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver todas</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px">
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg></span>
+              Espaços
+            </a>
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg></span>
+              Buffet
+            </a>
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></span>
+              Fotografia
+            </a>
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17v4M17 19h4"></path></svg></span>
+              Decoração
+            </a>
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></span>
+              Música
+            </a>
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+              Equipe
+            </a>
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span>
+              Transporte
+            </a>
+            <a href="WebBusca.dc.html" style="min-height: 72px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #16181D">
+              <span style="width: 44px; height: 44px; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg></span>
+              Hospedagem
+            </a>
+          </div>
+        </section>
+
+        <section aria-labelledby="titulo-recomendados" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="titulo-recomendados" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Recomendados para o seu casamento</h2>
+            <p style="margin: 0; font-size: 14px; color: #5B6170">Pela sua data, pelo local e pelo que ainda falta contratar.</p>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px">
+            <a href="WebFornecedor.dc.html" style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; gap: 14px; color: #16181D">
+              <span style="width: 96px; height: 96px; flex-shrink: 0; border-radius: 14px; background: #FCEBE7; color: #16181D; display: flex; align-items: center; justify-content: center" role="img" aria-label="Foto de Luz do Campo Fotografia">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 15px; font-weight: 800">Luz do Campo Fotografia</span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #5B6170">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+                  <span>4,9 (87) · a 12 km</span>
+                </span>
+                <span style="font-size: 14px; font-weight: 800">a partir de R$ 4.800</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span style="font-size: 11px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px">Disponível hoje</span>
+                  <span style="font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span>
+                </span>
+              </span>
+            </a>
+            <a href="WebFornecedor.dc.html" style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; gap: 14px; color: #16181D">
+              <span style="width: 96px; height: 96px; flex-shrink: 0; border-radius: 14px; background: #E6F4EC; color: #16181D; display: flex; align-items: center; justify-content: center" role="img" aria-label="Foto de Estúdio Maré">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 15px; font-weight: 800">Estúdio Maré</span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #5B6170">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+                  <span>4,6 (41) · a 17 km</span>
+                </span>
+                <span style="font-size: 14px; font-weight: 800">a partir de R$ 6.900</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span style="font-size: 11px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span>
+                </span>
+              </span>
+            </a>
+            <a href="WebFornecedor.dc.html" style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; gap: 14px; color: #16181D">
+              <span style="width: 96px; height: 96px; flex-shrink: 0; border-radius: 14px; background: #FFF1DB; color: #16181D; display: flex; align-items: center; justify-content: center" role="img" aria-label="Foto de Rota Festa Transportes">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 15px; font-weight: 800">Rota Festa Transportes</span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #5B6170">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+                  <span>4,7 (39) · Transporte</span>
+                </span>
+                <span style="font-size: 14px; font-weight: 800">R$ 2.400 por van</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Falta no seu evento</span>
+                </span>
+              </span>
+            </a>
+            <a href="WebFornecedor.dc.html" style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; gap: 14px; color: #16181D">
+              <span style="width: 96px; height: 96px; flex-shrink: 0; border-radius: 14px; background: #E8EEFD; color: #16181D; display: flex; align-items: center; justify-content: center" role="img" aria-label="Foto de Atelier Ramo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17v4M17 19h4"></path></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 15px; font-weight: 800">Atelier Ramo</span>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: #5B6170">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+                  <span>4,9 (102) · 0 cancelamentos</span>
+                </span>
+                <span style="font-size: 14px; font-weight: 800">R$ 7.200 (versão 2)</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <span style="font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 3px 8px; border-radius: 999px">Em negociação</span>
+                </span>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section aria-labelledby="titulo-novos" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+            <h2 id="titulo-novos" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Novos na plataforma</h2>
+            <a href="WebBusca.dc.html" style="font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver mais</a>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px">
+            <a href="WebFornecedor.dc.html" style="background: #FFFFFF; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; color: #16181D">
+              <span style="height: 80px; background: #E8EEFD; color: #1D4ED8; display: flex; align-items: center; justify-content: center" role="img" aria-label="Foto de Ateliê Retrato">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+              </span>
+              <span style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 15px; font-weight: 800">Ateliê Retrato</span>
+                <span style="font-size: 13px; color: #5B6170">Fotografia · a 21 km</span>
+                <span style="align-self: flex-start; margin-top: 4px; font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Novo</span>
+              </span>
+            </a>
+            <a href="WebFornecedor.dc.html" style="background: #FFFFFF; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; color: #16181D">
+              <span style="height: 80px; background: #FFF1DB; color: #8A4B00; display: flex; align-items: center; justify-content: center" role="img" aria-label="Foto de Doce Encontro">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg>
+              </span>
+              <span style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 15px; font-weight: 800">Doce Encontro</span>
+                <span style="font-size: 13px; color: #5B6170">Doces · a 6 km</span>
+                <span style="align-self: flex-start; margin-top: 4px; font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Novo</span>
+              </span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <aside aria-label="Resumo do dia" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+        <section aria-labelledby="titulo-tarefas" style="background: #FFFFFF; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+            <h2 id="titulo-tarefas" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Próximas tarefas</h2>
+            <a href="WebTarefas.dc.html" style="font-size: 13px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver todas</a>
+          </div>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+            <sc-for list="{{tarefas}}" as="item" hint-placeholder-count="3">
+              <li style="display: flex; align-items: flex-start; gap: 2px; padding: 4px 0; border-top: 1px solid #ECEDF1">
+                <input id="{{item.id}}" type="checkbox" checked="{{item.on}}" onChange="{{item.alternar}}" style="width: 22px; height: 22px; margin: 11px 8px 11px 11px; accent-color: #D9381E; flex-shrink: 0">
+                <label for="{{item.id}}" style="flex: 1; min-width: 0; min-height: 44px; padding: 8px 0; display: flex; flex-direction: column; gap: 6px; cursor: pointer">
+                  <span style="font-size: 14px; line-height: 20px; font-weight: 700; color: {{item.cor}}; text-decoration: {{item.deco}}">{{item.titulo}}</span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12px; color: #5B6170">
+                    <span>{{item.quando}}</span>
+                    <span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{item.tagFg}}; background: {{item.tagBg}}">{{item.tag}}</span>
+                  </span>
+                </label>
+              </li>
+            </sc-for>
+          </ul>
+          <div role="status" aria-live="polite" style="min-height: 18px; font-size: 13px; font-weight: 600; color: #17663F">{{tarefaMsg}}</div>
+        </section>
+
+        <section aria-labelledby="titulo-alertas" style="background: #FFFFFF; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="titulo-alertas" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Alertas</h2>
+          <a href="WebFornecedorCancelou.dc.html" style="background: #FDECEA; border-radius: 16px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; color: #16181D">
+            <span style="width: 36px; height: 36px; border-radius: 12px; background: #FFFFFF; color: #B42318; display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 700">Lente Viva cancelou</span><span style="font-size: 11px; font-weight: 700; color: #B42318; background: #FFFFFF; padding: 2px 8px; border-radius: 999px">Cancelado hoje</span></span>
+              <span style="font-size: 13px; line-height: 19px; color: #3F4450">O sinal de R$ 1.620 será devolvido por inteiro.</span>
+              <span style="font-size: 13px; font-weight: 700; color: #B42318; text-decoration: underline">Ver substitutos</span>
+            </span>
+          </a>
+          <a href="WebComparar.dc.html" style="background: #FFF1DB; border-radius: 16px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; color: #16181D">
+            <span style="width: 36px; height: 36px; border-radius: 12px; background: #FFFFFF; color: #8A4B00; display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 700">Proposta expirando</span><span style="font-size: 11px; font-weight: 700; color: #8A4B00; background: #FFFFFF; padding: 2px 8px; border-radius: 999px">Em 3 dias</span></span>
+              <span style="font-size: 13px; line-height: 19px; color: #3F4450">Flor de Sal Decor vale até o fim da semana. Compare com as outras 2.</span>
+              <span style="font-size: 13px; font-weight: 700; color: #8A4B00; text-decoration: underline">Comparar propostas</span>
+            </span>
+          </a>
+        </section>
+
+        <sc-if value="{{bannerVisivel}}" hint-placeholder-val="{{ true }}">
+          <section aria-labelledby="titulo-app" style="background: #FFFFFF; border: 1.5px solid #16181D; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 14px">
+              <span style="width: 48px; height: 48px; border-radius: 12px; background: #D9381E; display: flex; align-items: center; justify-content: center; flex-shrink: 0" role="img" aria-label="Ícone do app Combina">
+                <svg width="28" height="20" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#FFFFFF"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#FFFFFF" stroke-width="2.5"></circle></svg>
+              </span>
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <h2 id="titulo-app" style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 800">Instale o app</h2>
+                <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Avisos de propostas e prazos, mesmo com internet fraca.</p>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <a href="WebEstados.dc.html" style="flex: 1 1 120px; min-height: 44px; box-sizing: border-box; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">Como instalar</a>
+              <button type="button" onClick="{{dispensarBanner}}" style="flex: 1 1 100px; min-height: 44px; border-radius: 12px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #3F4450; text-decoration: underline; cursor: pointer">Agora não</button>
+            </div>
+          </section>
+        </sc-if>
+        <div role="status" aria-live="polite" style="font-size: 13px; color: #5B6170">{{bannerMsg}}</div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var q = typeof s.q === 'string' ? s.q : '';
+    var feitas = s.feitas || {};
+    var defs = [
+      { id: 'tarefa-cardapio', titulo: 'Confirmar cardápio da degustação', quando: 'Marina · venceu 25 out', tag: 'Atrasada', fg: '#B42318', bg: '#FDECEA' },
+      { id: 'tarefa-decoracao', titulo: 'Escolher a decoração', quando: 'Marina · 31 out', tag: 'Prioridade alta', fg: '#8A4B00', bg: '#FFF1DB' },
+      { id: 'tarefa-fotografo', titulo: 'Contratar fotógrafo substituto', quando: 'Marina · 4 nov', tag: 'Prioridade alta', fg: '#8A4B00', bg: '#FFF1DB' }
+    ];
+    var tarefas = defs.map(function (d) {
+      var on = !!feitas[d.id];
+      return {
+        id: d.id,
+        titulo: d.titulo,
+        quando: d.quando,
+        tag: on ? 'Concluída' : d.tag,
+        tagFg: on ? '#17663F' : d.fg,
+        tagBg: on ? '#E6F4EC' : d.bg,
+        on: on,
+        cor: on ? '#5B6170' : '#16181D',
+        deco: on ? 'line-through' : 'none',
+        alternar: function () {
+          var n = Object.assign({}, feitas);
+          n[d.id] = !on;
+          self.setState({ feitas: n, ultima: on ? 'Tarefa reaberta: ' + d.titulo + '.' : 'Tarefa concluída: ' + d.titulo + '.' });
+        }
+      };
+    });
+    return {
+      q: q,
+      onQ: function (e) { self.setState({ q: e.target.value }); },
+      tarefas: tarefas,
+      tarefaMsg: s.ultima || '',
+      bannerVisivel: !s.bannerOff,
+      dispensarBanner: function () { self.setState({ bannerOff: true }); },
+      bannerMsg: s.bannerOff ? 'Tudo bem. Você pode instalar o app depois, em Conta.' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

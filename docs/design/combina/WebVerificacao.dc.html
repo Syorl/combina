@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Verificação do fornecedor (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 248px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E5EA; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <a href="WebPainelFornecedor.dc.html" aria-label="Combina, ir para o painel" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #F4F5F7">
+      <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 800; line-height: 18px">Sabor &amp; Arte Buffet</span>
+        <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          Fornecedor verificado
+        </span>
+      </div>
+    </div>
+    <nav aria-label="Menu do fornecedor" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebPainelFornecedor.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        Painel
+      </a>
+      <a href="WebSolicitacaoRecebida.dc.html" aria-label="Solicitações, 3 novas" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+        Solicitações
+        <span aria-hidden="true" style="margin-left: auto; min-width: 22px; box-sizing: border-box; padding: 2px 6px; border-radius: 999px; background: #D9381E; color: #FFFFFF; font-size: 12px; font-weight: 700; text-align: center">3</span>
+      </a>
+      <a href="WebAgenda.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        Agenda
+      </a>
+      <a href="WebMinhaLoja.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+        Minha loja
+      </a>
+      <a href="WebFinanceiro.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        Financeiro
+      </a>
+      <a href="WebAvaliacoesRecebidas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+        Avaliações
+      </a>
+      <a href="WebMetricas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 16v-4M12 16V8M17 16v-7"></path></svg>
+        Métricas
+      </a>
+      <a href="WebVerificacao.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        Verificação
+      </a>
+    </nav>
+    <a href="WebInicio.dc.html" style="margin-top: auto; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      Ver como organizador
+    </a>
+  </aside>
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <a href="WebMinhaLoja.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; padding-right: 8px; font-size: 14px; font-weight: 700; color: #A82A14">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        Voltar para Minha loja
+      </a>
+      <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">Selo Verificado</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Complete os 4 itens para manter o selo no seu perfil. Organizadores podem filtrar a busca só por fornecedores verificados.</p>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section aria-labelledby="check-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column">
+          <h2 id="check-titulo" style="margin: 0 0 12px; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Checklist de verificação</h2>
+
+          <div style="display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 800">Identidade (CNPJ)</span>
+              <span style="font-size: 14px; line-height: 20px; color: #5B6170">CNPJ conferido. Ele nunca aparece no seu perfil.</span>
+            </div>
+            <span style="flex-shrink: 0; font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span>
+          </div>
+
+          <div style="display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 800">Telefone</span>
+              <span style="font-size: 14px; line-height: 20px; color: #5B6170">Número confirmado por código enviado por mensagem.</span>
+            </div>
+            <span style="flex-shrink: 0; font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span>
+          </div>
+
+          <div style="display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; background: {{enderecoIconeBg}}; color: {{enderecoIconeFg}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px">
+                <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                  <span style="font-size: 16px; font-weight: 800">Comprovante de endereço</span>
+                  <span style="font-size: 14px; line-height: 20px; color: #5B6170">Conta de água, luz ou internet com o endereço do seu negócio, dos últimos 90 dias.</span>
+                </div>
+                <span style="flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{enderecoChipFg}}; background: {{enderecoChipBg}}">{{enderecoChip}}</span>
+              </div>
+
+              <sc-if value="{{semArquivo}}" hint-placeholder-val="{{ true }}">
+                <div style="border: 2px dashed #DADDE3; border-radius: 16px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+                  <span style="flex: 1 1 200px; font-size: 14px; line-height: 20px; color: #3F4450">PDF, JPG ou PNG até 5 MB. Se der erro, tente um arquivo menor ou uma foto mais nítida.</span>
+                  <button type="button" onClick="{{anexar}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Enviar arquivo</button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{comArquivo}}" hint-placeholder-val="{{ false }}">
+                <div style="background: #F4F5F7; border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F4450" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+                  <span style="flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; overflow-wrap: anywhere">{{arquivoNome}}</strong><span style="font-size: 13px; color: #5B6170">214 KB · anexado agora</span></span>
+                  <sc-if value="{{podeMudar}}" hint-placeholder-val="{{ true }}">
+                    <button type="button" onClick="{{trocar}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Trocar arquivo</button>
+                    <button type="button" onClick="{{remover}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #B42318; text-decoration: underline; cursor: pointer">Remover</button>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: flex-start; gap: 16px; padding: 16px 0 0; border-top: 1px solid #ECEDF1">
+            <span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px; background: #E6F4EC; color: #17663F; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 800">Portfólio com 3 ou mais fotos descritas</span>
+              <span style="font-size: 14px; line-height: 20px; color: #5B6170">5 fotos com descrição. <a href="WebMinhaLoja.dc.html" style="font-weight: 700; color: #A82A14; text-decoration: underline">Ver portfólio</a></span>
+            </div>
+            <span style="flex-shrink: 0; font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="priv-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px 24px; display: flex; align-items: flex-start; gap: 14px">
+          <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #ECEDF1; color: #3F4450; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="priv-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Seus documentos ficam privados</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450">Documentos ficam privados. Só a moderação vê. Seu CNPJ nunca aparece no perfil.</p>
+          </div>
+        </section>
+      </div>
+
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section aria-labelledby="env-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="env-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">{{progressoTitulo}}</h2>
+          <span aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            <span style="height: 8px; border-radius: 999px; background: #17663F"></span>
+            <span style="height: 8px; border-radius: 999px; background: #17663F"></span>
+            <span style="height: 8px; border-radius: 999px; background: {{seg3}}"></span>
+            <span style="height: 8px; border-radius: 999px; background: #17663F"></span>
+          </span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3F4450">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+            Análise em até 3 dias úteis
+          </span>
+          <button type="button" disabled="{{enviarOff}}" onClick="{{enviar}}" style="min-height: 56px; padding: 0 24px; border-radius: 16px; border: 0; background: {{enviarBg}}; font-family: inherit; font-size: 16px; font-weight: 700; color: {{enviarFg}}; cursor: {{enviarCursor}}">Enviar para análise</button>
+          <div role="status" aria-live="polite" style="font-size: 14px; line-height: 20px; font-weight: 700; color: {{statusCor}}">{{statusTexto}}</div>
+        </section>
+
+        <section aria-labelledby="ben-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="ben-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">O que o selo muda</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450">O selo Verificado aparece no seu perfil e nos resultados de busca. Quem filtra por &quot;Verificado&quot; só vê perfis com os 4 itens em dia.</p>
+        </section>
+
+        <section aria-labelledby="hist-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="hist-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Histórico</h2>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; min-width: 300px; border-collapse: collapse; text-align: left; font-size: 14px">
+              <thead>
+                <tr>
+                  <th scope="col" style="padding: 8px 8px 8px 0; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Item</th>
+                  <th scope="col" style="padding: 8px 0 8px 8px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Resultado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" style="padding: 10px 8px 10px 0; border-bottom: 1px solid #ECEDF1; font-weight: 600"><span style="display: block">Identidade (CNPJ)</span><span style="font-size: 12px; color: #5B6170; font-weight: 400">12 fev 2026</span></th>
+                  <td style="padding: 10px 0 10px 8px; border-bottom: 1px solid #ECEDF1"><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 10px 8px 10px 0; border-bottom: 1px solid #ECEDF1; font-weight: 600"><span style="display: block">Telefone</span><span style="font-size: 12px; color: #5B6170; font-weight: 400">12 fev 2026</span></th>
+                  <td style="padding: 10px 0 10px 8px; border-bottom: 1px solid #ECEDF1"><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 10px 8px 10px 0; border-bottom: 1px solid #ECEDF1; font-weight: 600"><span style="display: block">Portfólio</span><span style="font-size: 12px; color: #5B6170; font-weight: 400">3 mar 2026</span></th>
+                  <td style="padding: 10px 0 10px 8px; border-bottom: 1px solid #ECEDF1"><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Verificado</span></td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 10px 8px 0 0; font-weight: 600"><span style="display: block">Comprovante de endereço</span><span style="font-size: 12px; color: #5B6170; font-weight: 400">{{historicoData}}</span></th>
+                  <td style="padding: 10px 0 0 8px"><span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{enderecoChipFg}}; background: {{enderecoChipBg}}">{{enderecoChip}}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var arquivo = typeof s.arquivo === 'string' ? s.arquivo : '';
+    var enviado = !!s.enviado;
+    var tem = !!arquivo;
+    var chip = 'Pendente';
+    var chipFg = '#8A4B00';
+    var chipBg = '#FFF1DB';
+    if (tem) { chip = 'Anexado, falta enviar'; chipFg = '#8A4B00'; chipBg = '#FFF1DB'; }
+    if (enviado) { chip = 'Em análise'; chipFg = '#1D4ED8'; chipBg = '#E8EEFD'; }
+    var enviarOff = !tem || enviado;
+    var statusTexto = 'Anexe o comprovante de endereço para liberar o envio.';
+    var statusCor = '#5B6170';
+    if (tem && !enviado) { statusTexto = 'Tudo pronto. Revise o arquivo e envie.'; statusCor = '#17663F'; }
+    if (enviado) { statusTexto = 'Enviado para análise. Você recebe a resposta em até 3 dias úteis, por e-mail e aqui no painel.'; statusCor = '#17663F'; }
+    return {
+      semArquivo: !tem,
+      comArquivo: tem,
+      arquivoNome: arquivo,
+      podeMudar: !enviado,
+      anexar: function () { self.setState({ arquivo: 'comprovante-endereco.pdf' }); },
+      trocar: function () { self.setState({ arquivo: arquivo === 'comprovante-endereco.pdf' ? 'conta-de-luz-out-2026.pdf' : 'comprovante-endereco.pdf' }); },
+      remover: function () { self.setState({ arquivo: '' }); },
+      enviar: function () { if (tem && !enviado) { self.setState({ enviado: true }); } },
+      enviarOff: enviarOff,
+      enviarBg: enviarOff ? '#ECEDF1' : '#D9381E',
+      enviarFg: enviarOff ? '#5B6170' : '#FFFFFF',
+      enviarCursor: enviarOff ? 'not-allowed' : 'pointer',
+      statusTexto: statusTexto,
+      statusCor: statusCor,
+      enderecoChip: chip,
+      enderecoChipFg: chipFg,
+      enderecoChipBg: chipBg,
+      enderecoIconeBg: enviado ? '#E8EEFD' : '#FFF1DB',
+      enderecoIconeFg: enviado ? '#1D4ED8' : '#8A4B00',
+      seg3: enviado ? '#1D4ED8' : '#DADDE3',
+      progressoTitulo: enviado ? '3 de 4 verificados, 1 em análise' : '3 de 4 itens verificados',
+      historicoData: enviado ? 'Enviado hoje' : 'Ainda não enviado'
+    };
+  }
+}
+</script>
+</body>
+</html>

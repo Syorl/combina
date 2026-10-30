@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Agenda do fornecedor (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 248px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E5EA; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <a href="WebPainelFornecedor.dc.html" aria-label="Combina, ir para o painel" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #F4F5F7">
+      <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 800; line-height: 18px">Sabor &amp; Arte Buffet</span>
+        <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          Fornecedor verificado
+        </span>
+      </div>
+    </div>
+    <nav aria-label="Menu do fornecedor" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebPainelFornecedor.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        Painel
+      </a>
+      <a href="WebSolicitacaoRecebida.dc.html" aria-label="Solicitações, 3 novas" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+        Solicitações
+        <span aria-hidden="true" style="margin-left: auto; min-width: 22px; box-sizing: border-box; padding: 2px 6px; border-radius: 999px; background: #D9381E; color: #FFFFFF; font-size: 12px; font-weight: 700; text-align: center">3</span>
+      </a>
+      <a href="WebAgenda.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        Agenda
+      </a>
+      <a href="WebMinhaLoja.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+        Minha loja
+      </a>
+      <a href="WebFinanceiro.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        Financeiro
+      </a>
+      <a href="WebAvaliacoesRecebidas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+        Avaliações
+      </a>
+      <a href="WebMetricas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 16v-4M12 16V8M17 16v-7"></path></svg>
+        Métricas
+      </a>
+      <a href="WebVerificacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        Verificação
+      </a>
+    </nav>
+    <a href="WebInicio.dc.html" style="margin-top: auto; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      Ver como organizador
+    </a>
+  </aside>
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">Agenda</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Veja quais datas estão livres, reservadas ou bloqueadas. Toque numa data para ver o detalhe.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <div style="box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 12px">
+          <span style="display: flex; flex-direction: column; gap: 1px">
+            <span id="hoje-label" style="font-size: 15px; font-weight: 800">Disponível hoje</span>
+            <span style="font-size: 12px; color: #5B6170">{{hojeTexto}}</span>
+          </span>
+          <button type="button" role="switch" aria-checked="{{hoje}}" aria-labelledby="hoje-label" onClick="{{toggleHoje}}" style="width: 56px; height: 44px; flex-shrink: 0; border: 0; padding: 6px 2px; background: transparent; cursor: pointer">
+            <span style="width: 52px; height: 32px; box-sizing: border-box; border-radius: 999px; padding: 3px; background: {{trilho}}; display: flex; justify-content: {{lado}}">
+              <span style="width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(22, 24, 29, 0.3)"></span>
+            </span>
+          </button>
+        </div>
+        <button type="button" onClick="{{abrirBloqueio}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; gap: 8px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          Bloquear datas
+        </button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section aria-labelledby="mes-titulo" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px">
+          <h2 id="mes-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Março de 2027</h2>
+          <span style="font-size: 13px; color: #5B6170">Hoje é quarta, 28 de outubro de 2026</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 8px">
+          <sc-for list="{{resumo}}" as="r" hint-placeholder-count="4">
+            <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{r.fg}}; background: {{r.bg}}">{{r.texto}}</span>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center; font-size: 13px; font-weight: 700; color: #5B6170" aria-hidden="true">
+          <span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span>
+        </div>
+        <div role="group" aria-label="Dias de março de 2027" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{dias}}" as="d" hint-placeholder-count="31">
+            <button type="button" aria-pressed="{{d.sel}}" aria-label="{{d.aria}}" onClick="{{d.pick}}" style="min-height: 92px; box-sizing: border-box; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; font-family: inherit; cursor: pointer; background: {{d.bg}}; color: {{d.fg}}; border: {{d.borda}}; box-shadow: {{d.anel}}">
+              <span style="font-size: 17px; line-height: 20px; font-weight: 800; text-decoration: {{d.deco}}">{{d.n}}</span>
+              <span style="font-size: 12px; line-height: 15px; font-weight: 700">{{d.nome}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section aria-labelledby="dia-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: flex-start; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{det.fg}}; background: {{det.bg}}; border: {{det.borda}}">{{det.nome}}</span>
+          <h2 id="dia-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">{{det.titulo}}</h2>
+
+          <sc-if value="{{det.isConf}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <strong style="font-size: 16px">Casamento no Campo</strong>
+              <span style="font-size: 14px; line-height: 20px; color: #3F4450">Marina Alves · 150 convidados · buffet completo</span>
+              <span style="font-size: 14px; line-height: 20px; color: #3F4450">Contrato de R$ 15.000 · sinal de R$ 4.200 recebido</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 4px 16px">
+              <a href="WebFinanceiro.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver no financeiro</a>
+              <a href="WebMensagens.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Conversar</a>
+            </div>
+          </sc-if>
+          <sc-if value="{{det.isPre}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <strong style="font-size: 16px">Chá revelação Costa</strong>
+              <span style="font-size: 14px; line-height: 20px; color: #8A4B00; background: #FFF1DB; border-radius: 12px; padding: 8px 12px">A pré-reserva vence em 36 h. Se o sinal não for pago, a data volta a ficar livre.</span>
+            </div>
+            <a href="WebPainelFornecedor.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver no painel</a>
+          </sc-if>
+          <sc-if value="{{det.isNeg}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <strong style="font-size: 16px">Aniversário de 15 anos Júlia</strong>
+              <span style="font-size: 14px; line-height: 20px; color: #3F4450">Negociação em andamento. Em negociação ainda não segura a data.</span>
+            </div>
+            <a href="WebMensagens.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Conversar</a>
+          </sc-if>
+          <sc-if value="{{det.isSob}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; line-height: 20px; color: #3F4450">Os pedidos para esta data chegam a você para decidir caso a caso. Nenhum evento marcado.</span>
+          </sc-if>
+          <sc-if value="{{det.isDisp}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; line-height: 20px; color: #3F4450">Sem eventos nesta data. Organizadores podem pedir proposta normalmente.</span>
+          </sc-if>
+          <sc-if value="{{det.isIndis}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; line-height: 20px; color: #3F4450">Folga ou bloqueio cadastrado por você. Organizadores veem esta data como indisponível.</span>
+          </sc-if>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #ECEDF1">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span aria-hidden="true" style="display: flex; gap: 4px"><span style="width: 28px; height: 8px; border-radius: 999px; background: {{det.eq1}}"></span><span style="width: 28px; height: 8px; border-radius: 999px; background: #DADDE3"></span></span>
+              <span style="font-size: 14px; font-weight: 700">Equipes em uso: {{det.uso}} de 2</span>
+            </div>
+          </div>
+
+          <sc-if value="{{det.podeBloquear}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{bloquearDia}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Bloquear esta data</button>
+          </sc-if>
+          <sc-if value="{{det.podeLiberar}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{liberarDia}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Liberar esta data</button>
+          </sc-if>
+        </section>
+
+        <section aria-labelledby="cap-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 4px">
+            <h2 id="cap-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Capacidade por data</h2>
+            <button type="button" aria-label="O que é capacidade por data?" aria-expanded="{{ajCap}}" onClick="{{toggleAjCap}}" style="width: 44px; height: 44px; margin: -12px 0; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <span style="width: 22px; height: 22px; border-radius: 999px; background: #ECEDF1; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+            </button>
+          </div>
+          <span style="font-size: 14px; line-height: 20px; color: #3F4450">Você atende até <strong style="color: #16181D">2 eventos por data</strong>.</span>
+          <sc-if value="{{ajCap}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; line-height: 19px; color: #3F4450; background: #F4F5F7; border-radius: 12px; padding: 10px 12px">É quantas equipes você tem para o mesmo dia. A data só fecha para novos pedidos quando todas as equipes estiverem em uso.</span>
+          </sc-if>
+          <a href="WebMinhaLoja.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Alterar em Minha loja</a>
+        </section>
+
+        <section aria-labelledby="leg-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="leg-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Os 7 estados de uma data</h2>
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; background: #E6F4EC; border: 2px solid #E6F4EC; color: #17663F; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">12</span><span style="font-size: 14px; line-height: 19px"><strong>Disponível.</strong> <span style="color: #5B6170">Aceita pedidos.</span></span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; background: #FFF1DB; border: 2px solid #FFF1DB; color: #8A4B00; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">19</span><span style="font-size: 14px; line-height: 19px"><strong>Sob consulta.</strong> <span style="color: #5B6170">Você decide caso a caso.</span></span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; background: #FFFFFF; border: 2px dashed #1D4ED8; color: #1D4ED8; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">14</span><span style="font-size: 14px; line-height: 19px"><strong>Em negociação.</strong> <span style="color: #5B6170">Proposta em andamento. Não segura a data.</span></span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; background: #E8EEFD; border: 2px solid #E8EEFD; color: #1D4ED8; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">13</span><span style="font-size: 14px; line-height: 19px"><strong>Pré-reservado.</strong> <span style="color: #5B6170">Guardada por 48 h até o sinal.</span></span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; background: #16181D; border: 2px solid #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">20</span><span style="font-size: 14px; line-height: 19px"><strong>Confirmado.</strong> <span style="color: #5B6170">Sinal pago, evento contratado.</span></span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; background: #ECEDF1; border: 2px solid #ECEDF1; color: #5B6170; font-size: 13px; font-weight: 800; text-decoration: line-through; display: flex; align-items: center; justify-content: center">21</span><span style="font-size: 14px; line-height: 19px"><strong>Indisponível.</strong> <span style="color: #5B6170">Folga ou bloqueio seu.</span></span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 32px; flex-shrink: 0; box-sizing: border-box; border-radius: 10px; background: #FCEBE7; border: 2px solid #FCEBE7; color: #A82A14; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">28</span><span style="font-size: 14px; line-height: 19px"><strong>Disponível hoje.</strong> <span style="color: #5B6170">Só vale para o dia de hoje, com o botão acima ligado.</span></span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{bloqueioAberto}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; background: rgba(22, 24, 29, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; overflow-y: auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="blq-titulo" style="width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 28px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08); display: flex; flex-direction: column; gap: 16px">
+        <h2 id="blq-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Bloquear datas</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">Escolha o primeiro e o último dia. Só datas livres podem ser bloqueadas. Esta prévia mostra março de 2027.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px">
+            <label for="blq-de" style="font-size: 14px; font-weight: 700">De</label>
+            <input id="blq-de" type="date" min="2027-03-01" max="2027-03-31" value="{{de}}" onChange="{{aoDe}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+          <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px">
+            <label for="blq-ate" style="font-size: 14px; font-weight: 700">Até</label>
+            <input id="blq-ate" type="date" min="2027-03-01" max="2027-03-31" value="{{ate}}" onChange="{{aoAte}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+        </div>
+        <div role="alert">
+          <sc-if value="{{temErro}}" hint-placeholder-val="{{ false }}">
+            <span style="display: block; font-size: 13px; line-height: 19px; font-weight: 700; color: #B42318; background: #FDECEA; border-radius: 12px; padding: 10px 12px">{{erro}}</span>
+          </sc-if>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{fecharBloqueio}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Voltar</button>
+          <button type="button" disabled="{{bloquearOff}}" onClick="{{confirmarBloqueio}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; background: {{bloquearBg}}; font-family: inherit; font-size: 15px; font-weight: 700; color: {{bloquearFg}}; cursor: {{bloquearCursor}}">Bloquear datas</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div role="status" aria-live="polite" style="position: fixed; left: 0; right: 0; bottom: 24px; z-index: 60; display: flex; justify-content: center; padding: 0 16px; pointer-events: none">
+    <sc-if value="{{temToast}}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events: auto; max-width: 560px; box-sizing: border-box; background: #16181D; color: #FFFFFF; border-radius: 16px; padding: 4px 4px 4px 20px; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08)">
+        <span style="font-size: 14px; line-height: 20px; padding: 8px 0">{{toast}}</span>
+        <button type="button" aria-label="Fechar aviso" onClick="{{fecharToast}}" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 12px; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var hoje = !!s.hoje;
+    var sel = typeof s.sel === 'number' ? s.sel : 20;
+    var ov = s.ov || {};
+    var toast = s.toast || '';
+    var base = { 13: 'pre', 14: 'neg', 19: 'sob', 20: 'conf', 21: 'indis', 28: 'indis' };
+    var eventos = { 13: 'Chá revelação Costa', 14: 'Aniversário de 15 anos Júlia', 20: 'Casamento no Campo' };
+    var META = {
+      disp: { nome: 'Disponível', fg: '#17663F', bg: '#E6F4EC', borda: '2px solid #E6F4EC' },
+      sob: { nome: 'Sob consulta', fg: '#8A4B00', bg: '#FFF1DB', borda: '2px solid #FFF1DB' },
+      neg: { nome: 'Em negociação', fg: '#1D4ED8', bg: '#FFFFFF', borda: '2px dashed #1D4ED8' },
+      pre: { nome: 'Pré-reservado', fg: '#1D4ED8', bg: '#E8EEFD', borda: '2px solid #E8EEFD' },
+      conf: { nome: 'Confirmado', fg: '#FFFFFF', bg: '#16181D', borda: '2px solid #16181D' },
+      indis: { nome: 'Indisponível', fg: '#5B6170', bg: '#ECEDF1', borda: '2px solid #ECEDF1' }
+    };
+    var semana = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
+    var estadoDe = function (d) { return ov[d] || base[d] || 'disp'; };
+    var contagem = { disp: 0, sob: 0, neg: 0, pre: 0, conf: 0, indis: 0 };
+    var dias = [];
+    for (var i = 1; i <= 31; i++) {
+      (function (d) {
+        var st = estadoDe(d);
+        var m = META[st];
+        contagem[st] += 1;
+        var ativo = d === sel;
+        dias.push({
+          n: d,
+          nome: m.nome,
+          fg: m.fg,
+          bg: m.bg,
+          borda: m.borda,
+          deco: st === 'indis' ? 'line-through' : 'none',
+          sel: ativo,
+          anel: ativo ? '0 0 0 2px #FFFFFF, 0 0 0 5px #D9381E' : 'none',
+          aria: d + ' de março, ' + m.nome.toLowerCase() + (eventos[d] ? ', ' + eventos[d] : ''),
+          pick: function () { self.setState({ sel: d }); }
+        });
+      })(i);
+    }
+    var resumoDefs = [
+      { k: 'disp', fg: '#17663F', bg: '#E6F4EC', um: 'disponível', varios: 'disponíveis' },
+      { k: 'conf', fg: '#FFFFFF', bg: '#16181D', um: 'confirmado', varios: 'confirmados' },
+      { k: 'pre', fg: '#1D4ED8', bg: '#E8EEFD', um: 'pré-reservado', varios: 'pré-reservados' },
+      { k: 'neg', fg: '#1D4ED8', bg: '#E8EEFD', um: 'em negociação', varios: 'em negociação' },
+      { k: 'sob', fg: '#8A4B00', bg: '#FFF1DB', um: 'sob consulta', varios: 'sob consulta' },
+      { k: 'indis', fg: '#3F4450', bg: '#ECEDF1', um: 'indisponível', varios: 'indisponíveis' }
+    ];
+    var resumo = resumoDefs.filter(function (r) { return contagem[r.k] > 0; }).map(function (r) {
+      return { fg: r.fg, bg: r.bg, texto: contagem[r.k] + ' ' + (contagem[r.k] === 1 ? r.um : r.varios) };
+    });
+    var stSel = estadoDe(sel);
+    var mSel = META[stSel];
+    var nomeDia = semana[(sel - 1) % 7];
+    var uso = (stSel === 'conf' || stSel === 'pre') ? 1 : 0;
+    var det = {
+      nome: mSel.nome,
+      fg: mSel.fg,
+      bg: mSel.bg,
+      borda: mSel.borda,
+      titulo: nomeDia.charAt(0).toUpperCase() + nomeDia.slice(1) + ', ' + sel + ' de março de 2027',
+      isConf: stSel === 'conf',
+      isPre: stSel === 'pre',
+      isNeg: stSel === 'neg',
+      isSob: stSel === 'sob',
+      isDisp: stSel === 'disp',
+      isIndis: stSel === 'indis',
+      uso: uso,
+      eq1: uso >= 1 ? '#16181D' : '#DADDE3',
+      podeBloquear: stSel === 'disp' || stSel === 'sob',
+      podeLiberar: stSel === 'indis'
+    };
+    var diaDe = function (v) {
+      if (typeof v !== 'string' || v.indexOf('2027-03-') !== 0) { return 0; }
+      return Number(v.slice(8, 10));
+    };
+    var de = diaDe(s.de);
+    var ate = diaDe(s.ate);
+    var valida = de > 0 && ate > 0 && de <= ate;
+    var conflitos = [];
+    if (valida) {
+      for (var j = de; j <= ate; j++) {
+        var sj = estadoDe(j);
+        if (sj === 'conf' || sj === 'pre' || sj === 'neg') { conflitos.push(j + ' de março (' + META[sj].nome.toLowerCase() + ')'); }
+      }
+    }
+    var erro = '';
+    if (!valida && (s.de || s.ate)) { erro = 'Escolha datas de março de 2027, com a data final igual ou depois da inicial.'; }
+    if (valida && conflitos.length > 0) { erro = 'O período inclui ' + conflitos.join(', ') + '. Esses dias têm negociação ou contrato. Escolha outras datas.'; }
+    var podeBloquear = valida && conflitos.length === 0;
+    var setOv = function (d, v) {
+      var n = Object.assign({}, ov);
+      n[d] = v;
+      return n;
+    };
+    return {
+      hoje: hoje,
+      hojeTexto: hoje ? 'Em destaque para pedidos de última hora até 23h59.' : 'Ative para receber pedidos de última hora.',
+      trilho: hoje ? '#17663F' : '#5B6170',
+      lado: hoje ? 'flex-end' : 'flex-start',
+      toggleHoje: function () { self.setState({ hoje: !hoje, toast: !hoje ? 'Você está disponível hoje.' : 'Disponível hoje desligado.' }); },
+      resumo: resumo,
+      dias: dias,
+      det: det,
+      ajCap: !!s.ajCap,
+      toggleAjCap: function () { self.setState({ ajCap: !s.ajCap }); },
+      bloquearDia: function () { self.setState({ ov: setOv(sel, 'indis'), toast: sel + ' de março bloqueado.' }); },
+      liberarDia: function () { self.setState({ ov: setOv(sel, 'disp'), toast: sel + ' de março liberado.' }); },
+      bloqueioAberto: !!s.dlg,
+      abrirBloqueio: function () { self.setState({ dlg: true, de: '', ate: '' }); },
+      fecharBloqueio: function () { self.setState({ dlg: false }); },
+      de: typeof s.de === 'string' ? s.de : '',
+      ate: typeof s.ate === 'string' ? s.ate : '',
+      aoDe: function (e) { self.setState({ de: e.target.value }); },
+      aoAte: function (e) { self.setState({ ate: e.target.value }); },
+      temErro: !!erro,
+      erro: erro,
+      bloquearOff: !podeBloquear,
+      bloquearBg: podeBloquear ? '#D9381E' : '#ECEDF1',
+      bloquearFg: podeBloquear ? '#FFFFFF' : '#5B6170',
+      bloquearCursor: podeBloquear ? 'pointer' : 'not-allowed',
+      confirmarBloqueio: function () {
+        if (!podeBloquear) { return; }
+        var n = Object.assign({}, ov);
+        var qtd = 0;
+        for (var k = de; k <= ate; k++) {
+          if (estadoDe(k) !== 'indis') { n[k] = 'indis'; qtd += 1; }
+        }
+        self.setState({ ov: n, dlg: false, toast: qtd + (qtd === 1 ? ' data bloqueada.' : ' datas bloqueadas.') });
+      },
+      temToast: !!toast,
+      toast: toast,
+      fecharToast: function () { self.setState({ toast: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

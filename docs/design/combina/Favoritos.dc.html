@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Favoritos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Inicio.dc.html" aria-label="Voltar para o início" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D; flex-shrink: 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px">Favoritos</h1>
+  </div>
+  <div style="align-self: flex-start; display: flex; align-items: center; gap: 8px; background: #FFFFFF; border-radius: 999px; padding: 6px 12px 6px 6px; font-size: 13px">
+    <span style="width: 26px; height: 26px; border-radius: 999px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg>
+    </span>
+    <span>Favoritos de <strong>Casamento no Campo</strong></span>
+  </div>
+  <p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6170">{{resumo}}</p>
+  <sc-if value="{{aviso}}" hint-placeholder-val="{{ false }}">
+    <div role="alert" style="background: #FFF1DB; border-radius: 14px; padding: 4px 4px 4px 14px; display: flex; align-items: center; gap: 10px; color: #8A4B00">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+      <span style="flex: 1; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 600; padding: 8px 0">Dá para comparar até 3 fornecedores. Desmarque um para escolher outro.</span>
+      <button type="button" onClick="{{fecharAviso}}" style="min-height: 44px; border: 0; background: transparent; padding: 0 12px; font-family: inherit; font-size: 13px; font-weight: 800; color: #8A4B00; text-decoration: underline; cursor: pointer">Entendi</button>
+    </div>
+  </sc-if>
+  <div aria-live="polite" style="display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{lista}}" as="item" hint-placeholder-count="5">
+      <div>
+        <sc-if value="{{item.removido}}" hint-placeholder-val="{{ false }}">
+          <div style="min-height: 60px; box-sizing: border-box; background: #FFFFFF; border-radius: 18px; padding: 4px 4px 4px 16px; display: flex; align-items: center; gap: 8px">
+            <span style="flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: #3F4450"><strong style="color: #16181D">{{item.nome}}</strong> saiu dos favoritos.</span>
+            <button type="button" onClick="{{item.desfazer}}" style="min-height: 44px; border: 0; background: transparent; padding: 0 14px; font-family: inherit; font-size: 14px; font-weight: 800; color: #A82A14; text-decoration: underline; cursor: pointer">Desfazer</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{item.ativo}}" hint-placeholder-val="{{ true }}">
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 12px 4px 4px 12px; display: flex; flex-direction: column; gap: 4px; border: 1.5px solid {{item.borda}}">
+            <div style="display: flex; gap: 12px; align-items: flex-start">
+              <span role="img" aria-label="{{item.alt}}" style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; background: {{item.cor}}; color: #16181D; display: flex; align-items: center; justify-content: center">
+                <sc-if value="{{item.icCam}}" hint-placeholder-val="{{ true }}">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+                </sc-if>
+                <sc-if value="{{item.icDeco}}" hint-placeholder-val="{{ false }}">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17v4M17 19h4"></path></svg>
+                </sc-if>
+                <sc-if value="{{item.icTrans}}" hint-placeholder-val="{{ false }}">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>
+                </sc-if>
+                <sc-if value="{{item.icDoce}}" hint-placeholder-val="{{ false }}">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg>
+                </sc-if>
+              </span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 2px">
+                <a href="Fornecedor.dc.html" style="font-size: 15px; line-height: 20px; font-weight: 700; color: #16181D">{{item.nome}}</a>
+                <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: #5B6170">
+                  <sc-if value="{{item.temNota}}" hint-placeholder-val="{{ true }}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="#C98A00" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+                  </sc-if>
+                  <span>{{item.meta}}</span>
+                </span>
+                <span style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <span style="font-size: 11px; font-weight: 700; color: {{item.tagFg}}; background: {{item.tagBg}}; padding: 3px 8px; border-radius: 999px">{{item.tag}}</span>
+                  <sc-if value="{{item.temTag2}}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 11px; font-weight: 700; color: #A82A14; background: #FCEBE7; padding: 3px 8px; border-radius: 999px">{{item.tag2}}</span>
+                  </sc-if>
+                </span>
+              </div>
+              <button type="button" aria-label="{{item.rotuloRemover}}" onClick="{{item.remover}}" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 999px; background: transparent; color: #D9381E; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#D9381E" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg>
+              </button>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #ECEDF1; padding-right: 12px">
+              <span style="font-size: 12px; color: #5B6170">{{item.precoPre}} <strong style="font-size: 15px; font-weight: 800; color: #16181D">{{item.precoVal}}</strong></span>
+              <label style="min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">
+                <input type="checkbox" checked="{{item.sel}}" onChange="{{item.alternar}}" aria-label="{{item.rotuloComparar}}" style="width: 20px; height: 20px; accent-color: #D9381E; margin: 0">
+                Comparar
+              </label>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 8px">
+    <sc-if value="{{temSel}}" hint-placeholder-val="{{ true }}">
+      <a href="Solicitar.dc.html" style="height: 52px; box-sizing: border-box; border-radius: 14px; background: #D9381E; font-size: 15px; font-weight: 700; color: #FFFFFF; display: flex; align-items: center; justify-content: center">Pedir proposta aos selecionados ({{nSel}})</a>
+    </sc-if>
+    <sc-if value="{{semSel}}" hint-placeholder-val="{{ false }}">
+     <div style="display: flex; flex-direction: column; gap: 8px">
+      <button type="button" disabled style="height: 52px; box-sizing: border-box; border-radius: 14px; border: 0; background: #ECEDF1; font-family: inherit; font-size: 15px; font-weight: 700; color: #5B6170; cursor: not-allowed">Pedir proposta aos selecionados (0)</button>
+      <span style="text-align: center; font-size: 12px; color: #5B6170">Marque Comparar em pelo menos um fornecedor.</span>
+     </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var removidos = s.removidos || {};
+    var sel = s.sel || [];
+    var todos = [
+      { id: 'luz', nome: 'Luz do Campo Fotografia', meta: 'Fotografia · 4,9 (87)', temNota: true, precoPre: 'a partir de', precoVal: 'R$ 4.800', tag: 'Verificado', tagFg: '#17663F', tagBg: '#E6F4EC', tag2: 'Disponível hoje', cor: '#FCEBE7', ic: 'cam' },
+      { id: 'atelie', nome: 'Ateliê Retrato', meta: 'Fotografia · sem avaliações', temNota: false, precoPre: 'a partir de', precoVal: 'R$ 3.900', tag: 'Novo na plataforma', tagFg: '#8A4B00', tagBg: '#FFF1DB', tag2: '', cor: '#E8EEFD', ic: 'cam' },
+      { id: 'ramo', nome: 'Atelier Ramo', meta: 'Decoração · 4,9 (102)', temNota: true, precoPre: 'proposta v2', precoVal: 'R$ 7.200', tag: '0 cancelamentos', tagFg: '#17663F', tagBg: '#E6F4EC', tag2: '', cor: '#FFF1DB', ic: 'deco' },
+      { id: 'rota', nome: 'Rota Festa Transportes', meta: 'Transporte · 4,7 (39)', temNota: true, precoPre: 'a partir de', precoVal: 'R$ 2.400 por van', tag: 'Disponível em 20 mar', tagFg: '#17663F', tagBg: '#E6F4EC', tag2: '', cor: '#E3E7EF', ic: 'trans' },
+      { id: 'doce', nome: 'Doce Encontro', meta: 'Doces · a 6 km', temNota: false, precoPre: 'preço', precoVal: 'sob consulta', tag: 'Novo na plataforma', tagFg: '#8A4B00', tagBg: '#FFF1DB', tag2: '', cor: '#E6F4EC', ic: 'doce' }
+    ];
+    var salvos = todos.filter(function (f) { return !removidos[f.id]; }).length;
+    var nSel = sel.length;
+    var lista = todos.map(function (f) {
+      var rem = !!removidos[f.id];
+      var on = sel.indexOf(f.id) >= 0;
+      return {
+        id: f.id,
+        nome: f.nome,
+        meta: f.meta,
+        temNota: f.temNota,
+        precoPre: f.precoPre,
+        precoVal: f.precoVal,
+        tag: f.tag,
+        tagFg: f.tagFg,
+        tagBg: f.tagBg,
+        tag2: f.tag2,
+        temTag2: f.tag2 !== '',
+        cor: f.cor,
+        alt: 'Foto de ' + f.nome,
+        icCam: f.ic === 'cam',
+        icDeco: f.ic === 'deco',
+        icTrans: f.ic === 'trans',
+        icDoce: f.ic === 'doce',
+        removido: rem,
+        ativo: !rem,
+        sel: on,
+        borda: on ? '#D9381E' : 'transparent',
+        rotuloRemover: 'Remover ' + f.nome + ' dos favoritos',
+        rotuloComparar: 'Comparar ' + f.nome,
+        alternar: function () {
+          if (on) {
+            self.setState({ sel: sel.filter(function (x) { return x !== f.id; }), aviso: false });
+          } else if (sel.length >= 3) {
+            self.setState({ aviso: true });
+          } else {
+            self.setState({ sel: sel.concat([f.id]), aviso: false });
+          }
+        },
+        remover: function () {
+          var n = Object.assign({}, removidos);
+          n[f.id] = true;
+          self.setState({ removidos: n, sel: sel.filter(function (x) { return x !== f.id; }), aviso: false });
+        },
+        desfazer: function () {
+          var n = Object.assign({}, removidos);
+          delete n[f.id];
+          self.setState({ removidos: n });
+        }
+      };
+    });
+    return {
+      resumo: salvos + (salvos === 1 ? ' fornecedor salvo' : ' fornecedores salvos') + ' · marque até 3 para comparar ou pedir proposta.',
+      aviso: !!s.aviso,
+      fecharAviso: function () { self.setState({ aviso: false }); },
+      lista: lista,
+      nSel: nSel,
+      temSel: nSel > 0,
+      semSel: nSel === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

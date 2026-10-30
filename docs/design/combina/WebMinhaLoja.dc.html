@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Minha loja (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 248px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E5EA; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <a href="WebPainelFornecedor.dc.html" aria-label="Combina, ir para o painel" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #F4F5F7">
+      <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 800; line-height: 18px">Sabor &amp; Arte Buffet</span>
+        <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          Fornecedor verificado
+        </span>
+      </div>
+    </div>
+    <nav aria-label="Menu do fornecedor" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebPainelFornecedor.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        Painel
+      </a>
+      <a href="WebSolicitacaoRecebida.dc.html" aria-label="Solicitações, 3 novas" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+        Solicitações
+        <span aria-hidden="true" style="margin-left: auto; min-width: 22px; box-sizing: border-box; padding: 2px 6px; border-radius: 999px; background: #D9381E; color: #FFFFFF; font-size: 12px; font-weight: 700; text-align: center">3</span>
+      </a>
+      <a href="WebAgenda.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        Agenda
+      </a>
+      <a href="WebMinhaLoja.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+        Minha loja
+      </a>
+      <a href="WebFinanceiro.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        Financeiro
+      </a>
+      <a href="WebAvaliacoesRecebidas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+        Avaliações
+      </a>
+      <a href="WebMetricas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 16v-4M12 16V8M17 16v-7"></path></svg>
+        Métricas
+      </a>
+      <a href="WebVerificacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        Verificação
+      </a>
+    </nav>
+    <a href="WebInicio.dc.html" style="margin-top: auto; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      Ver como organizador
+    </a>
+  </aside>
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+          <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">Minha loja</h1>
+          <span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Publicada</span>
+        </div>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">É assim que organizadores encontram e avaliam o seu buffet.</p>
+      </div>
+    </div>
+
+    <a href="WebVerificacao.dc.html" style="background: #FFF1DB; border-radius: 20px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; color: #8A4B00">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+      <span style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">Verificação: 3 de 4 itens</strong><span style="font-size: 14px; line-height: 20px">Falta o comprovante de endereço para manter o selo.</span></span>
+      <span style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; text-decoration: underline">Continuar verificação</span>
+    </a>
+
+    <div role="tablist" aria-label="Seções da loja" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E3E5EA">
+      <sc-for list="{{abas}}" as="t" hint-placeholder-count="4">
+        <button type="button" role="tab" id="{{t.id}}" aria-selected="{{t.on}}" aria-controls="painel-loja" onClick="{{t.pick}}" style="min-height: 48px; padding: 0 18px; border: 0; border-bottom: 3px solid {{t.linha}}; margin-bottom: -1px; background: transparent; font-family: inherit; font-size: 15px; font-weight: {{t.peso}}; color: {{t.cor}}; cursor: pointer">{{t.nome}}</button>
+      </sc-for>
+    </div>
+
+    <div role="tabpanel" id="painel-loja" style="display: flex; flex-direction: column; gap: 24px">
+
+      <sc-if value="{{abaDados}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+          <section aria-labelledby="dados-titulo" style="flex: 3 1 420px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+            <h2 id="dados-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Dados e área de atendimento</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="ml-nome" style="font-size: 14px; font-weight: 700">Nome da loja</label>
+                <input id="ml-nome" type="text" value="{{nome}}" onChange="{{aoNome}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="ml-cat" style="font-size: 14px; font-weight: 700">Categoria</label>
+                <select id="ml-cat" value="{{categoria}}" onChange="{{aoCategoria}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+                  <option value="buffet">Buffet</option>
+                  <option value="doces">Doces e bolos</option>
+                  <option value="bar">Bar e bebidas</option>
+                  <option value="churrasco">Churrasco</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="ml-desc" style="font-size: 14px; font-weight: 700">Descrição</label>
+              <textarea id="ml-desc" value="{{desc}}" onInput="{{aoDesc}}" rows="4" maxlength="400" style="width: 100%; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D; resize: vertical"></textarea>
+              <span style="align-self: flex-end; font-size: 13px; color: #5B6170">{{descContador}} de 400 caracteres</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="ml-base" style="font-size: 14px; font-weight: 700">Ponto-base</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <div style="flex: 1 1 220px; position: relative">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 14px; top: 16px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  <input id="ml-base" type="text" value="{{base}}" onChange="{{aoBase}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px 0 40px; font-family: inherit; font-size: 16px; color: #16181D">
+                </div>
+                <button type="button" onClick="{{usarLocal}}" style="min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; gap: 8px">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>
+                  Usar minha localização
+                </button>
+              </div>
+              <div role="status" aria-live="polite" style="font-size: 13px; color: #17663F; font-weight: 700">{{locMsg}}</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+                <label for="ml-raio" style="font-size: 14px; font-weight: 700">Raio de atendimento</label>
+                <output for="ml-raio" style="font-size: 17px; font-weight: 800">{{raio}} km</output>
+              </div>
+              <input id="ml-raio" type="range" min="1" max="300" value="{{raio}}" onInput="{{aoRaio}}" style="width: 100%; height: 44px; margin: 0; accent-color: #D9381E; cursor: pointer">
+              <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6170"><span>1 km</span><span>300 km</span></div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="ml-desl" style="font-size: 14px; font-weight: 700">Deslocamento incluso até</label>
+                <select id="ml-desl" value="{{desloc}}" onChange="{{aoDesloc}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+                  <option value="10">10 km</option>
+                  <option value="20">20 km</option>
+                  <option value="30">30 km</option>
+                  <option value="40">40 km</option>
+                  <option value="50">50 km</option>
+                  <option value="100">100 km</option>
+                </select>
+                <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{deslocTexto}}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; align-items: center; gap: 4px">
+                  <span id="ml-cap-label" style="font-size: 14px; font-weight: 700">Capacidade por data</span>
+                  <button type="button" aria-label="O que é capacidade por data?" aria-expanded="{{ajCap}}" onClick="{{toggleAjCap}}" style="width: 44px; height: 44px; margin: -12px 0; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <span style="width: 22px; height: 22px; border-radius: 999px; background: #ECEDF1; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+                  </button>
+                </div>
+                <div role="group" aria-labelledby="ml-cap-label" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; background: #F4F5F7; border-radius: 14px; padding: 4px">
+                  <button type="button" aria-label="Menos uma equipe" onClick="{{capMenos}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #FFFFFF; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">−</button>
+                  <span aria-live="polite" style="min-width: 88px; text-align: center; font-size: 16px; font-weight: 800">{{capTexto}}</span>
+                  <button type="button" aria-label="Mais uma equipe" onClick="{{capMais}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #FFFFFF; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">+</button>
+                </div>
+                <sc-if value="{{ajCap}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 13px; line-height: 19px; color: #3F4450; background: #F4F5F7; border-radius: 12px; padding: 10px 12px">Quantos eventos você atende no mesmo dia. A data só fecha para novos pedidos quando todas as equipes estiverem em uso.</span>
+                </sc-if>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="mapa-titulo" style="flex: 2 1 320px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+            <h2 id="mapa-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Onde você atende</h2>
+            <svg viewBox="0 0 320 240" width="100%" role="img" aria-label="{{mapaAria}}" style="border-radius: 16px; background: #ECEDF1">
+              <rect x="0" y="0" width="320" height="240" fill="#ECEDF1"></rect>
+              <rect x="20" y="24" width="52" height="34" rx="6" fill="#E3E5EA"></rect>
+              <rect x="240" y="30" width="60" height="40" rx="6" fill="#E3E5EA"></rect>
+              <rect x="30" y="170" width="70" height="46" rx="6" fill="#E3E5EA"></rect>
+              <rect x="226" y="176" width="58" height="38" rx="6" fill="#E3E5EA"></rect>
+              <path d="M0 150 C70 130 110 170 190 132 S290 84 320 96" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"></path>
+              <path d="M96 0 C110 60 150 90 160 120 S196 190 190 240" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"></path>
+              <path d="M0 214 C80 200 150 226 320 190" fill="none" stroke="#DADDE3" stroke-width="5" stroke-linecap="round"></path>
+              <circle cx="160" cy="120" r="{{rRaio}}" fill="#FCEBE7" fill-opacity="0.65" stroke="#D9381E" stroke-width="2" stroke-dasharray="7 5"></circle>
+              <circle cx="160" cy="120" r="{{rDesl}}" fill="none" stroke="#16181D" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"></circle>
+              <circle cx="160" cy="120" r="7" fill="#D9381E" stroke="#FFFFFF" stroke-width="3"></circle>
+              <text x="160" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#16181D" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">Pituba</text>
+            </svg>
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 20px">
+              <span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 999px; border: 2px dashed #D9381E; background: #FCEBE7; flex-shrink: 0"></span>Raio de atendimento: <strong>{{raio}} km</strong></span>
+              <span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 999px; border: 2px dotted #16181D; flex-shrink: 0"></span>Deslocamento incluso: <strong>{{deslocEf}} km</strong></span>
+            </div>
+            <span style="font-size: 13px; line-height: 19px; color: #5B6170">Mapa ilustrativo. Fora do deslocamento incluso, o valor do trajeto entra na proposta.</span>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{abaPortfolio}}" hint-placeholder-val="{{ false }}">
+        <section aria-labelledby="port-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h2 id="port-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Portfólio</h2>
+              <span style="font-size: 14px; color: #5B6170">{{fotosResumo}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+              <button type="button" onClick="{{addFoto}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; gap: 8px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m17 8-5-5-5 5"></path><path d="M12 3v12"></path></svg>
+                Adicionar fotos
+              </button>
+              <span style="font-size: 13px; color: #5B6170">JPG, PNG ou WebP até 5 MB</span>
+            </div>
+          </div>
+          <div role="status" aria-live="polite" style="font-size: 14px; font-weight: 700; color: #8A4B00">{{fotoMsg}}</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px">
+            <sc-for list="{{fotos}}" as="f" hint-placeholder-count="6">
+              <button type="button" aria-label="{{f.aria}}" onClick="{{f.abrir}}" style="padding: 0; border: 1.5px solid #ECEDF1; border-radius: 16px; background: #FFFFFF; font-family: inherit; text-align: left; cursor: pointer; overflow: hidden; display: flex; flex-direction: column">
+                <span aria-hidden="true" style="height: 140px; background: {{f.cor}}; color: #5B6170; display: flex; align-items: center; justify-content: center">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+                </span>
+                <span style="padding: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+                  <span style="font-size: 15px; font-weight: 700; color: #16181D">{{f.titulo}}</span>
+                  <sc-if value="{{f.ok}}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Com descrição</span>
+                  </sc-if>
+                  <sc-if value="{{f.semDesc}}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 12px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Falta descrição, não publicada</span>
+                  </sc-if>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+          <span style="font-size: 13px; line-height: 19px; color: #5B6170">Toda foto precisa de uma descrição em texto para ser publicada. Ela ajuda quem usa leitor de tela.</span>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{abaServicos}}" hint-placeholder-val="{{ false }}">
+        <section aria-labelledby="serv-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+            <h2 id="serv-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Pacotes</h2>
+            <button type="button" onClick="{{novoPacote}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; gap: 8px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              Novo pacote
+            </button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px">
+            <sc-for list="{{pacotes}}" as="p" hint-placeholder-count="3">
+              <div style="border: 1.5px solid #ECEDF1; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+                <span style="font-size: 17px; font-weight: 800">{{p.nome}}</span>
+                <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.3px">{{p.preco}} <span style="font-size: 14px; font-weight: 600; color: #5B6170">por pessoa</span></span>
+                <span style="font-size: 13px; color: #5B6170">{{p.minTexto}}</span>
+                <span style="font-size: 14px; line-height: 20px; color: #3F4450">{{p.inclusos}}</span>
+                <button type="button" aria-label="{{p.editarAria}}" onClick="{{p.editar}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; gap: 8px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+                  Editar
+                </button>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h3 style="margin: 0 0 8px; font-size: 17px; line-height: 22px; font-weight: 800">Adicionais</h3>
+            <sc-for list="{{adicionais}}" as="a" hint-placeholder-count="3">
+              <label style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 4px; border-top: 1px solid #ECEDF1; cursor: pointer">
+                <input type="checkbox" checked="{{a.on}}" onChange="{{a.toggle}}" style="width: 22px; height: 22px; accent-color: #D9381E; margin: 0">
+                <span style="flex: 1; font-size: 15px; font-weight: 700">{{a.nome}}</span>
+                <span style="font-size: 15px; font-weight: 800">{{a.valor}}</span>
+                <span style="width: 96px; text-align: right; font-size: 13px; color: #5B6170">{{a.estado}}</span>
+              </label>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{abaPolitica}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+          <fieldset style="flex: 3 1 420px; min-width: 0; box-sizing: border-box; margin: 0; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+            <legend style="padding: 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.3px">Política padrão de cancelamento</legend>
+            <sc-for list="{{politicas}}" as="p" hint-placeholder-count="3">
+              <label style="min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; cursor: pointer; background: {{p.bg}}; border: 1.5px solid {{p.borda}}">
+                <input type="radio" name="politica" checked="{{p.on}}" onChange="{{p.pick}}" style="width: 22px; height: 22px; accent-color: #D9381E; margin: 0">
+                <span style="display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 16px; font-weight: 800">{{p.nome}}</span>
+                  <span style="font-size: 14px; line-height: 19px; color: #3F4450">{{p.linha}}</span>
+                </span>
+              </label>
+            </sc-for>
+            <span style="font-size: 13px; line-height: 19px; color: #5B6170">A mudança vale para novas propostas. Contratações já confirmadas mantêm a política original.</span>
+          </fieldset>
+          <section aria-labelledby="pol-tab-titulo" style="flex: 2 1 320px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+            <h2 id="pol-tab-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Prazo e devolução: {{polNome}}</h2>
+            <div style="overflow-x: auto">
+              <table style="width: 100%; min-width: 260px; border-collapse: collapse; text-align: left; font-size: 14px">
+                <thead>
+                  <tr>
+                    <th scope="col" style="padding: 10px 8px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Quando o cliente cancela</th>
+                    <th scope="col" style="padding: 10px 8px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Devolução</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; font-weight: 600">Até {{polDias}} dias antes do evento</th>
+                    <td style="padding: 12px 8px; border-bottom: 1px solid #ECEDF1; font-weight: 800">{{polAntes}}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="padding: 12px 8px; font-weight: 600">Depois desse prazo</th>
+                    <td style="padding: 12px 8px; font-weight: 800">{{polDepois}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px">
+      <div role="status" aria-live="polite" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700">
+        <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: {{saveFg}}; background: {{saveBg}}">{{saveChip}}</span>
+        <span style="color: #3F4450; font-weight: 600">{{saveTexto}}</span>
+      </div>
+      <button type="button" disabled="{{salvarOff}}" onClick="{{salvar}}" style="min-height: 52px; padding: 0 28px; border-radius: 14px; border: 0; background: {{salvarBg}}; font-family: inherit; font-size: 16px; font-weight: 700; color: {{salvarFg}}; cursor: {{salvarCursor}}">Salvar alterações</button>
+    </div>
+  </main>
+
+  <sc-if value="{{fotoAberta}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; background: rgba(22, 24, 29, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; overflow-y: auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="foto-titulo" style="width: 100%; max-width: 520px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 28px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08); display: flex; flex-direction: column; gap: 16px">
+        <h2 id="foto-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Editar foto: {{fotoNome}}</h2>
+        <span role="img" aria-label="Prévia da foto {{fotoNome}}" style="height: 160px; border-radius: 16px; background: {{fotoCor}}; color: #5B6170; display: flex; align-items: center; justify-content: center">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+        </span>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="foto-desc" style="font-size: 14px; font-weight: 700">Descrição da imagem (texto alternativo)</label>
+          <textarea id="foto-desc" value="{{fotoTexto}}" onInput="{{aoFotoTexto}}" rows="3" style="width: 100%; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 22px; color: #16181D; resize: vertical"></textarea>
+          <span style="font-size: 13px; line-height: 19px; color: #5B6170">Obrigatória para publicar. Exemplo: Mesa de jantar com arranjos de flores brancas em casamento ao ar livre.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="foto-tipo" style="font-size: 14px; font-weight: 700">Tipo de evento</label>
+          <select id="foto-tipo" value="{{fotoTipo}}" onChange="{{aoFotoTipo}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+            <option value="Casamento">Casamento</option>
+            <option value="Aniversário">Aniversário</option>
+            <option value="Formatura">Formatura</option>
+            <option value="Corporativo">Corporativo</option>
+            <option value="Confraternização">Confraternização</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{fecharFoto}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+          <button type="button" disabled="{{fotoSalvarOff}}" onClick="{{salvarFoto}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; background: {{fotoSalvarBg}}; font-family: inherit; font-size: 15px; font-weight: 700; color: {{fotoSalvarFg}}; cursor: {{fotoSalvarCursor}}">Salvar descrição</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{pkgAberto}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 50; background: rgba(22, 24, 29, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; overflow-y: auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="pkg-titulo" style="width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 24px; padding: 28px; box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08); display: flex; flex-direction: column; gap: 16px">
+        <h2 id="pkg-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">{{pkgTitulo}}</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="pkg-nome" style="font-size: 14px; font-weight: 700">Nome do pacote</label>
+          <input id="pkg-nome" type="text" value="{{pNome}}" onChange="{{aoPNome}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px">
+            <label for="pkg-preco" style="font-size: 14px; font-weight: 700">Preço por pessoa (R$)</label>
+            <input id="pkg-preco" type="text" inputmode="numeric" value="{{pPreco}}" onChange="{{aoPPreco}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+          <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px">
+            <label for="pkg-min" style="font-size: 14px; font-weight: 700">Mínimo de pessoas</label>
+            <input id="pkg-min" type="text" inputmode="numeric" value="{{pMin}}" onChange="{{aoPMin}}" style="height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+          </div>
+        </div>
+        <span style="font-size: 13px; line-height: 19px; color: {{pkgDicaCor}}">{{pkgDica}}</span>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+          <button type="button" onClick="{{fecharPkg}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Cancelar</button>
+          <button type="button" disabled="{{pkgSalvarOff}}" onClick="{{salvarPkg}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; background: {{pkgSalvarBg}}; font-family: inherit; font-size: 15px; font-weight: 700; color: {{pkgSalvarFg}}; cursor: {{pkgSalvarCursor}}">Salvar pacote</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var fmt = function (n) { return 'R$ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var mark = function (patch) { patch.dirty = true; patch.salvo = false; self.setState(patch); };
+    var aba = s.aba || 'dados';
+    var dirty = !!s.dirty;
+    var salvo = !!s.salvo;
+
+    var abasDef = [
+      { id: 'dados', nome: 'Dados e área' },
+      { id: 'portfolio', nome: 'Portfólio' },
+      { id: 'servicos', nome: 'Serviços e pacotes' },
+      { id: 'politica', nome: 'Política' }
+    ];
+    var abas = abasDef.map(function (t) {
+      var on = t.id === aba;
+      return {
+        id: 'aba-' + t.id,
+        nome: t.nome,
+        on: on,
+        linha: on ? '#D9381E' : 'transparent',
+        peso: on ? 800 : 600,
+        cor: on ? '#16181D' : '#3F4450',
+        pick: function () { self.setState({ aba: t.id }); }
+      };
+    });
+
+    var nome = typeof s.nome === 'string' ? s.nome : 'Sabor & Arte Buffet';
+    var desc = typeof s.desc === 'string' ? s.desc : 'Buffet para casamentos, formaturas e eventos corporativos em Salvador e região. Cardápios autorais, equipe própria de cozinha e atendimento, com degustação antes de fechar.';
+    var base = typeof s.base === 'string' ? s.base : 'Pituba, Salvador';
+    var raio = typeof s.raio === 'number' ? s.raio : 50;
+    var desloc = s.desloc || '30';
+    var deslocEf = Math.min(Number(desloc), raio);
+    var cap = typeof s.cap === 'number' ? s.cap : 2;
+    var rRaio = Math.round((18 + 5.6 * Math.sqrt(raio)) * 10) / 10;
+    var rDesl = Math.round((18 + 5.6 * Math.sqrt(deslocEf)) * 10) / 10;
+
+    var fotosBase = [
+      { id: 'f1', titulo: 'Jantar de casamento', desc: 'Mesa de jantar com arranjos de flores brancas em casamento ao ar livre', tipo: 'Casamento', cor: '#D9DFE8' },
+      { id: 'f2', titulo: 'Coquetel volante', desc: 'Garçons servindo canapés em coquetel de formatura', tipo: 'Formatura', cor: '#E6E8ED' },
+      { id: 'f3', titulo: 'Mesa de queijos e frios', desc: 'Mesa de queijos, frutas e pães em festa de aniversário', tipo: 'Aniversário', cor: '#ECEDF1' },
+      { id: 'f4', titulo: 'Bolo de três andares', desc: 'Bolo de três andares decorado com flores de açúcar', tipo: 'Casamento', cor: '#D9DFE8' },
+      { id: 'f5', titulo: 'Coffee break', desc: 'Bancada de coffee break com café, sucos e salgados', tipo: 'Corporativo', cor: '#E6E8ED' },
+      { id: 'f6', titulo: 'Bar de drinks', desc: '', tipo: 'Casamento', cor: '#ECEDF1' }
+    ];
+    var descs = s.descs || {};
+    var tipos = s.tipos || {};
+    var extra = typeof s.extra === 'number' ? s.extra : 0;
+    var lista = fotosBase.slice();
+    for (var x = 1; x <= extra; x++) {
+      lista.push({ id: 'x' + x, titulo: 'Foto nova ' + x, desc: '', tipo: 'Casamento', cor: '#D9DFE8' });
+    }
+    var comDesc = 0;
+    var fotos = lista.map(function (f) {
+      var d = typeof descs[f.id] === 'string' ? descs[f.id] : f.desc;
+      var t = tipos[f.id] || f.tipo;
+      var ok = d.trim().length >= 10;
+      if (ok) { comDesc += 1; }
+      return {
+        titulo: f.titulo,
+        cor: f.cor,
+        ok: ok,
+        semDesc: !ok,
+        aria: 'Editar foto: ' + f.titulo + (ok ? '. Com descrição.' : '. Falta descrição, não publicada.'),
+        abrir: function () { self.setState({ fotoSel: f.id, fotoTexto: d, fotoTipo: t }); }
+      };
+    });
+    var fotoSel = s.fotoSel || '';
+    var fotoAtual = lista.filter(function (f) { return f.id === fotoSel; })[0];
+    var fotoTexto = typeof s.fotoTexto === 'string' ? s.fotoTexto : '';
+    var fotoOk = fotoTexto.trim().length >= 10;
+
+    var pacotesBase = [
+      { id: 'p1', nome: 'Jantar completo', preco: 120, min: 50, inclusos: 'Inclui entrada, prato principal e sobremesa, equipe de cozinha e garçons.' },
+      { id: 'p2', nome: 'Coquetel volante', preco: 85, min: 0, inclusos: 'Inclui canapés variados e equipe volante de garçons.' },
+      { id: 'p3', nome: 'Coffee break corporativo', preco: 42, min: 0, inclusos: 'Inclui café, sucos, salgados e doces para reuniões e treinamentos.' }
+    ];
+    var edits = s.edits || {};
+    var novos = s.novos || [];
+    var todos = pacotesBase.concat(novos).map(function (p) {
+      var e = edits[p.id] || {};
+      return {
+        id: p.id,
+        nome: typeof e.nome === 'string' ? e.nome : p.nome,
+        preco: typeof e.preco === 'number' ? e.preco : p.preco,
+        min: typeof e.min === 'number' ? e.min : p.min,
+        inclusos: p.inclusos
+      };
+    });
+    var pacotes = todos.map(function (p) {
+      return {
+        nome: p.nome,
+        preco: fmt(p.preco),
+        minTexto: p.min > 0 ? 'Mínimo de ' + p.min + ' pessoas' : 'Sem mínimo de pessoas',
+        inclusos: p.inclusos,
+        editarAria: 'Editar pacote ' + p.nome,
+        editar: function () { self.setState({ pkgDlg: p.id, pNome: p.nome, pPreco: String(p.preco), pMin: p.min > 0 ? String(p.min) : '' }); }
+      };
+    });
+    var pkgDlg = s.pkgDlg || '';
+    var pNome = typeof s.pNome === 'string' ? s.pNome : '';
+    var pPrecoN = Number(String(s.pPreco || '').replace(/\D/g, ''));
+    var pMinN = Number(String(s.pMin || '').replace(/\D/g, ''));
+    var pkgOk = pNome.trim().length >= 3 && pPrecoN > 0;
+
+    var ads = s.ads || {};
+    var adDefs = [
+      { id: 'coq', nome: 'Coquetel de entrada', v: 1800 },
+      { id: 'bar', nome: 'Bartender', v: 950 },
+      { id: 'bolo', nome: 'Bolo de 3 andares', v: 680 }
+    ];
+    var adicionais = adDefs.map(function (a) {
+      var on = ads[a.id] !== false;
+      return {
+        nome: a.nome,
+        valor: '+ ' + fmt(a.v),
+        on: on,
+        estado: on ? 'Oferecido' : 'Desativado',
+        toggle: function () { var n = Object.assign({}, ads); n[a.id] = !on; mark({ ads: n }); }
+      };
+    });
+
+    var politica = s.politica || 'moderada';
+    var polDefs = [
+      { id: 'flexivel', nome: 'Flexível', linha: 'Devolve 100% até 30 dias antes. Depois, 0%.', dias: 30, antes: '100%', depois: '0%' },
+      { id: 'moderada', nome: 'Moderada', linha: 'Devolve 100% até 60 dias antes. Depois, 50%.', dias: 60, antes: '100%', depois: '50%' },
+      { id: 'rigida', nome: 'Rígida', linha: 'Devolve 50% até 90 dias antes. Depois, 0%.', dias: 90, antes: '50%', depois: '0%' }
+    ];
+    var polAtual = polDefs.filter(function (p) { return p.id === politica; })[0];
+    var politicas = polDefs.map(function (p) {
+      var on = p.id === politica;
+      return {
+        nome: p.nome + (p.id === 'moderada' ? ' (padrão)' : ''),
+        linha: p.linha,
+        on: on,
+        bg: on ? '#FCEBE7' : '#FFFFFF',
+        borda: on ? '#D9381E' : '#DADDE3',
+        pick: function () { mark({ politica: p.id }); }
+      };
+    });
+
+    var salvarOff = !dirty;
+    return {
+      abas: abas,
+      abaDados: aba === 'dados',
+      abaPortfolio: aba === 'portfolio',
+      abaServicos: aba === 'servicos',
+      abaPolitica: aba === 'politica',
+      nome: nome,
+      aoNome: function (e) { mark({ nome: e.target.value }); },
+      categoria: s.categoria || 'buffet',
+      aoCategoria: function (e) { mark({ categoria: e.target.value }); },
+      desc: desc,
+      descContador: desc.length,
+      aoDesc: function (e) { mark({ desc: e.target.value }); },
+      base: base,
+      aoBase: function (e) { mark({ base: e.target.value, locMsg: '' }); },
+      usarLocal: function () { mark({ base: 'Pituba, Salvador', locMsg: 'Localização encontrada: Pituba, Salvador.' }); },
+      locMsg: s.locMsg || '',
+      raio: raio,
+      aoRaio: function (e) { mark({ raio: Number(e.target.value) }); },
+      desloc: desloc,
+      aoDesloc: function (e) { mark({ desloc: e.target.value }); },
+      deslocEf: deslocEf,
+      deslocTexto: Number(desloc) > raio ? 'Limitado ao seu raio de atendimento (' + raio + ' km).' : 'Acima disso, o valor do trajeto entra na proposta.',
+      cap: cap,
+      capTexto: cap + (cap === 1 ? ' equipe' : ' equipes'),
+      capMenos: function () { mark({ cap: Math.max(1, cap - 1) }); },
+      capMais: function () { mark({ cap: Math.min(10, cap + 1) }); },
+      ajCap: !!s.ajCap,
+      toggleAjCap: function () { self.setState({ ajCap: !s.ajCap }); },
+      rRaio: rRaio,
+      rDesl: rDesl,
+      mapaAria: 'Mapa ilustrativo: raio de atendimento de ' + raio + ' km a partir de ' + base + ', com deslocamento incluso até ' + deslocEf + ' km',
+      fotos: fotos,
+      fotosResumo: lista.length + ' de 30 fotos · ' + comDesc + ' com descrição',
+      fotoMsg: s.fotoMsg || '',
+      addFoto: function () { mark({ extra: extra + 1, fotoMsg: 'Foto adicionada. Falta a descrição para ela ser publicada.' }); },
+      fotoAberta: !!fotoAtual,
+      fotoNome: fotoAtual ? fotoAtual.titulo : '',
+      fotoCor: fotoAtual ? fotoAtual.cor : '#D9DFE8',
+      fotoTexto: fotoTexto,
+      aoFotoTexto: function (e) { self.setState({ fotoTexto: e.target.value }); },
+      fotoTipo: s.fotoTipo || 'Casamento',
+      aoFotoTipo: function (e) { self.setState({ fotoTipo: e.target.value }); },
+      fotoSalvarOff: !fotoOk,
+      fotoSalvarBg: fotoOk ? '#D9381E' : '#ECEDF1',
+      fotoSalvarFg: fotoOk ? '#FFFFFF' : '#5B6170',
+      fotoSalvarCursor: fotoOk ? 'pointer' : 'not-allowed',
+      fecharFoto: function () { self.setState({ fotoSel: '' }); },
+      salvarFoto: function () {
+        if (!fotoOk || !fotoAtual) { return; }
+        var d = Object.assign({}, descs);
+        d[fotoSel] = fotoTexto.trim();
+        var t = Object.assign({}, tipos);
+        t[fotoSel] = s.fotoTipo || 'Casamento';
+        mark({ descs: d, tipos: t, fotoSel: '', fotoMsg: 'Descrição salva. A foto será publicada ao salvar as alterações.' });
+      },
+      pacotes: pacotes,
+      adicionais: adicionais,
+      novoPacote: function () { self.setState({ pkgDlg: 'novo', pNome: '', pPreco: '', pMin: '' }); },
+      pkgAberto: !!pkgDlg,
+      pkgTitulo: pkgDlg === 'novo' ? 'Novo pacote' : 'Editar pacote',
+      pNome: pNome,
+      pPreco: typeof s.pPreco === 'string' ? s.pPreco : '',
+      pMin: typeof s.pMin === 'string' ? s.pMin : '',
+      aoPNome: function (e) { self.setState({ pNome: e.target.value }); },
+      aoPPreco: function (e) { self.setState({ pPreco: e.target.value }); },
+      aoPMin: function (e) { self.setState({ pMin: e.target.value }); },
+      pkgDica: pkgOk ? 'Tudo certo. Você pode ajustar o pacote depois.' : 'Informe um nome com pelo menos 3 letras e um preço maior que zero.',
+      pkgDicaCor: pkgOk ? '#17663F' : '#5B6170',
+      pkgSalvarOff: !pkgOk,
+      pkgSalvarBg: pkgOk ? '#D9381E' : '#ECEDF1',
+      pkgSalvarFg: pkgOk ? '#FFFFFF' : '#5B6170',
+      pkgSalvarCursor: pkgOk ? 'pointer' : 'not-allowed',
+      fecharPkg: function () { self.setState({ pkgDlg: '' }); },
+      salvarPkg: function () {
+        if (!pkgOk) { return; }
+        if (pkgDlg === 'novo') {
+          var lista2 = novos.slice();
+          lista2.push({ id: 'n' + (novos.length + 1), nome: pNome.trim(), preco: pPrecoN, min: pMinN, inclusos: 'Inclusos ainda não informados.' });
+          mark({ novos: lista2, pkgDlg: '' });
+        } else {
+          var e2 = Object.assign({}, edits);
+          e2[pkgDlg] = { nome: pNome.trim(), preco: pPrecoN, min: pMinN };
+          mark({ edits: e2, pkgDlg: '' });
+        }
+      },
+      politicas: politicas,
+      polNome: polAtual.nome,
+      polDias: polAtual.dias,
+      polAntes: 'Devolve ' + polAtual.antes,
+      polDepois: 'Devolve ' + polAtual.depois,
+      saveChip: dirty ? 'Não salvo' : (salvo ? 'Salvo' : 'Em dia'),
+      saveBg: dirty ? '#FFF1DB' : '#E6F4EC',
+      saveFg: dirty ? '#8A4B00' : '#17663F',
+      saveTexto: dirty ? 'Você tem alterações que ainda não foram salvas.' : (salvo ? 'Alterações salvas. A loja já mostra as novidades.' : 'Nenhuma alteração pendente.'),
+      salvarOff: salvarOff,
+      salvarBg: salvarOff ? '#ECEDF1' : '#D9381E',
+      salvarFg: salvarOff ? '#5B6170' : '#FFFFFF',
+      salvarCursor: salvarOff ? 'not-allowed' : 'pointer',
+      salvar: function () { if (dirty) { self.setState({ dirty: false, salvo: true }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

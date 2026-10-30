@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Criar evento (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" aria-current="page" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px">
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <a href="WebMeusEventos.dc.html" style="min-height: 44px; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #A82A14">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          Meus eventos
+        </a>
+        <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Novo evento</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">Cinco etapas rápidas. Dá para voltar e mudar tudo antes de criar.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px">
+        <span role="status" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 6px 12px; border-radius: 999px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          Rascunho salvo
+        </span>
+        <a href="WebMeusEventos.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #16181D; text-decoration: underline">Sair e continuar depois</a>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <nav aria-label="Etapas do cadastro" style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column">
+        <sc-for list="{{etapas}}" as="item" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column">
+            <button type="button" onClick="{{item.pick}}" disabled="{{item.bloqueada}}" aria-current="{{item.atual}}" style="min-height: 56px; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 6px; border-radius: 16px; border: 0; font-family: inherit; text-align: left; cursor: pointer; background: {{item.bg}}; color: #16181D">
+              <span style="width: 40px; height: 40px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; background: {{item.circBg}}; color: {{item.circFg}}; border: 1.5px solid {{item.circBorda}}">
+                <sc-if value="{{item.feita}}" hint-placeholder-val="{{ false }}">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                </sc-if>
+                <sc-if value="{{item.mostraNumero}}" hint-placeholder-val="{{ true }}">
+                  <span>{{item.n}}</span>
+                </sc-if>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+                <span style="font-size: 15px; line-height: 20px; font-weight: 700; color: {{item.titulo}}">{{item.label}}</span>
+                <span style="font-size: 13px; line-height: 18px; color: {{item.subCor}}">{{item.sub}}</span>
+              </span>
+            </button>
+            <sc-if value="{{item.temLinha}}" hint-placeholder-val="{{ true }}">
+              <span aria-hidden="true" style="width: 2px; height: 14px; margin-left: 25px; background: {{item.linha}}"></span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </nav>
+
+      <section aria-labelledby="etapa-titulo" style="flex: 999 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 24px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px" aria-hidden="true">
+            <sc-for list="{{barras}}" as="item" hint-placeholder-count="5">
+              <span style="height: 6px; border-radius: 999px; background: {{item.bg}}"></span>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; font-weight: 700; color: #5B6170">Etapa {{etapa}} de 5 · {{etapaNome}}</span>
+            <h2 id="etapa-titulo" style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 800; letter-spacing: -0.5px">{{etapaTitulo}}</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">{{etapaApoio}}</p>
+          </div>
+        </div>
+
+        <sc-if value="{{e1}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="we-nome" style="font-size: 14px; font-weight: 700">Nome do evento</label>
+              <input id="we-nome" type="text" maxlength="80" placeholder="Ex.: Casamento da Marina e do Léo" value="{{nome}}" onChange="{{onNome}}" aria-invalid="{{erroNome}}" aria-describedby="we-nome-erro" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 0 16px; font-family: inherit; font-size: 16px; color: #16181D; border: 1.5px solid {{nomeBorda}}">
+              <span id="we-nome-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroNomeTexto}}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <span id="we-cat-label" style="font-size: 14px; font-weight: 700">Categoria</span>
+              <div role="group" aria-labelledby="we-cat-label" style="display: flex; flex-wrap: wrap; gap: 10px">
+                <sc-for list="{{categorias}}" as="item" hint-placeholder-count="7">
+                  <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 44px; box-sizing: border-box; border-radius: 999px; padding: 0 18px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">{{item.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+                <label for="we-obj" style="font-size: 14px; font-weight: 700">Objetivo <span style="font-weight: 500; color: #5B6170">(opcional)</span></label>
+                <span aria-live="polite" style="font-size: 13px; color: #5B6170">{{objetivoN}}/200</span>
+              </div>
+              <textarea id="we-obj" rows="4" maxlength="200" placeholder="Ex.: Uma festa leve ao ar livre, com música ao vivo e jantar servido à mesa." value="{{objetivo}}" onChange="{{onObjetivo}}" style="width: 100%; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 14px 16px; font-family: inherit; font-size: 16px; line-height: 24px; color: #16181D; resize: vertical"></textarea>
+              <span style="font-size: 13px; color: #5B6170">Ajuda você e sua equipe a lembrar do que importa. Os fornecedores só veem o que você enviar.</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{e2}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="we-data" style="font-size: 14px; font-weight: 700">Data do evento</label>
+                <input id="we-data" type="date" value="{{data}}" onChange="{{onData}}" disabled="{{semData}}" aria-invalid="{{erroDataOn}}" aria-describedby="we-data-erro" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 0 16px; font-family: inherit; font-size: 16px; color: #16181D; border: 1.5px solid {{dataBorda}}">
+                <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3F4450; min-height: 44px; cursor: pointer">
+                  <input type="checkbox" checked="{{semData}}" onChange="{{toggleSemData}}" style="width: 20px; height: 20px; accent-color: #D9381E; margin: 0">
+                  Ainda não definimos a data
+                </label>
+                <span id="we-data-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroDataTexto}}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="we-cidade" style="font-size: 14px; font-weight: 700">Cidade ou região</label>
+                <div style="position: relative">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 16px; top: 16px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  <input id="we-cidade" type="text" value="{{cidade}}" onChange="{{onCidade}}" aria-invalid="{{erroCidadeOn}}" aria-describedby="we-cidade-erro" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; padding: 0 16px 0 42px; font-family: inherit; font-size: 16px; color: #16181D; border: 1.5px solid {{cidadeBorda}}">
+                </div>
+                <span id="we-cidade-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroCidadeTexto}}</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 18px; background: #F4F5F7; border-radius: 16px">
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="display: flex; align-items: center; gap: 2px">
+                  <span id="we-conv-label" style="font-size: 14px; font-weight: 700">Convidados estimados</span>
+                  <button type="button" aria-label="O que significa convidados estimados?" aria-expanded="{{ajudaConvOn}}" onClick="{{toggleAjudaConv}}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #5B6170; color: #3F4450; font-family: inherit; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+                </span>
+                <span style="font-size: 13px; color: #5B6170">Filtra espaços pela capacidade</span>
+              </div>
+              <div role="group" aria-labelledby="we-conv-label" style="display: flex; align-items: center; gap: 4px; background: #FFFFFF; border-radius: 14px; padding: 4px">
+                <button type="button" aria-label="Menos 10 convidados" onClick="{{menos}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #F4F5F7; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">−</button>
+                <span aria-live="polite" style="min-width: 64px; text-align: center; font-size: 18px; font-weight: 800">{{convidados}}</span>
+                <button type="button" aria-label="Mais 10 convidados" onClick="{{mais}}" style="width: 44px; height: 44px; border-radius: 10px; border: 0; background: #F4F5F7; font-family: inherit; font-size: 20px; font-weight: 700; color: #16181D; cursor: pointer">+</button>
+              </div>
+            </div>
+            <sc-if value="{{ajudaConvOn}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: -12px 0 0; padding: 12px 16px; background: #E8EEFD; border-radius: 12px; font-size: 14px; line-height: 20px; color: #16181D">É um número aproximado. Serve para mostrar só espaços e buffets que comportam o seu público. Você ajusta depois.</p>
+            </sc-if>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span style="display: flex; align-items: center; gap: 2px">
+                <label for="we-orc" style="font-size: 14px; font-weight: 700">Orçamento total</label>
+                <button type="button" aria-label="O que significa orçamento total?" aria-expanded="{{ajudaOrcOn}}" onClick="{{toggleAjudaOrc}}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer"><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #5B6170; color: #3F4450; font-family: inherit; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span></button>
+              </span>
+              <sc-if value="{{ajudaOrcOn}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; padding: 12px 16px; background: #E8EEFD; border-radius: 12px; font-size: 14px; line-height: 20px; color: #16181D">É o teto de gastos de todo o evento. Mostramos quanto já está contratado, pago e livre.</p>
+              </sc-if>
+              <div style="max-width: 360px; height: 50px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1.5px solid {{orcBorda}}">
+                <span style="font-size: 16px; font-weight: 700; color: #5B6170">R$</span>
+                <input id="we-orc" type="text" inputmode="numeric" value="{{orcamento}}" onChange="{{onOrcamento}}" aria-invalid="{{erroOrcOn}}" aria-describedby="we-orc-erro" style="flex: 1; min-width: 0; border: 0; background: transparent; font-family: inherit; font-size: 16px; font-weight: 700; color: #16181D">
+              </div>
+              <span id="we-orc-erro" role="status" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">{{erroOrcTexto}}</span>
+              <div role="group" aria-label="Atalhos de faixa de orçamento" style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{faixas}}" as="item" hint-placeholder-count="3">
+                  <button type="button" aria-pressed="{{item.on}}" onClick="{{item.pick}}" style="height: 44px; box-sizing: border-box; border-radius: 999px; padding: 0 16px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{item.bg}}; color: {{item.fg}}; border: 1.5px solid {{item.borda}}">{{item.label}}</button>
+                </sc-for>
+              </div>
+              <span style="font-size: 13px; color: #5B6170">{{porConvidado}}</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{e3}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+              <span role="status" aria-live="polite" style="font-size: 15px; font-weight: 800">{{necContagem}}</span>
+              <span style="font-size: 14px; color: #5B6170">Cada necessidade vira um serviço no seu painel.</span>
+            </div>
+            <div role="group" aria-label="Necessidades do evento" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+
+              <button type="button" aria-pressed="{{necLocal.on}}" onClick="{{necLocal.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necLocal.bg}}; border: 1.5px solid {{necLocal.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necLocal.icoBg}}; color: {{necLocal.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Local</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necLocal.chkBg}}; border: 1.5px solid {{necLocal.chkBorda}}"><sc-if value="{{necLocal.on}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necBuffet.on}}" onClick="{{necBuffet.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necBuffet.bg}}; border: 1.5px solid {{necBuffet.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necBuffet.icoBg}}; color: {{necBuffet.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"></path></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Buffet</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necBuffet.chkBg}}; border: 1.5px solid {{necBuffet.chkBorda}}"><sc-if value="{{necBuffet.on}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necFoto.on}}" onClick="{{necFoto.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necFoto.bg}}; border: 1.5px solid {{necFoto.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necFoto.icoBg}}; color: {{necFoto.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Fotografia</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necFoto.chkBg}}; border: 1.5px solid {{necFoto.chkBorda}}"><sc-if value="{{necFoto.on}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necDecor.on}}" onClick="{{necDecor.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necDecor.bg}}; border: 1.5px solid {{necDecor.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necDecor.icoBg}}; color: {{necDecor.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17v4M17 19h4"></path></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Decoração</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necDecor.chkBg}}; border: 1.5px solid {{necDecor.chkBorda}}"><sc-if value="{{necDecor.on}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necMusica.on}}" onClick="{{necMusica.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necMusica.bg}}; border: 1.5px solid {{necMusica.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necMusica.icoBg}}; color: {{necMusica.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Música</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necMusica.chkBg}}; border: 1.5px solid {{necMusica.chkBorda}}"><sc-if value="{{necMusica.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necEquipe.on}}" onClick="{{necEquipe.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necEquipe.bg}}; border: 1.5px solid {{necEquipe.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necEquipe.icoBg}}; color: {{necEquipe.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Equipe de apoio</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necEquipe.chkBg}}; border: 1.5px solid {{necEquipe.chkBorda}}"><sc-if value="{{necEquipe.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necTransp.on}}" onClick="{{necTransp.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necTransp.bg}}; border: 1.5px solid {{necTransp.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necTransp.icoBg}}; color: {{necTransp.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Transporte</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necTransp.chkBg}}; border: 1.5px solid {{necTransp.chkBorda}}"><sc-if value="{{necTransp.on}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necHosp.on}}" onClick="{{necHosp.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necHosp.bg}}; border: 1.5px solid {{necHosp.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necHosp.icoBg}}; color: {{necHosp.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4v16"></path><path d="M2 8h18a2 2 0 0 1 2 2v10"></path><path d="M2 17h20"></path><path d="M6 8v9"></path></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Hospedagem</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necHosp.chkBg}}; border: 1.5px solid {{necHosp.chkBorda}}"><sc-if value="{{necHosp.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necBolo.on}}" onClick="{{necBolo.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necBolo.bg}}; border: 1.5px solid {{necBolo.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necBolo.icoBg}}; color: {{necBolo.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"></path></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Bolo e doces</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necBolo.chkBg}}; border: 1.5px solid {{necBolo.chkBorda}}"><sc-if value="{{necBolo.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+
+              <button type="button" aria-pressed="{{necOutros.on}}" onClick="{{necOutros.pick}}" style="min-height: 72px; box-sizing: border-box; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-family: inherit; cursor: pointer; text-align: left; color: #16181D; background: {{necOutros.bg}}; border: 1.5px solid {{necOutros.borda}}">
+                <span style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{necOutros.icoBg}}; color: {{necOutros.icoFg}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">Outros</span>
+                <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{necOutros.chkBg}}; border: 1.5px solid {{necOutros.chkBorda}}"><sc-if value="{{necOutros.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{e4}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+                <h3 style="margin: 0; font-size: 17px; font-weight: 800">Quem organiza com você ({{equipeN}})</h3>
+              </div>
+              <div style="display: flex; flex-direction: column; border: 1px solid #ECEDF1; border-radius: 16px; padding: 0 16px">
+                <sc-for list="{{membros}}" as="item" hint-placeholder-count="3">
+                  <div style="min-height: 68px; display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #ECEDF1">
+                    <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: {{item.avBg}}; color: {{item.avFg}}">{{item.ini}}</span>
+                    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                      <span style="font-size: 15px; line-height: 20px; font-weight: 700">{{item.nome}}</span>
+                      <span style="font-size: 13px; line-height: 18px; color: #5B6170">{{item.detalhe}}</span>
+                    </span>
+                    <span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; background: {{item.tagBg}}; color: {{item.tagFg}}">{{item.tag}}</span>
+                    <sc-if value="{{item.removivel}}" hint-placeholder-val="{{ true }}">
+                      <button type="button" aria-label="{{item.removeLabel}}" onClick="{{item.remove}}" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; color: #3F4450; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #F4F5F7; border-radius: 18px">
+              <h3 style="margin: 0; font-size: 17px; font-weight: 800">Convidar alguém</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+                <div style="flex: 2 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                  <label for="we-email" style="font-size: 14px; font-weight: 700">E-mail</label>
+                  <input id="we-email" type="email" autocomplete="off" placeholder="nome@exemplo.com" value="{{email}}" onChange="{{onEmail}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 16px; font-family: inherit; font-size: 16px; color: #16181D">
+                </div>
+                <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                  <label for="we-papel" style="font-size: 14px; font-weight: 700">Papel</label>
+                  <select id="we-papel" value="{{papel}}" onChange="{{onPapel}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 12px; font-family: inherit; font-size: 16px; color: #16181D">
+                    <option value="Coorganizador">Coorganizador</option>
+                    <option value="Financeiro">Financeiro</option>
+                    <option value="Responsável por fornecedor">Responsável por fornecedor</option>
+                    <option value="Visualizador">Visualizador</option>
+                  </select>
+                </div>
+                <button type="button" onClick="{{convidar}}" disabled="{{conviteBloqueado}}" style="height: 50px; box-sizing: border-box; padding: 0 22px; border-radius: 14px; border: 1.5px solid {{conviteBorda}}; background: {{conviteBg}}; color: {{conviteFg}}; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>
+                  Convidar
+                </button>
+              </div>
+              <p role="status" aria-live="polite" style="margin: 0; min-height: 20px; font-size: 13px; line-height: 20px; font-weight: 600; color: {{conviteCor}}">{{conviteMsg}}</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <button type="button" aria-expanded="{{ajudaPapeisOn}}" onClick="{{toggleAjudaPapeis}}" style="align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">
+                <span aria-hidden="true" style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #A82A14; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; text-decoration: none">?</span>
+                O que cada papel pode fazer?
+              </button>
+              <sc-if value="{{ajudaPapeisOn}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: #E8EEFD; border-radius: 16px; font-size: 14px; line-height: 20px">
+                  <span><strong>Proprietária:</strong> faz tudo, inclusive excluir o evento.</span>
+                  <span><strong>Coorganizador:</strong> edita o evento, pede propostas e conversa com fornecedores.</span>
+                  <span><strong>Financeiro:</strong> vê o orçamento e faz os pagamentos.</span>
+                  <span><strong>Responsável por fornecedor:</strong> cuida das conversas e das tarefas dos serviços que você indicar.</span>
+                  <span><strong>Visualizador:</strong> só acompanha. Não edita nem paga.</span>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{e5}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+
+              <div style="border: 1px solid #ECEDF1; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <h3 style="margin: 0; font-size: 17px; font-weight: 800">Identidade</h3>
+                  <button type="button" onClick="{{editar1}}" aria-label="Editar identidade" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Editar</button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6170">Nome</span><span style="font-size: 15px; font-weight: 700">{{resNome}}</span></div>
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6170">Categoria</span><span style="font-size: 15px; font-weight: 700">{{categoria}}</span></div>
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6170">Objetivo</span><span style="font-size: 14px; line-height: 20px; color: #3F4450">{{resObjetivo}}</span></div>
+              </div>
+
+              <div style="border: 1px solid #ECEDF1; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <h3 style="margin: 0; font-size: 17px; font-weight: 800">Planejamento</h3>
+                  <button type="button" onClick="{{editar2}}" aria-label="Editar planejamento" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Editar</button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6170">Data</span><span style="font-size: 15px; font-weight: 700">{{resData}}</span></div>
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6170">Cidade ou região</span><span style="font-size: 15px; font-weight: 700">{{cidadeRes}}</span></div>
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5B6170">Convidados e orçamento</span><span style="font-size: 15px; font-weight: 700">{{convidados}} convidados · {{resOrcamento}}</span></div>
+              </div>
+
+              <div style="border: 1px solid #ECEDF1; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <h3 style="margin: 0; font-size: 17px; font-weight: 800">Necessidades ({{necN}})</h3>
+                  <button type="button" onClick="{{editar3}}" aria-label="Editar necessidades" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Editar</button>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <sc-for list="{{necSelecionadas}}" as="item" hint-placeholder-count="5">
+                    <span style="font-size: 13px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 5px 12px; border-radius: 999px">{{item.label}}</span>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="border: 1px solid #ECEDF1; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <h3 style="margin: 0; font-size: 17px; font-weight: 800">Equipe ({{equipeN}})</h3>
+                  <button type="button" onClick="{{editar4}}" aria-label="Editar equipe" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline; cursor: pointer">Editar</button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <sc-for list="{{membros}}" as="item" hint-placeholder-count="3">
+                    <span style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: {{item.avBg}}; color: {{item.avFg}}">{{item.ini}}</span><span><strong>{{item.nome}}</strong> · {{item.papel}}</span></span>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; background: #FFF1DB; border-radius: 16px">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #8A4B00">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                Pendências opcionais
+              </span>
+              <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; color: #16181D">
+                <li>Orçamento por categoria ainda não dividido. Pode fazer depois no painel do evento.</li>
+                <li>João Pereira ainda não aceitou o convite. Ele expira em 7 dias.</li>
+              </ul>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #ECEDF1; padding-top: 24px">
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+            <sc-if value="{{primeiraEtapa}}" hint-placeholder-val="{{ true }}">
+              <a href="WebMeusEventos.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 15px; font-weight: 700; color: #16181D; display: inline-flex; align-items: center">Cancelar</a>
+            </sc-if>
+            <sc-if value="{{podeVoltar}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{voltar}}" style="min-height: 52px; box-sizing: border-box; padding: 0 24px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+                Voltar
+              </button>
+            </sc-if>
+            <sc-if value="{{podePular}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{pular}}" style="min-height: 44px; padding: 0 8px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; text-decoration: underline; cursor: pointer">Pular por enquanto</button>
+            </sc-if>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 16px; flex: 1 1 300px">
+            <p role="status" aria-live="polite" style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: #8A4B00; text-align: right">{{motivo}}</p>
+            <sc-if value="{{naRevisao}}" hint-placeholder-val="{{ false }}">
+              <a href="WebDashboard.dc.html" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; background: #D9381E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px">
+                Criar evento
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              </a>
+            </sc-if>
+            <sc-if value="{{naoRevisao}}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{continuar}}" disabled="{{bloqueado}}" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; border: 0; font-family: inherit; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: {{btnBg}}; color: {{btnFg}}">
+                Continuar
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+            </sc-if>
+          </div>
+        </div>
+      </section>
+
+      <aside aria-labelledby="resumo-titulo" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="background: #16181D; color: #FFFFFF; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <h2 id="resumo-titulo" style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #C9CCD4">Seu evento até agora</h2>
+            <span style="font-size: 12px; font-weight: 700; background: #2C2F38; color: #FFFFFF; padding: 4px 10px; border-radius: 999px">{{resumoDias}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">{{resumoNome}}</span>
+            <span style="font-size: 14px; color: #C9CCD4">{{categoria}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #2C2F38; padding-top: 16px; font-size: 14px; line-height: 20px">
+            <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">Data</span><strong style="text-align: right">{{resData}}</strong></div>
+            <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">Local</span><strong style="text-align: right">{{cidadeRes}}</strong></div>
+            <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">Convidados</span><strong style="text-align: right">{{convidados}}</strong></div>
+            <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">Orçamento</span><strong style="text-align: right">{{resOrcamento}}</strong></div>
+            <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">Necessidades</span><strong style="text-align: right">{{necN}} serviços</strong></div>
+            <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #C9CCD4">Equipe</span><strong style="text-align: right">{{equipeN}} pessoas</strong></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <div style="flex: 1; height: 6px; border-radius: 999px; background: #2C2F38; display: flex; overflow: hidden"><span style="height: 6px; background: #FF8A70; width: {{progresso}}"></span></div>
+            <span style="font-size: 12px; color: #C9CCD4">Etapa {{etapa}} de 5</span>
+          </div>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 18px; padding: 18px 20px; display: flex; gap: 12px; align-items: flex-start">
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg>
+          </span>
+          <p style="margin: 0; flex: 1; font-size: 14px; line-height: 20px; color: #3F4450"><strong style="color: #16181D">Dica.</strong> {{dica}}</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var HOJE = '2026-10-28';
+    var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    var milhar = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var brl = function (n) { return 'R$ ' + milhar(n); };
+    var okIso = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); };
+    var fmtData = function (iso) {
+      var p = iso.split('-');
+      var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+      return DIAS[d.getUTCDay()] + ', ' + (+p[2]) + ' ' + MESES[+p[1] - 1] + ' ' + p[0];
+    };
+    var diasAte = function (iso) {
+      var p = iso.split('-');
+      return Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(2026, 9, 28)) / 86400000);
+    };
+
+    var etapa = typeof s.etapa === 'number' ? s.etapa : 1;
+    var maxEtapa = typeof s.maxEtapa === 'number' ? s.maxEtapa : 1;
+    var nome = typeof s.nome === 'string' ? s.nome : 'Casamento no Campo';
+    var categoria = s.categoria || 'Casamento';
+    var objetivo = typeof s.objetivo === 'string' ? s.objetivo : '';
+    var data = typeof s.data === 'string' ? s.data : '2027-03-20';
+    var semData = !!s.semData;
+    var cidade = typeof s.cidade === 'string' ? s.cidade : 'Salvador, BA';
+    var convidados = typeof s.convidados === 'number' ? s.convidados : 150;
+    var orcStr = typeof s.orcamento === 'string' ? s.orcamento : '60.000';
+    var orcNum = parseInt(orcStr.replace(/\D/g, ''), 10) || 0;
+    var nec = s.nec || { local: true, buffet: true, foto: true, decor: true, transp: true };
+    var membros = s.membros || [
+      { id: 'ma', nome: 'Marina Alves', ini: 'MA', papel: 'Proprietária', status: 'dona', email: '' },
+      { id: 'jp', nome: 'João Pereira', ini: 'JP', papel: 'Coorganizador', status: 'enviado', email: '' },
+      { id: 'as', nome: 'Ana Souza', ini: 'AS', papel: 'Financeiro', status: 'aceito', email: '' }
+    ];
+    var email = typeof s.email === 'string' ? s.email : '';
+    var papel = s.papel || 'Coorganizador';
+    var ajuda = s.ajuda || '';
+
+    var NECS = [
+      { id: 'local', label: 'Local' }, { id: 'buffet', label: 'Buffet' }, { id: 'foto', label: 'Fotografia' },
+      { id: 'decor', label: 'Decoração' }, { id: 'musica', label: 'Música' }, { id: 'equipe', label: 'Equipe de apoio' },
+      { id: 'transp', label: 'Transporte' }, { id: 'hosp', label: 'Hospedagem' }, { id: 'bolo', label: 'Bolo e doces' },
+      { id: 'outros', label: 'Outros' }
+    ];
+    var necSel = NECS.filter(function (n) { return !!nec[n.id]; });
+    var necN = necSel.length;
+
+    /* validações */
+    var nomeTocado = typeof s.nome === 'string';
+    var nomeOk = nome.trim().length >= 3;
+    var erroNomeTexto = (nomeTocado && !nomeOk) ? 'Dê um nome com pelo menos 3 letras. Ele aparece para você e para a equipe.' : '';
+    var erroDataTexto = '';
+    if (!semData) {
+      if (!okIso(data)) { erroDataTexto = 'Escolha uma data ou marque “Ainda não definimos a data”.'; }
+      else if (data < HOJE) { erroDataTexto = 'Essa data já passou. Escolha uma data a partir de hoje.'; }
+    }
+    var erroCidadeTexto = cidade.trim() === '' ? 'Informe a cidade ou região para filtrar fornecedores perto de você.' : '';
+    var erroOrcTexto = orcNum <= 0 ? 'Informe um valor maior que zero. Você pode ajustar depois.' : '';
+
+    var valido1 = nomeOk && !!categoria;
+    var valido2 = erroDataTexto === '' && erroCidadeTexto === '' && erroOrcTexto === '';
+    var valido3 = necN >= 1;
+    var validoAtual = etapa === 1 ? valido1 : (etapa === 2 ? valido2 : (etapa === 3 ? valido3 : true));
+    var motivo = '';
+    if (!validoAtual) {
+      if (etapa === 1) { motivo = !nomeOk ? 'Dê um nome ao evento para continuar.' : 'Escolha uma categoria para continuar.'; }
+      if (etapa === 2) { motivo = erroDataTexto || erroCidadeTexto || erroOrcTexto; }
+      if (etapa === 3) { motivo = 'Escolha pelo menos uma necessidade para continuar.'; }
+    }
+
+    /* etapas */
+    var ETAPAS = [
+      { n: 1, label: 'Identidade', sub: 'Nome e categoria', titulo: 'Como vamos chamar esse evento?', apoio: 'Um nome simples já ajuda. Dá para mudar depois.' },
+      { n: 2, label: 'Planejamento', sub: 'Data, local e orçamento', titulo: 'Quando e onde vai ser?', apoio: 'Dá para mudar depois. Nada vai para fornecedores sem você pedir.' },
+      { n: 3, label: 'Necessidades', sub: 'O que você vai contratar', titulo: 'Do que o seu evento precisa?', apoio: 'Marque tudo o que pretende contratar. Você pode mudar a qualquer momento.' },
+      { n: 4, label: 'Equipe', sub: 'Quem organiza com você', titulo: 'Quem organiza com você?', apoio: 'Convide pessoas e escolha o que cada uma pode fazer. Este passo é opcional.' },
+      { n: 5, label: 'Revisão', sub: 'Conferir e criar', titulo: 'Tudo certo para criar?', apoio: 'Confira o resumo. Você poderá editar qualquer item depois de criar o evento.' }
+    ];
+    var atual = ETAPAS[etapa - 1];
+
+    var etapasLista = ETAPAS.map(function (e) {
+      var ativa = e.n === etapa;
+      var feita = e.n < maxEtapa && !ativa || (e.n < etapa);
+      var alcancavel = e.n <= maxEtapa;
+      return {
+        n: e.n, label: e.label, sub: e.sub,
+        atual: ativa ? 'step' : 'false',
+        bloqueada: !alcancavel,
+        feita: feita && !ativa,
+        mostraNumero: !(feita && !ativa),
+        temLinha: e.n < 5,
+        bg: ativa ? '#FFFFFF' : 'transparent',
+        circBg: ativa ? '#D9381E' : (feita ? '#E6F4EC' : '#FFFFFF'),
+        circFg: ativa ? '#FFFFFF' : (feita ? '#17663F' : '#5B6170'),
+        circBorda: ativa ? '#D9381E' : (feita ? '#E6F4EC' : '#DADDE3'),
+        titulo: alcancavel ? '#16181D' : '#5B6170',
+        subCor: '#5B6170',
+        linha: e.n < maxEtapa ? '#17663F' : '#DADDE3',
+        pick: function () { self.setState({ etapa: e.n }); }
+      };
+    });
+
+    /* categorias */
+    var CATS = ['Casamento', 'Aniversário', 'Formatura', 'Confraternização', 'Corporativo', 'Gastronômico', 'Outro'];
+    var categorias = CATS.map(function (c) {
+      var on = c === categoria;
+      return {
+        label: c, on: on,
+        bg: on ? '#16181D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16181D', borda: on ? '#16181D' : '#DADDE3',
+        pick: function () { self.setState({ categoria: c }); }
+      };
+    });
+
+    /* faixas de orçamento */
+    var faixaAtual = orcNum <= 30000 ? 'baixo' : (orcNum <= 60000 ? 'meio' : 'alto');
+    var FAIXAS = [
+      { id: 'baixo', label: 'Até R$ 30 mil', valor: 30000 },
+      { id: 'meio', label: 'R$ 30 a 60 mil', valor: 60000 },
+      { id: 'alto', label: 'Acima de R$ 60 mil', valor: 90000 }
+    ];
+    var faixas = FAIXAS.map(function (f) {
+      var on = orcNum > 0 && f.id === faixaAtual;
+      return {
+        label: f.label, on: on,
+        bg: on ? '#16181D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16181D', borda: on ? '#16181D' : '#DADDE3',
+        pick: function () { self.setState({ orcamento: milhar(f.valor) }); }
+      };
+    });
+    var porConvidado = (orcNum > 0 && convidados > 0)
+      ? 'Isso dá cerca de ' + brl(Math.round(orcNum / convidados)) + ' por convidado.'
+      : 'Informe o orçamento para ver quanto sobra por convidado.';
+
+    /* necessidades */
+    var necObj = function (id) {
+      var on = !!nec[id];
+      return {
+        on: on,
+        bg: on ? '#FCEBE7' : '#FFFFFF',
+        borda: on ? '#D9381E' : '#DADDE3',
+        icoBg: on ? '#FFFFFF' : '#F4F5F7',
+        icoFg: on ? '#A82A14' : '#16181D',
+        chkBg: on ? '#D9381E' : '#FFFFFF',
+        chkBorda: on ? '#D9381E' : '#DADDE3',
+        pick: function () { var n = Object.assign({}, nec); n[id] = !on; self.setState({ nec: n }); }
+      };
+    };
+
+    /* equipe */
+    var membrosLista = membros.map(function (m) {
+      var tag = 'Convite enviado';
+      var tagBg = '#FFF1DB';
+      var tagFg = '#8A4B00';
+      var detalhe = m.email ? m.email + ' · expira em 7 dias' : 'Convite enviado · expira em 7 dias';
+      if (m.status === 'dona') { tag = 'Proprietária'; tagBg = '#FCEBE7'; tagFg = '#A82A14'; detalhe = 'Você · controle total do evento'; }
+      if (m.status === 'aceito') { tag = 'Aceitou'; tagBg = '#E6F4EC'; tagFg = '#17663F'; detalhe = m.papel; }
+      if (m.status === 'enviado' && !m.email) { detalhe = m.papel + ' · expira em 7 dias'; }
+      if (m.status === 'enviado' && m.email) { detalhe = m.papel + ' · ' + m.email; }
+      var escuro = m.id === 'ma';
+      var vermelho = m.id === 'jp';
+      return {
+        nome: m.nome, ini: m.ini, papel: m.papel, detalhe: detalhe,
+        tag: tag, tagBg: tagBg, tagFg: tagFg,
+        avBg: escuro ? '#16181D' : (vermelho ? '#D9381E' : '#E6E8ED'),
+        avFg: (escuro || vermelho) ? '#FFFFFF' : '#16181D',
+        removivel: m.status !== 'dona',
+        removeLabel: 'Remover ' + m.nome + ' da equipe',
+        remove: function () {
+          self.setState({ membros: membros.filter(function (x) { return x.id !== m.id; }), conviteMsg: m.nome + ' saiu da lista de convidados.', conviteTom: 'ok' });
+        }
+      };
+    });
+    var emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+    var conviteMsg = s.conviteMsg || '';
+    if (!conviteMsg && email.trim() !== '' && !emailOk) { conviteMsg = 'Digite o e-mail completo, como nome@exemplo.com.'; }
+    var conviteTom = s.conviteTom || 'ok';
+    var conviteCor = (conviteTom === 'erro' || (!s.conviteMsg && email.trim() !== '' && !emailOk)) ? '#B42318' : '#17663F';
+    if (!s.conviteMsg && email.trim() !== '' && !emailOk) { conviteCor = '#8A4B00'; }
+
+    /* resumo */
+    var dias = (!semData && okIso(data)) ? diasAte(data) : null;
+    var resumoDias = semData ? 'data a definir' : (dias !== null && dias >= 0 ? 'faltam ' + dias + ' dias' : 'revise a data');
+    var resData = semData ? 'A definir' : (okIso(data) ? fmtData(data) : 'A definir');
+    var progresso = (etapa * 20) + '%';
+    var DICAS = [
+      'Um nome curto e claro ajuda a achar o evento depois, junto com os outros.',
+      'Sem data fechada? Tudo bem. A disponibilidade dos fornecedores só é confirmada com uma data.',
+      'Cada necessidade vira um serviço no seu painel, com status e próxima ação.',
+      'Você pode convidar mais gente depois, em Tarefas. Dá para trocar o papel quando quiser.',
+      'Nada vai para fornecedores sem você pedir. Criar o evento só abre o seu painel.'
+    ];
+
+    var voltarOuNao = etapa > 1;
+    return {
+      etapa: etapa,
+      etapaNome: atual.label,
+      etapaTitulo: atual.titulo,
+      etapaApoio: atual.apoio,
+      etapas: etapasLista,
+      barras: ETAPAS.map(function (e) { return { bg: e.n <= etapa ? '#D9381E' : '#DADDE3' }; }),
+      e1: etapa === 1, e2: etapa === 2, e3: etapa === 3, e4: etapa === 4, e5: etapa === 5,
+
+      nome: nome,
+      onNome: function (e) { self.setState({ nome: e.target.value }); },
+      erroNome: erroNomeTexto !== '',
+      erroNomeTexto: erroNomeTexto,
+      nomeBorda: erroNomeTexto !== '' ? '#B42318' : '#DADDE3',
+      categorias: categorias,
+      categoria: categoria,
+      objetivo: objetivo,
+      objetivoN: objetivo.length,
+      onObjetivo: function (e) { self.setState({ objetivo: String(e.target.value).slice(0, 200) }); },
+
+      data: data,
+      onData: function (e) { self.setState({ data: e.target.value }); },
+      semData: semData,
+      toggleSemData: function () { self.setState({ semData: !semData }); },
+      erroDataOn: erroDataTexto !== '',
+      erroDataTexto: erroDataTexto,
+      dataBorda: erroDataTexto !== '' ? '#B42318' : '#DADDE3',
+      cidade: cidade,
+      onCidade: function (e) { self.setState({ cidade: e.target.value }); },
+      erroCidadeOn: erroCidadeTexto !== '',
+      erroCidadeTexto: erroCidadeTexto,
+      cidadeBorda: erroCidadeTexto !== '' ? '#B42318' : '#DADDE3',
+      convidados: convidados,
+      menos: function () { self.setState({ convidados: Math.max(10, convidados - 10) }); },
+      mais: function () { self.setState({ convidados: Math.min(2000, convidados + 10) }); },
+      ajudaConvOn: ajuda === 'conv',
+      toggleAjudaConv: function () { self.setState({ ajuda: ajuda === 'conv' ? '' : 'conv' }); },
+      ajudaOrcOn: ajuda === 'orc',
+      toggleAjudaOrc: function () { self.setState({ ajuda: ajuda === 'orc' ? '' : 'orc' }); },
+      orcamento: orcStr,
+      onOrcamento: function (e) {
+        var d = String(e.target.value).replace(/\D/g, '').slice(0, 9);
+        self.setState({ orcamento: d === '' ? '' : milhar(parseInt(d, 10)) });
+      },
+      erroOrcOn: erroOrcTexto !== '',
+      erroOrcTexto: erroOrcTexto,
+      orcBorda: erroOrcTexto !== '' ? '#B42318' : '#DADDE3',
+      faixas: faixas,
+      porConvidado: porConvidado,
+
+      necContagem: necN === 1 ? '1 selecionado' : necN + ' selecionados',
+      necLocal: necObj('local'), necBuffet: necObj('buffet'), necFoto: necObj('foto'), necDecor: necObj('decor'),
+      necMusica: necObj('musica'), necEquipe: necObj('equipe'), necTransp: necObj('transp'), necHosp: necObj('hosp'),
+      necBolo: necObj('bolo'), necOutros: necObj('outros'),
+      necN: necN,
+      necSelecionadas: necSel,
+
+      membros: membrosLista,
+      equipeN: membros.length,
+      email: email,
+      onEmail: function (e) { self.setState({ email: e.target.value, conviteMsg: '' }); },
+      papel: papel,
+      onPapel: function (e) { self.setState({ papel: e.target.value }); },
+      conviteBloqueado: !emailOk,
+      conviteBg: emailOk ? '#16181D' : '#ECEDF1',
+      conviteFg: emailOk ? '#FFFFFF' : '#5B6170',
+      conviteBorda: emailOk ? '#16181D' : '#ECEDF1',
+      conviteMsg: conviteMsg,
+      conviteCor: conviteCor,
+      convidar: function () {
+        var mail = email.trim();
+        if (!emailOk) { return; }
+        var repetido = membros.some(function (m) { return m.email && m.email.toLowerCase() === mail.toLowerCase(); });
+        if (repetido) { self.setState({ conviteMsg: 'Esse e-mail já está na equipe. Use outro ou remova o convite anterior.', conviteTom: 'erro' }); return; }
+        var local = mail.split('@')[0].split(/[._-]+/).filter(function (p) { return p !== ''; });
+        var nomeNovo = local.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' ');
+        var ini = local.slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join('');
+        var novo = { id: 'n' + membros.length + mail.length, nome: nomeNovo, ini: ini || 'CV', papel: papel, status: 'enviado', email: mail };
+        self.setState({ membros: membros.concat([novo]), email: '', conviteMsg: 'Convite enviado para ' + mail + '. Ele expira em 7 dias.', conviteTom: 'ok' });
+      },
+      ajudaPapeisOn: ajuda === 'papeis',
+      toggleAjudaPapeis: function () { self.setState({ ajuda: ajuda === 'papeis' ? '' : 'papeis' }); },
+
+      resNome: nome.trim() || 'Sem nome ainda',
+      resObjetivo: objetivo.trim() || 'Não informado',
+      resData: resData,
+      cidadeRes: cidade.trim() || 'Não informada',
+      resOrcamento: orcNum > 0 ? brl(orcNum) : 'Não informado',
+      editar1: function () { self.setState({ etapa: 1 }); },
+      editar2: function () { self.setState({ etapa: 2 }); },
+      editar3: function () { self.setState({ etapa: 3 }); },
+      editar4: function () { self.setState({ etapa: 4 }); },
+
+      resumoNome: nome.trim() || 'Sem nome ainda',
+      resumoDias: resumoDias,
+      progresso: progresso,
+      dica: DICAS[etapa - 1],
+
+      primeiraEtapa: etapa === 1,
+      podeVoltar: voltarOuNao,
+      podePular: etapa === 4,
+      naRevisao: etapa === 5,
+      naoRevisao: etapa !== 5,
+      voltar: function () { self.setState({ etapa: Math.max(1, etapa - 1) }); },
+      pular: function () { self.setState({ etapa: 5, maxEtapa: 5 }); },
+      continuar: function () {
+        if (!validoAtual) { return; }
+        self.setState({ etapa: Math.min(5, etapa + 1), maxEtapa: Math.max(maxEtapa, Math.min(5, etapa + 1)) });
+      },
+      bloqueado: !validoAtual,
+      btnBg: validoAtual ? '#D9381E' : '#ECEDF1',
+      btnFg: validoAtual ? '#FFFFFF' : '#5B6170',
+      motivo: motivo
+    };
+  }
+}
+</script>
+</body>
+</html>

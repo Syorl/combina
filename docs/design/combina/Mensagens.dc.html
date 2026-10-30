@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Mensagens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#5B6170;opacity:1}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 14px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
+    <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.6px">Mensagens</h1>
+    <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Conversas com os fornecedores do Casamento no Campo</p>
+  </div>
+  <div style="position: relative">
+    <label for="busca-conversas" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Buscar conversas</label>
+    <span style="position: absolute; left: 16px; top: 16px; color: #5B6170; display: flex">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+    </span>
+    <input id="busca-conversas" type="text" autocomplete="off" placeholder="Buscar conversas" value="{{q}}" onChange="{{aoBuscar}}" style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; padding: 0 14px 0 44px; font-family: inherit; font-size: 16px; color: #16181D">
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -6px">
+    <div style="display: flex; gap: 4px">
+      <button type="button" aria-pressed="{{pTodas}}" onClick="{{verTodas}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: pointer">
+        <span style="height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; font-size: 13px; font-weight: 700; border: 1.5px solid {{bordaTodas}}; background: {{bgTodas}}; color: {{fgTodas}}">Todas</span>
+      </button>
+      <button type="button" aria-pressed="{{pNao}}" onClick="{{verNaoLidas}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: pointer">
+        <span style="height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; font-size: 13px; font-weight: 700; border: 1.5px solid {{bordaNao}}; background: {{bgNao}}; color: {{fgNao}}">Não lidas · 2</span>
+      </button>
+    </div>
+    <span role="status" style="font-size: 12px; color: #5B6170">{{contagem}}</span>
+  </div>
+  <sc-if value="{{temLista}}" hint-placeholder-val="{{ true }}">
+    <div style="background: #FFFFFF; border-radius: 20px; display: flex; flex-direction: column; overflow: hidden">
+      <sc-for list="{{lista}}" as="item" hint-placeholder-count="4">
+        <a href="Conversa.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; box-sizing: border-box; min-height: 84px; border-bottom: {{item.borda}}">
+          <span aria-hidden="true" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; background: {{item.bg}}; color: {{item.fg}}">{{item.ini}}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; line-height: 20px; color: #16181D; font-weight: {{item.pesoNome}}">{{item.nome}}</span>
+              <span style="flex-shrink: 0; font-size: 12px; font-weight: 600; color: {{item.corHora}}">{{item.hora}}</span>
+            </span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 16px; color: #5B6170">{{item.ctx}}</span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 18px; color: {{item.corPrevia}}; font-weight: {{item.pesoPrevia}}">{{item.previa}}</span>
+              <sc-if value="{{item.temNaoLida}}" hint-placeholder-val="{{ false }}">
+                <span style="flex-shrink: 0; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: #D9381E; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center"><span aria-hidden="true">{{item.n}}</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{item.rotulo}}</span></span>
+              </sc-if>
+            </span>
+          </span>
+        </a>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{semLista}}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <span style="width: 48px; height: 48px; border-radius: 16px; background: #F4F5F7; color: #5B6170; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      </span>
+      <h2 style="margin: 0; font-size: 17px; font-weight: 800">Nenhuma conversa encontrada</h2>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #5B6170">Tente outro nome ou volte para ver todas as conversas.</p>
+      <button type="button" onClick="{{limpar}}" style="margin-top: 6px; height: 44px; padding: 0 20px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Limpar busca</button>
+    </div>
+  </sc-if>
+  <p style="margin: 0; padding: 0 4px; display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 17px; color: #5B6170">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+    <span>Conversar não reserva a data. Para reservar, aceite uma proposta.</span>
+  </p>
+  <nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 8px 8px 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <a href="Inicio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg>
+      <span>Início</span>
+    </a>
+    <a href="MeusEventos.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+      <span>Eventos</span>
+    </a>
+    <a href="Pedidos.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+      <span>Propostas</span>
+    </a>
+    <a href="Mensagens.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #D9381E">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+      <span>Mensagens</span>
+    </a>
+    <a href="Conta.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6170">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>
+      <span>Conta</span>
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var q = typeof s.q === 'string' ? s.q : '';
+    var filtro = s.filtro || 'todas';
+    var norm = function (t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+    var nq = norm(q.trim());
+    var conversas = [
+      { nome: 'Atelier Ramo', ini: 'AR', bg: '#FCEBE7', fg: '#A82A14', ctx: 'Decoração · Casamento no Campo', previa: 'Você: Vou comparar com as outras e te respondo até amanhã.', hora: '09:12', n: 2 },
+      { nome: 'Luz do Campo Fotografia', ini: 'LC', bg: '#E8EEFD', fg: '#1D4ED8', ctx: 'Fotografia · Casamento no Campo', previa: 'Recebi seu pedido, respondo ainda hoje.', hora: '08:40', n: 1 },
+      { nome: 'Sabor & Arte Buffet', ini: 'SA', bg: '#E6F4EC', fg: '#17663F', ctx: 'Buffet · Casamento no Campo', previa: 'Degustação confirmada para 9 nov, às 15h.', hora: 'Ontem', n: 0 },
+      { nome: 'Fazenda Vale Verde', ini: 'FV', bg: '#FFF1DB', fg: '#8A4B00', ctx: 'Espaço · Casamento no Campo', previa: 'Mapa de mesas recebido.', hora: '21 out', n: 0 }
+    ];
+    var filtradas = conversas.filter(function (c) {
+      if (filtro === 'naolidas' && c.n === 0) return false;
+      if (!nq) return true;
+      return norm(c.nome + ' ' + c.ctx + ' ' + c.previa).indexOf(nq) !== -1;
+    });
+    var lista = filtradas.map(function (c, i) {
+      var nova = c.n > 0;
+      return {
+        nome: c.nome,
+        ini: c.ini,
+        bg: c.bg,
+        fg: c.fg,
+        ctx: c.ctx,
+        previa: c.previa,
+        hora: c.hora,
+        temNaoLida: nova,
+        n: String(c.n),
+        rotulo: c.n + (c.n === 1 ? ' mensagem não lida' : ' mensagens não lidas'),
+        pesoNome: nova ? 800 : 700,
+        pesoPrevia: nova ? 700 : 400,
+        corPrevia: nova ? '#16181D' : '#5B6170',
+        corHora: nova ? '#A82A14' : '#5B6170',
+        borda: i < filtradas.length - 1 ? '1px solid #ECEDF1' : '0'
+      };
+    });
+    var contagem = filtradas.length === 0 ? 'Nenhuma conversa' : (filtradas.length === 1 ? '1 conversa' : filtradas.length + ' conversas');
+    var todasAtivo = filtro === 'todas';
+    return {
+      q: q,
+      aoBuscar: function (e) { self.setState({ q: e.target.value }); },
+      verTodas: function () { self.setState({ filtro: 'todas' }); },
+      verNaoLidas: function () { self.setState({ filtro: 'naolidas' }); },
+      limpar: function () { self.setState({ q: '', filtro: 'todas' }); },
+      pTodas: todasAtivo,
+      pNao: !todasAtivo,
+      bgTodas: todasAtivo ? '#16181D' : '#FFFFFF',
+      fgTodas: todasAtivo ? '#FFFFFF' : '#16181D',
+      bordaTodas: todasAtivo ? '#16181D' : '#DADDE3',
+      bgNao: todasAtivo ? '#FFFFFF' : '#16181D',
+      fgNao: todasAtivo ? '#16181D' : '#FFFFFF',
+      bordaNao: todasAtivo ? '#DADDE3' : '#16181D',
+      lista: lista,
+      temLista: lista.length > 0,
+      semLista: lista.length === 0,
+      contagem: contagem
+    };
+  }
+}
+</script>
+</body>
+</html>

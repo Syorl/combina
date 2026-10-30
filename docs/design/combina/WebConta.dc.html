@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Sua conta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E3E5EA">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+      <a href="WebInicio.dc.html" aria-label="Combina, ir para o início" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+        <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+      </a>
+      <nav aria-label="Navegação principal" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+        <a href="WebInicio.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Início</a>
+        <a href="WebMeusEventos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Meus eventos</a>
+        <a href="WebPedidos.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Propostas</a>
+        <a href="WebMensagens.dc.html" style="padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">Mensagens</a>
+      </nav>
+      <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Salvador, BA
+      </a>
+      <a href="WebNotificacoes.dc.html" aria-label="Notificações, 3 novas" style="width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #16181D; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        <span aria-hidden="true" style="position: absolute; top: 9px; right: 11px; width: 8px; height: 8px; border-radius: 999px; background: #D9381E; border: 2px solid #FFFFFF"></span>
+      </a>
+      <a href="WebConta.dc.html" aria-label="Sua conta" style="width: 40px; height: 40px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</a>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px">Sua conta</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #3F4450">Gerencie seus dados, avisos e privacidade. Marina Alves · marina@exemplo.com</p>
+    </div>
+
+    <div role="status" aria-live="polite">
+      <sc-if value="{{temExcluida}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: #FFF1DB; color: #8A4B00; border-radius: 14px; padding: 14px 18px; font-size: 14px; font-weight: 700">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+          <span>Pedido de exclusão registrado. Sua conta será apagada em 7 dias. Entre de novo para cancelar o pedido.</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px">
+      <nav aria-label="Seções da conta" style="flex: 1 1 240px; max-width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{secoes}}" as="i" hint-placeholder-count="7">
+          <a href="{{i.href}}" onClick="{{i.pick}}" aria-current="{{i.atual}}" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: {{i.peso}}; color: {{i.cor}}; background: {{i.bg}}">
+            <sc-if value="{{i.icUsuario}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></sc-if>
+            <sc-if value="{{i.icPino}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></sc-if>
+            <sc-if value="{{i.icSino}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></sc-if>
+            <sc-if value="{{i.icEscudo}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></sc-if>
+            <sc-if value="{{i.icOlho}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if>
+            <sc-if value="{{i.icDownload}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg></sc-if>
+            <sc-if value="{{i.icSair}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5M21 12H9"></path></svg></sc-if>
+            {{i.nome}}
+          </a>
+        </sc-for>
+      </nav>
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+        <section id="perfil" aria-labelledby="t-perfil" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+          <h2 id="t-perfil" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Perfil</h2>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+            <span role="img" aria-label="Foto de perfil com as iniciais MA" style="width: 72px; height: 72px; border-radius: 999px; background: #16181D; color: #FFFFFF; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center">MA</span>
+            <span style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 17px; font-weight: 800">Marina Alves</span>
+              <span style="display: flex; flex-wrap: wrap; gap: 6px">
+                <span style="font-size: 12px; font-weight: 700; color: #3F4450; background: #ECEDF1; padding: 3px 10px; border-radius: 999px">Organizadora</span>
+                <span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 10px; border-radius: 999px">E-mail verificado</span>
+              </span>
+            </span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 16px">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="conta-nome" style="font-size: 14px; font-weight: 700">Nome completo</label>
+              <input id="conta-nome" type="text" autocomplete="name" value="{{nome}}" onChange="{{aoNome}}" style="height: 50px; box-sizing: border-box; width: 100%; padding: 0 16px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16181D">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="conta-email" style="font-size: 14px; font-weight: 700">E-mail</label>
+              <input id="conta-email" type="email" autocomplete="email" value="{{email}}" onChange="{{aoEmail}}" aria-invalid="{{emailInvalido}}" aria-describedby="conta-email-erro" style="height: 50px; box-sizing: border-box; width: 100%; padding: 0 16px; border-radius: 14px; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16181D; border: 1.5px solid {{emailBorda}}">
+              <sc-if value="{{emailInvalido}}" hint-placeholder-val="{{ false }}">
+                <span id="conta-email-erro" style="font-size: 13px; line-height: 18px; font-weight: 600; color: #B42318">Digite um e-mail completo, como nome@exemplo.com.</span>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="conta-tel" style="font-size: 14px; font-weight: 700">Telefone <span style="font-weight: 600; color: #5B6170">(opcional)</span></label>
+              <input id="conta-tel" type="tel" autocomplete="tel" value="{{tel}}" onChange="{{aoTel}}" style="height: 50px; box-sizing: border-box; width: 100%; padding: 0 16px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16181D">
+              <span style="font-size: 13px; line-height: 18px; color: #5B6170">Só fornecedores contratados veem seu telefone.</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+            <button type="button" onClick="{{salvar}}" disabled="{{salvarBloqueado}}" style="min-height: 52px; box-sizing: border-box; padding: 0 28px; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; background: {{salvarBg}}; color: {{salvarCor}}; cursor: {{salvarCursor}}">Salvar alterações</button>
+            <div role="status" aria-live="polite" style="font-size: 14px; font-weight: 700; color: #17663F; display: flex; align-items: center; gap: 8px">
+              <sc-if value="{{temSalvo}}" hint-placeholder-val="{{ false }}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                <span>Alterações salvas.</span>
+              </sc-if>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; background: #F4F5F7; border-radius: 16px; padding: 16px 18px">
+            <span style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 800">Tem uma loja no Combina?</span>
+              <span style="font-size: 13px; line-height: 19px; color: #5B6170">Troque para o perfil de fornecedor. Seus eventos continuam salvos aqui.</span>
+            </span>
+            <a href="WebPainelFornecedor.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center; gap: 8px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+              Trocar para perfil de fornecedor
+            </a>
+          </div>
+        </section>
+
+        <section id="localizacao" aria-labelledby="t-local" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 id="t-local" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Localização padrão</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Usamos a cidade para mostrar fornecedores perto do seu evento.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1.5px solid #ECEDF1; border-radius: 16px; padding: 12px 12px 12px 16px">
+            <span style="display: flex; align-items: center; gap: 12px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D9381E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">Salvador, BA</span><span style="font-size: 13px; color: #5B6170">Cidade atual</span></span>
+            </span>
+            <a href="WebLocalizacao.dc.html" style="min-height: 44px; box-sizing: border-box; padding: 0 18px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center">Alterar cidade</a>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; max-width: 360px">
+            <label for="conta-raio" style="font-size: 14px; font-weight: 700">Raio padrão da busca</label>
+            <select id="conta-raio" value="{{raio}}" onChange="{{aoRaio}}" style="height: 50px; box-sizing: border-box; width: 100%; padding: 0 14px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16181D">
+              <option value="10">10 km</option>
+              <option value="20">20 km</option>
+              <option value="30">30 km</option>
+              <option value="50">50 km</option>
+            </select>
+          </div>
+        </section>
+
+        <section id="notificacoes" aria-labelledby="t-notif" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px">
+            <h2 id="t-notif" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Notificações por e-mail</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Enviadas para marina@exemplo.com. As notificações dentro do Combina continuam sempre ligadas.</p>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{avisos}}" as="t" hint-placeholder-count="4">
+              <li style="display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 0; border-top: 1px solid #ECEDF1">
+                <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span id="sw-{{t.id}}" style="font-size: 15px; font-weight: 700">{{t.nome}}</span>
+                  <span style="font-size: 13px; line-height: 19px; color: #5B6170">{{t.desc}}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 4px">
+                  <span style="width: 84px; text-align: right; font-size: 13px; font-weight: 700; color: #3F4450">{{t.estado}}</span>
+                  <button type="button" role="switch" aria-checked="{{t.on}}" aria-labelledby="sw-{{t.id}}" disabled="{{t.travado}}" onClick="{{t.alterna}}" style="width: 56px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: {{t.cursor}}">
+                    <span style="position: relative; display: block; width: 44px; height: 26px; box-sizing: border-box; border-radius: 999px; border: 2px solid {{t.trilhoBorda}}; background: {{t.trilhoBg}}">
+                      <span style="position: absolute; top: 3px; width: 16px; height: 16px; border-radius: 999px; background: {{t.knobBg}}; left: {{t.knobLeft}}"></span>
+                    </span>
+                  </button>
+                </div>
+              </li>
+            </sc-for>
+          </ul>
+          <div style="display: flex; align-items: center; gap: 10px; background: #F4F5F7; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 19px; color: #3F4450">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            Avisos de cancelamento sempre chegam. Eles protegem o seu dinheiro e a sua data.
+          </div>
+          <div role="status" aria-live="polite" style="min-height: 24px; font-size: 13px; font-weight: 700; color: #17663F">{{avisoMsg}}</div>
+        </section>
+
+        <section id="privacidade" aria-labelledby="t-priv" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 id="t-priv" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Privacidade e dados</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Você decide o que fica com o Combina.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border: 1.5px solid #ECEDF1; border-radius: 16px; padding: 16px 16px 16px 18px">
+            <span style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">Exportar meus dados</span>
+              <span style="font-size: 13px; line-height: 19px; color: #5B6170">Uma cópia dos seus eventos, propostas e mensagens em arquivo ZIP.</span>
+            </span>
+            <button type="button" onClick="{{exportar}}" disabled="{{exportado}}" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; gap: 8px; cursor: pointer; opacity: {{exportarOpac}}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+              {{exportarRotulo}}
+            </button>
+          </div>
+          <div role="status" aria-live="polite">
+            <sc-if value="{{exportado}}" hint-placeholder-val="{{ false }}">
+              <div style="background: #E6F4EC; color: #17663F; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700">Pedido recebido. Enviaremos o link para marina@exemplo.com em até 24 h.</div>
+            </sc-if>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <button type="button" onClick="{{alternaPolitica}}" aria-expanded="{{politica}}" aria-controls="politica-corpo" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #A82A14; display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: underline">
+              Ler o resumo da Política de privacidade
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <div id="politica-corpo">
+              <sc-if value="{{politica}}" hint-placeholder-val="{{ false }}">
+                <ul style="margin: 0; padding: 16px 18px 16px 34px; background: #F4F5F7; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 21px; color: #3F4450">
+                  <li>Usamos seus dados só para organizar seus eventos e conversar com fornecedores.</li>
+                  <li>O endereço exato do evento só vai ao fornecedor depois da contratação.</li>
+                  <li>Seus dados de contato não aparecem para quem você denuncia.</li>
+                  <li>Você pode exportar ou excluir seus dados quando quiser.</li>
+                </ul>
+              </sc-if>
+            </div>
+          </div>
+        </section>
+
+        <section id="acessibilidade" aria-labelledby="t-acess" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="t-acess" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Acessibilidade</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: #3F4450">Animações seguem a preferência de movimento reduzido do seu sistema. Para mudar, ajuste essa opção no seu computador.</p>
+          <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px">
+            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #16181D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Navegação completa pelo teclado</li>
+            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #16181D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Compatível com leitores de tela</li>
+            <li style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #16181D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Contraste de cores no nível AA</li>
+          </ul>
+        </section>
+
+        <section id="app" aria-labelledby="t-app" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
+          <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Ícone do app Combina"><rect width="64" height="64" rx="16" fill="#D9381E"></rect><circle cx="26" cy="32" r="11" fill="#FFFFFF"></circle><circle cx="38" cy="32" r="10" fill="none" stroke="#FFFFFF" stroke-width="3"></circle></svg>
+          <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <h2 id="t-app" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 800">Instalar o app</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 21px; color: #5B6170">Abre em tela cheia, avisa quando uma proposta está perto de vencer e funciona com internet fraca.</p>
+            <div role="status" aria-live="polite" style="font-size: 13px; font-weight: 700; color: #17663F">{{appMsg}}</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+            <a href="WebEstados.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #A82A14; text-decoration: underline">Ver como instalar</a>
+            <button type="button" onClick="{{instalar}}" disabled="{{instalado}}" style="min-height: 48px; box-sizing: border-box; padding: 0 22px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer; opacity: {{instalarOpac}}">{{instalarRotulo}}</button>
+          </div>
+        </section>
+
+        <section id="sessao" aria-labelledby="t-sessao" style="scroll-margin-top: 24px; background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 4px">
+          <h2 id="t-sessao" style="margin: 0 0 12px; font-size: 20px; line-height: 28px; font-weight: 800">Sair e excluir</h2>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 0; border-top: 1px solid #ECEDF1">
+            <span style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700">Sair deste dispositivo</span>
+              <span style="font-size: 13px; line-height: 19px; color: #5B6170">Seus eventos e propostas continuam salvos.</span>
+            </span>
+            <a href="WebBoasVindas.dc.html" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; gap: 8px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5M21 12H9"></path></svg>
+              Sair
+            </a>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 0 0; border-top: 1px solid #ECEDF1">
+            <span style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 700; color: #B42318">Excluir conta</span>
+              <span style="font-size: 13px; line-height: 19px; color: #5B6170">Apaga seus eventos, propostas e conversas. Não dá para desfazer depois do prazo de 7 dias.</span>
+            </span>
+            <button type="button" onClick="{{abrirExcluir}}" style="min-height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 12px; border: 1.5px solid #B42318; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #B42318; display: flex; align-items: center; gap: 8px; cursor: pointer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              Excluir conta
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <sc-if value="{{dlgExcluir}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; overflow-y: auto">
+      <div role="dialog" aria-modal="true" aria-labelledby="dlg-excluir-titulo" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: flex-start; gap: 14px">
+          <span style="width: 44px; height: 44px; border-radius: 12px; background: #FDECEA; color: #B42318; display: flex; align-items: center; justify-content: center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+          </span>
+          <h2 id="dlg-excluir-titulo" style="margin: 0; padding-top: 2px; font-size: 20px; line-height: 28px; font-weight: 800">Excluir sua conta?</h2>
+        </div>
+        <ul style="margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 21px; color: #3F4450">
+          <li>Seus 4 eventos, propostas e conversas serão apagados.</li>
+          <li>Pagamentos em andamento seguem as regras de cada contratação.</li>
+          <li>Você tem 7 dias para mudar de ideia. É só entrar de novo.</li>
+        </ul>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="conta-excluir" style="font-size: 14px; font-weight: 700">Para confirmar, digite EXCLUIR</label>
+          <input id="conta-excluir" type="text" autocomplete="off" value="{{confirmaTexto}}" onChange="{{aoConfirma}}" style="height: 50px; box-sizing: border-box; width: 100%; padding: 0 16px; border-radius: 14px; border: 1.5px solid #DADDE3; background: #FFFFFF; font-family: inherit; font-size: 16px; color: #16181D">
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 4px">
+          <button type="button" onClick="{{fecharExcluir}}" style="min-height: 52px; padding: 0 22px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Manter minha conta</button>
+          <button type="button" onClick="{{confirmarExcluir}}" disabled="{{excluirBloqueado}}" style="min-height: 52px; padding: 0 24px; border-radius: 14px; border: 0; font-family: inherit; font-size: 15px; font-weight: 700; background: {{excluirBg}}; color: {{excluirCor}}; cursor: {{excluirCursor}}">Excluir minha conta</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var base = s.base || { nome: 'Marina Alves', email: 'marina@exemplo.com', tel: '(71) 99999-0000' };
+    var nome = s.nome !== undefined ? s.nome : base.nome;
+    var email = s.email !== undefined ? s.email : base.email;
+    var tel = s.tel !== undefined ? s.tel : base.tel;
+    var secao = s.secao || 'perfil';
+    var raio = s.raio || '30';
+    var prefs = s.prefs || { propostas: true, pagamentos: true, lembretes: false };
+    var avisoMsg = s.avisoMsg || '';
+    var exportado = !!s.exportado;
+    var politica = !!s.politica;
+    var instalado = !!s.instalado;
+    var dlg = !!s.dlgExcluir;
+    var confirma = s.confirma || '';
+    var excluida = !!s.excluida;
+    var salvo = !!s.salvo;
+
+    var emailInvalido = !/^\S+@\S+\.\S+$/.test(email.trim());
+    var mudou = nome !== base.nome || email !== base.email || tel !== base.tel;
+    var salvarBloqueado = !mudou || emailInvalido || nome.trim().length < 2;
+
+    var defSecoes = [
+      { id: 'perfil', nome: 'Perfil', ic: 'icUsuario' },
+      { id: 'localizacao', nome: 'Localização padrão', ic: 'icPino' },
+      { id: 'notificacoes', nome: 'Notificações', ic: 'icSino' },
+      { id: 'privacidade', nome: 'Privacidade e dados', ic: 'icEscudo' },
+      { id: 'acessibilidade', nome: 'Acessibilidade', ic: 'icOlho' },
+      { id: 'app', nome: 'Instalar o app', ic: 'icDownload' },
+      { id: 'sessao', nome: 'Sair e excluir', ic: 'icSair' }
+    ];
+    var secoes = defSecoes.map(function (x) {
+      var ativa = x.id === secao;
+      var o = {
+        href: '#' + x.id,
+        nome: x.nome,
+        atual: ativa ? 'location' : 'false',
+        bg: ativa ? '#FCEBE7' : 'transparent',
+        cor: ativa ? '#A82A14' : '#3F4450',
+        peso: ativa ? 700 : 600,
+        icUsuario: false, icPino: false, icSino: false, icEscudo: false, icOlho: false, icDownload: false, icSair: false,
+        pick: function () { self.setState({ secao: x.id }); }
+      };
+      o[x.ic] = true;
+      return o;
+    });
+
+    var defAvisos = [
+      { id: 'propostas', nome: 'Propostas', desc: 'Novas propostas, versões e prazos perto de vencer.', travado: false },
+      { id: 'pagamentos', nome: 'Pagamentos', desc: 'Parcelas a vencer, comprovantes e reembolsos.', travado: false },
+      { id: 'lembretes', nome: 'Lembretes', desc: 'Tarefas atrasadas e datas importantes do evento.', travado: false },
+      { id: 'cancelamentos', nome: 'Cancelamentos e ocorrências', desc: 'Quando um fornecedor cancela ou uma ocorrência muda de etapa.', travado: true }
+    ];
+    var avisos = defAvisos.map(function (t) {
+      var on = t.travado ? true : !!prefs[t.id];
+      return {
+        id: t.id, nome: t.nome, desc: t.desc, on: on, travado: t.travado,
+        estado: t.travado ? 'Sempre ativo' : (on ? 'Ativado' : 'Desativado'),
+        cursor: t.travado ? 'not-allowed' : 'pointer',
+        trilhoBg: t.travado ? '#16181D' : (on ? '#D9381E' : '#FFFFFF'),
+        trilhoBorda: t.travado ? '#16181D' : (on ? '#D9381E' : '#5B6170'),
+        knobBg: on ? '#FFFFFF' : '#5B6170',
+        knobLeft: on ? '22px' : '2px',
+        alterna: function () {
+          if (t.travado) { return; }
+          var novo = Object.assign({}, prefs);
+          novo[t.id] = !on;
+          self.setState({ prefs: novo, avisoMsg: 'Salvo: e-mails de ' + t.nome.toLowerCase() + (on ? ' desativados.' : ' ativados.') });
+        }
+      };
+    });
+
+    var confirmaOk = confirma.trim().toUpperCase() === 'EXCLUIR';
+
+    return {
+      temExcluida: excluida,
+      secoes: secoes,
+      nome: nome,
+      email: email,
+      tel: tel,
+      aoNome: function (e) { self.setState({ nome: e.target.value, salvo: false }); },
+      aoEmail: function (e) { self.setState({ email: e.target.value, salvo: false }); },
+      aoTel: function (e) { self.setState({ tel: e.target.value, salvo: false }); },
+      emailInvalido: emailInvalido,
+      emailBorda: emailInvalido ? '#B42318' : '#DADDE3',
+      salvarBloqueado: salvarBloqueado,
+      salvarBg: salvarBloqueado ? '#ECEDF1' : '#D9381E',
+      salvarCor: salvarBloqueado ? '#5B6170' : '#FFFFFF',
+      salvarCursor: salvarBloqueado ? 'not-allowed' : 'pointer',
+      salvar: function () {
+        if (salvarBloqueado) { return; }
+        self.setState({ base: { nome: nome, email: email, tel: tel }, salvo: true });
+      },
+      temSalvo: salvo && !mudou,
+      raio: raio,
+      aoRaio: function (e) { self.setState({ raio: e.target.value }); },
+      avisos: avisos,
+      avisoMsg: avisoMsg,
+      exportado: exportado,
+      exportarRotulo: exportado ? 'Pedido enviado' : 'Exportar meus dados',
+      exportarOpac: exportado ? 0.6 : 1,
+      exportar: function () { self.setState({ exportado: true }); },
+      politica: politica,
+      alternaPolitica: function () { self.setState({ politica: !politica }); },
+      instalado: instalado,
+      instalarRotulo: instalado ? 'Instalado' : 'Instalar',
+      instalarOpac: instalado ? 0.6 : 1,
+      appMsg: instalado ? 'Instalação iniciada. Procure o ícone do Combina na sua tela.' : '',
+      instalar: function () { self.setState({ instalado: true }); },
+      dlgExcluir: dlg,
+      abrirExcluir: function () { self.setState({ dlgExcluir: true, confirma: '' }); },
+      fecharExcluir: function () { self.setState({ dlgExcluir: false, confirma: '' }); },
+      confirmaTexto: confirma,
+      aoConfirma: function (e) { self.setState({ confirma: e.target.value }); },
+      excluirBloqueado: !confirmaOk,
+      excluirBg: confirmaOk ? '#B42318' : '#ECEDF1',
+      excluirCor: confirmaOk ? '#FFFFFF' : '#5B6170',
+      excluirCursor: confirmaOk ? 'pointer' : 'not-allowed',
+      confirmarExcluir: function () {
+        if (!confirmaOk) { return; }
+        self.setState({ dlgExcluir: false, excluida: true, confirma: '' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

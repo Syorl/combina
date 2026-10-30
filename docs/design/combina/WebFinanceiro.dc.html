@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Financeiro do fornecedor (computador)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 248px; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E3E5EA; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <a href="WebPainelFornecedor.dc.html" aria-label="Combina, ir para o painel" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#D9381E"></circle><circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" stroke-width="2.5"></circle></svg>
+      <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #16181D">combina</span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #F4F5F7">
+      <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #16181D; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">SA</span>
+      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 800; line-height: 18px">Sabor &amp; Arte Buffet</span>
+        <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #17663F">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+          Fornecedor verificado
+        </span>
+      </div>
+    </div>
+    <nav aria-label="Menu do fornecedor" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="WebPainelFornecedor.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        Painel
+      </a>
+      <a href="WebSolicitacaoRecebida.dc.html" aria-label="Solicitações, 3 novas" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+        Solicitações
+        <span aria-hidden="true" style="margin-left: auto; min-width: 22px; box-sizing: border-box; padding: 2px 6px; border-radius: 999px; background: #D9381E; color: #FFFFFF; font-size: 12px; font-weight: 700; text-align: center">3</span>
+      </a>
+      <a href="WebAgenda.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        Agenda
+      </a>
+      <a href="WebMinhaLoja.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M2 7h20v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"></path></svg>
+        Minha loja
+      </a>
+      <a href="WebFinanceiro.dc.html" aria-current="page" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #A82A14; background: #FCEBE7">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        Financeiro
+      </a>
+      <a href="WebAvaliacoesRecebidas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg>
+        Avaliações
+      </a>
+      <a href="WebMetricas.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 16v-4M12 16V8M17 16v-7"></path></svg>
+        Métricas
+      </a>
+      <a href="WebVerificacao.dc.html" style="min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #3F4450">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        Verificação
+      </a>
+    </nav>
+    <a href="WebInicio.dc.html" style="margin-top: auto; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #DADDE3; font-size: 14px; font-weight: 700; color: #16181D">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      Ver como organizador
+    </a>
+  </aside>
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">Financeiro</h1>
+        <p style="margin: 0; font-size: 15px; line-height: 22px; color: #5B6170">O que você já recebeu e o que ainda vai receber das contratações confirmadas.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+        <button type="button" onClick="{{exportar}}" style="min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer; display: flex; align-items: center; gap: 8px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+          Exportar extrato
+        </button>
+        <div role="status" aria-live="polite" style="font-size: 13px; font-weight: 700; color: #17663F">{{exportMsg}}</div>
+      </div>
+    </div>
+
+    <div style="background: #E8EEFD; color: #1D4ED8; border-radius: 16px; padding: 14px 20px; display: flex; align-items: center; gap: 12px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+      <span style="font-size: 14px; line-height: 20px"><strong>Pagamentos simulados no MVP.</strong> Os valores abaixo são de demonstração e nenhum dinheiro real é movimentado.</span>
+    </div>
+
+    <section aria-label="Resumo financeiro" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Recebido</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px; color: #17663F">R$ 10.920</span>
+        <span aria-hidden="true" style="height: 8px; border-radius: 999px; background: #ECEDF1; display: block"><span style="display: block; width: 29%; height: 8px; border-radius: 999px; background: #17663F"></span></span>
+        <span style="font-size: 13px; color: #5B6170">29% dos R$ 37.400 contratados</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">A receber</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">R$ 26.480</span>
+        <span style="font-size: 13px; line-height: 18px; color: #5B6170">Em 4 parcelas até 10 mar 2027</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Total contratado</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">R$ 37.400</span>
+        <span style="font-size: 13px; line-height: 18px; color: #5B6170">3 contratações confirmadas</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 14px; font-weight: 700; color: #3F4450">Próximo recebimento</span>
+        <span style="font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -0.6px">R$ 6.860</span>
+        <span style="font-size: 13px; line-height: 18px; color: #5B6170">28 nov 2026 · Bodas de prata Silva</span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section aria-labelledby="contr-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="contr-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Contratações confirmadas</h2>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; font-size: 14px">
+              <thead>
+                <tr>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Contratação</th>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA; text-align: right">Contratado</th>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA; text-align: right">Recebido</th>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA; text-align: right">A receber</th>
+                  <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Próxima parcela</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; font-weight: inherit; vertical-align: middle">
+                    <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="font-size: 15px; font-weight: 800">Bodas de prata Silva</span><span style="font-size: 13px; color: #5B6170">sáb, 5 dez 2026</span><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Confirmado</span></span>
+                  </th>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; font-weight: 700; white-space: nowrap">R$ 9.800</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; white-space: nowrap"><span style="font-weight: 700; color: #17663F">R$ 2.940</span><span style="display: block; font-size: 12px; color: #5B6170">sinal de 30%</span></td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; font-weight: 700; white-space: nowrap">R$ 6.860</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; white-space: nowrap">R$ 6.860 em 28 nov</td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; font-weight: inherit; vertical-align: middle">
+                    <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="font-size: 15px; font-weight: 800">Confraternização Grupo Aurora</span><span style="font-size: 13px; color: #5B6170">sex, 11 dez 2026</span><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Confirmado</span></span>
+                  </th>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; font-weight: 700; white-space: nowrap">R$ 12.600</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; white-space: nowrap"><span style="font-weight: 700; color: #17663F">R$ 3.780</span><span style="display: block; font-size: 12px; color: #5B6170">sinal de 30%</span></td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; font-weight: 700; white-space: nowrap">R$ 8.820</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; white-space: nowrap">R$ 8.820 em 4 dez</td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; font-weight: inherit; vertical-align: middle">
+                    <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px"><span style="font-size: 15px; font-weight: 800">Casamento no Campo</span><span style="font-size: 13px; color: #5B6170">sáb, 20 mar 2027</span><span style="font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Confirmado</span></span>
+                  </th>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; font-weight: 700; white-space: nowrap">R$ 15.000</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; white-space: nowrap"><span style="font-weight: 700; color: #17663F">R$ 4.200</span><span style="display: block; font-size: 12px; color: #5B6170">sinal pago em 15 set</span></td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; text-align: right; font-weight: 700; white-space: nowrap">R$ 10.800</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #ECEDF1; vertical-align: middle; white-space: nowrap">R$ 5.400 em 10 jan</td>
+                </tr>
+                <tr>
+                  <th scope="row" style="padding: 14px 12px; font-size: 15px; font-weight: 800; vertical-align: middle">Total</th>
+                  <td style="padding: 14px 12px; vertical-align: middle; text-align: right; font-weight: 800; white-space: nowrap">R$ 37.400</td>
+                  <td style="padding: 14px 12px; vertical-align: middle; text-align: right; font-weight: 800; color: #17663F; white-space: nowrap">R$ 10.920</td>
+                  <td style="padding: 14px 12px; vertical-align: middle; text-align: right; font-weight: 800; white-space: nowrap">R$ 26.480</td>
+                  <td style="padding: 14px 12px; vertical-align: middle"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="cron-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px">
+            <h2 id="cron-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.3px">Cronograma de recebimentos</h2>
+            <div role="group" aria-label="Filtrar cronograma" style="display: flex; gap: 8px">
+              <button type="button" aria-pressed="{{verReceber}}" onClick="{{irReceber}}" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{recBg}}; color: {{recFg}}; border: 1.5px solid {{recBorda}}">A receber (4)</button>
+              <button type="button" aria-pressed="{{verRecebidos}}" onClick="{{irRecebidos}}" style="min-height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: {{rcbBg}}; color: {{rcbFg}}; border: 1.5px solid {{rcbBorda}}">Recebidos (3)</button>
+            </div>
+          </div>
+
+          <sc-if value="{{verReceber}}" hint-placeholder-val="{{ true }}">
+            <div style="overflow-x: auto">
+              <table style="width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; font-size: 14px">
+                <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Parcelas a receber, por data</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Data</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Contratação</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Parcela</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA; text-align: right">Valor</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">28 nov 2026</th>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">Bodas de prata Silva</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; white-space: nowrap">2ª parcela (restante)</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">R$ 6.860</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Aguardando pagamento</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">4 dez 2026</th>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">Confraternização Grupo Aurora</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; white-space: nowrap">2ª parcela (restante)</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">R$ 8.820</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Aguardando pagamento</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">10 jan 2027</th>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">Casamento no Campo</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; white-space: nowrap">2ª parcela</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">R$ 5.400</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Aguardando pagamento</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">10 mar 2027</th>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">Casamento no Campo</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; white-space: nowrap">3ª parcela</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">R$ 5.400</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; color: #8A4B00; background: #FFF1DB; padding: 3px 8px; border-radius: 999px">Aguardando pagamento</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" colspan="3" style="padding: 12px; font-weight: 800">Total a receber</th>
+                    <td style="padding: 12px; text-align: right; font-weight: 800; white-space: nowrap">R$ 26.480</td>
+                    <td style="padding: 12px"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{verRecebidos}}" hint-placeholder-val="{{ false }}">
+            <div style="overflow-x: auto">
+              <table style="width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; font-size: 14px">
+                <caption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Parcelas já recebidas, da mais recente para a mais antiga</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Data</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Contratação</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Parcela</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA; text-align: right">Valor</th>
+                    <th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 700; color: #5B6170; border-bottom: 1px solid #E3E5EA">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">30 set 2026</th>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">Confraternização Grupo Aurora</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; white-space: nowrap">Sinal</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">R$ 3.780</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Pago</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">21 set 2026</th>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">Bodas de prata Silva</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; white-space: nowrap">Sinal</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">R$ 2.940</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Pago</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" style="padding: 12px; border-bottom: 1px solid #ECEDF1; font-weight: 700; white-space: nowrap">15 set 2026</th>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1">Casamento no Campo</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; white-space: nowrap">Sinal</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1; text-align: right; font-weight: 700; white-space: nowrap">R$ 4.200</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #ECEDF1"><span style="display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; color: #17663F; background: #E6F4EC; padding: 3px 8px; border-radius: 999px">Pago</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" colspan="3" style="padding: 12px; font-weight: 800">Total recebido</th>
+                    <td style="padding: 12px; text-align: right; font-weight: 800; white-space: nowrap">R$ 10.920</td>
+                    <td style="padding: 12px"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section aria-labelledby="pre-titulo" style="background: #FFF1DB; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px; color: #8A4B00">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+            <h2 id="pre-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Pré-reserva vence em 36 h</h2>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 20px; color: #8A4B00">Chá revelação Costa, sáb 13 mar 2027. O valor só entra em &quot;a receber&quot; depois que o sinal for pago.</p>
+          <a href="WebAgenda.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #8A4B00; text-decoration: underline">Ver na agenda</a>
+        </section>
+
+        <section aria-labelledby="gl-titulo" style="background: #FFFFFF; border: 1px solid #ECEDF1; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 4px">
+            <h2 id="gl-titulo" style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800">Como os valores aparecem</h2>
+            <button type="button" aria-label="Mais sobre os valores" aria-expanded="{{ajValores}}" onClick="{{toggleAjValores}}" style="width: 44px; height: 44px; margin: -12px 0; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <span style="width: 22px; height: 22px; border-radius: 999px; background: #ECEDF1; color: #3F4450; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">?</span>
+            </button>
+          </div>
+          <dl style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+            <div><dt style="font-size: 14px; font-weight: 800">Reservado</dt><dd style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #3F4450">O organizador aceitou sua proposta. A data fica guardada por 48 h.</dd></div>
+            <div><dt style="font-size: 14px; font-weight: 800">Contratado</dt><dd style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #3F4450">O sinal foi pago. A contratação está confirmada.</dd></div>
+            <div><dt style="font-size: 14px; font-weight: 800">Recebido</dt><dd style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #3F4450">Parcelas já pagas pelos organizadores.</dd></div>
+            <div><dt style="font-size: 14px; font-weight: 800">A receber</dt><dd style="margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #3F4450">Parcelas futuras de contratações confirmadas.</dd></div>
+          </dl>
+          <sc-if value="{{ajValores}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; line-height: 19px; color: #3F4450; background: #F4F5F7; border-radius: 12px; padding: 10px 12px">Se uma contratação for cancelada, as parcelas seguem a política de cancelamento da proposta e o cronograma é atualizado aqui.</span>
+          </sc-if>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var vista = s.vista || 'receber';
+    var receber = vista === 'receber';
+    return {
+      verReceber: receber,
+      verRecebidos: !receber,
+      irReceber: function () { self.setState({ vista: 'receber' }); },
+      irRecebidos: function () { self.setState({ vista: 'recebidos' }); },
+      recBg: receber ? '#16181D' : '#FFFFFF',
+      recFg: receber ? '#FFFFFF' : '#16181D',
+      recBorda: receber ? '#16181D' : '#DADDE3',
+      rcbBg: receber ? '#FFFFFF' : '#16181D',
+      rcbFg: receber ? '#16181D' : '#FFFFFF',
+      rcbBorda: receber ? '#DADDE3' : '#16181D',
+      ajValores: !!s.ajValores,
+      toggleAjValores: function () { self.setState({ ajValores: !s.ajValores }); },
+      exportMsg: s.exportado ? 'Extrato exportado (simulado).' : '',
+      exportar: function () { self.setState({ exportado: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combina — Conversa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#16181D;text-decoration:none}a:hover{color:#B02A13}
+svg{display:block;flex-shrink:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #D9381E;outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#5B6170;opacity:1}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 20px 0; position: relative; display: flex; flex-direction: column; gap: 12px; background: #F4F5F7; color: #16181D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Mensagens.dc.html" aria-label="Voltar para mensagens" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+      <h1 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 800; letter-spacing: -0.2px">Atelier Ramo</h1>
+      <span style="font-size: 12px; line-height: 16px; color: #5B6170; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Decoração · Casamento no Campo</span>
+    </div>
+    <button type="button" aria-label="Mais opções" aria-haspopup="dialog" onClick="{{abrirOpcoes}}" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #16181D; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg>
+    </button>
+  </div>
+  <a href="PropostaDetalhe.dc.html" style="min-height: 60px; box-sizing: border-box; background: #FFFFFF; border-radius: 16px; padding: 8px 14px 8px 10px; display: flex; align-items: center; gap: 12px; color: #16181D">
+    <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #FCEBE7; color: #A82A14; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h5"></path></svg>
+    </span>
+    <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+      <span style="font-size: 14px; line-height: 19px; font-weight: 800">Proposta v2 · R$ 7.200</span>
+      <span style="display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: #8A4B00">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+        expira em 5 dias
+      </span>
+    </span>
+    <span style="display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: #A82A14">
+      Ver
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </span>
+  </a>
+  <div role="log" aria-label="Mensagens da conversa" tabindex="0" style="flex: 1; min-height: 0; margin: 0 -20px; padding: 0 20px; display: flex; flex-direction: column-reverse; overflow-y: auto">
+    <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px">
+      <div style="display: flex; align-items: center; gap: 12px; margin: 4px 0">
+        <span style="flex: 1; height: 1px; background: #DADDE3"></span>
+        <span style="font-size: 12px; font-weight: 700; color: #5B6170">26 de outubro</span>
+        <span style="flex: 1; height: 1px; background: #DADDE3"></span>
+      </div>
+      <div style="align-self: flex-start; max-width: 82%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px">
+        <p style="margin: 0; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: #FFFFFF; font-size: 15px; line-height: 21px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Atelier Ramo disse: </span>Enviei a versão 2 com as mesas incluídas.</p>
+        <span style="padding: 0 4px; font-size: 11px; color: #5B6170">14:02</span>
+      </div>
+      <div style="align-self: flex-start; width: 292px; max-width: 90%; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E3E5EA; border-radius: 18px 18px 18px 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 12px; font-weight: 700; color: #5B6170">Proposta · versão 2</span>
+          <span style="font-size: 11px; font-weight: 700; color: #1D4ED8; background: #E8EEFD; padding: 3px 8px; border-radius: 999px">Em negociação</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px">R$ 7.200</span>
+          <span style="font-size: 13px; color: #3F4450">Decoração · sinal de 40% (R$ 2.880)</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #ECEDF1; padding-top: 10px; font-size: 13px; line-height: 18px">
+          <span style="display: flex; gap: 8px; color: #3F4450"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><path d="M20 6 9 17l-5-5"></path></svg>Arranjos, arco da cerimônia e mesas</span>
+          <span style="display: flex; gap: 8px; color: #8A4B00; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px"><path d="M18 6 6 18M6 6l12 12"></path></svg>Não inclui iluminação</span>
+        </div>
+        <a href="PropostaDetalhe.dc.html" style="height: 44px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #16181D; display: flex; align-items: center; justify-content: center">Abrir proposta</a>
+      </div>
+      <div style="align-self: flex-end; max-width: 82%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <p style="margin: 0; padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: #16181D; color: #FFFFFF; font-size: 15px; line-height: 21px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Você disse: </span>Ficou ótimo. A iluminação não entra?</p>
+        <span style="padding: 0 4px; font-size: 11px; color: #5B6170">15:40</span>
+      </div>
+      <div style="align-self: flex-start; max-width: 82%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px">
+        <p style="margin: 0; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: #FFFFFF; font-size: 15px; line-height: 21px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Atelier Ramo disse: </span>Posso incluir a iluminação por mais R$ 600.</p>
+        <span style="padding: 0 4px; font-size: 11px; color: #5B6170">16:05</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; margin: 4px 0">
+        <span style="flex: 1; height: 1px; background: #DADDE3"></span>
+        <span style="font-size: 12px; font-weight: 700; color: #5B6170">Hoje</span>
+        <span style="flex: 1; height: 1px; background: #DADDE3"></span>
+      </div>
+      <div style="align-self: flex-end; max-width: 82%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <p style="margin: 0; padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: #16181D; color: #FFFFFF; font-size: 15px; line-height: 21px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Você disse: </span>Vou comparar com as outras e te respondo até amanhã.</p>
+        <span style="padding: 0 4px; font-size: 11px; color: #5B6170">09:12</span>
+      </div>
+      <sc-for list="{{enviadas}}" as="msg" hint-placeholder-count="1">
+        <div style="align-self: flex-end; max-width: 82%; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+          <p style="margin: 0; padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: #16181D; color: #FFFFFF; font-size: 15px; line-height: 21px; white-space: pre-wrap; overflow-wrap: anywhere"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Você disse: </span>{{msg.texto}}</p>
+          <span style="padding: 0 4px; display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #17663F">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            Enviada agora
+          </span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="margin: 0 -20px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E3E5EA; padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 8px">
+    <sc-if value="{{temDica}}" hint-placeholder-val="{{ false }}">
+      <p role="status" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 17px; color: #3F4450">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+        Anexos aceitos: JPG, PNG ou PDF até 5 MB.
+      </p>
+    </sc-if>
+    <sc-if value="{{podeEscrever}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <button type="button" aria-label="Anexar arquivo" aria-pressed="{{temDica}}" onClick="{{alternarDica}}" style="width: 44px; height: 48px; flex-shrink: 0; border: 0; border-radius: 14px; background: #F4F5F7; display: flex; align-items: center; justify-content: center; color: #16181D; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+        </button>
+        <label for="mensagem" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Escrever mensagem</label>
+        <input id="mensagem" type="text" autocomplete="off" enterkeyhint="send" placeholder="Escreva uma mensagem" value="{{texto}}" onChange="{{aoTexto}}" onKeyDown="{{aoTecla}}" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid #DADDE3; background: #F4F5F7; padding: 0 14px; font-family: inherit; font-size: 16px; color: #16181D">
+        <button type="button" aria-label="Enviar" disabled="{{vazio}}" onClick="{{enviar}}" style="width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: {{bgEnviar}}; color: {{fgEnviar}}; cursor: {{cursorEnviar}}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>
+        </button>
+      </div>
+    </sc-if>
+    <sc-if value="{{bloqueado}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; align-items: center; gap: 12px; min-height: 48px">
+        <span style="flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: #3F4450">Você bloqueou o Atelier Ramo. Desbloqueie para voltar a conversar.</span>
+        <button type="button" onClick="{{desbloquear}}" style="height: 44px; padding: 0 16px; flex-shrink: 0; border-radius: 12px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #16181D; cursor: pointer">Desbloquear</button>
+      </div>
+    </sc-if>
+  </div>
+  <sc-if value="{{temFolha}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(22, 24, 29, 0.45); display: flex; flex-direction: column; justify-content: flex-end">
+      <sc-if value="{{folhaOpcoes}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-labelledby="folha-opcoes-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="folha-opcoes-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Atelier Ramo</h2>
+            <span style="font-size: 13px; color: #5B6170">Decoração · Casamento no Campo</span>
+          </div>
+          <div style="display: flex; flex-direction: column">
+            <a href="Denunciar.dc.html" style="min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #ECEDF1; color: #16181D">
+              <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #F4F5F7; display: flex; align-items: center; justify-content: center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+                <span style="font-size: 15px; font-weight: 700">Denunciar perfil</span>
+                <span style="font-size: 12px; color: #5B6170">Avise a moderação. O perfil não é banido na hora.</span>
+              </span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6170" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
+            <button type="button" onClick="{{pedirBloqueio}}" style="min-height: 64px; width: 100%; box-sizing: border-box; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 14px; text-align: left; font-family: inherit; color: #B42318; cursor: pointer">
+              <span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #FDECEA; display: flex; align-items: center; justify-content: center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+                <span style="font-size: 15px; font-weight: 700">Bloquear</span>
+                <span style="font-size: 12px; color: #5B6170">Vocês deixam de trocar mensagens.</span>
+              </span>
+            </button>
+          </div>
+          <button type="button" onClick="{{fechar}}" style="height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Fechar</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{folhaBloqueio}}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-modal="true" aria-labelledby="folha-bloqueio-titulo" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+          <span style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #DADDE3"></span>
+          <h2 id="folha-bloqueio-titulo" style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 800">Bloquear o Atelier Ramo?</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 20px; color: #3F4450">
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg><span>Vocês deixam de trocar mensagens.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span>A proposta v2 continua valendo até expirar, em 2 nov.</span></span>
+            <span style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17663F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Você pode desbloquear quando quiser.</span></span>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 4px">
+            <button type="button" onClick="{{voltarOpcoes}}" style="height: 52px; flex: 1; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #16181D; cursor: pointer">Voltar</button>
+            <button type="button" onClick="{{confirmarBloqueio}}" style="height: 52px; flex: 1.4; border-radius: 14px; border: 0; background: #B42318; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">Bloquear</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var s = this.state || {};
+    var self = this;
+    var texto = typeof s.texto === 'string' ? s.texto : '';
+    var enviadas = s.enviadas || [];
+    var folha = s.folha || null;
+    var bloqueado = !!s.bloqueado;
+    var dica = !!s.dica;
+    var vazio = texto.trim().length === 0;
+    var enviar = function () {
+      var t = texto.trim();
+      if (!t || bloqueado) return;
+      self.setState({
+        enviadas: enviadas.concat([{ id: 'n' + (enviadas.length + 1), texto: t }]),
+        texto: '',
+        dica: false
+      });
+    };
+    return {
+      texto: texto,
+      aoTexto: function (e) { self.setState({ texto: e.target.value }); },
+      aoTecla: function (e) {
+        if (e && e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          enviar();
+        }
+      },
+      enviar: enviar,
+      vazio: vazio,
+      bgEnviar: vazio ? '#ECEDF1' : '#D9381E',
+      fgEnviar: vazio ? '#5B6170' : '#FFFFFF',
+      cursorEnviar: vazio ? 'not-allowed' : 'pointer',
+      enviadas: enviadas,
+      temDica: dica,
+      alternarDica: function () { self.setState({ dica: !dica }); },
+      podeEscrever: !bloqueado,
+      bloqueado: bloqueado,
+      desbloquear: function () { self.setState({ bloqueado: false }); },
+      temFolha: !!folha,
+      folhaOpcoes: folha === 'opcoes',
+      folhaBloqueio: folha === 'bloquear',
+      abrirOpcoes: function () { self.setState({ folha: 'opcoes' }); },
+      fechar: function () { self.setState({ folha: null }); },
+      pedirBloqueio: function () { self.setState({ folha: 'bloquear' }); },
+      voltarOpcoes: function () { self.setState({ folha: 'opcoes' }); },
+      confirmarBloqueio: function () { self.setState({ bloqueado: true, folha: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
