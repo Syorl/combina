@@ -18,9 +18,12 @@ import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jw
 import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { AtualizarEventoDto } from '../dto/atualizar-evento.dto';
+import { ConfirmarMudancaDataDto } from '../dto/confirmar-mudanca-data.dto';
 import { CriarEventoDto } from '../dto/criar-evento.dto';
+import { SolicitarMudancaDataDto } from '../dto/solicitar-mudanca-data.dto';
 import { EquipeService } from '../../equipe/service/equipe.service';
 import { EventosService } from '../service/eventos.service';
+import { MudancaDataService } from '../service/mudanca-data.service';
 
 @Controller('eventos')
 @UseGuards(JwtAuthGuard, PerfisGuard)
@@ -29,6 +32,7 @@ export class EventosController {
   constructor(
     private readonly eventos: EventosService,
     private readonly equipe: EquipeService,
+    private readonly mudancaData: MudancaDataService,
   ) {}
 
   @Post()
@@ -65,5 +69,32 @@ export class EventosController {
   @HttpCode(HttpStatus.OK)
   cancelar(@Req() req: RequestAutenticada, @Param('id', ParseUUIDPipe) id: string): Promise<Evento> {
     return this.eventos.cancelar(req.usuario.id, id);
+  }
+
+  @Post(':id/solicitar-alteracao-data')
+  solicitarAlteracaoData(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SolicitarMudancaDataDto,
+  ) {
+    return this.mudancaData.solicitarAlteracaoData(req.usuario.id, id, dto);
+  }
+
+  @Post(':id/confirmar-alteracao-data')
+  @HttpCode(HttpStatus.OK)
+  confirmarAlteracaoData(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ConfirmarMudancaDataDto,
+  ) {
+    return this.mudancaData.confirmarAlteracaoData(req.usuario.id, id, dto);
+  }
+
+  @Get(':id/solicitacao-mudanca-data')
+  buscarSolicitacaoMudancaData(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.mudancaData.buscarSolicitacaoPendente(req.usuario.id, id);
   }
 }

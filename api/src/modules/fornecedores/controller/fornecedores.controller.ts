@@ -2,8 +2,11 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
+  Post,
   Put,
   Query,
   Req,
@@ -17,6 +20,8 @@ import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { ConsultaDisponibilidadeDto } from '../dto/consulta-disponibilidade.dto';
 import { FiltroMarketplaceDto } from '../dto/filtro-marketplace.dto';
+import { ResponderMudancaDataDto } from '../../eventos/dto/responder-mudanca-data.dto';
+import { MudancaDataService } from '../../eventos/service/mudanca-data.service';
 import type { FornecedorPublico } from '../repository/fornecedores.repository';
 import { AgendaFornecedorService } from '../service/agenda-fornecedor.service';
 import { FornecedoresService } from '../service/fornecedores.service';
@@ -26,6 +31,7 @@ export class FornecedoresController {
   constructor(
     private readonly fornecedores: FornecedoresService,
     private readonly agenda: AgendaFornecedorService,
+    private readonly mudancaData: MudancaDataService,
   ) {}
 
   @Put('meu-perfil')
@@ -63,5 +69,17 @@ export class FornecedoresController {
   @UseGuards(JwtAuthGuard)
   buscarPublicoPorId(@Param('id', ParseUUIDPipe) id: string): Promise<FornecedorPublico> {
     return this.fornecedores.buscarPublicoPorId(id);
+  }
+
+  @Post('pedidos-mudanca-data/:id/responder')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  responderMudancaData(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ResponderMudancaDataDto,
+  ) {
+    return this.mudancaData.responder(req.usuario.id, id, dto);
   }
 }
