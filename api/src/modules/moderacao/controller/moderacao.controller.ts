@@ -1,0 +1,73 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { PerfilUsuario, type Denuncia } from '../../../generated/prisma/client';
+import { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
+import {
+  JwtAuthGuard,
+  type RequestAutenticada,
+} from '../../../shared/guards/jwt-auth.guard';
+import { Perfis } from '../../../shared/guards/perfis.decorator';
+import { PerfisGuard } from '../../../shared/guards/perfis.guard';
+import { DecidirDenunciaDto } from '../dto/decidir-denuncia.dto';
+import { FiltroDenunciasAdminDto } from '../dto/filtro-denuncias-admin.dto';
+import { ResumoAdmin } from '../repository/moderacao.repository';
+import {
+  ItemDenunciaAdmin,
+  ModeracaoService,
+} from '../service/moderacao.service';
+
+@Controller('admin')
+@UseGuards(JwtAuthGuard, PerfisGuard)
+@Perfis(PerfilUsuario.ADMIN)
+export class ModeracaoController {
+  constructor(private readonly moderacaoService: ModeracaoService) {}
+
+  @Get('denuncias')
+  listarDenuncias(
+    @Query() filtros: FiltroDenunciasAdminDto,
+  ): Promise<RespostaPaginada<ItemDenunciaAdmin>> {
+    return this.moderacaoService.listarDenuncias(filtros);
+  }
+
+  @Post('denuncias/:id/decidir')
+  @HttpCode(HttpStatus.OK)
+  decidir(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecidirDenunciaDto,
+  ): Promise<Denuncia> {
+    return this.moderacaoService.decidirDenuncia(req.usuario.id, id, dto);
+  }
+
+  @Post('moderacao/avaliacoes/:id/restaurar')
+  @HttpCode(HttpStatus.OK)
+  restaurarAvaliacao(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ id: string }> {
+    return this.moderacaoService.restaurarAvaliacao(id);
+  }
+
+  @Post('moderacao/mensagens/:id/restaurar')
+  @HttpCode(HttpStatus.OK)
+  restaurarMensagem(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ id: string }> {
+    return this.moderacaoService.restaurarMensagem(id);
+  }
+
+  @Get('resumo')
+  obterResumo(): Promise<ResumoAdmin> {
+    return this.moderacaoService.obterResumo();
+  }
+}

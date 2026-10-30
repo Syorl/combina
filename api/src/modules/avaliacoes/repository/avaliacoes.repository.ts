@@ -45,6 +45,7 @@ export class AvaliacoesRepository {
       where: {
         contratacao: { perfilFornecedorId },
         autor: PapelAvaliacao.ORGANIZADOR,
+        ocultadaEm: null,
       },
       select: {
         id: true,
@@ -86,6 +87,7 @@ export class AvaliacoesRepository {
       where: {
         contratacao: { perfilFornecedorId },
         autor: PapelAvaliacao.ORGANIZADOR,
+        ocultadaEm: null,
       },
     });
   }
@@ -99,6 +101,7 @@ export class AvaliacoesRepository {
           evento: { organizadorId },
         },
         autor: PapelAvaliacao.FORNECEDOR,
+        ocultadaEm: null,
       },
       _avg: { nota: true },
       _count: { nota: true },

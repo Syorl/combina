@@ -122,6 +122,8 @@ model Usuario {
   ticketsSocket          TicketSocket[]
   membrosEvento          MembroEvento[]
   tarefasResponsavel     Tarefa[]                @relation("ResponsavelTarefa")
+  denunciasFeitas        Denuncia[]              @relation("DenunciasFeitas")
+  denunciasDecididas     Denuncia[]              @relation("DenunciasDecididas")
 
   @@map("usuarios")
 }
@@ -279,6 +281,7 @@ model Avaliacao {
   autor         PapelAvaliacao
   nota          Int
   comentario    String?        @db.VarChar(1000)
+  ocultadaEm    DateTime?      @map("ocultada_em") @db.Timestamptz(3)
   criadoEm      DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   contratacao Contratacao @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
@@ -323,6 +326,7 @@ model Mensagem {
   solicitacaoId String    @map("solicitacao_id") @db.Uuid
   autorId       String    @map("autor_id") @db.Uuid
   texto         String    @db.VarChar(2000)
+  ocultadaEm    DateTime? @map("ocultada_em") @db.Timestamptz(3)
   criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
   lidaEm        DateTime? @map("lida_em") @db.Timestamptz(3)
 
@@ -489,4 +493,45 @@ model RegistroAuditoria {
   @@index([atorId, criadoEm])
   @@index([acao, criadoEm])
   @@map("registros_auditoria")
+}
+
+enum AlvoDenuncia {
+  PERFIL_FORNECEDOR
+  AVALIACAO
+  MENSAGEM
+}
+
+enum MotivoDenuncia {
+  SPAM
+  CONTEUDO_OFENSIVO
+  FRAUDE
+  INFORMACAO_FALSA
+  OUTRO
+}
+
+enum StatusDenuncia {
+  ABERTA
+  PROCEDENTE
+  ARQUIVADA
+}
+
+model Denuncia {
+  id            String         @id @default(uuid()) @db.Uuid
+  denuncianteId String         @map("denunciante_id") @db.Uuid
+  alvo          AlvoDenuncia
+  alvoId        String         @map("alvo_id") @db.Uuid
+  motivo        MotivoDenuncia
+  descricao     String?        @db.VarChar(1000)
+  status        StatusDenuncia @default(ABERTA)
+  decisao       String?        @db.Text
+  decididaPorId String?        @map("decidida_por_id") @db.Uuid
+  decididaEm    DateTime?      @map("decidida_em") @db.Timestamptz(3)
+  criadoEm      DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  denunciante Usuario  @relation("DenunciasFeitas", fields: [denuncianteId], references: [id], onDelete: Cascade)
+  decididaPor Usuario? @relation("DenunciasDecididas", fields: [decididaPorId], references: [id], onDelete: SetNull)
+
+  @@index([status, criadoEm])
+  @@index([alvo, alvoId])
+  @@map("denuncias")
 }

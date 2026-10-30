@@ -19,7 +19,8 @@ export interface MensagemPublica {
   id: string;
   solicitacaoId: string;
   autor: PapelChat;
-  texto: string;
+  texto: string | null;
+  ocultada?: boolean;
   criadoEm: Date;
   lidaEm: Date | null;
 }
@@ -139,11 +140,13 @@ export class ChatService {
   }
 
   private projetar(m: Mensagem, contexto: ContextoConversa): MensagemPublica {
+    const ocultada = Boolean(m.ocultadaEm);
     return {
       id: m.id,
       solicitacaoId: m.solicitacaoId,
       autor: m.autorId === contexto.evento.organizadorId ? 'ORGANIZADOR' : 'FORNECEDOR',
-      texto: m.texto,
+      texto: ocultada ? null : m.texto,
+      ocultada,
       criadoEm: m.criadoEm,
       lidaEm: m.lidaEm,
     };
