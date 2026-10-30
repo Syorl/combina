@@ -65,6 +65,10 @@ export class NotificacoesService {
     };
   }
 
+  temNaoLida(usuarioId: string, tipo: TipoNotificacao, link: string): Promise<boolean> {
+    return this.notificacoesRepo.existeNaoLida(usuarioId, tipo, link);
+  }
+
   async obterContagem(usuarioId: string): Promise<ContagemNotificacoesResposta> {
     const naoLidas = await this.notificacoesRepo.contarNaoLidas(usuarioId);
     return { naoLidas };

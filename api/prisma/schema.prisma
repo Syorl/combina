@@ -92,6 +92,7 @@ enum TipoNotificacao {
   FORNECEDOR_APROVADO
   FORNECEDOR_REJEITADO
   FORNECEDOR_SUSPENSO
+  MENSAGEM_RECEBIDA
 }
 
 model Usuario {
@@ -107,6 +108,8 @@ model Usuario {
   eventos                Evento[]
   perfilFornecedor       PerfilFornecedor?
   notificacoes           Notificacao[]
+  mensagens              Mensagem[]
+  ticketsSocket          TicketSocket[]
 
   @@map("usuarios")
 }
@@ -205,6 +208,7 @@ model Solicitacao {
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   servico          Servico?         @relation(fields: [servicoId], references: [id], onDelete: SetNull)
   propostas        Proposta[]
+  mensagens        Mensagem[]
 
   @@index([perfilFornecedorId, status])
   @@index([eventoId])
@@ -295,4 +299,34 @@ model Notificacao {
 
   @@index([usuarioId, lidaEm, criadoEm])
   @@map("notificacoes")
+}
+
+model Mensagem {
+  id            String    @id @default(uuid()) @db.Uuid
+  solicitacaoId String    @map("solicitacao_id") @db.Uuid
+  autorId       String    @map("autor_id") @db.Uuid
+  texto         String    @db.VarChar(2000)
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  lidaEm        DateTime? @map("lida_em") @db.Timestamptz(3)
+
+  solicitacao Solicitacao @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+  autor       Usuario     @relation(fields: [autorId], references: [id], onDelete: Cascade)
+
+  @@index([solicitacaoId, criadoEm])
+  @@map("mensagens")
+}
+
+/// Ticket de uso único (60 s) para conectar no WebSocket sem expor o JWT ao navegador. Só o hash é guardado.
+model TicketSocket {
+  id        String    @id @default(uuid()) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiraEm  DateTime  @map("expira_em") @db.Timestamptz(3)
+  usadoEm   DateTime? @map("usado_em") @db.Timestamptz(3)
+  criadoEm  DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([expiraEm])
+  @@map("tickets_socket")
 }

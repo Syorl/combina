@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validarEnv } from './config/env.validation';
 import { HealthController } from './health.controller';
 import { AuthModule } from './modules/auth/auth.module';
+import { ChatModule } from './modules/chat/chat.module';
 import { AvaliacoesModule } from './modules/avaliacoes/avaliacoes.module';
 import { CancelamentosModule } from './modules/cancelamentos/cancelamentos.module';
 import { ContratacoesModule } from './modules/contratacoes/contratacoes.module';
@@ -37,6 +38,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     CancelamentosModule,
     AvaliacoesModule,
     NotificacoesModule,
+    ChatModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
