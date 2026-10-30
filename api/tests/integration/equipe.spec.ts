@@ -219,7 +219,7 @@ describe('Equipe do evento (Integração HTTP)', () => {
     it('lista a equipe sem e-mails para o membro e com e-mails para o dono', async () => {
       const doMembro = await http().get(`/eventos/${eventoId}/equipe`).set(auth(tokenMembro)).expect(200);
       expect(doMembro.body.souDono).toBe(false);
-      expect(doMembro.body.dono).toEqual({ nome: 'Dono Silva' });
+      expect(doMembro.body.dono).toMatchObject({ nome: 'Dono Silva' });
       expect(doMembro.body.membros[0]).not.toHaveProperty('email');
       const doDono = await http().get(`/eventos/${eventoId}/equipe`).set(auth(tokenDono)).expect(200);
       expect(doDono.body.souDono).toBe(true);

@@ -56,7 +56,7 @@ export class EquipeRepository {
   listarDoEvento(eventoId: string, apenasAtivos: boolean) {
     return this.prisma.membroEvento.findMany({
       where: { eventoId, status: { in: apenasAtivos ? [StatusMembro.ATIVO] : OCUPAM_VAGA } },
-      select: { id: true, status: true, convidadoEm: true, respondidoEm: true, usuario: { select: { nome: true, email: true } } },
+      select: { id: true, status: true, convidadoEm: true, respondidoEm: true, usuario: { select: { id: true, nome: true, email: true } } },
       orderBy: { convidadoEm: 'asc' },
     });
   }
