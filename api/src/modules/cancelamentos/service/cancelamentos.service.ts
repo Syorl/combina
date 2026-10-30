@@ -77,7 +77,7 @@ export class CancelamentosService {
     }
 
     const agora = new Date();
-    if (agora >= contratacao.evento.data) {
+    if (contratacao.evento.data && agora >= contratacao.evento.data) {
       throw new BadRequestException('Não é possível cancelar contratação após a data do evento');
     }
 
@@ -115,7 +115,7 @@ export class CancelamentosService {
       const valorReembolso = calcularReembolso(
         papel,
         totalPago,
-        contratacao.evento.data,
+        contratacao.evento.data ?? agora,
         agora,
       );
 

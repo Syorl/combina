@@ -35,9 +35,9 @@ export interface SolicitacaoParaFornecedor {
   evento: {
     id: string;
     nome: string;
-    data: Date;
-    cidade: string;
-    uf: string;
+    data: Date | null;
+    cidade: string | null;
+    uf: string | null;
     convidadosEstimados: number | null;
     organizador: {
       nome: string;
@@ -100,7 +100,11 @@ export class SolicitacoesService {
       throw new NotFoundException('Evento não encontrado');
     }
 
-    if (evento.status !== StatusEvento.ATIVO || evento.data <= new Date()) {
+    if (evento.status !== StatusEvento.ATIVO) {
+      throw new BadRequestException('O evento deve estar ativo');
+    }
+
+    if (!evento.semData && (!evento.data || evento.data <= new Date())) {
       throw new BadRequestException('O evento deve estar ativo e com data futura');
     }
 

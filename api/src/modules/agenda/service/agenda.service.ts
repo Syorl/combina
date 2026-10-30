@@ -109,7 +109,7 @@ export class AgendaService {
         return {
           id: c.id,
           eventoId: c.eventoId,
-          inicio: evento.data,
+          inicio: evento.data ?? c.criadoEm,
           fim: null,
           atividade,
           local: null,

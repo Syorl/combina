@@ -85,7 +85,7 @@ export class AvaliacoesService {
     }
 
     const agora = new Date();
-    if (agora <= contratacao.evento.data) {
+    if (!contratacao.evento.data || agora <= contratacao.evento.data) {
       throw new BadRequestException('Avaliações só podem ser feitas após a data do evento');
     }
 
