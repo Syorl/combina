@@ -46,7 +46,7 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
               const vencida = new Date(p.validaAte) < agora;
               const aceitavel = p.status === 'ENVIADA' && emAberto && !vencida;
               return (
-                <li key={p.id} className="flex flex-col gap-3 rounded-md border border-slate-300 p-3">
+                <li key={p.id} className="flex flex-col gap-3 rounded-xl border border-combina-border-base p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-lg font-semibold">{formatarBRL(p.valor)}</p>
                     <Selo cor={p.status === 'ENVIADA' ? 'amarelo' : p.status === 'ACEITA' ? 'verde' : 'cinza'}>
@@ -54,7 +54,7 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
                     </Selo>
                   </div>
                   <p className="text-sm">{p.descricao}</p>
-                  <p className="text-sm text-slate-700">
+                  <p className="text-sm text-combina-text-muted">
                     Válida até {formatarData(p.validaAte, false)}
                     {vencida && p.status === 'ENVIADA' ? ' (vencida)' : ''}
                   </p>

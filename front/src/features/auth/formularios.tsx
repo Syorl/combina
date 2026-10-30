@@ -7,7 +7,7 @@ import type { EstadoForm } from '@/types/auth';
 import { cadastrar, entrar, recuperarSenha, redefinirSenha } from './actions';
 
 const vazio: EstadoForm = {};
-const ancora = 'text-indigo-700 underline focus-visible:outline-2 focus-visible:outline-indigo-600';
+const ancora = 'text-combina-primary-dark underline focus-visible:outline-2 focus-visible:outline-combina-primary';
 
 export function FormCadastro() {
   const [estado, acao, pendente] = useActionState(cadastrar, vazio);
@@ -18,8 +18,8 @@ export function FormCadastro() {
       <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" defaultValue={estado.campos?.email} />
       <Campo rotulo="Senha (8 a 72 caracteres)" id="senha" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />
       <div className="flex flex-col gap-1">
-        <label htmlFor="perfil" className="text-sm font-medium text-slate-800">Perfil</label>
-        <select id="perfil" name="perfil" required defaultValue={estado.campos?.perfil ?? 'ORGANIZADOR'} className="rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-indigo-600">
+        <label htmlFor="perfil" className="text-sm font-semibold text-combina-dark">Perfil</label>
+        <select id="perfil" name="perfil" required defaultValue={estado.campos?.perfil ?? 'ORGANIZADOR'} className="rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-combina-primary">
           <option value="ORGANIZADOR">Organizador</option>
           <option value="FORNECEDOR">Fornecedor</option>
         </select>

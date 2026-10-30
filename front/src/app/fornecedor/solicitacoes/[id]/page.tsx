@@ -46,13 +46,13 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
         ) : (
           <ul className="flex flex-col gap-3">
             {s.propostas.map((p) => (
-              <li key={p.id} className="flex flex-col gap-1 rounded-md border border-slate-300 p-3">
+              <li key={p.id} className="flex flex-col gap-1 rounded-xl border border-combina-border-base p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold">{formatarBRL(p.valor)}</p>
                   <Selo cor={p.status === 'ENVIADA' ? 'amarelo' : p.status === 'ACEITA' ? 'verde' : 'cinza'}>{STATUS_PROPOSTA[p.status]}</Selo>
                 </div>
                 <p className="text-sm">{p.descricao}</p>
-                <p className="text-sm text-slate-700">Válida até {formatarData(p.validaAte, false)}</p>
+                <p className="text-sm text-combina-text-muted">Válida até {formatarData(p.validaAte, false)}</p>
               </li>
             ))}
           </ul>

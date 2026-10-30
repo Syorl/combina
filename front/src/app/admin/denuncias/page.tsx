@@ -9,7 +9,7 @@ import { buscar } from '@/lib/servidor';
 import type { DenunciaAdmin, Pagina as PaginaApi, StatusDenuncia } from '@/types/dominio';
 
 const COR: Record<StatusDenuncia, 'amarelo' | 'verde' | 'cinza'> = { ABERTA: 'amarelo', PROCEDENTE: 'verde', ARQUIVADA: 'cinza' };
-const campo = 'rounded-md border border-slate-400 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const campo = 'rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 function resumo(d: DenunciaAdmin): Array<[string, React.ReactNode]> {
   const r = d.resumoAlvo;
@@ -31,16 +31,16 @@ export default async function Denuncias({ searchParams }: { searchParams: Promis
 
   return (
     <Pagina titulo="Denúncias">
-      <p className="text-sm text-slate-700" role="status">{resumoGeral.denunciasAbertas} {resumoGeral.denunciasAbertas === 1 ? 'denúncia aberta' : 'denúncias abertas'} no total.</p>
-      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-300 bg-white p-4">
+      <p className="text-sm text-combina-text-muted" role="status">{resumoGeral.denunciasAbertas} {resumoGeral.denunciasAbertas === 1 ? 'denúncia aberta' : 'denúncias abertas'} no total.</p>
+      <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-2xl border border-combina-border-base bg-white p-4">
         <div className="flex flex-col gap-1">
-          <label htmlFor="status" className="text-sm font-medium">Situação</label>
+          <label htmlFor="status" className="text-sm font-semibold">Situação</label>
           <select id="status" name="status" defaultValue={status} className={campo}>
             {Object.entries(STATUS_DENUNCIA).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="alvo" className="text-sm font-medium">Tipo de alvo</label>
+          <label htmlFor="alvo" className="text-sm font-semibold">Tipo de alvo</label>
           <select id="alvo" name="alvo" defaultValue={alvo ?? ''} className={campo}>
             <option value="">Todos</option>
             {Object.entries(ALVOS_DENUNCIA).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
@@ -80,7 +80,7 @@ export default async function Denuncias({ searchParams }: { searchParams: Promis
         </ul>
       )}
       <Paginacao base="/admin/denuncias" pagina={resposta.pagina} totalPaginas={resposta.totalPaginas} params={{ status, alvo }} />
-      <p className="text-sm"><Link href="/painel" className="text-indigo-700 underline">← Painel</Link></p>
+      <p className="text-sm"><Link href="/painel" className="text-combina-primary-dark underline">← Painel</Link></p>
     </Pagina>
   );
 }

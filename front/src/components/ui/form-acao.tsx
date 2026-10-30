@@ -31,12 +31,12 @@ export function AreaTexto({
 }: { id: string; rotulo: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">{rotulo}</label>
+      <label htmlFor={id} className="text-sm font-semibold text-combina-dark">{rotulo}</label>
       <textarea
         id={id}
         name={id}
         rows={4}
-        className="rounded-md border border-slate-400 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        className="rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
         {...props}
       />
     </div>
@@ -57,11 +57,11 @@ export function Seletor({
 } & React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">{rotulo}</label>
+      <label htmlFor={id} className="text-sm font-semibold text-combina-dark">{rotulo}</label>
       <select
         id={id}
         name={id}
-        className="rounded-md border border-slate-400 bg-white px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        className="rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
         {...props}
       >
         {vazio !== undefined ? <option value="">{vazio}</option> : null}

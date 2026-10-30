@@ -41,10 +41,10 @@ export default async function PaginaFornecedor({
         ) : (
           <ul className="flex flex-col gap-3">
             {fornecedor.servicos.map((s) => (
-              <li key={s.id} className="flex flex-col gap-1 border-b border-slate-200 pb-3 last:border-0">
-                <p className="font-medium">{s.titulo} <span className="text-sm font-normal text-slate-700">· {CATEGORIAS[s.categoria]}</span></p>
+              <li key={s.id} className="flex flex-col gap-1 border-b border-combina-border-light pb-3 last:border-0">
+                <p className="font-medium">{s.titulo} <span className="text-sm font-normal text-combina-text-muted">· {CATEGORIAS[s.categoria]}</span></p>
                 <p className="text-sm">{s.descricao}</p>
-                <p className="text-sm text-slate-700">{s.precoBase ? `A partir de ${formatarBRL(s.precoBase)}` : 'Preço sob consulta'}</p>
+                <p className="text-sm text-combina-text-muted">{s.precoBase ? `A partir de ${formatarBRL(s.precoBase)}` : 'Preço sob consulta'}</p>
               </li>
             ))}
           </ul>
@@ -57,12 +57,12 @@ export default async function PaginaFornecedor({
         ) : (
           <ul className="flex flex-col gap-3">
             {avaliacoes.dados.map((a) => (
-              <li key={a.id} className="flex flex-col gap-1 border-b border-slate-200 pb-3 last:border-0">
-                <p className="text-sm font-medium">
+              <li key={a.id} className="flex flex-col gap-1 border-b border-combina-border-light pb-3 last:border-0">
+                <p className="text-sm font-semibold">
                   <span aria-label={`${a.nota} de 5`}>{'★'.repeat(a.nota) + '☆'.repeat(5 - a.nota)}</span> · {a.organizador.primeiroNome}
                 </p>
                 {a.comentario ? <p className="text-sm">{a.comentario}</p> : null}
-                <p className="text-xs text-slate-700">{formatarData(a.criadoEm, false)}</p>
+                <p className="text-xs text-combina-text-muted">{formatarData(a.criadoEm, false)}</p>
                 <BotaoDenunciar alvo="AVALIACAO" alvoId={a.id} rotulo="Denunciar avaliação" />
               </li>
             ))}

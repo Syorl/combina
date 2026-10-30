@@ -10,7 +10,7 @@ export default async function RedefinirSenha({ searchParams }: { searchParams: P
         <FormRedefinirSenha token={token} />
       ) : (
         <p>
-          Link inválido. <Link href="/auth/esqueci-senha" className="text-indigo-700 underline">Peça um novo</Link>.
+          Link inválido. <Link href="/auth/esqueci-senha" className="text-combina-primary-dark underline">Peça um novo</Link>.
         </p>
       )}
     </Cartao>

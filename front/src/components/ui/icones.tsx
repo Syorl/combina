@@ -1,0 +1,69 @@
+import type { SVGProps } from 'react';
+
+/** Ícones de traço (estilo Lucide/Feather: 2 px, pontas arredondadas, `currentColor`), inline e sem biblioteca. */
+const CAMINHOS = {
+  casa: ['m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
+  calendario: ['M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M16 2v4M8 2v4M3 10h18'],
+  documento: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6M8 13h8M8 17h5'],
+  mensagem: ['M7.9 20A9 9 0 1 0 4 16.1L2 22z'],
+  usuario: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+  usuarios: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M22 21v-2a4 4 0 0 0-3-3.9', 'M16 3.1a4 4 0 0 1 0 7.8'],
+  sino: ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0'],
+  busca: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'm21 21-4.3-4.3'],
+  loja: ['M3 9l1.5-5h15L21 9', 'M3 9v11h18V9', 'M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0', 'M9 20v-6h6v6'],
+  caixa: ['M21 8 12 3 3 8v8l9 5 9-5z', 'm3 8 9 5 9-5', 'M12 13v8'],
+  carteira: ['M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2H3z', 'M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M16 14h2'],
+  escudo: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'm9 12 2 2 4-4'],
+  alerta: ['M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4M12 17h.01'],
+  lista: ['M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
+  mais: ['M12 5v14M5 12h14'],
+  seta: ['M5 12h14', 'm12 5 7 7-7 7'],
+  setaEsquerda: ['M19 12H5', 'm12 19-7-7 7-7'],
+  check: ['M20 6 9 17l-5-5'],
+  fechar: ['M18 6 6 18M6 6l12 12'],
+  pino: ['M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z', 'M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  estrela: ['m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21 7 14.2 2 9.3l6.9-1z'],
+  chave: ['M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4'],
+  grafico: ['M3 3v18h18', 'M7 15l4-4 3 3 5-6'],
+  olho: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  sair: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5M21 12H9'],
+  inbox: ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z'],
+  wifiOff: ['M2 2l20 20', 'M8.5 16.4a5 5 0 0 1 7 0', 'M5 12.9a10 10 0 0 1 5.2-2.7', 'M19 12.9a10 10 0 0 0-2.4-1.9', 'M12 20h.01'],
+} as const;
+
+export type NomeIcone = keyof typeof CAMINHOS;
+
+export function Icone({ nome, tamanho = 20, ...props }: { nome: NomeIcone; tamanho?: number } & Omit<SVGProps<SVGSVGElement>, 'width' | 'height'>) {
+  return (
+    <svg
+      width={tamanho}
+      height={tamanho}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+      {...props}
+    >
+      {CAMINHOS[nome].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+/** Símbolo + nome do Combina: dois círculos entrelaçados (organizador e fornecedor). */
+export function Logo({ comTexto = true, className = '' }: { comTexto?: boolean; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <svg width="30" height="22" viewBox="0 0 30 22" fill="none" aria-hidden={comTexto ? true : undefined} aria-label={comTexto ? undefined : 'Combina'} role={comTexto ? undefined : 'img'}>
+        <circle cx="11" cy="11" r="9" fill="#D9381E" />
+        <circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" strokeWidth="2.5" />
+      </svg>
+      {comTexto ? <span className="text-xl font-extrabold tracking-[-0.5px] text-combina-dark">combina</span> : null}
+    </span>
+  );
+}

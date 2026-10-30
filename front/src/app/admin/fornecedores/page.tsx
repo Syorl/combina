@@ -21,7 +21,7 @@ export default async function FornecedoresAdmin({ searchParams }: { searchParams
             key={s}
             href={`/admin/fornecedores?status=${s}`}
             aria-current={s === status ? 'page' : undefined}
-            className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-indigo-600 ${s === status ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white'}`}
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-combina-primary ${s === status ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-white'}`}
           >
             {STATUS_APROVACAO[s]}
           </Link>

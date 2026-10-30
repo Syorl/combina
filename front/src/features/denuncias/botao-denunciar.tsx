@@ -6,7 +6,7 @@ import { MOTIVOS_DENUNCIA } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
 import { denunciar } from './actions';
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 interface Props {
   alvo: 'PERFIL_FORNECEDOR' | 'AVALIACAO' | 'MENSAGEM';
@@ -21,22 +21,22 @@ export function BotaoDenunciar({ alvo, alvoId, rotulo = 'Denunciar' }: Props) {
   const [estado, executar, pendente] = useActionState((anterior: EstadoForm, dados: FormData) => denunciar(alvo, alvoId, anterior, dados), {});
   const id = `denuncia-${alvo}-${alvoId}`;
 
-  if (estado.mensagem) return <p role="status" className="text-sm text-green-800">{estado.mensagem}</p>;
+  if (estado.mensagem) return <p role="status" className="text-sm text-combina-success-text">{estado.mensagem}</p>;
 
   if (!aberto) {
     return (
-      <button type="button" onClick={() => setAberto(true)} className={`text-sm text-slate-700 underline ${foco}`}>
+      <button type="button" onClick={() => setAberto(true)} className={`text-sm text-combina-text-muted underline ${foco}`}>
         {rotulo}
       </button>
     );
   }
 
   return (
-    <form action={executar} aria-label="Denunciar" className="flex flex-col gap-3 rounded-md border border-slate-400 bg-slate-50 p-3">
+    <form action={executar} aria-label="Denunciar" className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-background p-4">
       <Alerta erro={estado.erro} />
       <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-motivo`} className="text-sm font-medium">Motivo</label>
-        <select id={`${id}-motivo`} name="motivo" required defaultValue="" className={`rounded-md border border-slate-400 bg-white px-3 py-2 ${foco}`}>
+        <label htmlFor={`${id}-motivo`} className="text-sm font-semibold">Motivo</label>
+        <select id={`${id}-motivo`} name="motivo" required defaultValue="" className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}>
           <option value="" disabled>Escolha um motivo</option>
           {Object.entries(MOTIVOS_DENUNCIA).map(([valor, texto]) => (
             <option key={valor} value={valor}>{texto}</option>
@@ -44,14 +44,14 @@ export function BotaoDenunciar({ alvo, alvoId, rotulo = 'Denunciar' }: Props) {
         </select>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-descricao`} className="text-sm font-medium">Descrição (opcional)</label>
-        <textarea id={`${id}-descricao`} name="descricao" rows={3} maxLength={1000} className={`rounded-md border border-slate-400 px-3 py-2 ${foco}`} />
+        <label htmlFor={`${id}-descricao`} className="text-sm font-semibold">Descrição (opcional)</label>
+        <textarea id={`${id}-descricao`} name="descricao" rows={3} maxLength={1000} className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pendente} className={`rounded-md bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 disabled:opacity-60 ${foco}`}>
+        <button type="submit" disabled={pendente} className={`rounded-xl bg-combina-primary px-5 py-2 text-sm font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
           {pendente ? 'Enviando...' : 'Enviar denúncia'}
         </button>
-        <button type="button" onClick={() => setAberto(false)} className={`rounded-md border border-slate-500 px-4 py-2 text-sm font-medium ${foco}`}>
+        <button type="button" onClick={() => setAberto(false)} className={`rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 py-2 text-sm font-bold ${foco}`}>
           Cancelar
         </button>
       </div>

@@ -27,7 +27,7 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
       <AbasEvento evento={evento} atual="tarefas" />
       {!evento.souDono ? (
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-slate-700">Você faz parte da equipe deste evento: pode ver e editar tarefas e cronograma.</p>
+          <p className="text-sm text-combina-text-muted">Você faz parte da equipe deste evento: pode ver e editar tarefas e cronograma.</p>
           <BotaoSairDaEquipe evento={evento} />
         </div>
       ) : null}
@@ -38,13 +38,13 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
         ) : (
           <ul className="flex flex-col gap-3">
             {tarefas.map((t) => (
-              <li key={t.id} className="flex flex-col gap-2 border-b border-slate-200 pb-3 last:border-0">
+              <li key={t.id} className="flex flex-col gap-2 border-b border-combina-border-light pb-3 last:border-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className={`font-medium ${t.status === 'CONCLUIDA' ? 'text-slate-600 line-through' : ''}`}>{t.titulo}</p>
+                  <p className={`font-medium ${t.status === 'CONCLUIDA' ? 'text-combina-text-muted line-through' : ''}`}>{t.titulo}</p>
                   <Selo cor={COR[t.status]}>{STATUS_TAREFA[t.status]}</Selo>
                 </div>
                 {t.descricao ? <p className="text-sm">{t.descricao}</p> : null}
-                <p className="text-sm text-slate-700">
+                <p className="text-sm text-combina-text-muted">
                   {t.prazo ? `Prazo ${formatarData(t.prazo, false)}` : 'Sem prazo'} · {t.responsavelUsuario ? `Responsável: ${t.responsavelUsuario.nome}` : 'Sem responsável'}
                 </p>
                 {ativo ? (

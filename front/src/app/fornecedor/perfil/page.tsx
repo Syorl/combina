@@ -20,7 +20,7 @@ export default async function MeuPerfil() {
       {perfil ? (
         <section
           aria-label="Status de aprovação"
-          className={`flex flex-col gap-2 rounded-lg border-2 p-4 ${perfil.statusAprovacao === 'APROVADO' ? 'border-green-400 bg-green-50' : perfil.statusAprovacao === 'PENDENTE' ? 'border-amber-400 bg-amber-50' : 'border-red-400 bg-red-50'}`}
+          className={`flex flex-col gap-2 rounded-2xl border-2 p-4 ${perfil.statusAprovacao === 'APROVADO' ? 'border-combina-success-text/40 bg-combina-success-bg' : perfil.statusAprovacao === 'PENDENTE' ? 'border-combina-warning-text/40 bg-combina-warning-bg' : 'border-combina-danger-text/40 bg-combina-danger-bg'}`}
         >
           <p className="text-lg font-semibold">
             Status: <Selo cor={COR[perfil.statusAprovacao]}>{STATUS_APROVACAO[perfil.statusAprovacao]}</Selo>
@@ -39,7 +39,7 @@ export default async function MeuPerfil() {
           ) : null}
         </section>
       ) : (
-        <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
+        <p className="rounded-xl border border-combina-warning-text/40 bg-combina-warning-bg p-3 text-sm">
           Você ainda não tem perfil. Preencha os dados abaixo para enviar à aprovação.
         </p>
       )}

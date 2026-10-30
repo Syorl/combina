@@ -16,12 +16,12 @@ export default async function MeusServicos() {
       ) : (
         <ul className="flex flex-col gap-3">
           {servicos.map((s) => (
-            <li key={s.id} className="flex flex-col gap-2 rounded-lg border border-slate-300 bg-white p-4">
+            <li key={s.id} className="flex flex-col gap-2 rounded-2xl border border-combina-border-base bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium">{s.titulo} <span className="text-sm font-normal text-slate-700">· {CATEGORIAS[s.categoria]}</span></p>
+                <p className="font-medium">{s.titulo} <span className="text-sm font-normal text-combina-text-muted">· {CATEGORIAS[s.categoria]}</span></p>
                 <Selo cor={s.ativo ? 'verde' : 'cinza'}>{s.ativo ? 'Ativo' : 'Inativo'}</Selo>
               </div>
-              <p className="text-sm text-slate-700">{s.precoBase ? `A partir de ${formatarBRL(s.precoBase)}` : 'Preço sob consulta'}</p>
+              <p className="text-sm text-combina-text-muted">{s.precoBase ? `A partir de ${formatarBRL(s.precoBase)}` : 'Preço sob consulta'}</p>
               <div className="flex flex-wrap items-start gap-3">
                 <Link href={`/fornecedor/servicos/${s.id}`} className={classeLink}>Editar</Link>
                 {s.ativo ? (

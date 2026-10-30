@@ -5,7 +5,7 @@ import { Alerta } from '@/components/ui/campos';
 import type { EstadoForm } from '@/types/auth';
 import { decidirDenuncia } from './actions';
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 const ROTULOS: Record<string, string> = {
   OCULTAR: 'Ocultar o conteúdo (denúncia procedente)',
@@ -23,24 +23,24 @@ export function FormDecisao({ denunciaId, alvo }: { denunciaId: string; alvo: 'P
   const valido = acao !== '' && decisao.trim().length >= 3;
 
   return (
-    <form action={executar} className="flex flex-col gap-3 rounded-md border border-slate-300 bg-slate-50 p-3">
+    <form action={executar} className="flex flex-col gap-3 rounded-xl border border-combina-border-base bg-combina-background p-3">
       <Alerta erro={estado.erro} />
       <div className="flex flex-col gap-1">
-        <label htmlFor={`acao-${denunciaId}`} className="text-sm font-medium">Ação</label>
+        <label htmlFor={`acao-${denunciaId}`} className="text-sm font-semibold">Ação</label>
         <select
           id={`acao-${denunciaId}`}
           name="acao"
           value={acao}
           onChange={(e) => { setAcao(e.target.value); setConfirmando(false); }}
           required
-          className={`rounded-md border border-slate-400 bg-white px-3 py-2 ${foco}`}
+          className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
         >
           <option value="" disabled>Escolha a ação</option>
           {acoes.map((a) => <option key={a} value={a}>{ROTULOS[a]}</option>)}
         </select>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor={`decisao-${denunciaId}`} className="text-sm font-medium">Decisão (obrigatória, fica registrada)</label>
+        <label htmlFor={`decisao-${denunciaId}`} className="text-sm font-semibold">Decisão (obrigatória, fica registrada)</label>
         <textarea
           id={`decisao-${denunciaId}`}
           name="decisao"
@@ -50,22 +50,22 @@ export function FormDecisao({ denunciaId, alvo }: { denunciaId: string; alvo: 'P
           minLength={3}
           maxLength={1000}
           rows={3}
-          className={`rounded-md border border-slate-400 px-3 py-2 ${foco}`}
+          className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
         />
       </div>
       {confirmando ? (
-        <div role="alertdialog" aria-label="Confirmar decisão" className="flex flex-col gap-2 rounded-md border border-amber-400 bg-amber-50 p-3">
+        <div role="alertdialog" aria-label="Confirmar decisão" className="flex flex-col gap-2 rounded-xl border border-combina-warning-text/40 bg-combina-warning-bg p-3">
           <p className="text-sm">Confirmar: <strong>{ROTULOS[acao]}</strong>? A decisão fecha todas as denúncias abertas deste alvo e fica na auditoria.</p>
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={pendente} className={`rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-60 ${foco}`}>
+            <button type="submit" disabled={pendente} className={`rounded-xl bg-combina-danger-text px-5 py-2 text-sm font-bold text-white hover:bg-combina-danger-dark disabled:opacity-60 ${foco}`}>
               {pendente ? 'Aguarde...' : 'Confirmar decisão'}
             </button>
-            <button type="button" onClick={() => setConfirmando(false)} className={`rounded-md border border-slate-500 px-4 py-2 text-sm font-medium ${foco}`}>Voltar</button>
+            <button type="button" onClick={() => setConfirmando(false)} className={`rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 py-2 text-sm font-bold ${foco}`}>Voltar</button>
           </div>
         </div>
       ) : (
         <div>
-          <button type="button" disabled={!valido} onClick={() => setConfirmando(true)} className={`rounded-md bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 disabled:opacity-60 ${foco}`}>
+          <button type="button" disabled={!valido} onClick={() => setConfirmando(true)} className={`rounded-xl bg-combina-primary px-5 py-2 text-sm font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
             Decidir
           </button>
         </div>

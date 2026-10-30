@@ -1,34 +1,49 @@
 import Link from 'next/link';
+import { Icone, type NomeIcone } from './icones';
 
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
-export const classeBotao = `inline-block rounded-md bg-indigo-700 px-4 py-2 text-center font-medium text-white hover:bg-indigo-800 ${foco}`;
-export const classeBotaoSecundario = `inline-block rounded-md border border-slate-500 px-4 py-2 text-center font-medium text-slate-900 hover:bg-slate-100 ${foco}`;
-export const classeLink = `text-indigo-700 underline ${foco}`;
+const baseBotao = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-center font-bold transition-colors ${foco}`;
+export const classeBotao = `${baseBotao} bg-combina-primary text-white hover:bg-combina-primary-hover`;
+export const classeBotaoEscuro = `${baseBotao} bg-combina-dark text-white hover:bg-combina-dark-surface`;
+export const classeBotaoSecundario = `${baseBotao} border-[1.5px] border-combina-border-focus bg-white text-combina-dark hover:bg-combina-background`;
+export const classeLink = `font-semibold text-combina-primary-dark underline underline-offset-2 hover:text-combina-primary-hover ${foco}`;
 
+/** Cartão de conteúdo: título e blocos internos. */
 export function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-slate-300 bg-white p-4">
-      <h2 className="text-lg font-semibold text-slate-900">{titulo}</h2>
+    <section className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
+      <h2 className="text-xl font-extrabold tracking-[-0.3px] text-combina-dark">{titulo}</h2>
       {children}
     </section>
   );
 }
 
-export function Vazio({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-md border border-dashed border-slate-400 p-4 text-sm text-slate-700">{children}</p>;
+/** Estado vazio: ícone, mensagem e, se houver, uma ação. */
+export function Vazio({ children, icone = 'inbox', acao }: { children: React.ReactNode; icone?: NomeIcone; acao?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-combina-border-focus bg-white/60 p-6 text-center">
+      <span className="flex size-12 items-center justify-center rounded-full bg-combina-background text-combina-text-muted">
+        <Icone nome={icone} tamanho={22} />
+      </span>
+      <p className="max-w-prose text-[15px] leading-[22px] text-combina-text-subtle">{children}</p>
+      {acao}
+    </div>
+  );
 }
 
 const CORES: Record<string, string> = {
-  verde: 'bg-green-100 text-green-900 border-green-300',
-  amarelo: 'bg-amber-100 text-amber-900 border-amber-300',
-  vermelho: 'bg-red-100 text-red-900 border-red-300',
-  cinza: 'bg-slate-100 text-slate-800 border-slate-300',
-  azul: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+  verde: 'bg-combina-success-bg text-combina-success-text',
+  amarelo: 'bg-combina-warning-bg text-combina-warning-text',
+  vermelho: 'bg-combina-danger-bg text-combina-danger-text',
+  cinza: 'bg-combina-background text-combina-text-subtle',
+  azul: 'bg-combina-info-bg text-combina-info-text',
+  terracota: 'bg-combina-primary-light text-combina-primary-dark',
 };
 
+/** Chip de status (pílula). */
 export function Selo({ cor = 'cinza', children }: { cor?: keyof typeof CORES; children: React.ReactNode }) {
-  return <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${CORES[cor]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold leading-4 ${CORES[cor]}`}>{children}</span>;
 }
 
 export function Dados({ itens }: { itens: Array<[string, React.ReactNode]> }) {
@@ -36,8 +51,8 @@ export function Dados({ itens }: { itens: Array<[string, React.ReactNode]> }) {
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
       {itens.map(([rotulo, valor]) => (
         <div key={rotulo} className="contents">
-          <dt className="font-medium text-slate-800">{rotulo}</dt>
-          <dd className="break-words text-slate-900">{valor}</dd>
+          <dt className="font-semibold text-combina-text-muted">{rotulo}</dt>
+          <dd className="break-words text-combina-dark">{valor}</dd>
         </div>
       ))}
     </dl>
@@ -93,10 +108,10 @@ export function Reputacao({
       ? 'Sem avaliações'
       : `★ ${notaMedia.toFixed(1).replace('.', ',')} (${totalAvaliacoes ?? 0} ${totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'})`;
   return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-800">
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-combina-dark">
       <span>{nota}</span>
       {cancelamentos !== undefined ? (
-        <span className={cancelamentos > 0 ? 'text-red-800' : 'text-slate-700'}>
+        <span className={cancelamentos > 0 ? 'text-combina-danger-text' : 'text-combina-text-muted'}>
           {cancelamentos === 0
             ? 'Nenhum cancelamento pelo fornecedor'
             : `${cancelamentos} ${cancelamentos === 1 ? 'cancelamento' : 'cancelamentos'} pelo fornecedor`}
@@ -109,8 +124,11 @@ export function Reputacao({
 /** Fallback de carregamento para listas dentro de `<Suspense>` (a página não usa `loading.tsx` para poder devolver 404 real). */
 export function Carregando() {
   return (
-    <p role="status" className="rounded-md border border-slate-300 bg-white p-4 text-sm text-slate-700">
-      Carregando...
-    </p>
+    <div role="status" aria-live="polite" className="flex flex-col gap-3">
+      <span className="sr-only">Carregando...</span>
+      {[0, 1, 2].map((i) => (
+        <div key={i} aria-hidden="true" className="h-20 animate-pulse rounded-2xl bg-combina-border-light" />
+      ))}
+    </div>
   );
 }

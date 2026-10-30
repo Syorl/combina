@@ -15,8 +15,8 @@ export function FormOrcamento({ acao, inicial }: { acao: Acao; inicial: Record<s
         return (
           <>
             <Campo rotulo="Teto total em R$ (ex.: 25.000,00)" id="teto" required inputMode="decimal" defaultValue={v.teto} />
-            <fieldset className="flex flex-col gap-3 rounded-md border border-slate-300 p-3">
-              <legend className="px-1 text-sm font-medium text-slate-800">Tetos por categoria (opcional)</legend>
+            <fieldset className="flex flex-col gap-3 rounded-xl border border-combina-border-base p-3">
+              <legend className="px-1 text-sm font-medium text-combina-dark">Tetos por categoria (opcional)</legend>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {Object.entries(CATEGORIAS).map(([chave, rotulo]) => (
                   <Campo key={chave} rotulo={rotulo} id={`teto_${chave}`} inputMode="decimal" defaultValue={v[`teto_${chave}`]} />

@@ -17,7 +17,7 @@ export default async function Equipe({ params }: { params: Promise<{ id: string 
   return (
     <Pagina titulo={`Equipe: ${evento.nome}`}>
       <AbasEvento evento={evento} atual="equipe" />
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-combina-text-muted">
         Membros da equipe veem o evento e editam tarefas e cronograma. Eles não contratam, não cancelam, não veem orçamento nem pagamentos.
       </p>
 
@@ -28,9 +28,9 @@ export default async function Equipe({ params }: { params: Promise<{ id: string 
         ) : (
           <ul className="flex flex-col gap-3">
             {equipe.membros.map((m) => (
-              <li key={m.id} className="flex flex-col gap-2 border-b border-slate-200 pb-3 last:border-0">
+              <li key={m.id} className="flex flex-col gap-2 border-b border-combina-border-light pb-3 last:border-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">{m.nome} <span className="text-sm font-normal text-slate-700">· {m.email}</span></p>
+                  <p className="font-medium">{m.nome} <span className="text-sm font-normal text-combina-text-muted">· {m.email}</span></p>
                   <Selo cor={m.status === 'ATIVO' ? 'verde' : 'amarelo'}>{m.status === 'ATIVO' ? 'Ativo' : 'Convite pendente'}</Selo>
                 </div>
                 <AcaoConfirmada

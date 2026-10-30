@@ -16,13 +16,13 @@ export default async function MinhasDenuncias({ searchParams }: { searchParams: 
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((d) => (
-            <li key={d.id} className="flex flex-col gap-1 rounded-lg border border-slate-300 bg-white p-4">
+            <li key={d.id} className="flex flex-col gap-1 rounded-2xl border border-combina-border-base bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-medium">{ALVOS_DENUNCIA[d.alvo]} · {MOTIVOS_DENUNCIA[d.motivo]}</p>
                 <Selo cor={COR[d.status]}>{STATUS_DENUNCIA[d.status]}</Selo>
               </div>
               {d.descricao ? <p className="text-sm">{d.descricao}</p> : null}
-              <p className="text-sm text-slate-700">Enviada em {formatarData(d.criadoEm)}</p>
+              <p className="text-sm text-combina-text-muted">Enviada em {formatarData(d.criadoEm)}</p>
               {d.decisao ? <p className="text-sm"><strong>Decisão:</strong> {d.decisao}</p> : null}
             </li>
           ))}

@@ -29,15 +29,15 @@ export default async function Cronograma({ params }: { params: Promise<{ id: str
             {itens.map((i) => {
               const automatico = i.origem === 'CONTRATACAO';
               return (
-                <li key={`${i.origem}-${i.id}`} className="flex flex-col gap-1 border-b border-slate-200 pb-3 last:border-0">
+                <li key={`${i.origem}-${i.id}`} className="flex flex-col gap-1 border-b border-combina-border-light pb-3 last:border-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-medium">
-                      <span className="text-slate-700">{formatarData(i.inicio, false)} {hora(i.inicio)}{i.fim ? ` – ${hora(i.fim)}` : ''}</span>{' '}
+                      <span className="text-combina-text-muted">{formatarData(i.inicio, false)} {hora(i.inicio)}{i.fim ? ` – ${hora(i.fim)}` : ''}</span>{' '}
                       · {i.atividade}
                     </p>
                     {automatico ? <Selo cor="azul">Contratação (somente leitura)</Selo> : null}
                   </div>
-                  {i.local ? <p className="text-sm text-slate-700">Local: {i.local}</p> : null}
+                  {i.local ? <p className="text-sm text-combina-text-muted">Local: {i.local}</p> : null}
                   {i.observacao ? <p className="text-sm">{i.observacao}</p> : null}
                   {!automatico && ativo ? (
                     <div className="flex flex-wrap items-start gap-3">

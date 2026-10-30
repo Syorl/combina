@@ -31,10 +31,10 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
 
       <section
         aria-label="Resumo do orçamento"
-        className={`flex flex-col gap-2 rounded-lg border-2 p-4 ${estourou ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'}`}
+        className={`flex flex-col gap-2 rounded-2xl border-2 p-4 ${estourou ? 'border-combina-danger-text/40 bg-combina-danger-bg' : 'border-combina-border-base bg-white'}`}
       >
         {estourou ? (
-          <p role="alert" className="font-semibold text-red-900">
+          <p role="alert" className="font-semibold text-combina-danger-text">
             Orçamento estourado em {formatarBRL(positivo(resumo.saldo as string))}.
           </p>
         ) : null}
@@ -42,10 +42,10 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
           itens={[
             ['Teto', resumo.teto ? formatarBRL(resumo.teto) : 'Não definido'],
             ['Gasto total', formatarBRL(resumo.gastoTotal)],
-            ['Saldo', resumo.saldo === null ? '—' : <strong key="s" className={estourou ? 'text-red-800' : 'text-green-800'}>{formatarBRL(resumo.saldo)}</strong>],
+            ['Saldo', resumo.saldo === null ? '—' : <strong key="s" className={estourou ? 'text-combina-danger-text' : 'text-combina-success-text'}>{formatarBRL(resumo.saldo)}</strong>],
           ]}
         />
-        <p className="text-xs text-slate-700">O gasto soma as contratações ativas (automático) e os gastos manuais lançados abaixo.</p>
+        <p className="text-xs text-combina-text-muted">O gasto soma as contratações ativas (automático) e os gastos manuais lançados abaixo.</p>
       </section>
 
       {resumo.categorias.length > 0 ? (
@@ -87,12 +87,12 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         ) : (
           <ul className="flex flex-col gap-3">
             {gastos.map((g) => (
-              <li key={g.id} className="flex flex-col gap-2 border-b border-slate-200 pb-3 last:border-0">
+              <li key={g.id} className="flex flex-col gap-2 border-b border-combina-border-light pb-3 last:border-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">{g.descricao} <span className="text-sm font-normal text-slate-700">· {CATEGORIAS[g.categoria]}</span></p>
+                  <p className="font-medium">{g.descricao} <span className="text-sm font-normal text-combina-text-muted">· {CATEGORIAS[g.categoria]}</span></p>
                   <p>{formatarBRL(g.valor)}</p>
                 </div>
-                <p className="text-sm text-slate-700">{formatarDiaUTC(g.data)}</p>
+                <p className="text-sm text-combina-text-muted">{formatarDiaUTC(g.data)}</p>
                 {ativo ? (
                   <div className="flex flex-wrap items-start gap-3">
                     <Link href={`/organizador/eventos/${evento.id}/orcamento/gastos/${g.id}`} className={classeLink}>Editar</Link>
