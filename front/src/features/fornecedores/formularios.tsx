@@ -2,6 +2,7 @@
 
 import { Campo } from '@/components/ui/campos';
 import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
+import { CampoCidade } from '@/features/localizacao/campo-cidade';
 import { CATEGORIAS } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
 
@@ -12,7 +13,15 @@ export function FormPerfil({
   inicial,
 }: {
   acao: Acao;
-  inicial?: { nomeComercial: string; descricao: string; cidade: string; uf: string; telefone: string };
+  inicial?: {
+    nomeComercial: string;
+    descricao: string;
+    municipioId: number;
+    cidadeRotulo: string;
+    bairro: string;
+    raioAtendimentoKm: number;
+    telefone: string;
+  };
 }) {
   return (
     <FormAcao acao={acao} enviar="Salvar perfil">
@@ -22,9 +31,26 @@ export function FormPerfil({
           <>
             <Campo rotulo="Nome comercial" id="nomeComercial" required minLength={2} maxLength={120} defaultValue={v.nomeComercial} />
             <AreaTexto rotulo="Descrição" id="descricao" required maxLength={3000} defaultValue={v.descricao} />
-            <div className="grid grid-cols-[1fr_5rem] gap-3">
-              <Campo rotulo="Cidade" id="cidade" required minLength={2} maxLength={100} defaultValue={v.cidade} />
-              <Campo rotulo="UF" id="uf" required minLength={2} maxLength={2} defaultValue={v.uf} />
+            <CampoCidade
+              nome="municipioId"
+              rotulo="Cidade-base"
+              obrigatorio
+              inicial={inicial ? { codigo: inicial.municipioId, rotulo: inicial.cidadeRotulo } : null}
+              ajuda="Onde fica a sua loja. Os organizadores desta cidade e das vizinhas dentro do seu raio encontram você."
+            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Campo rotulo="Bairro (opcional)" id="bairro" maxLength={80} defaultValue={String(v.bairro ?? '')} />
+              <Campo
+                rotulo="Raio de atendimento (km)"
+                id="raioAtendimentoKm"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={500}
+                required
+                defaultValue={String(v.raioAtendimentoKm ?? 30)}
+                ajuda="De 1 a 500 km a partir da cidade-base."
+              />
             </div>
             <Campo rotulo="Telefone (opcional)" id="telefone" type="tel" minLength={8} maxLength={20} autoComplete="tel" defaultValue={v.telefone} />
           </>

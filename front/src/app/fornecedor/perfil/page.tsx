@@ -60,8 +60,10 @@ export default async function MeuPerfil() {
                 ? {
                     nomeComercial: perfil.nomeComercial,
                     descricao: perfil.descricao,
-                    cidade: perfil.cidade,
-                    uf: perfil.uf,
+                    municipioId: perfil.municipioId,
+                    cidadeRotulo: `${perfil.cidade}, ${perfil.uf}`,
+                    bairro: perfil.bairro ?? '',
+                    raioAtendimentoKm: perfil.raioAtendimentoKm,
                     telefone: perfil.telefone ?? '',
                   }
                 : undefined

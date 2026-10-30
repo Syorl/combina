@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Reputacao, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
+import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { FormSolicitacao } from '@/features/solicitacoes/form-solicitacao';
 import { CATEGORIAS, formatarBRL, formatarData } from '@/lib/formatar';
@@ -32,7 +33,18 @@ export default async function PaginaFornecedor({
           totalAvaliacoes={fornecedor.totalAvaliacoes}
           cancelamentos={fornecedor.cancelamentosPeloFornecedor}
         />
-        <Dados itens={[['Local', `${fornecedor.cidade}/${fornecedor.uf}`], ['Descrição', fornecedor.descricao]]} />
+        <Dados
+          itens={[
+            ['Local', `${fornecedor.bairro ? `${fornecedor.bairro} · ` : ''}${fornecedor.cidade}/${fornecedor.uf}`],
+            ['Atendimento', `Atende ${fornecedor.cidade} e região em um raio de até ${fornecedor.raioAtendimentoKm} km`],
+            ['Descrição', fornecedor.descricao],
+          ]}
+        />
+        <MapaCarregavel
+          pontos={[{ latitude: fornecedor.latitude, longitude: fornecedor.longitude, rotulo: `${fornecedor.cidade}, ${fornecedor.uf}: atendimento em até ${fornecedor.raioAtendimentoKm} km`, raioKm: fornecedor.raioAtendimentoKm }]}
+          descricao={`Mapa da área de atendimento: centro de ${fornecedor.cidade}, ${fornecedor.uf}, raio de ${fornecedor.raioAtendimentoKm} km`}
+        />
+        <p className="text-xs text-combina-text-muted">O mapa mostra só o centro da cidade e o raio de atendimento, nunca o endereço do fornecedor.</p>
         <BotaoDenunciar alvo="PERFIL_FORNECEDOR" alvoId={id} rotulo="Denunciar este perfil" />
       </Secao>
 

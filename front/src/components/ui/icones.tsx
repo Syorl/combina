@@ -56,14 +56,14 @@ export function Icone({ nome, tamanho = 20, ...props }: { nome: NomeIcone; taman
 }
 
 /** Símbolo + nome do Combina: dois círculos entrelaçados (organizador e fornecedor). */
-export function Logo({ comTexto = true, className = '' }: { comTexto?: boolean; className?: string }) {
+export function Logo({ comTexto = true, className = '', textoSoDesktop = false }: { comTexto?: boolean; className?: string; textoSoDesktop?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <svg width="30" height="22" viewBox="0 0 30 22" fill="none" aria-hidden={comTexto ? true : undefined} aria-label={comTexto ? undefined : 'Combina'} role={comTexto ? undefined : 'img'}>
         <circle cx="11" cy="11" r="9" fill="#D9381E" />
         <circle cx="19" cy="11" r="8" fill="none" stroke="#16181D" strokeWidth="2.5" />
       </svg>
-      {comTexto ? <span className="text-xl font-extrabold tracking-[-0.5px] text-combina-dark">combina</span> : null}
+      {comTexto ? <span className={`text-xl font-extrabold tracking-[-0.5px] text-combina-dark ${textoSoDesktop ? 'hidden sm:inline' : ''}`}>combina</span> : null}
     </span>
   );
 }

@@ -11,13 +11,25 @@ export async function salvarPerfil(_: EstadoForm, dados: FormData): Promise<Esta
   const campos = {
     nomeComercial: texto(dados, 'nomeComercial'),
     descricao: texto(dados, 'descricao'),
-    cidade: texto(dados, 'cidade'),
-    uf: texto(dados, 'uf').toUpperCase(),
+    municipioId: texto(dados, 'municipioId'),
+    bairro: texto(dados, 'bairro'),
+    raioAtendimentoKm: texto(dados, 'raioAtendimentoKm'),
     telefone: texto(dados, 'telefone'),
   };
+  const municipioId = Number(campos.municipioId);
+  if (!Number.isInteger(municipioId) || municipioId <= 0) return { erro: 'Escolha a cidade-base na lista.', campos };
+  const raio = Number(campos.raioAtendimentoKm);
+  if (!Number.isInteger(raio) || raio < 1 || raio > 500) return { erro: 'Informe o raio de atendimento entre 1 e 500 km.', campos };
   const r = await enviar('/fornecedores/meu-perfil', {
     metodo: 'PUT',
-    corpo: { ...campos, telefone: textoOuUndefined(dados, 'telefone') },
+    corpo: {
+      nomeComercial: campos.nomeComercial,
+      descricao: campos.descricao,
+      municipioId,
+      raioAtendimentoKm: raio,
+      bairro: textoOuUndefined(dados, 'bairro'),
+      telefone: textoOuUndefined(dados, 'telefone'),
+    },
   });
   if (!r.ok) return { ...r.estado, campos };
   revalidatePath('/fornecedor/perfil');

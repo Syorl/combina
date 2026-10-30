@@ -24,6 +24,7 @@ export interface Evento {
   cidade: string;
   uf: string;
   endereco: string | null;
+  municipioId: number;
   convidadosEstimados: number | null;
   status: 'ATIVO' | 'CANCELADO';
 }
@@ -43,6 +44,14 @@ export interface FornecedorPublico {
   descricao: string;
   cidade: string;
   uf: string;
+  bairro: string | null;
+  raioAtendimentoKm: number;
+  municipioId: number;
+  /** Centro do município (nunca o endereço do fornecedor). */
+  latitude: number;
+  longitude: number;
+  /** Só vem quando a busca é por cidade; `null` caso contrário. */
+  distanciaKm: number | null;
   cancelamentosPeloFornecedor: number;
   notaMedia: number | null;
   totalAvaliacoes: number;
@@ -58,6 +67,9 @@ export interface PerfilFornecedor {
   cidade: string;
   uf: string;
   telefone: string | null;
+  municipioId: number;
+  bairro: string | null;
+  raioAtendimentoKm: number;
   statusAprovacao: StatusAprovacao;
   motivoStatus: string | null;
 }
