@@ -1,6 +1,7 @@
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Reputacao, Secao, Selo, Vazio } from '@/components/ui/blocos';
+import { Conversa } from '@/features/chat/conversa';
 import { FormProposta } from '@/features/fornecedores/formularios';
 import { enviarProposta, recusarSolicitacao } from '@/features/solicitacoes/actions';
 import { STATUS_PROPOSTA, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
@@ -63,6 +64,8 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
           <FormProposta acao={enviarProposta.bind(null, id)} />
         </Secao>
       ) : null}
+
+      <Conversa solicitacaoId={id} papel="FORNECEDOR" />
     </Pagina>
   );
 }

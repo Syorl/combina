@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, type Notificacao } from '../../../generated/prisma/client';
+import { Prisma, type Notificacao, type TipoNotificacao } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 
 export const SELECAO_NOTIFICACAO = {
@@ -59,6 +59,12 @@ export class NotificacoesRepository {
         ...(naoLidas ? { lidaEm: null } : {}),
       },
     });
+  }
+
+  existeNaoLida(usuarioId: string, tipo: TipoNotificacao, link: string): Promise<boolean> {
+    return this.prisma.notificacao
+      .findFirst({ where: { usuarioId, tipo, link, lidaEm: null }, select: { id: true } })
+      .then((n) => n !== null);
   }
 
   contarNaoLidas(usuarioId: string): Promise<number> {

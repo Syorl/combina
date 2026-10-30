@@ -28,7 +28,7 @@ export const SELECT_CONTRATACAO = {
     select: { id: true, nomeComercial: true, cidade: true, uf: true, telefone: true },
   },
   proposta: {
-    select: { id: true, descricao: true, validaAte: true },
+    select: { id: true, solicitacaoId: true, descricao: true, validaAte: true },
   },
   pagamentos: {
     select: { id: true, tipo: true, valor: true, status: true, modo: true, criadoEm: true },

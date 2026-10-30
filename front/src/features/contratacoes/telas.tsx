@@ -5,6 +5,7 @@ import { Dados, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/c
 import { SETE_DIAS_MS, formatarBRL, formatarData, metadeDecimal } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { Contratacao, Pagina as PaginaApi } from '@/types/dominio';
+import { Conversa } from '@/features/chat/conversa';
 import { avaliarContratacao, cancelarContratacao } from './actions';
 import { FormAvaliacao } from './form-avaliacao';
 
@@ -161,6 +162,8 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
           ) : null}
         </Secao>
       ) : null}
+
+      <Conversa solicitacaoId={c.proposta.solicitacaoId} papel={autor} />
 
       <Link href={`/${visao}/contratacoes`} className={classeLink}>← Voltar às contratações</Link>
     </Pagina>
