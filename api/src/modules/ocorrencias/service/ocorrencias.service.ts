@@ -331,15 +331,63 @@ export class OcorrenciasService {
       }
     }
 
-    return ocorrencia;
+    const pagamentos = ocorrencia.contratacao?.pagamentos ?? [];
+    const valorCongelado = pagamentos
+      .filter((p) => p.status === StatusPagamento.EM_CUSTODIA)
+      .reduce((acc, p) => acc.plus(p.valor), new Prisma.Decimal(0));
+
+    return {
+      ...ocorrencia,
+      valorCongelado: valorCongelado.toFixed(2),
+    };
+  }
+
+  async listarMinhas(usuarioId: string, status?: StatusOcorrencia, pagina = 1, porPagina = 20) {
+    const skip = (pagina - 1) * porPagina;
+    const [ocorrencias, total] = await Promise.all([
+      this.ocorrenciasRepo.listarPorUsuario(usuarioId, status, skip, porPagina),
+      this.ocorrenciasRepo.contarPorUsuario(usuarioId, status),
+    ]);
+
+    const dados = ocorrencias.map((oc) => {
+      const pagamentos = oc.contratacao?.pagamentos ?? [];
+      const valorCongelado = pagamentos
+        .filter((p) => p.status === StatusPagamento.EM_CUSTODIA)
+        .reduce((acc, p) => acc.plus(p.valor), new Prisma.Decimal(0));
+
+      return {
+        ...oc,
+        valorCongelado: valorCongelado.toFixed(2),
+      };
+    });
+
+    return {
+      dados,
+      total,
+      pagina,
+      porPagina,
+      totalPaginas: Math.ceil(total / porPagina) || 1,
+    };
   }
 
   async listarAdmin(status?: StatusOcorrencia, pagina = 1, porPagina = 20) {
     const skip = (pagina - 1) * porPagina;
-    const [dados, total] = await Promise.all([
+    const [ocorrencias, total] = await Promise.all([
       this.ocorrenciasRepo.listarAdmin(status, skip, porPagina),
       this.ocorrenciasRepo.contarAdmin(status),
     ]);
+
+    const dados = ocorrencias.map((oc) => {
+      const pagamentos = oc.contratacao?.pagamentos ?? [];
+      const valorCongelado = pagamentos
+        .filter((p) => p.status === StatusPagamento.EM_CUSTODIA)
+        .reduce((acc, p) => acc.plus(p.valor), new Prisma.Decimal(0));
+
+      return {
+        ...oc,
+        valorCongelado: valorCongelado.toFixed(2),
+      };
+    });
 
     return {
       dados,

@@ -176,10 +176,14 @@ export class OcorrenciasRepository {
           include: {
             evento: { select: { id: true, nome: true, data: true } },
             perfilFornecedor: { select: { id: true, nomeComercial: true } },
+            pagamentos: true,
           },
         },
         autor: {
           select: { id: true, nome: true, email: true },
+        },
+        historico: {
+          orderBy: { criadoEm: 'asc' },
         },
       },
     });
@@ -189,5 +193,51 @@ export class OcorrenciasRepository {
     return this.prisma.ocorrencia.count({
       where: status ? { status } : undefined,
     });
+  }
+
+  async listarPorUsuario(usuarioId: string, status?: StatusOcorrencia, skip = 0, take = 20) {
+    const where: Prisma.OcorrenciaWhereInput = {
+      ...(status ? { status } : {}),
+      OR: [
+        { autorId: usuarioId },
+        { contratacao: { evento: { organizadorId: usuarioId } } },
+        { contratacao: { perfilFornecedor: { usuarioId } } },
+      ],
+    };
+
+    return this.prisma.ocorrencia.findMany({
+      where,
+      skip,
+      take,
+      orderBy: { criadoEm: 'desc' },
+      include: {
+        contratacao: {
+          include: {
+            evento: { select: { id: true, nome: true, data: true } },
+            perfilFornecedor: { select: { id: true, nomeComercial: true } },
+            pagamentos: true,
+          },
+        },
+        autor: {
+          select: { id: true, nome: true, email: true },
+        },
+        historico: {
+          orderBy: { criadoEm: 'asc' },
+        },
+      },
+    });
+  }
+
+  async contarPorUsuario(usuarioId: string, status?: StatusOcorrencia): Promise<number> {
+    const where: Prisma.OcorrenciaWhereInput = {
+      ...(status ? { status } : {}),
+      OR: [
+        { autorId: usuarioId },
+        { contratacao: { evento: { organizadorId: usuarioId } } },
+        { contratacao: { perfilFornecedor: { usuarioId } } },
+      ],
+    };
+
+    return this.prisma.ocorrencia.count({ where });
   }
 }
