@@ -15,6 +15,7 @@ import { PaginacaoDto, type RespostaPaginada } from '../../../shared/dto/paginac
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { PagarSaldoDto } from '../dto/pagar-saldo.dto';
 import { PagarSinalDto } from '../dto/pagar-sinal.dto';
+import { PedirSubstitutosDto } from '../dto/pedir-substitutos.dto';
 import type { ContratacaoProjetada } from '../repository/contratacao.select';
 import type { ContratacaoComRelacoes } from '../repository/contratacoes.repository';
 import { ContratacoesService } from '../service/contratacoes.service';
@@ -63,5 +64,23 @@ export class ContratacoesController {
     @Body() dto: PagarSaldoDto,
   ): Promise<ContratacaoProjetada> {
     return this.contratacoes.pagarSaldo(req.usuario.id, id, dto);
+  }
+
+  @Get(':id/substitutos')
+  buscarSubstitutos(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.contratacoes.buscarSubstitutos(req.usuario.id, id);
+  }
+
+  @Post(':id/pedir-substitutos')
+  @HttpCode(HttpStatus.CREATED)
+  pedirSubstitutos(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PedirSubstitutosDto,
+  ) {
+    return this.contratacoes.pedirSubstitutos(req.usuario.id, id, dto);
   }
 }
