@@ -6,6 +6,7 @@ import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { FormSolicitacao } from '@/features/solicitacoes/form-solicitacao';
 import { CATEGORIAS, formatarBRL, formatarData } from '@/lib/formatar';
+import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { AvaliacaoDoFornecedor, Evento, FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
 
@@ -24,6 +25,14 @@ export default async function PaginaFornecedor({
     buscar<PaginaApi<AvaliacaoDoFornecedor>>(`/fornecedores/${id}/avaliacoes`, { query: { pagina: paginaAvaliacoes, porPagina: 5 } }),
   ]);
   const ativos = eventos.dados.filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date());
+  // Aviso antes de pedir proposta: consulta a disponibilidade do fornecedor na data de cada evento (falha da consulta = sem aviso).
+  const indisponiveis: Record<string, string> = {};
+  await Promise.all(
+    ativos.slice(0, 20).map(async (e) => {
+      const r = await chamarApi<{ disponivel: boolean; motivo?: string }>(`/fornecedores/${id}/disponibilidade`, { query: { data: e.data } });
+      if (r.ok && r.dados && !r.dados.disponivel) indisponiveis[e.id] = r.dados.motivo ?? 'sem vaga nessa data';
+    }),
+  );
 
   return (
     <Pagina titulo={fornecedor.nomeComercial}>
@@ -101,6 +110,7 @@ export default async function PaginaFornecedor({
             fornecedorId={id}
             eventos={ativos.map((e) => [e.id, `${e.nome} (${formatarData(e.data, false)})`])}
             servicos={fornecedor.servicos.map((s) => [s.id, s.titulo])}
+            indisponiveis={indisponiveis}
           />
         )}
       </Secao>

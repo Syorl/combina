@@ -52,13 +52,20 @@ export async function recusarSolicitacao(id: string, _: EstadoForm, dados: FormD
 export async function enviarProposta(solicitacaoId: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
   await exigirUsuario('FORNECEDOR');
   exigirUuid(solicitacaoId);
-  const campos = { valor: texto(dados, 'valor'), descricao: texto(dados, 'descricao'), validaAte: texto(dados, 'validaAte') };
+  const campos = {
+    valor: texto(dados, 'valor'),
+    percentualSinal: texto(dados, 'percentualSinal'),
+    descricao: texto(dados, 'descricao'),
+    validaAte: texto(dados, 'validaAte'),
+  };
   const valor = lerValorBRL(campos.valor);
   if (valor === null || Number(valor) <= 0) return { erro: 'Informe um valor válido, como 1.234,56.', campos };
+  const percentual = Number(campos.percentualSinal || '40');
+  if (!Number.isInteger(percentual) || percentual < 30 || percentual > 50) return { erro: 'O sinal deve ser de 30% a 50% do valor.', campos };
   if (!campos.validaAte) return { erro: 'Informe até quando a proposta é válida.', campos };
   const r = await enviar(`/solicitacoes/${solicitacaoId}/propostas`, {
     metodo: 'POST',
-    corpo: { valor: Number(valor), descricao: campos.descricao, validaAte: fimDoDia(campos.validaAte) },
+    corpo: { valor: Number(valor), percentualSinal: percentual, descricao: campos.descricao, validaAte: fimDoDia(campos.validaAte) },
   });
   if (!r.ok) return { ...r.estado, campos };
   revalidatePath(`/fornecedor/solicitacoes/${solicitacaoId}`);

@@ -151,3 +151,39 @@ export const ACOES_AUDITORIA = [
   'PROPOSTA_ACEITA', 'CONTRATACAO_CANCELADA', 'EVENTO_CANCELADO',
   'EQUIPE_CONVITE', 'EQUIPE_ACEITE', 'EQUIPE_RECUSA', 'EQUIPE_REMOCAO', 'EQUIPE_SAIDA',
 ] as const;
+
+/** Valor em centavos (BigInt) de uma string decimal da API; evita float em qualquer conta. */
+const emCentavos = (valor: string): bigint => {
+  const negativo = valor.startsWith('-');
+  const [inteiro, frac = ''] = valor.replace('-', '').split('.');
+  const c = BigInt(inteiro || '0') * 100n + BigInt(frac.padEnd(2, '0').slice(0, 2));
+  return negativo ? -c : c;
+};
+const deCentavos = (c: bigint): string => {
+  const t = (c < 0n ? -c : c).toString().padStart(3, '0');
+  return (c < 0n ? '-' : '') + t.slice(0, -2) + '.' + t.slice(-2);
+};
+
+/** Sinal e saldo de uma proposta (mesma regra da API: sinal arredondado meio centavo para cima). Só prévia: vale o que a API calcular. */
+export function calcularSinal(valor: string, percentual: number): { sinal: string; saldo: string } {
+  const total = emCentavos(valor);
+  const sinal = (total * BigInt(percentual) + 50n) / 100n;
+  return { sinal: deCentavos(sinal), saldo: deCentavos(total - sinal) };
+}
+
+export const somarDecimais = (...valores: Array<string | null | undefined>): string =>
+  deCentavos(valores.reduce<bigint>((acc, v) => acc + (v ? emCentavos(v) : 0n), 0n));
+
+export const STATUS_CONTRATACAO = {
+  PRE_RESERVADA: 'Pré-reservada',
+  ATIVA: 'Ativa',
+  CANCELADA: 'Cancelada',
+  EXPIRADA: 'Expirada',
+} as const;
+
+export const FORMAS_PAGAMENTO = { PIX: 'Pix', CARTAO: 'Cartão' } as const;
+
+/** Mês atual (AAAA-MM) no fuso de São Paulo. */
+export function mesAtual(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
+}

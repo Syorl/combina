@@ -6,9 +6,10 @@ import { Dados, Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
 import { AbasEvento, contextoEvento } from '@/features/eventos/contexto';
 import { criarGasto, definirOrcamento, excluirGasto } from '@/features/orcamento/actions';
 import { FormGasto, FormOrcamento } from '@/features/orcamento/formularios';
-import { CATEGORIAS, ehNegativo, formatarBRL, formatarDiaUTC, paraCampoBRL } from '@/lib/formatar';
+import { CATEGORIAS, STATUS_CONTRATACAO, ehNegativo, formatarBRL, formatarData, formatarDiaUTC, paraCampoBRL, somarDecimais } from '@/lib/formatar';
+import { chamarApi } from '@/lib/api';
 import { buscar } from '@/lib/servidor';
-import type { GastoManual, ResumoOrcamento } from '@/types/dominio';
+import type { Contratacao, GastoManual, Pagina as PaginaApi, ResumoOrcamento } from '@/types/dominio';
 
 const positivo = (v: string) => v.replace(/^-/, '');
 
@@ -19,6 +20,11 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
     buscar<ResumoOrcamento>(`/eventos/${evento.id}/orcamento`),
     buscar<GastoManual[]>(`/eventos/${evento.id}/gastos`),
   ]);
+  // Sinal pago e saldo a pagar das contratações deste evento (falha da consulta só esconde o bloco).
+  const todas = await chamarApi<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 50 } });
+  const contratacoes = (todas.ok ? (todas.dados?.dados ?? []) : []).filter((c) => c.evento.id === evento.id && (c.status === 'ATIVA' || c.status === 'PRE_RESERVADA'));
+  const sinalPago = somarDecimais(...contratacoes.filter((c) => c.sinalPagoEm).map((c) => c.valorSinal));
+  const saldoAPagar = somarDecimais(...contratacoes.map((c) => (c.status === 'PRE_RESERVADA' ? c.valor : c.saldoPagoEm ? '0' : c.saldoRestante)));
   const estourou = ehNegativo(resumo.saldo);
   const ativo = evento.status === 'ATIVO';
 
@@ -47,6 +53,29 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         />
         <p className="text-xs text-combina-text-muted">O gasto soma as contratações ativas (automático) e os gastos manuais lançados abaixo.</p>
       </section>
+
+      {contratacoes.length > 0 ? (
+        <Secao titulo="Contratações: sinal e saldo">
+          <Dados itens={[['Sinal já pago', formatarBRL(sinalPago)], ['Ainda a pagar', formatarBRL(saldoAPagar)]]} />
+          <ul className="flex flex-col gap-2">
+            {contratacoes.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-combina-background px-4 py-3 text-sm">
+                <Link href={`/organizador/contratacoes/${c.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>
+                  {c.perfilFornecedor.nomeComercial} · {formatarBRL(c.valor)}
+                </Link>
+                <span className="flex flex-wrap items-center gap-2">
+                  <Selo cor={c.status === 'ATIVA' ? 'verde' : 'amarelo'}>{STATUS_CONTRATACAO[c.status]}</Selo>
+                  {c.status === 'PRE_RESERVADA'
+                    ? `sinal de ${formatarBRL(c.valorSinal)} a pagar${c.preReservaExpiraEm ? ` até ${formatarData(c.preReservaExpiraEm)}` : ''}`
+                    : c.saldoPagoEm
+                      ? 'sinal e saldo pagos'
+                      : `sinal pago · saldo de ${formatarBRL(c.saldoRestante)}${c.saldoVenceEm ? ` até ${formatarData(c.saldoVenceEm, false)}` : ''}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Secao>
+      ) : null}
 
       {resumo.categorias.length > 0 ? (
         <Secao titulo="Por categoria">

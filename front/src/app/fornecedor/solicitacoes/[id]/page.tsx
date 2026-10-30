@@ -52,6 +52,7 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
                   <Selo cor={p.status === 'ENVIADA' ? 'amarelo' : p.status === 'ACEITA' ? 'verde' : 'cinza'}>{STATUS_PROPOSTA[p.status]}</Selo>
                 </div>
                 <p className="text-sm">{p.descricao}</p>
+                <p className="text-sm">Sinal de {p.percentualSinal}%: <strong>{formatarBRL(p.valorSinal)}</strong> · Saldo: <strong>{formatarBRL(p.saldoRestante)}</strong></p>
                 <p className="text-sm text-combina-text-muted">Válida até {formatarData(p.validaAte, false)}</p>
               </li>
             ))}

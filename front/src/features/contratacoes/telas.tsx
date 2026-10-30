@@ -2,20 +2,34 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
-import { SETE_DIAS_MS, formatarBRL, formatarData, metadeDecimal } from '@/lib/formatar';
+import { FORMAS_PAGAMENTO, SETE_DIAS_MS, STATUS_CONTRATACAO, formatarBRL, formatarData, metadeDecimal, somarDecimais } from '@/lib/formatar';
+import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { Contratacao, Pagina as PaginaApi } from '@/types/dominio';
+import type { Contratacao, MeusCreditos, Pagamento, Pagina as PaginaApi } from '@/types/dominio';
 import { Conversa } from '@/features/chat/conversa';
-import { avaliarContratacao, cancelarContratacao } from './actions';
+import { avaliarContratacao, cancelarContratacao, pagarSaldo, pagarSinal } from './actions';
+import { ContagemRegressiva } from './contagem';
+import { FormPagamento } from './form-pagamento';
 import { FormAvaliacao } from './form-avaliacao';
 
 type Visao = 'organizador' | 'fornecedor';
 
 const estrelas = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
+const COR_STATUS = { PRE_RESERVADA: 'amarelo', ATIVA: 'verde', CANCELADA: 'vermelho', EXPIRADA: 'cinza' } as const;
+
 function seloStatus(c: Contratacao) {
-  return <Selo cor={c.status === 'ATIVA' ? 'verde' : 'vermelho'}>{c.status === 'ATIVA' ? 'Ativa' : 'Cancelada'}</Selo>;
+  return <Selo cor={COR_STATUS[c.status]}>{STATUS_CONTRATACAO[c.status]}</Selo>;
 }
+
+const PAGAMENTOS_ENTRADA = ['PAGAMENTO', 'SINAL', 'SALDO'];
+const TIPO_PAGAMENTO = { PAGAMENTO: 'Pagamento', SINAL: 'Sinal', SALDO: 'Saldo', REEMBOLSO: 'Reembolso' } as const;
+const STATUS_PAGAMENTO = { PAGO: 'Pago', EM_CUSTODIA: 'Em custódia', REPASSADO: 'Repassado ao fornecedor', REEMBOLSADO: 'Reembolsado' } as const;
+
+/** Total que o organizador já pagou (sinal + saldo): base do reembolso. Sem pagamentos registrados, nada foi pago. */
+const totalPago = (c: Contratacao) =>
+  somarDecimais(...c.pagamentos.filter((p) => PAGAMENTOS_ENTRADA.includes(p.tipo) && p.status !== 'REEMBOLSADO').map((p) => p.valor));
+const emCustodia = (c: Contratacao) => somarDecimais(...c.pagamentos.filter((p) => p.status === 'EM_CUSTODIA').map((p) => p.valor));
 
 export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao: Visao; pagina?: string }) {
   const pagina = lerPagina(paginaParam);
@@ -36,7 +50,10 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
                 <Link href={`/${visao}/contratacoes/${c.id}`} className={`${classeLink} font-medium`}>
                   {c.evento.nome} · {visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome}
                 </Link>
-                <p className="text-sm text-combina-text-muted">{formatarData(c.evento.data, false)} · {formatarBRL(c.valor)}</p>
+                <p className="text-sm text-combina-text-muted">
+                  {formatarData(c.evento.data, false)} · {formatarBRL(c.valor)}
+                  {c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm ? ` · sinal até ${formatarData(c.preReservaExpiraEm)}` : ''}
+                </p>
               </div>
               {seloStatus(c)}
             </li>
@@ -48,16 +65,37 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
   );
 }
 
-/** Texto da confirmação com o reembolso esperado pela regra (informativo: vale o que a API devolver). */
+/** Texto da confirmação com o reembolso esperado, calculado sobre o que já foi pago (informativo: vale o que a API devolver). */
 function confirmacaoCancelamento(c: Contratacao, visao: Visao): string {
+  const pago = totalPago(c);
   if (visao === 'fornecedor') {
-    return `Cancelar esta contratação? O organizador recebe reembolso de 100% (${formatarBRL(c.valor)}) e o cancelamento conta como penalidade no seu perfil, visível no marketplace.`;
+    return `Cancelar esta contratação? O organizador recebe reembolso de 100% do que já pagou (${formatarBRL(pago)}) e ganha R$ 100,00 de crédito; o cancelamento conta como penalidade no seu perfil, visível no marketplace.`;
   }
   const integral = new Date(c.evento.data).getTime() - Date.now() >= SETE_DIAS_MS;
-  const reembolso = integral ? c.valor : metadeDecimal(c.valor);
+  const reembolso = integral ? pago : metadeDecimal(pago);
   return integral
-    ? `Cancelar esta contratação? Faltam 7 dias ou mais para o evento: reembolso esperado de 100% (${formatarBRL(reembolso)}). Pagamento simulado.`
-    : `Cancelar esta contratação? Faltam menos de 7 dias para o evento: reembolso esperado de 50% (${formatarBRL(reembolso)}) de ${formatarBRL(c.valor)}. Pagamento simulado.`;
+    ? `Cancelar esta contratação? Faltam 7 dias ou mais para o evento: reembolso esperado de 100% do que você já pagou (${formatarBRL(reembolso)}). Pagamento simulado.`
+    : `Cancelar esta contratação? Faltam menos de 7 dias para o evento: reembolso esperado de 50% (${formatarBRL(reembolso)}) do que você já pagou (${formatarBRL(pago)}). Pagamento simulado.`;
+}
+
+
+function LinhaPagamento({ p }: { p: Pagamento }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <span>
+        {TIPO_PAGAMENTO[p.tipo]} · {formatarData(p.criadoEm)}
+        {p.forma ? ` · ${FORMAS_PAGAMENTO[p.forma]}` : ''}
+        {p.recibo ? ` · recibo ${p.recibo}` : ''}
+      </span>
+      <span>
+        {formatarBRL(p.valor)}{' '}
+        <Selo cor={p.tipo === 'REEMBOLSO' || p.status === 'REEMBOLSADO' ? 'amarelo' : p.status === 'EM_CUSTODIA' ? 'azul' : 'verde'}>
+          {p.tipo === 'REEMBOLSO' ? 'Reembolsado' : STATUS_PAGAMENTO[p.status]}
+        </Selo>{' '}
+        <Selo>{p.modo === 'SIMULADO' ? 'Simulado' : p.modo}</Selo>
+      </span>
+    </li>
+  );
 }
 
 export async function DetalheContratacao({ id: idBruto, visao }: { id: string; visao: Visao }) {
@@ -65,10 +103,18 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
   const c = await buscar<Contratacao>(`/contratacoes/${id}`);
   const autor = visao === 'organizador' ? 'ORGANIZADOR' : 'FORNECEDOR';
   const eventoPassou = new Date(c.evento.data) <= new Date();
-  const podeCancelar = c.status === 'ATIVA' && !eventoPassou;
+  const preReservada = c.status === 'PRE_RESERVADA' && Boolean(c.preReservaExpiraEm) && new Date(c.preReservaExpiraEm as string) > new Date();
+  const ativa = c.status === 'ATIVA';
+  const podeCancelar = ativa && !eventoPassou;
+  const saldoAPagar = ativa && !c.saldoPagoEm && Number(c.saldoRestante) > 0;
   const jaAvaliei = c.avaliacoes.some((a) => a.autor === autor);
-  const podeAvaliar = c.status === 'ATIVA' && eventoPassou && !jaAvaliei;
+  const podeAvaliar = ativa && eventoPassou && !jaAvaliei;
   const rotuloAutor = { ORGANIZADOR: 'Organizador', FORNECEDOR: 'Fornecedor' } as const;
+  // Crédito do organizador (só é pedido onde há sinal a pagar).
+  const creditos = visao === 'organizador' && preReservada ? await chamarApi<MeusCreditos>('/contratacoes/meus-creditos') : null;
+  const credito = creditos?.ok ? creditos.dados?.saldoDisponivel : undefined;
+  const reembolsos = c.pagamentos.filter((p) => p.tipo === 'REEMBOLSO');
+  const valorEmCustodia = emCustodia(c);
 
   return (
     <Pagina titulo={`Contratação: ${c.evento.nome}`}>
@@ -76,9 +122,13 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
         <Dados
           itens={[
             ['Situação', <span key="s">{seloStatus(c)}</span>],
-            ['Valor', formatarBRL(c.valor)],
+            ['Valor total', formatarBRL(c.valor)],
+            [`Sinal (${c.percentualSinal}%)`, c.sinalPagoEm ? `${formatarBRL(c.valorSinal)} · pago em ${formatarData(c.sinalPagoEm)}${c.reciboSinal ? ` · recibo ${c.reciboSinal}` : ''}` : formatarBRL(c.valorSinal)],
+            ['Saldo', c.saldoPagoEm ? `${formatarBRL(c.saldoRestante)} · pago em ${formatarData(c.saldoPagoEm)}${c.reciboSaldo ? ` · recibo ${c.reciboSaldo}` : ''}` : formatarBRL(c.saldoRestante)],
+            ...(c.saldoVenceEm && !c.saldoPagoEm && ativa ? ([['Saldo vence em', formatarData(c.saldoVenceEm, false)]] as Array<[string, string]>) : []),
+            ...(Number(c.creditoUsado) > 0 ? ([['Crédito aplicado no sinal', formatarBRL(c.creditoUsado)]] as Array<[string, string]>) : []),
             ['Evento', `${c.evento.nome} · ${formatarData(c.evento.data)}`],
-            ['Local', `${c.evento.endereco ? `${c.evento.endereco} · ` : ''}${c.evento.cidade}/${c.evento.uf}`],
+            ['Local', c.evento.endereco ? `${c.evento.endereco} · ${c.evento.cidade}/${c.evento.uf}` : `${c.evento.cidade}/${c.evento.uf} (endereço liberado depois do sinal)`],
             ['Organizador', c.evento.organizador.nome],
             ['Fornecedor', `${c.perfilFornecedor.nomeComercial} · ${c.perfilFornecedor.cidade}/${c.perfilFornecedor.uf}`],
             ['Telefone do fornecedor', c.perfilFornecedor.telefone ?? '—'],
@@ -86,6 +136,44 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
           ]}
         />
       </Secao>
+
+      {preReservada ? (
+        <section aria-label="Pré-reserva" className="flex flex-col gap-3 rounded-2xl border-2 border-combina-warning-text/40 bg-combina-warning-bg p-5">
+          <h2 className="text-xl font-extrabold">Data pré-reservada</h2>
+          <p className="text-sm">
+            {visao === 'organizador'
+              ? 'A data está reservada para você até o sinal ser pago. Depois disso ela volta para a agenda do fornecedor.'
+              : 'A data está reservada para o organizador até ele pagar o sinal. O endereço do evento só aparece depois do pagamento.'}
+          </p>
+          <p>
+            Tempo restante: <ContagemRegressiva ate={c.preReservaExpiraEm as string} />
+            <span className="text-sm"> (até {formatarData(c.preReservaExpiraEm as string)})</span>
+          </p>
+          {visao === 'organizador' ? (
+            <>
+              <p className="text-sm">
+                Sinal a pagar: <strong>{formatarBRL(c.valorSinal)}</strong> ({c.percentualSinal}% de {formatarBRL(c.valor)}). O saldo de {formatarBRL(c.saldoRestante)} é pago até o dia do evento.
+                {credito && Number(credito) > 0 ? ` Você tem ${formatarBRL(credito)} de crédito, que pode abater o sinal.` : ''}
+              </p>
+              <FormPagamento acao={pagarSinal.bind(null, id)} valor={c.valorSinal} enviar="Pagar sinal" credito={credito} />
+            </>
+          ) : null}
+        </section>
+      ) : null}
+
+      {c.status === 'EXPIRADA' || (c.status === 'PRE_RESERVADA' && !preReservada) ? (
+        <section aria-label="Pré-reserva expirada" className="flex flex-col gap-2 rounded-2xl border-2 border-combina-danger-text/40 bg-combina-danger-bg p-4">
+          <h2 className="text-lg font-semibold text-combina-danger-text">A pré-reserva expirou</h2>
+          <p className="text-sm">
+            {visao === 'organizador'
+              ? 'O sinal não foi pago em 48 horas, então a data voltou para a agenda do fornecedor. Nada foi cobrado. Você pode pedir uma nova proposta.'
+              : 'O organizador não pagou o sinal em 48 horas. A data voltou para a sua agenda.'}
+          </p>
+          {visao === 'organizador' ? (
+            <Link href={`/organizador/solicitacoes/${c.proposta.solicitacaoId}`} className={classeLink}>Ver a solicitação</Link>
+          ) : null}
+        </section>
+      ) : null}
 
       {c.status === 'CANCELADA' ? (
         <section aria-label="Cancelamento" className="flex flex-col gap-2 rounded-2xl border-2 border-combina-danger-text/40 bg-combina-danger-bg p-4">
@@ -95,28 +183,47 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
               ['Cancelada por', c.canceladoPor ? rotuloAutor[c.canceladoPor] : '—'],
               ['Em', c.canceladaEm ? formatarData(c.canceladaEm) : '—'],
               ['Motivo', c.motivoCancelamento ?? '—'],
+              ['Reembolso sobre o valor pago', reembolsos.length > 0 ? formatarBRL(somarDecimais(...reembolsos.map((p) => p.valor))) : 'Nenhum valor pago para reembolsar'],
             ]}
           />
           {c.canceladoPor === 'FORNECEDOR' ? (
-            <p className="text-sm">Cancelamentos feitos pelo fornecedor contam como penalidade no perfil dele.</p>
+            <p className="text-sm">
+              {visao === 'organizador'
+                ? 'Como o fornecedor cancelou, você recebeu R$ 100,00 de crédito (válido por 12 meses) para usar em um próximo sinal. '
+                : ''}
+              Cancelamentos feitos pelo fornecedor contam como penalidade no perfil dele.
+            </p>
           ) : null}
         </section>
       ) : null}
 
-      <Secao titulo="Pagamento">
+      {saldoAPagar ? (
+        <Secao titulo="Pagar saldo">
+          <p className="text-sm">
+            Saldo de <strong>{formatarBRL(c.saldoRestante)}</strong>
+            {c.saldoVenceEm ? `, com vencimento em ${formatarData(c.saldoVenceEm, false)}` : ''}.
+            {visao === 'fornecedor' ? ' O organizador paga pelo app e você é avisado.' : ''}
+          </p>
+          {visao === 'organizador' ? <FormPagamento acao={pagarSaldo.bind(null, id)} valor={c.saldoRestante} enviar="Pagar saldo" /> : null}
+        </Secao>
+      ) : null}
+
+      <Secao titulo="Pagamentos">
         <p className="text-sm text-combina-text-muted">Pagamento simulado: nenhum valor real é cobrado nesta versão.</p>
+        {Number(valorEmCustodia) > 0 ? (
+          <p className="rounded-xl bg-combina-info-bg p-3 text-sm text-combina-info-text">
+            {visao === 'organizador'
+              ? `${formatarBRL(valorEmCustodia)} do que você pagou fica em custódia na plataforma e é repassado ao fornecedor 2 dias úteis depois do evento.`
+              : `${formatarBRL(valorEmCustodia)} em custódia: o repasse para você acontece 2 dias úteis depois do evento, se não houver ocorrência aberta.`}
+          </p>
+        ) : null}
+        {c.repassadoEm ? <p className="text-sm">Repasse feito em {formatarData(c.repassadoEm)}.</p> : null}
         {c.pagamentos.length === 0 ? (
           <Vazio>Nenhum pagamento registrado.</Vazio>
         ) : (
           <ul className="flex flex-col gap-2">
             {c.pagamentos.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span>{p.tipo === 'PAGAMENTO' ? 'Pagamento' : 'Reembolso'} · {formatarData(p.criadoEm)}</span>
-                <span>
-                  {formatarBRL(p.valor)} <Selo cor={p.tipo === 'REEMBOLSO' ? 'amarelo' : 'verde'}>{p.tipo === 'REEMBOLSO' ? 'Reembolsado' : p.status === 'PAGO' ? 'Pago' : p.status}</Selo>{' '}
-                  <Selo>{p.modo === 'SIMULADO' ? 'Simulado' : p.modo}</Selo>
-                </span>
-              </li>
+              <LinhaPagamento key={p.id} p={p} />
             ))}
           </ul>
         )}
@@ -134,7 +241,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
         </Secao>
       ) : null}
 
-      {c.status === 'ATIVA' || c.avaliacoes.length > 0 ? (
+      {ativa || c.avaliacoes.length > 0 ? (
         <Secao titulo="Avaliações">
           {c.avaliacoes.length === 0 ? (
             <Vazio>
