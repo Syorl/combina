@@ -21,6 +21,11 @@ export class UsuariosRepository {
     return this.prisma.usuario.findUnique({ where: { id } });
   }
 
+  /** Troca o hash e incrementa a versão da sessão (invalida os JWTs emitidos antes). */
+  atualizarSenha(id: string, senhaHash: string): Promise<Usuario> {
+    return this.prisma.usuario.update({ where: { id }, data: { senhaHash, versaoSessao: { increment: 1 } } });
+  }
+
   criar(dados: NovoUsuario): Promise<Usuario> {
     return this.prisma.usuario.create({ data: dados });
   }

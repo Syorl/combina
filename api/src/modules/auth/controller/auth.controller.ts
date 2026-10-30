@@ -1,14 +1,13 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { LIMITE_SENSIVEL } from '../../../config/throttle';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
+import { AlterarSenhaDto } from '../dto/alterar-senha.dto';
 import { CadastroDto } from '../dto/cadastro.dto';
 import { LoginDto } from '../dto/login.dto';
 import { RecuperarSenhaDto } from '../dto/recuperar-senha.dto';
 import { RedefinirSenhaDto } from '../dto/redefinir-senha.dto';
 import { AuthService, type Sessao, type UsuarioPublico } from '../service/auth.service';
-
-// Limite mais apertado nas rotas que aceitam senha ou disparam e-mail.
-const LIMITE_SENSIVEL = { default: { limit: 5, ttl: 60_000 } };
 
 @Controller('auth')
 export class AuthController {
@@ -40,6 +39,15 @@ export class AuthController {
   @Throttle(LIMITE_SENSIVEL)
   redefinirSenha(@Body() dto: RedefinirSenhaDto): Promise<void> {
     return this.auth.redefinirSenha(dto);
+  }
+
+  /** Troca de senha com a sessão ativa: derruba os outros tokens e devolve uma sessão nova para quem trocou. */
+  @Post('alterar-senha')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @Throttle(LIMITE_SENSIVEL)
+  alterarSenha(@Req() request: RequestAutenticada, @Body() dto: AlterarSenhaDto): Promise<Sessao> {
+    return this.auth.alterarSenha(request.usuario.id, dto);
   }
 
   @Get('me')

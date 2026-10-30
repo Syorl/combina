@@ -38,7 +38,7 @@ describe('EventosService', () => {
     } as unknown as jest.Mocked<EventosRepository>;
 
     equipe = { ehMembroAtivo: jest.fn().mockResolvedValue(false) } as unknown as jest.Mocked<EquipeRepository>;
-    service = new EventosService(repository, equipe);
+    service = new EventosService(repository, equipe, { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never);
   });
 
   describe('criar', () => {

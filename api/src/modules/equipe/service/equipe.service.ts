@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { StatusEvento, StatusMembro, TipoNotificacao } from '../../../generated/prisma/client';
+import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { EquipeRepository } from '../repository/equipe.repository';
 
@@ -11,6 +12,7 @@ export class EquipeService {
   constructor(
     private readonly repo: EquipeRepository,
     private readonly notificacoes: NotificacoesService,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   /** Só o dono convida. A resposta é a mesma exista a conta ou não (não revela quem tem cadastro). */
@@ -31,6 +33,7 @@ export class EquipeService {
       const jaNaEquipe = atual && (atual.status === StatusMembro.ATIVO || atual.status === StatusMembro.CONVIDADO);
       if (!jaNaEquipe) {
         await this.repo.convidar(eventoId, convidado.id, new Date());
+        await this.auditoria.registrar({ acao: 'EQUIPE_CONVITE', atorId: donoId, alvoTipo: 'evento', alvoId: eventoId, detalhes: { convidadoId: convidado.id } });
         await this.notificacoes.notificar({
           usuarioId: convidado.id,
           tipo: TipoNotificacao.CONVITE_EQUIPE,
@@ -58,6 +61,12 @@ export class EquipeService {
   private async responder(usuarioId: string, conviteId: string, status: 'ATIVO' | 'RECUSADO'): Promise<void> {
     const r = await this.repo.responderConvite(conviteId, usuarioId, status, new Date());
     if (r.count !== 1) throw new NotFoundException('Convite não encontrado');
+    await this.auditoria.registrar({
+      acao: status === 'ATIVO' ? 'EQUIPE_ACEITE' : 'EQUIPE_RECUSA',
+      atorId: usuarioId,
+      alvoTipo: 'convite',
+      alvoId: conviteId,
+    });
   }
 
   /** Dono vê membros e convites pendentes (com e-mail); membro ativo vê só a equipe ativa, sem e-mails. */
@@ -88,11 +97,13 @@ export class EquipeService {
     if (!evento || evento.organizadorId !== donoId) throw new NotFoundException('Evento não encontrado');
     const r = await this.repo.remover(eventoId, membroId, new Date());
     if (r.count !== 1) throw new NotFoundException('Membro não encontrado');
+    await this.auditoria.registrar({ acao: 'EQUIPE_REMOCAO', atorId: donoId, alvoTipo: 'evento', alvoId: eventoId, detalhes: { membroId } });
   }
 
   async sair(usuarioId: string, eventoId: string): Promise<void> {
     const r = await this.repo.sair(eventoId, usuarioId, new Date());
     if (r.count !== 1) throw new NotFoundException('Evento não encontrado');
+    await this.auditoria.registrar({ acao: 'EQUIPE_SAIDA', atorId: usuarioId, alvoTipo: 'evento', alvoId: eventoId });
   }
 
   async listarEventosDaEquipe(usuarioId: string) {

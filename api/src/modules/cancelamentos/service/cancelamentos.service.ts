@@ -15,6 +15,7 @@ import {
   type ContratacaoProjetada,
 } from '../../contratacoes/repository/contratacao.select';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
+import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { PagamentosService } from '../../pagamentos/service/pagamentos.service';
 import { CancelarContratacaoDto } from '../dto/cancelar-contratacao.dto';
 import { calcularReembolso } from './reembolso.util';
@@ -25,6 +26,7 @@ export class CancelamentosService {
     private readonly prisma: PrismaService,
     private readonly pagamentos: PagamentosService,
     private readonly notificacoes: NotificacoesService,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   async cancelar(
@@ -132,6 +134,14 @@ export class CancelamentosService {
         },
         tx,
       );
+
+      await this.auditoria.registrarEm(tx, {
+        acao: 'CONTRATACAO_CANCELADA',
+        atorId: usuarioId,
+        alvoTipo: 'contratacao',
+        alvoId: contratacaoId,
+        detalhes: { papel },
+      });
 
       return tx.contratacao.findUniqueOrThrow({
         where: { id: contratacaoId },

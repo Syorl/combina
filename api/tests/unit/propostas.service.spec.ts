@@ -146,6 +146,7 @@ describe('PropostasService', () => {
       solicitacoesRepo,
       fornecedoresRepo,
       notificacoesService,
+      { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never,
     );
   });
 

@@ -79,8 +79,16 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
     for (const sala of socket.data?.salas ?? []) this.presenca.sair(sala, socket.data.usuario.id);
   }
 
+  /** Derruba a conexão se a sessão caiu (senha trocada, conta bloqueada) depois do handshake. */
+  private async sessaoAtiva(socket: SocketChat): Promise<boolean> {
+    if (await this.tickets.sessaoValida(socket.data.usuario)) return true;
+    socket.disconnect(true);
+    return false;
+  }
+
   @SubscribeMessage('conversa:entrar')
   async entrar(@ConnectedSocket() socket: SocketChat, @MessageBody() corpo: unknown) {
+    if (!(await this.sessaoAtiva(socket))) return ERRO_GENERICO;
     const id = idDe(corpo);
     if (!id) return ERRO_GENERICO;
     const sala = salaDaConversa(id);
@@ -108,6 +116,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
 
   @SubscribeMessage('mensagem:enviar')
   async enviar(@ConnectedSocket() socket: SocketChat, @MessageBody() corpo: unknown) {
+    if (!(await this.sessaoAtiva(socket))) return ERRO_GENERICO;
     const id = idDe(corpo);
     const texto = (corpo as { texto?: unknown } | null)?.texto;
     if (!id || typeof texto !== 'string') return ERRO_GENERICO;
@@ -124,6 +133,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
 
   @SubscribeMessage('conversa:lidas')
   async lidas(@ConnectedSocket() socket: SocketChat, @MessageBody() corpo: unknown) {
+    if (!(await this.sessaoAtiva(socket))) return ERRO_GENERICO;
     const id = idDe(corpo);
     if (!id) return ERRO_GENERICO;
     try {

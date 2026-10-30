@@ -16,6 +16,7 @@ import {
   TipoPagamento,
   type Proposta,
 } from '../../../generated/prisma/client';
+import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
@@ -30,6 +31,7 @@ export class PropostasService {
     private readonly solicitacoes: SolicitacoesRepository,
     private readonly fornecedores: FornecedoresRepository,
     private readonly notificacoes: NotificacoesService,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   async criar(fornecedorUsuarioId: string, solicitacaoId: string, dto: CriarPropostaDto): Promise<Proposta> {
@@ -220,6 +222,14 @@ export class PropostasService {
         },
         tx,
       );
+
+      await this.auditoria.registrarEm(tx, {
+        acao: 'PROPOSTA_ACEITA',
+        atorId: organizadorId,
+        alvoTipo: 'contratacao',
+        alvoId: contratacao.id,
+        detalhes: { propostaId: proposta.id },
+      });
 
       return tx.contratacao.findUniqueOrThrow({
         where: { id: contratacao.id },

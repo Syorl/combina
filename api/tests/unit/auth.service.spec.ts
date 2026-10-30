@@ -24,8 +24,9 @@ function montar() {
   const mail = { enviar: jest.fn() };
   const jwt = new JwtService({ secret: 'segredo-de-teste' });
   const config = new ConfigService({ FRONT_URL: 'http://front.test' });
-  const service = new AuthService(usuarios as never, tokens as never, jwt, mail as never, config);
-  return { service, usuarios, tokens, mail, jwt };
+  const auditoria = { registrar: jest.fn().mockResolvedValue(undefined) };
+  const service = new AuthService(usuarios as never, tokens as never, jwt, mail as never, config, auditoria as never);
+  return { service, usuarios, tokens, mail, jwt, auditoria };
 }
 
 describe('AuthService', () => {

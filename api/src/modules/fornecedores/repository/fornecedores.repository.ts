@@ -85,6 +85,7 @@ export class FornecedoresRepository {
   private montarWhereMarketplace(filtros: FiltrosMarketplace): Prisma.PerfilFornecedorWhereInput {
     return {
       statusAprovacao: StatusAprovacaoFornecedor.APROVADO,
+      usuario: { bloqueadoEm: null },
       ...(filtros.uf && { uf: filtros.uf }),
       ...(filtros.cidade && { cidade: { contains: filtros.cidade, mode: 'insensitive' } }),
       ...(filtros.busca && { nomeComercial: { contains: filtros.busca, mode: 'insensitive' } }),
@@ -179,6 +180,7 @@ export class FornecedoresRepository {
       where: {
         id,
         statusAprovacao: StatusAprovacaoFornecedor.APROVADO,
+        usuario: { bloqueadoEm: null },
       },
       select: SELECAO_PUBLICA,
     });
