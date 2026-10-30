@@ -73,3 +73,21 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Offline: a faixa fixa (src/components/pwa/rede.tsx) empurra a página e o cabeçalho fixo; envios ficam com aspecto de bloqueados. */
+:root {
+  --altura-faixa: 2.5rem;
+}
+
+html[data-sem-rede] {
+  padding-top: var(--altura-faixa);
+}
+
+html[data-sem-rede] header.sticky {
+  top: var(--altura-faixa);
+}
+
+html[data-sem-rede] form:not([method='get']):not([role='search']):not([data-offline-ok]) button[type='submit'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
