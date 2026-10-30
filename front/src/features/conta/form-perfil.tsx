@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Avatar } from '@/components/ui/avatar';
+import Link from 'next/link';
 import { classeCampo } from '@/components/ui/campos';
 import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
 import type { EstadoForm } from '@/types/auth';
@@ -36,11 +36,6 @@ export function FormPerfilConta({ acao, inicial }: Props) {
     <FormAcao acao={acao} enviar="Salvar perfil">
       {() => (
         <>
-          <div className="flex items-center gap-4">
-            <Avatar nome={nome || inicial.email} fotoUrl={inicial.fotoUrl} tamanho="size-20" />
-            <p className="text-sm text-combina-text-muted">As suas iniciais aparecem no lugar da foto. A troca de foto chega junto com o upload seguro de imagens de perfil.</p>
-          </div>
-
           <div className="flex flex-col gap-1.5">
             <label htmlFor="nome" className="text-sm font-semibold">Nome</label>
             <input id="nome" name="nome" required minLength={2} maxLength={120} value={nome} onChange={(e) => { setNome(e.target.value); setErros((x) => ({ ...x, nome: undefined })); }} onBlur={validarNome} aria-invalid={Boolean(erros.nome)} aria-describedby={erros.nome ? 'erro-nome' : undefined} className={classeCampo} autoComplete="name" />
@@ -50,7 +45,7 @@ export function FormPerfilConta({ acao, inicial }: Props) {
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-semibold">E-mail</label>
             <input id="email" value={inicial.email} readOnly aria-describedby="ajuda-email" className={`${classeCampo} bg-combina-background`} />
-            <p id="ajuda-email" className="text-[13px] text-combina-text-muted">É o seu acesso e onde chegam os avisos importantes. A troca com confirmação por link será liberada em breve.</p>
+            <p id="ajuda-email" className="text-[13px] text-combina-text-muted">É o seu acesso e onde chegam os avisos importantes. Para trocar, use a página de <Link href="/conta/seguranca" className="font-semibold underline">Segurança</Link>.</p>
           </div>
 
           <div className="flex flex-col gap-1.5">

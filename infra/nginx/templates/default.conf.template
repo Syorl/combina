@@ -121,6 +121,21 @@ server {
         proxy_read_timeout 60s;
     }
 
+    # Foto de perfil (até 2 MB): segundo ponto com corpo maior que o limite global de 1 MB.
+    location = /bff/foto-perfil {
+        client_max_body_size 3m;
+        client_body_timeout 30s;
+        proxy_pass http://front:3000;
+        proxy_http_version 1.1;
+        proxy_request_buffering on;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 30s;
+    }
+
     location / {
         proxy_pass http://front:3000;
         proxy_http_version 1.1;
