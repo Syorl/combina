@@ -10,6 +10,16 @@ import {
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 
+export interface FotoPortfolioPublica {
+  id: string;
+  url: string;
+  urlMiniatura: string;
+  largura: number;
+  altura: number;
+  descricaoAlt: string;
+  tipoEvento: string | null;
+}
+
 export interface FornecedorPublico {
   id: string;
   nomeComercial: string;
@@ -32,6 +42,7 @@ export interface FornecedorPublico {
     descricao: string;
     precoBase: Prisma.Decimal | null;
   }>;
+  fotos?: FotoPortfolioPublica[];
 }
 
 export interface FiltrosMarketplace {
@@ -301,7 +312,7 @@ export class FornecedoresRepository {
 
   private async enriquecerFornecedores(
     fornecedores: Array<
-      Omit<FornecedorPublico, 'cancelamentosPeloFornecedor' | 'notaMedia' | 'totalAvaliacoes'>
+      Omit<FornecedorPublico, 'cancelamentosPeloFornecedor' | 'notaMedia' | 'totalAvaliacoes' | 'fotos'>
     >,
   ): Promise<FornecedorPublico[]> {
     if (fornecedores.length === 0) {
@@ -310,7 +321,7 @@ export class FornecedoresRepository {
 
     const fornecedorIds = fornecedores.map((f) => f.id);
 
-    const [cancelamentos, avaliacoes] = await Promise.all([
+    const [cancelamentos, avaliacoes, fotos] = await Promise.all([
       this.prisma.contratacao.groupBy({
         by: ['perfilFornecedorId'],
         where: {
@@ -334,6 +345,24 @@ export class FornecedoresRepository {
           },
         },
       }),
+      this.prisma.fotoPortfolio.findMany({
+        where: {
+          perfilFornecedorId: { in: fornecedorIds },
+          descricaoAlt: { not: null },
+        },
+        orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }],
+        select: {
+          id: true,
+          perfilFornecedorId: true,
+          arquivo: true,
+          miniatura: true,
+          largura: true,
+          altura: true,
+          descricaoAlt: true,
+          tipoEvento: true,
+          ordem: true,
+        },
+      }),
     ]);
 
     const cancelamentosMap = new Map<string, number>(
@@ -348,6 +377,23 @@ export class FornecedoresRepository {
       notasMap.set(fid, notas);
     }
 
+    const fotosMap = new Map<string, FotoPortfolioPublica[]>();
+    for (const foto of fotos) {
+      const lista = fotosMap.get(foto.perfilFornecedorId) ?? [];
+      if (lista.length < 3) {
+        lista.push({
+          id: foto.id,
+          url: `/arquivos/portfolio/${foto.arquivo}`,
+          urlMiniatura: `/arquivos/portfolio/${foto.miniatura}`,
+          largura: foto.largura,
+          altura: foto.altura,
+          descricaoAlt: foto.descricaoAlt!,
+          tipoEvento: foto.tipoEvento,
+        });
+        fotosMap.set(foto.perfilFornecedorId, lista);
+      }
+    }
+
     return fornecedores.map((f) => {
       const notas = notasMap.get(f.id) ?? [];
       const totalAvaliacoes = notas.length;
@@ -356,12 +402,14 @@ export class FornecedoresRepository {
           ? Number((notas.reduce((acc, curr) => acc + curr, 0) / totalAvaliacoes).toFixed(1))
           : null;
       const cancelamentosPeloFornecedor = cancelamentosMap.get(f.id) ?? 0;
+      const fotosDoFornecedor = fotosMap.get(f.id) ?? [];
 
       return {
         ...f,
         cancelamentosPeloFornecedor,
         notaMedia,
         totalAvaliacoes,
+        fotos: fotosDoFornecedor,
       };
     });
   }

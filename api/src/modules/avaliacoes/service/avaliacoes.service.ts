@@ -283,7 +283,7 @@ export class AvaliacoesService {
     }
 
     if (avaliacao.contratacao.perfilFornecedor.usuarioId !== usuarioId) {
-      throw new ForbiddenException('Apenas o fornecedor contratado pode responder a esta avaliação.');
+      throw new NotFoundException('Avaliação não encontrada.');
     }
 
     if (avaliacao.autor !== PapelAvaliacao.ORGANIZADOR) {

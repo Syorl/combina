@@ -7,6 +7,7 @@ import {
   StatusContratacao,
   StatusDenuncia,
   StatusEvento,
+  StatusOcorrencia,
   type Denuncia,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
@@ -18,6 +19,7 @@ export interface ResumoAdmin {
   eventosAtivos: number;
   contratacoesAtivas: number;
   denunciasAbertas: number;
+  ocorrenciasAbertas: number;
 }
 
 @Injectable()
@@ -189,7 +191,7 @@ export class ModeracaoRepository {
   }
 
   async obterResumoGeral(): Promise<ResumoAdmin> {
-    const [usuariosGrupos, fornecedoresGrupos, eventosAtivos, contratacoesAtivas, denunciasAbertas] =
+    const [usuariosGrupos, fornecedoresGrupos, eventosAtivos, contratacoesAtivas, denunciasAbertas, ocorrenciasAbertas] =
       await Promise.all([
         this.prisma.usuario.groupBy({
           by: ['perfil'],
@@ -207,6 +209,9 @@ export class ModeracaoRepository {
         }),
         this.prisma.denuncia.count({
           where: { status: StatusDenuncia.ABERTA },
+        }),
+        this.prisma.ocorrencia.count({
+          where: { status: { in: [StatusOcorrencia.ABERTA, StatusOcorrencia.EM_ANALISE] } },
         }),
       ]);
 
@@ -235,6 +240,7 @@ export class ModeracaoRepository {
       eventosAtivos,
       contratacoesAtivas,
       denunciasAbertas,
+      ocorrenciasAbertas,
     };
   }
 }

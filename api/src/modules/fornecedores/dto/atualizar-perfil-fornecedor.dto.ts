@@ -39,6 +39,7 @@ export class AtualizarPerfilFornecedorDto {
   @Type(() => Number)
   @IsInt({ message: 'capacidadePorDia deve ser um número inteiro.' })
   @Min(1, { message: 'capacidadePorDia deve ser de no mínimo 1.' })
+  @Max(50, { message: 'capacidadePorDia deve ser de no máximo 50.' })
   capacidadePorDia?: number;
 
   @IsOptional()

@@ -9,9 +9,11 @@ import {
   PapelAvaliacao,
   PerfilUsuario,
   Prisma,
+  StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusPagamento,
   StatusProposta,
+  StatusSolicitacao,
   TipoNotificacao,
   TipoPagamento,
 } from '../../../generated/prisma/client';
@@ -22,6 +24,8 @@ import { NotificacoesService } from '../../notificacoes/service/notificacoes.ser
 import { gerarNumeroReciboCMB } from '../../propostas/utils/sinal.util';
 import type { PagarSaldoDto } from '../dto/pagar-saldo.dto';
 import type { PagarSinalDto } from '../dto/pagar-sinal.dto';
+import type { PedirSubstitutosDto } from '../dto/pedir-substitutos.dto';
+import { calcularDistanciaKm } from '../utils/distancia.util';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../repository/contratacao.select';
 import { ContratacoesRepository, type ContratacaoComRelacoes } from '../repository/contratacoes.repository';
 
@@ -441,6 +445,226 @@ export class ContratacoesService {
     return {
       saldoDisponivel,
       creditos,
+    };
+  }
+
+  async buscarSubstitutos(usuarioId: string, contratacaoId: string) {
+    const contratacao = await this.prisma.contratacao.findUnique({
+      where: { id: contratacaoId },
+      include: {
+        evento: {
+          include: { municipio: true },
+        },
+        proposta: {
+          include: {
+            solicitacao: {
+              include: { servico: true },
+            },
+          },
+        },
+        perfilFornecedor: {
+          include: {
+            servicos: true,
+          },
+        },
+      },
+    });
+
+    if (!contratacao || contratacao.evento.organizadorId !== usuarioId) {
+      throw new NotFoundException('Contratação não encontrada');
+    }
+
+    // Categoria do serviço original
+    const categoria =
+      contratacao.proposta.solicitacao.servico?.categoria ??
+      contratacao.perfilFornecedor.servicos[0]?.categoria;
+
+    if (!categoria) {
+      return [];
+    }
+
+    const dataEvento = contratacao.evento.data;
+    const inicioDia = new Date(new Date(dataEvento).setHours(0, 0, 0, 0));
+    const fimDia = new Date(new Date(dataEvento).setHours(23, 59, 59, 999));
+
+    // Busca fornecedores aprovados que prestam serviços na mesma categoria
+    const candidatos = await this.prisma.perfilFornecedor.findMany({
+      where: {
+        id: { not: contratacao.perfilFornecedorId },
+        statusAprovacao: StatusAprovacaoFornecedor.APROVADO,
+        usuario: { bloqueadoEm: null },
+        servicos: {
+          some: {
+            categoria,
+            ativo: true,
+          },
+        },
+      },
+      include: {
+        municipio: true,
+        servicos: {
+          where: { categoria, ativo: true },
+        },
+        bloqueiosAgenda: {
+          where: {
+            dataInicio: { lte: fimDia },
+            dataFim: { gte: inicioDia },
+          },
+        },
+        contratacoes: {
+          where: {
+            status: { in: [StatusContratacao.ATIVA, StatusContratacao.PRE_RESERVADA] },
+            evento: {
+              data: {
+                gte: inicioDia,
+                lte: fimDia,
+              },
+            },
+          },
+        },
+        fotosPortfolio: {
+          where: { descricaoAlt: { not: null } },
+          orderBy: { ordem: 'asc' },
+          take: 3,
+        },
+      },
+    });
+
+    const resultado = [];
+    const eventoLat = contratacao.evento.municipio?.latitude ? Number(contratacao.evento.municipio.latitude) : null;
+    const eventoLon = contratacao.evento.municipio?.longitude ? Number(contratacao.evento.municipio.longitude) : null;
+
+    for (const f of candidatos) {
+      // 1. Verifica agenda: sem bloqueio e com capacidade livre
+      if (f.bloqueiosAgenda.length > 0) {
+        continue;
+      }
+      if (f.contratacoes.length >= f.capacidadePorDia) {
+        continue;
+      }
+
+      // 2. Verifica raio geográfico / localização
+      let distanciaKm: number | null = null;
+      if (f.municipioId === contratacao.evento.municipioId) {
+        distanciaKm = 0;
+      } else if (
+        eventoLat !== null &&
+        eventoLon !== null &&
+        f.municipio?.latitude &&
+        f.municipio?.longitude
+      ) {
+        const fLat = Number(f.municipio.latitude);
+        const fLon = Number(f.municipio.longitude);
+        distanciaKm = calcularDistanciaKm(eventoLat, eventoLon, fLat, fLon);
+
+        if (distanciaKm > f.raioAtendimentoKm) {
+          continue;
+        }
+      } else if (f.cidade.toLowerCase() !== contratacao.evento.cidade.toLowerCase()) {
+        continue;
+      }
+
+      // 3. Diferença de preço
+      const servico = f.servicos[0];
+      const precoSubstituto = servico?.precoBase ? Number(servico.precoBase) : Number(contratacao.valor);
+      const diferencaPreco = Number((precoSubstituto - Number(contratacao.valor)).toFixed(2));
+
+      resultado.push({
+        id: f.id,
+        nomeComercial: f.nomeComercial,
+        descricao: f.descricao,
+        cidade: f.cidade,
+        uf: f.uf,
+        categoria,
+        precoBase: servico?.precoBase ?? null,
+        precoOriginal: Number(contratacao.valor),
+        diferencaPreco,
+        distanciaKm,
+        fotos: f.fotosPortfolio.map((foto) => ({
+          id: foto.id,
+          url: `/arquivos/portfolio/${foto.arquivo}`,
+          urlMiniatura: `/arquivos/portfolio/${foto.miniatura}`,
+          largura: foto.largura,
+          altura: foto.altura,
+          descricaoAlt: foto.descricaoAlt,
+          tipoEvento: foto.tipoEvento,
+        })),
+      });
+    }
+
+    return resultado;
+  }
+
+  async pedirSubstitutos(usuarioId: string, contratacaoId: string, dto: PedirSubstitutosDto) {
+    const contratacao = await this.prisma.contratacao.findUnique({
+      where: { id: contratacaoId },
+      include: {
+        evento: true,
+        proposta: {
+          include: {
+            solicitacao: {
+              include: { servico: true },
+            },
+          },
+        },
+        perfilFornecedor: {
+          include: {
+            servicos: true,
+          },
+        },
+      },
+    });
+
+    if (!contratacao || contratacao.evento.organizadorId !== usuarioId) {
+      throw new NotFoundException('Contratação não encontrada');
+    }
+
+    const categoria =
+      contratacao.proposta.solicitacao.servico?.categoria ??
+      contratacao.perfilFornecedor.servicos[0]?.categoria;
+
+    const solicitacoesCriadas = [];
+
+    for (const fornecedorId of dto.fornecedorIds) {
+      const fornecedor = await this.prisma.perfilFornecedor.findUnique({
+        where: { id: fornecedorId },
+        include: {
+          servicos: categoria ? { where: { categoria, ativo: true } } : undefined,
+        },
+      });
+
+      if (!fornecedor || fornecedor.statusAprovacao !== StatusAprovacaoFornecedor.APROVADO) {
+        continue;
+      }
+
+      const servicoId = fornecedor.servicos?.[0]?.id ?? null;
+      const dataFormatada = new Date(contratacao.evento.data).toLocaleDateString('pt-BR');
+
+      const solicitacao = await this.prisma.solicitacao.create({
+        data: {
+          eventoId: contratacao.eventoId,
+          perfilFornecedorId: fornecedorId,
+          servicoId,
+          mensagem: `[PEDIDO URGENTE DE SUBSTITUIÇÃO] Solicitação urgente de proposta para o evento "${contratacao.evento.nome}" na data ${dataFormatada}. O fornecedor anterior cancelou.`,
+          status: StatusSolicitacao.PENDENTE,
+        },
+      });
+
+      await this.notificacoes.notificar({
+        usuarioId: fornecedor.usuarioId,
+        tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+        titulo: 'Pedido urgente de substituição',
+        mensagem: `Você recebeu uma solicitação urgente de proposta para o evento "${contratacao.evento.nome}" na data ${dataFormatada}.`,
+        link: `/fornecedor/solicitacoes/${solicitacao.id}`,
+      });
+
+      solicitacoesCriadas.push(solicitacao);
+    }
+
+    return {
+      mensagem: 'Solicitações urgentes de substituição enviadas com sucesso.',
+      total: solicitacoesCriadas.length,
+      solicitacoes: solicitacoesCriadas,
     };
   }
 }
