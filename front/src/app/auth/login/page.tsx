@@ -14,6 +14,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             ? 'Senha redefinida. Entre com a nova senha.'
             : aviso === 'sessao-expirada'
               ? 'Sua sessão expirou. Entre novamente.'
+              : aviso === 'conta-excluida'
+                ? 'Conta excluída. Seus dados pessoais foram anonimizados.'
               : undefined
         }
       />

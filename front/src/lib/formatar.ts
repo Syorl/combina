@@ -187,3 +187,48 @@ export const FORMAS_PAGAMENTO = { PIX: 'Pix', CARTAO: 'Cartão' } as const;
 export function mesAtual(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
 }
+
+export const TIPOS_OCORRENCIA = {
+  ATRASO: 'Atraso',
+  NAO_COMPARECEU: 'Não compareceu',
+  SERVICO_INCOMPLETO: 'Serviço incompleto',
+  QUALIDADE_DIVERGENTE: 'Qualidade diferente do combinado',
+  COBRANCA_INDEVIDA: 'Cobrança indevida',
+  OUTRO: 'Outro',
+} as const;
+
+export const STATUS_OCORRENCIA = { ABERTA: 'Aberta', EM_ANALISE: 'Em análise', RESOLVIDA: 'Resolvida' } as const;
+
+export const DECISOES_OCORRENCIA = {
+  LIBERAR_FORNECEDOR: 'Liberar o valor ao fornecedor',
+  REEMBOLSO_INTEGRAL: 'Reembolsar o organizador (integral)',
+  ACORDO_PARCIAL: 'Acordo parcial (reembolso de uma parte)',
+} as const;
+
+export const SITUACAO_MUDANCA_DATA = {
+  PENDENTE: 'Aguardando resposta',
+  DISPONIVEL: 'Disponível, sem custo',
+  DISPONIVEL_COM_CUSTO: 'Disponível, com custo extra',
+  INDISPONIVEL: 'Indisponível',
+} as const;
+
+export const TIPOS_FILA = {
+  DENUNCIA: 'Denúncia',
+  OCORRENCIA: 'Ocorrência',
+  VERIFICACAO: 'Selo Verificado',
+  FORNECEDOR_PENDENTE: 'Fornecedor pendente',
+} as const;
+
+export const PRIORIDADES = { ALTA: 'Alta', MEDIA: 'Média', BAIXA: 'Baixa' } as const;
+
+export const TIPOS_EVENTO = ['Casamento', 'Aniversário', 'Formatura', 'Corporativo', 'Batizado', 'Chá de bebê', 'Outro'] as const;
+
+export const STATUS_PAGAMENTO_ROTULO = { PAGO: 'Pago', EM_CUSTODIA: 'Em custódia', REPASSADO: 'Repassado', REEMBOLSADO: 'Reembolsado' } as const;
+
+/** Minutos como "2 h 30 min" ou "45 min". */
+export function formatarMinutos(m: number): string {
+  if (m < 60) return `${Math.round(m)} min`;
+  const h = Math.floor(m / 60);
+  const r = Math.round(m % 60);
+  return r ? `${h} h ${r} min` : `${h} h`;
+}

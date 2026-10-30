@@ -16,6 +16,7 @@ import type {
   ConvitePendente,
   FornecedorPublico,
   Contratacao,
+  Notificacao,
   MeusCreditos,
   Evento,
   EventoDaEquipe,
@@ -65,6 +66,7 @@ export default async function Painel() {
         <Secao titulo="Sua conta">
           <Dados itens={[['Nome', usuario.nome], ['E-mail', usuario.email]]} />
           <Link href="/conta/senha" className={`${classeLink} inline-flex min-h-11 items-center`}>Alterar senha</Link>
+          <Link href="/conta/privacidade" className={`${classeLink} inline-flex min-h-11 items-center`}>Meus dados e privacidade</Link>
         </Secao>
       </Pagina>
     </>
@@ -243,6 +245,8 @@ async function InicioFornecedor() {
     chamarApi<AgendaMes>('/fornecedores/agenda', { query: { mes: mesAtual() } }),
   ]);
   const agenda = agendaResp.ok ? agendaResp.dados : null;
+  const avisos = await chamarApi<PaginaApi<Notificacao>>('/notificacoes', { query: { porPagina: 30 } });
+  const pedidosData = (avisos.ok ? (avisos.dados?.dados ?? []) : []).filter((n) => n.tipo === 'MUDANCA_DATA_SOLICITADA' && !n.lidaEm).slice(0, 5);
   const preReservas = agenda?.contratacoes.filter((c) => c.status === 'PRE_RESERVADA').length ?? 0;
   const meuPerfil = perfil.ok ? perfil.dados : null;
   const lista = pedidos.ok ? (pedidos.dados?.dados ?? []) : [];
@@ -269,6 +273,19 @@ async function InicioFornecedor() {
         )}
       </Secao>
 
+      {pedidosData.length > 0 ? (
+        <section aria-label="Pedidos de mudança de data" className="flex flex-col gap-3 rounded-2xl bg-combina-warning-bg p-5">
+          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Pedidos de mudança de data ({pedidosData.length})</h2>
+          <ul className="flex flex-col gap-2">
+            {pedidosData.map((n) => (
+              <li key={n.id}>
+                <Link href={n.link} className="flex min-h-12 items-center rounded-xl bg-white px-4 py-3 text-sm font-bold hover:bg-combina-primary-light">{n.mensagem}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {meuPerfil && agenda ? (
         <Secao titulo="Agenda">
           <p className="text-sm">
@@ -278,6 +295,24 @@ async function InicioFornecedor() {
           <Link href="/fornecedor/agenda" className={classeBotaoSecundario}>Abrir agenda</Link>
         </Secao>
       ) : null}
+
+      <Secao titulo="Seu negócio">
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {[
+            ['/fornecedor/financeiro', 'Financeiro', 'carteira'],
+            ['/fornecedor/metricas', 'Métricas', 'grafico'],
+            ['/fornecedor/verificacao', 'Selo Verificado', 'escudo'],
+            ['/fornecedor/avaliacoes', 'Avaliações recebidas', 'estrela'],
+          ].map(([href, rotulo, icone]) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-12 items-center gap-3 rounded-xl bg-combina-background px-4 py-3 text-sm font-bold hover:bg-combina-primary-light hover:text-combina-primary-dark">
+                <Icone nome={icone as 'carteira'} tamanho={18} />
+                {rotulo}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Secao>
 
       <Secao titulo="Avaliações">
         <p className="text-sm">Veja as notas por critério, o selo de excelência e responda publicamente às avaliações.</p>

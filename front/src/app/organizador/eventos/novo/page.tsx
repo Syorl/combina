@@ -1,18 +1,16 @@
 import { Pagina } from '@/components/layout/pagina';
-import { criarEvento } from '@/features/eventos/actions';
-import { FormEvento } from '@/features/eventos/form-evento';
+import { AssistenteEvento } from '@/features/eventos/assistente-evento';
+import { lerRascunho } from '@/features/eventos/rascunho-actions';
 import { lerLocal } from '@/lib/local';
 
+export const metadata = { title: 'Novo evento' };
+
+/** Criar evento em 5 etapas, com rascunho salvo a cada etapa (retoma de onde parou). */
 export default async function NovoEvento() {
-  // Sugere a cidade que o organizador já escolheu no seletor de local.
-  const local = await lerLocal();
+  const [rascunho, local] = await Promise.all([lerRascunho(), lerLocal()]);
   return (
     <Pagina titulo="Novo evento">
-      <FormEvento
-        acao={criarEvento}
-        enviar="Criar evento"
-        inicial={local ? { municipioId: String(local.codigo), cidadeRotulo: local.rotulo } : undefined}
-      />
+      <AssistenteEvento rascunho={rascunho} cidadeSugerida={local ? { codigo: local.codigo, rotulo: local.rotulo } : null} />
     </Pagina>
   );
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import type { EstadoForm } from '@/types/auth';
 import { CRITERIOS } from '@/types/dominio';
+import { ehUuid } from '@/lib/formatar';
 import { enviar, exigirUsuario, exigirUuid, texto, textoOuUndefined } from '@/lib/servidor';
 
 type Visao = 'organizador' | 'fornecedor';
@@ -80,4 +81,16 @@ export async function pagarSaldo(id: string, _: EstadoForm, dados: FormData): Pr
   revalidatePath(`/organizador/contratacoes/${id}`);
   revalidatePath('/organizador/contratacoes');
   return { mensagem: 'Saldo pago. Obrigado!' };
+}
+
+/** Pedido urgente de proposta a vários substitutos de uma vez (após o fornecedor cancelar). */
+export async function pedirSubstitutos(contratacaoId: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ORGANIZADOR');
+  exigirUuid(contratacaoId);
+  const ids = dados.getAll('fornecedorIds').map(String).filter(ehUuid);
+  if (ids.length === 0) return { erro: 'Marque pelo menos um fornecedor.' };
+  if (ids.length > 10) return { erro: 'Escolha no máximo 10 fornecedores por vez.' };
+  const r = await enviar(`/contratacoes/${contratacaoId}/pedir-substitutos`, { metodo: 'POST', corpo: { fornecedorIds: ids } });
+  if (!r.ok) return r.estado;
+  return { mensagem: `Pedido urgente enviado a ${ids.length} ${ids.length === 1 ? 'fornecedor' : 'fornecedores'}. Acompanhe as propostas na página do evento.` };
 }

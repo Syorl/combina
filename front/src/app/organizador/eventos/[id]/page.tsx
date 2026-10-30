@@ -7,7 +7,8 @@ import { AbasEvento } from '@/features/eventos/contexto';
 import { JornadaEvento } from '@/features/eventos/jornada';
 import { STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { Contratacao, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
+import { chamarApi } from '@/lib/api';
+import type { Contratacao, DashboardEvento, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
 
 export default async function DetalheEvento({ params }: { params: Promise<{ id: string }> }) {
   const id = exigirUuid((await params).id);
@@ -17,6 +18,9 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
     buscar<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 50 } }),
     buscar<Tarefa[]>(`/eventos/${id}/tarefas`),
   ]);
+  // Resumo consolidado vindo da API; se falhar, a jornada continua com o que a página já carregou.
+  const dashResp = await chamarApi<DashboardEvento>(`/eventos/${id}/dashboard`);
+  const dash = dashResp.ok ? dashResp.dados : null;
   const doEvento = contratacoes.dados.filter((c) => c.eventoId === id);
   const ativo = evento.status === 'ATIVO';
   const comparaveis = solicitacoes.dados.flatMap((s) => s.propostas.filter((p) => p.status === 'ENVIADA').map((p) => ({ id: p.id, valor: p.valor, fornecedor: s.perfilFornecedor?.nomeComercial ?? 'Fornecedor' })));
@@ -24,11 +28,16 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
   return (
     <Pagina
       titulo={evento.nome}
-      acoes={ativo ? <Link href={`/organizador/eventos/${id}/editar`} className={classeBotaoSecundario}>Editar</Link> : undefined}
+      acoes={ativo ? (
+        <span className="flex flex-wrap gap-2">
+          <Link href={`/organizador/eventos/${id}/mudar-data`} className={classeBotaoSecundario}>Mudar a data</Link>
+          <Link href={`/organizador/eventos/${id}/editar`} className={classeBotaoSecundario}>Editar</Link>
+        </span>
+      ) : undefined}
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
 
-      {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} /> : null}
+      {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} dash={dash} /> : null}
 
       <Secao titulo="Detalhes">
         <Dados

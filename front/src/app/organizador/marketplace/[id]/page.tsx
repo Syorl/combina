@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
-import { idsFavoritos } from '@/features/favoritos/dados';
 import { FolhaNoCelular } from '@/components/ui/folha-celular';
+import { RegistrarVisualizacao } from '@/features/verificacao/registrar-visualizacao';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
@@ -29,7 +29,6 @@ export default async function PaginaFornecedor({
     buscar<PaginaApi<Evento>>('/eventos', { query: { porPagina: 50 } }),
     buscar<RespostaAvaliacoes>(`/fornecedores/${id}/avaliacoes`, { query: { pagina: paginaAvaliacoes, porPagina: 5 } }),
   ]);
-  const favoritos = await idsFavoritos();
   const ativos = eventos.dados.filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date());
   // Aviso antes de pedir proposta: consulta a disponibilidade do fornecedor na data de cada evento (falha da consulta = sem aviso).
   const indisponiveis: Record<string, string> = {};
@@ -42,7 +41,8 @@ export default async function PaginaFornecedor({
 
   return (
     <Pagina titulo={fornecedor.nomeComercial} tituloOculto>
-      <CapaLoja fornecedor={fornecedor} selo={avaliacoes.indicadores.seloExcelencia} favorito={favoritos.has(id)} />
+      <RegistrarVisualizacao fornecedorId={id} />
+      <CapaLoja fornecedor={fornecedor} selo={avaliacoes.indicadores.seloExcelencia} favorito={fornecedor.favorito ?? false} />
       <Secao titulo="Sobre">
         <Dados
           itens={[
