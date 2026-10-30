@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Reputacao, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
+import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { FormSolicitacao } from '@/features/solicitacoes/form-solicitacao';
 import { CATEGORIAS, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
@@ -34,6 +35,12 @@ export default async function PaginaFornecedor({
         <Dados itens={[['Local', `${fornecedor.cidade}/${fornecedor.uf}`], ['Descrição', fornecedor.descricao]]} />
         <BotaoDenunciar alvo="PERFIL_FORNECEDOR" alvoId={id} rotulo="Denunciar este perfil" />
       </Secao>
+
+      {fornecedor.fotos && fornecedor.fotos.length > 0 ? (
+        <Secao titulo="Portfólio">
+          <GaleriaPortfolio fotos={fornecedor.fotos} />
+        </Secao>
+      ) : null}
 
       <Secao titulo="Serviços">
         {fornecedor.servicos.length === 0 ? (
