@@ -1,15 +1,20 @@
 import Link from 'next/link';
+import { ViewTransition } from 'react';
 import { Cabecalho, MENUS, Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
+import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
+import { diasAte } from '@/features/eventos/jornada';
+import { lerLocal } from '@/lib/local';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { chamarApi } from '@/lib/api';
-import { STATUS_APROVACAO, STATUS_SOLICITACAO, formatarBRL, formatarData, mesAtual } from '@/lib/formatar';
+import { CATEGORIAS, STATUS_APROVACAO, STATUS_SOLICITACAO, formatarBRL, formatarData, mesAtual } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
 import type {
   AgendaMes,
   ConvitePendente,
+  FornecedorPublico,
   Contratacao,
   MeusCreditos,
   Evento,
@@ -78,12 +83,75 @@ async function InicioOrganizador() {
   const aguardandoSinal = (contratacoes.ok ? (contratacoes.dados?.dados ?? []) : []).filter(
     (c) => c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm && new Date(c.preReservaExpiraEm) > new Date(),
   );
+  const local = await lerLocal();
+  const pertoDeVoce = local ? await chamarApi<PaginaApi<FornecedorPublico>>('/fornecedores', { query: { municipioId: local.codigo, porPagina: 8 } }) : null;
+  const perto = pertoDeVoce?.ok ? (pertoDeVoce.dados?.dados ?? []) : [];
+  const principal = (eventos.ok ? (eventos.dados?.dados ?? []) : []).filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date()).sort((a, b) => a.data.localeCompare(b.data))[0];
   const listaConvites = convites.ok ? (convites.dados ?? []) : [];
   const listaEquipe = daEquipe.ok ? (daEquipe.dados ?? []) : [];
   const listaEventos = eventos.ok ? (eventos.dados?.dados ?? []) : [];
 
   return (
     <>
+      {principal ? (
+        <ViewTransition name={`evento-${principal.id}`} share="morph" default="none">
+          <Link href={`/organizador/eventos/${principal.id}`} className="comprime flex flex-col gap-1 rounded-3xl bg-combina-dark p-6 text-white shadow-marca transition-shadow hover:shadow-dropdown">
+            <span className="text-xs font-bold uppercase tracking-wide text-white/70">Seu próximo evento</span>
+            <span className="text-2xl font-extrabold tracking-[-0.4px]">{principal.nome}</span>
+            <span className="text-4xl font-extrabold leading-10 tracking-[-0.8px] text-combina-primary-light">
+              {diasAte(principal.data) === 0 ? 'É hoje!' : diasAte(principal.data) === 1 ? 'Falta 1 dia' : `Faltam ${diasAte(principal.data)} dias`}
+            </span>
+            <span className="text-sm text-white/70">{formatarData(principal.data)} · {principal.cidade}/{principal.uf}. Toque para ver a jornada.</span>
+          </Link>
+        </ViewTransition>
+      ) : null}
+
+      <section aria-label="Categorias" className="flex flex-col gap-3">
+        <h2 className="text-xl font-extrabold tracking-[-0.3px]">O que você precisa?</h2>
+        <ul className="carrossel -mx-4 px-4 pb-2 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0 lg:grid-cols-9">
+          {(Object.entries(CATEGORIAS) as Array<[keyof typeof CATEGORIAS, string]>).map(([chave, rotulo], i) => (
+            <li key={chave} className="anim-entrar w-24 md:w-auto" style={{ ['--i' as string]: i }}>
+              <Link href={`/organizador/marketplace?categoria=${chave}`} className="comprime flex min-h-11 flex-col items-center gap-1 rounded-2xl bg-combina-surface p-3 text-center text-xs font-bold shadow-card transition-shadow hover:shadow-marca">
+                <IlustracaoCategoria categoria={chave} className="size-12" />
+                {rotulo}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {local ? (
+        <section aria-label={`Perto de você: ${local.rotulo}`} className="flex flex-col gap-3">
+          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Perto de você <span className="text-base font-semibold text-combina-text-muted">· {local.rotulo}</span></h2>
+          {perto.length === 0 ? (
+            <Vazio icone="busca">Ainda não há fornecedores atendendo {local.rotulo}.</Vazio>
+          ) : (
+            <ul className="carrossel -mx-4 px-4 pb-2 md:mx-0 md:px-0">
+              {perto.map((f, i) => (
+                <li key={f.id} className="anim-entrar w-60" style={{ ['--i' as string]: i }}>
+                  <Link href={`/organizador/marketplace/${f.id}`} className="comprime flex h-full flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
+                    <span className="flex h-28 items-center justify-center bg-combina-primary-light">
+                      <IlustracaoCategoria categoria={f.servicos[0]?.categoria ?? 'OUTROS'} className="size-20" />
+                    </span>
+                    <span className="flex flex-col gap-0.5 p-3">
+                      <span className="truncate font-extrabold">{f.nomeComercial}</span>
+                      <span className="text-xs text-combina-text-muted">
+                        {f.notaMedia === null || f.notaMedia === undefined ? 'Novo' : `★ ${f.notaMedia.toFixed(1).replace('.', ',')}`}
+                        {f.distanciaKm !== null && f.distanciaKm !== undefined ? ` · a ${f.distanciaKm < 10 ? f.distanciaKm.toFixed(1).replace('.', ',') : Math.round(f.distanciaKm)} km` : ''}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
+        <Link href="/localizacao?voltar=/painel" className="comprime flex min-h-12 items-center gap-3 rounded-2xl bg-combina-surface px-4 py-3 text-sm font-bold shadow-card transition-shadow hover:shadow-marca">
+          <Icone nome="pino" className="text-combina-primary" /> Escolha a sua cidade para ver fornecedores perto de você
+        </Link>
+      )}
+
       {aguardandoSinal.length > 0 ? (
         <section aria-label="Sinais a pagar" className="flex flex-col gap-3 rounded-2xl bg-combina-warning-bg p-5">
           <h2 className="text-xl font-extrabold tracking-[-0.3px]">Sinal a pagar ({aguardandoSinal.length})</h2>

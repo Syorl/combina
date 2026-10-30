@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
+import { Celebracao } from '@/components/ui/celebracao';
 import { Dados, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FORMAS_PAGAMENTO, SETE_DIAS_MS, STATUS_CONTRATACAO, formatarBRL, formatarData, metadeDecimal, somarDecimais } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
@@ -115,9 +116,18 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
   const credito = creditos?.ok ? creditos.dados?.saldoDisponivel : undefined;
   const reembolsos = c.pagamentos.filter((p) => p.tipo === 'REEMBOLSO');
   const valorEmCustodia = emCustodia(c);
+  // Recompensa discreta logo depois do pagamento do sinal e da avaliação (janela de 2 minutos).
+  const agora = new Date().getTime();
+  const recente = (iso: string | null | undefined) => Boolean(iso) && agora - new Date(iso as string).getTime() < 120_000;
+  const sinalRecemPago = ativa && recente(c.sinalPagoEm);
+  const avaliacaoRecente = c.avaliacoes.some((a) => a.autor === autor && recente(a.criadoEm));
 
   return (
     <Pagina titulo={`Contratação: ${c.evento.nome}`}>
+      {sinalRecemPago ? (
+        <Celebracao titulo="Contratação confirmada!" texto={`Sinal pago: a data está garantida com ${c.perfilFornecedor.nomeComercial}.`} />
+      ) : null}
+      {avaliacaoRecente ? <Celebracao titulo="Obrigado pela sua avaliação!" texto="Ela ajuda outras pessoas a escolher bem." /> : null}
       <Secao titulo="Resumo">
         <Dados
           itens={[

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
-import { Dados, Reputacao, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { Dados, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
@@ -35,13 +36,9 @@ export default async function PaginaFornecedor({
   );
 
   return (
-    <Pagina titulo={fornecedor.nomeComercial}>
+    <Pagina titulo={fornecedor.nomeComercial} tituloOculto>
+      <CapaLoja fornecedor={fornecedor} />
       <Secao titulo="Sobre">
-        <Reputacao
-          notaMedia={fornecedor.notaMedia}
-          totalAvaliacoes={fornecedor.totalAvaliacoes}
-          cancelamentos={fornecedor.cancelamentosPeloFornecedor}
-        />
         <Dados
           itens={[
             ['Local', `${fornecedor.bairro ? `${fornecedor.bairro} · ` : ''}${fornecedor.cidade}/${fornecedor.uf}`],

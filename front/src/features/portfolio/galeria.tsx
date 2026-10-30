@@ -37,9 +37,9 @@ export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="carrossel -mx-4 px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-2 md:overflow-visible md:px-0 lg:grid-cols-4" aria-label="Fotos do portfólio">
         {fotos.map((f, i) => (
-          <li key={f.id}>
+          <li key={f.id} className="w-[78%] sm:w-[46%] md:w-auto">
             <button type="button" onClick={(e) => abrir(i, e)} aria-label={`Ampliar foto: ${f.descricaoAlt}`} className={`block w-full overflow-hidden rounded-2xl bg-combina-border-light ${foco}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API */}
               <img src={f.urlMiniatura} alt={f.descricaoAlt} width={f.largura} height={f.altura} loading="lazy" className="aspect-[4/3] w-full object-cover" />

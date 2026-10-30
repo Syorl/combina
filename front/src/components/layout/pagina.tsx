@@ -71,8 +71,9 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
               <Icone nome="sino" />
               {naoLidas > 0 ? (
                 <span
+                  key={naoLidas}
                   aria-hidden="true"
-                  className="absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-combina-primary px-1 text-[10px] font-extrabold leading-4 text-white"
+                  className="anim-salto absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-combina-primary px-1 text-[10px] font-extrabold leading-4 text-white"
                 >
                   {naoLidas > 99 ? '99+' : naoLidas}
                 </span>
@@ -98,10 +99,10 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
 }
 
 /** Corpo da página: título (h1), ações opcionais e conteúdo, no contêiner de 1200 px do design. */
-export function Pagina({ titulo, children, acoes }: { titulo: string; children: React.ReactNode; acoes?: React.ReactNode }) {
+export function Pagina({ titulo, children, acoes, tituloOculto }: { titulo: string; children: React.ReactNode; acoes?: React.ReactNode; tituloOculto?: boolean }) {
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className={tituloOculto && !acoes ? 'sr-only' : 'flex flex-wrap items-center justify-between gap-3'}>
         <h1 className="text-2xl font-extrabold tracking-[-0.4px] md:text-[30px] md:leading-9 md:tracking-[-0.6px]">{titulo}</h1>
         {acoes}
       </div>

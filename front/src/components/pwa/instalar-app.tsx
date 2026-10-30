@@ -91,7 +91,7 @@ export function InstalarApp() {
       role="dialog"
       aria-labelledby={titulo}
       onKeyDown={(e) => e.key === 'Escape' && dispensar()}
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md rounded-t-3xl border border-combina-border-base bg-combina-surface p-5 shadow-dropdown md:inset-x-auto md:bottom-6 md:right-6 md:rounded-3xl"
+      className="anim-subir fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md rounded-t-3xl border border-combina-border-base bg-combina-surface p-5 shadow-dropdown md:inset-x-auto md:bottom-6 md:right-6 md:rounded-3xl"
     >
       <div className="flex items-start gap-3">
         <Logo />

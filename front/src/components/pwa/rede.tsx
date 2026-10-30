@@ -67,7 +67,7 @@ export function FaixaSemConexao() {
         </div>
       ) : null}
       {!online && aviso ? (
-        <div role="alert" className="fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-combina-danger-bg px-4 py-3 text-sm font-medium text-combina-danger-text shadow-card md:bottom-6">
+        <div role="alert" className="anim-subir fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-combina-danger-bg px-4 py-3 text-sm font-medium text-combina-danger-text shadow-card md:bottom-6">
           <Icone nome="wifiOff" tamanho={18} className="mt-0.5 shrink-0" />
           <p className="flex-1">{aviso}</p>
           <button type="button" onClick={() => setAviso(null)} className="min-h-11 px-2 font-bold underline">

@@ -1,0 +1,77 @@
+'use client';
+
+import { useEffect, useId, useRef } from 'react';
+
+interface Props {
+  aberta: boolean;
+  aoFechar: () => void;
+  titulo: string;
+  children: React.ReactNode;
+}
+
+const LIMITE_ARRASTE = 110; // px para baixo que fecham a folha
+
+/**
+ * Folha (bottom sheet) no celular e diálogo centrado no computador, sobre o `<dialog>` nativo:
+ * foco preso e fundo inerte (modal), Esc fecha, clique no fundo fecha e, no celular, arrastar a alça para baixo fecha.
+ * A animação (CSS em globals.css) usa só transform/opacity e some em `prefers-reduced-motion`.
+ */
+export function Folha({ aberta, aoFechar, titulo, children }: Props) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const idTitulo = useId();
+  const arraste = useRef<{ inicio: number; dy: number } | null>(null);
+
+  useEffect(() => {
+    const d = dialogo.current;
+    if (!d) return;
+    if (aberta && !d.open) d.showModal();
+    if (!aberta && d.open) d.close();
+  }, [aberta]);
+
+  const mover = (dy: number) => {
+    const d = dialogo.current;
+    if (d) d.style.transform = dy > 0 ? `translateY(${dy}px)` : '';
+  };
+
+  return (
+    <dialog
+      ref={dialogo}
+      className="folha"
+      aria-labelledby={idTitulo}
+      onCancel={(e) => {
+        e.preventDefault();
+        aoFechar();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogo.current) aoFechar();
+      }}
+    >
+      {/* Alça de arraste (só faz sentido no celular; no computador fica escondida). */}
+      <div
+        aria-hidden="true"
+        className="flex h-6 cursor-grab touch-none items-center justify-center md:hidden"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          arraste.current = { inicio: e.clientY, dy: 0 };
+        }}
+        onPointerMove={(e) => {
+          if (!arraste.current) return;
+          arraste.current.dy = e.clientY - arraste.current.inicio;
+          mover(arraste.current.dy);
+        }}
+        onPointerUp={() => {
+          const dy = arraste.current?.dy ?? 0;
+          arraste.current = null;
+          mover(0);
+          if (dy > LIMITE_ARRASTE) aoFechar();
+        }}
+      >
+        <span className="h-1.5 w-10 rounded-full bg-combina-border-focus" />
+      </div>
+      <div className="flex flex-col gap-4 px-5 pb-6 pt-2 md:pt-6">
+        <h2 id={idTitulo} className="text-xl font-extrabold tracking-[-0.3px]">{titulo}</h2>
+        {aberta ? children : null}
+      </div>
+    </dialog>
+  );
+}
