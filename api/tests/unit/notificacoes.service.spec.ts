@@ -2,10 +2,14 @@ import { NotFoundException } from '@nestjs/common';
 import { TipoNotificacao } from '../../src/generated/prisma/client';
 import { NotificacoesRepository } from '../../src/modules/notificacoes/repository/notificacoes.repository';
 import { NotificacoesService } from '../../src/modules/notificacoes/service/notificacoes.service';
+import { PrismaService } from '../../src/shared/prisma/prisma.service';
+import { MailService } from '../../src/shared/mail/mail.service';
 
 describe('NotificacoesService', () => {
   let service: NotificacoesService;
   let repository: jest.Mocked<NotificacoesRepository>;
+  let prisma: any;
+  let mail: jest.Mocked<MailService>;
 
   const usuarioId = 'user-uuid-1';
   const outroUsuarioId = 'user-uuid-2';
@@ -33,7 +37,20 @@ describe('NotificacoesService', () => {
       marcarTodasComoLidas: jest.fn(),
     } as unknown as jest.Mocked<NotificacoesRepository>;
 
-    service = new NotificacoesService(repository);
+    prisma = {
+      preferenciaNotificacao: {
+        findUnique: jest.fn().mockResolvedValue(null),
+      },
+      usuario: {
+        findUnique: jest.fn().mockResolvedValue({ email: 'usuario@teste.com' }),
+      },
+    };
+
+    mail = {
+      enviar: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<MailService>;
+
+    service = new NotificacoesService(repository, prisma as PrismaService, mail);
   });
 
   describe('notificar', () => {
@@ -77,6 +94,74 @@ describe('NotificacoesService', () => {
       );
 
       expect(repository.criar).toHaveBeenCalledWith(expect.anything(), txMock);
+    });
+
+    it('não deve criar notificação na plataforma se usuário desabilitou', async () => {
+      prisma.preferenciaNotificacao.findUnique.mockResolvedValue({
+        id: 'pref-1',
+        usuarioId,
+        tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+        plataforma: false,
+        email: false,
+      });
+
+      const res = await service.notificar({
+        usuarioId,
+        tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+        titulo: 'Nova solicitação',
+        mensagem: 'Você recebeu uma solicitação',
+        link: '/fornecedor/solicitacoes/123',
+      });
+
+      expect(res).toBeNull();
+      expect(repository.criar).not.toHaveBeenCalled();
+      expect(mail.enviar).not.toHaveBeenCalled();
+    });
+
+    it('deve sempre notificar na plataforma e por e-mail para tipos de segurança obrigatória', async () => {
+      repository.criar.mockResolvedValue({
+        ...notificacaoBase,
+        tipo: TipoNotificacao.FORNECEDOR_SUSPENSO,
+      });
+
+      const res = await service.notificar({
+        usuarioId,
+        tipo: TipoNotificacao.FORNECEDOR_SUSPENSO,
+        titulo: 'Conta suspensa',
+        mensagem: 'Sua conta foi suspensa por violação',
+        link: '/conta',
+      });
+
+      expect(res).toBeDefined();
+      expect(repository.criar).toHaveBeenCalled();
+      expect(mail.enviar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          para: 'usuario@teste.com',
+          assunto: 'Conta suspensa',
+        }),
+      );
+    });
+
+    it('deve enviar e-mail por padrão para tipos críticos', async () => {
+      repository.criar.mockResolvedValue({
+        ...notificacaoBase,
+        tipo: TipoNotificacao.SINAL_PAGO,
+      });
+
+      await service.notificar({
+        usuarioId,
+        tipo: TipoNotificacao.SINAL_PAGO,
+        titulo: 'Sinal pago',
+        mensagem: 'O sinal da contratação foi pago',
+        link: '/contratacoes/123',
+      });
+
+      expect(mail.enviar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          para: 'usuario@teste.com',
+          assunto: 'Sinal pago',
+        }),
+      );
     });
   });
 

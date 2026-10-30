@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -80,5 +81,25 @@ export class SolicitacoesController {
     @Body() dto: RecusarSolicitacaoDto,
   ): Promise<Solicitacao> {
     return this.solicitacoes.recusar(req.usuario.id, id, dto?.motivo);
+  }
+
+  @Post(':id/silenciar')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  silenciar(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ silenciada: boolean }> {
+    return this.solicitacoes.silenciar(req.usuario.id, id);
+  }
+
+  @Delete(':id/silenciar')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  desilenciar(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ silenciada: boolean }> {
+    return this.solicitacoes.desilenciar(req.usuario.id, id);
   }
 }

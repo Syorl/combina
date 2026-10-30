@@ -16,6 +16,7 @@ import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginac
 import { EventosRepository } from '../../eventos/repository/eventos.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
 import { ServicosRepository } from '../../servicos/repository/servicos.repository';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AvaliacoesRepository } from '../../avaliacoes/repository/avaliacoes.repository';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarSolicitacaoDto } from '../dto/criar-solicitacao.dto';
@@ -92,6 +93,7 @@ export class SolicitacoesService {
     private readonly servicos: ServicosRepository,
     private readonly avaliacoes: AvaliacoesRepository,
     private readonly notificacoes: NotificacoesService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async criar(organizadorId: string, dto: CriarSolicitacaoDto): Promise<Solicitacao> {
@@ -322,5 +324,64 @@ export class SolicitacoesService {
 
       return atualizada;
     });
+  }
+
+  async silenciar(usuarioId: string, id: string): Promise<{ silenciada: boolean }> {
+    const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
+    if (!solicitacao) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    const perfilFornecedor = await this.fornecedores.buscarPorUsuarioId(usuarioId);
+    const ehOrganizador = solicitacao.evento.organizadorId === usuarioId;
+    const ehFornecedor = Boolean(
+      perfilFornecedor && solicitacao.perfilFornecedorId === perfilFornecedor.id,
+    );
+
+    if (!ehOrganizador && !ehFornecedor) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    await this.prisma.conversaSilenciada.upsert({
+      where: {
+        usuarioId_solicitacaoId: {
+          usuarioId,
+          solicitacaoId: id,
+        },
+      },
+      create: {
+        usuarioId,
+        solicitacaoId: id,
+      },
+      update: {},
+    });
+
+    return { silenciada: true };
+  }
+
+  async desilenciar(usuarioId: string, id: string): Promise<{ silenciada: boolean }> {
+    const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
+    if (!solicitacao) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    const perfilFornecedor = await this.fornecedores.buscarPorUsuarioId(usuarioId);
+    const ehOrganizador = solicitacao.evento.organizadorId === usuarioId;
+    const ehFornecedor = Boolean(
+      perfilFornecedor && solicitacao.perfilFornecedorId === perfilFornecedor.id,
+    );
+
+    if (!ehOrganizador && !ehFornecedor) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    await this.prisma.conversaSilenciada.deleteMany({
+      where: {
+        usuarioId,
+        solicitacaoId: id,
+      },
+    });
+
+    return { silenciada: false };
   }
 }

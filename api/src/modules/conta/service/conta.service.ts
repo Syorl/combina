@@ -1,15 +1,47 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   AcaoAuditoria,
+  Prisma,
   StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusEvento,
   StatusOcorrencia,
+  TipoNotificacao,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { verificarSenha } from '../../../shared/utils/senha';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
+import { AtualizarPerfilDto } from '../dto/atualizar-perfil.dto';
+import { ItemPreferenciaNotificacaoDto } from '../dto/atualizar-preferencias-notificacao.dto';
 import { ExcluirContaDto } from '../dto/excluir-conta.dto';
+import { FiltroRecibosDto } from '../dto/filtro-recibos.dto';
+
+export const TIPOS_CRITICOS_EMAIL = new Set<TipoNotificacao>([
+  TipoNotificacao.SINAL_PAGO,
+  TipoNotificacao.SALDO_A_VENCER,
+  TipoNotificacao.SALDO_PAGO,
+  TipoNotificacao.REPASSE_LIBERADO,
+  TipoNotificacao.CREDITO_RECEBIDO,
+  TipoNotificacao.PRE_RESERVA_EXPIRADA,
+  TipoNotificacao.CONTRATACAO_CANCELADA,
+  TipoNotificacao.SOLICITACAO_CANCELADA,
+  TipoNotificacao.SOLICITACAO_RECUSADA,
+  TipoNotificacao.PROPOSTA_RECUSADA,
+  TipoNotificacao.OCORRENCIA_ABERTA,
+  TipoNotificacao.OCORRENCIA_RESPONDIDA,
+  TipoNotificacao.OCORRENCIA_DECIDIDA,
+  TipoNotificacao.FORNECEDOR_SUSPENSO,
+  TipoNotificacao.FORNECEDOR_REJEITADO,
+  TipoNotificacao.FORNECEDOR_APROVADO,
+  TipoNotificacao.VERIFICACAO_APROVADA,
+  TipoNotificacao.VERIFICACAO_REJEITADA,
+]);
+
+export const TIPOS_SEGURANCA_OBRIGATORIOS = new Set<TipoNotificacao>([
+  TipoNotificacao.FORNECEDOR_SUSPENSO,
+  TipoNotificacao.FORNECEDOR_REJEITADO,
+  TipoNotificacao.VERIFICACAO_REJEITADA,
+]);
 
 @Injectable()
 export class ContaService {
@@ -17,6 +49,224 @@ export class ContaService {
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
   ) {}
+
+  async obterPerfil(usuarioId: string) {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: {
+        id: true,
+        nome: true,
+        email: true,
+        perfil: true,
+        telefone: true,
+        bio: true,
+        fotoUrl: true,
+        criadoEm: true,
+      },
+    });
+
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    return usuario;
+  }
+
+  async atualizarPerfil(usuarioId: string, dto: AtualizarPerfilDto) {
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+    });
+
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    const data: { nome?: string; telefone?: string | null; bio?: string | null } = {};
+    if (dto.nome !== undefined) data.nome = dto.nome.trim();
+    if (dto.telefone !== undefined) data.telefone = dto.telefone?.trim() || null;
+    if (dto.bio !== undefined) data.bio = dto.bio?.trim() || null;
+
+    return this.prisma.usuario.update({
+      where: { id: usuarioId },
+      data,
+      select: {
+        id: true,
+        nome: true,
+        email: true,
+        perfil: true,
+        telefone: true,
+        bio: true,
+        fotoUrl: true,
+        criadoEm: true,
+        atualizadoEm: true,
+      },
+    });
+  }
+
+  async obterPreferenciasNotificacao(usuarioId: string) {
+    const salvas = await this.prisma.preferenciaNotificacao.findMany({
+      where: { usuarioId },
+    });
+
+    const mapaSalvas = new Map(salvas.map((p) => [p.tipo, p]));
+    const todosTipos = Object.values(TipoNotificacao);
+
+    return todosTipos.map((tipo) => {
+      const ehSeguranca = TIPOS_SEGURANCA_OBRIGATORIOS.has(tipo);
+      const salva = mapaSalvas.get(tipo);
+
+      let plataforma = true;
+      let email = TIPOS_CRITICOS_EMAIL.has(tipo);
+
+      if (salva) {
+        plataforma = salva.plataforma;
+        email = salva.email;
+      }
+
+      if (ehSeguranca) {
+        plataforma = true;
+        email = true;
+      }
+
+      return {
+        tipo,
+        plataforma,
+        email,
+        obrigatorio: ehSeguranca,
+      };
+    });
+  }
+
+  async atualizarPreferenciasNotificacao(
+    usuarioId: string,
+    preferencias: ItemPreferenciaNotificacaoDto[],
+  ) {
+    for (const item of preferencias) {
+      const ehSeguranca = TIPOS_SEGURANCA_OBRIGATORIOS.has(item.tipo);
+      const plataforma = ehSeguranca ? true : item.plataforma;
+      const email = ehSeguranca ? true : item.email;
+
+      await this.prisma.preferenciaNotificacao.upsert({
+        where: {
+          usuarioId_tipo: {
+            usuarioId,
+            tipo: item.tipo,
+          },
+        },
+        create: {
+          usuarioId,
+          tipo: item.tipo,
+          plataforma,
+          email,
+        },
+        update: {
+          plataforma,
+          email,
+        },
+      });
+    }
+
+    return this.obterPreferenciasNotificacao(usuarioId);
+  }
+
+  async listarRecibos(usuarioId: string, filtro: FiltroRecibosDto) {
+    const pagina = filtro.pagina ?? 1;
+    const porPagina = filtro.porPagina ?? 20;
+    const skip = (pagina - 1) * porPagina;
+
+    const where: Prisma.PagamentoWhereInput = {
+      contratacao: {
+        evento: {
+          organizadorId: usuarioId,
+        },
+      },
+      recibo: { not: null },
+    };
+
+    const [pagamentos, total] = await Promise.all([
+      this.prisma.pagamento.findMany({
+        where,
+        skip,
+        take: porPagina,
+        orderBy: { criadoEm: 'desc' },
+        include: {
+          contratacao: {
+            include: {
+              evento: {
+                select: { id: true, nome: true, data: true },
+              },
+              perfilFornecedor: {
+                select: { id: true, nomeComercial: true },
+              },
+            },
+          },
+        },
+      }),
+      this.prisma.pagamento.count({ where }),
+    ]);
+
+    const dados = pagamentos.map((p) => ({
+      id: p.id,
+      recibo: p.recibo,
+      tipo: p.tipo,
+      valor: Number(p.valor).toFixed(2),
+      status: p.status,
+      modo: p.modo,
+      forma: p.forma,
+      criadoEm: p.criadoEm,
+      contratacao: {
+        id: p.contratacao.id,
+        evento: p.contratacao.evento,
+        fornecedor: p.contratacao.perfilFornecedor,
+      },
+    }));
+
+    return {
+      dados,
+      total,
+      pagina,
+      porPagina,
+      totalPaginas: Math.ceil(total / porPagina) || 1,
+    };
+  }
+
+  async obterCreditos(usuarioId: string) {
+    const agora = new Date();
+    const creditos = await this.prisma.creditoOrganizador.findMany({
+      where: { organizadorId: usuarioId },
+      orderBy: { criadoEm: 'desc' },
+      include: {
+        contratacaoOrigem: {
+          select: {
+            id: true,
+            evento: { select: { id: true, nome: true } },
+          },
+        },
+      },
+    });
+
+    const saldoTotal = creditos
+      .filter((c) => Number(c.saldo) > 0 && c.expiraEm > agora)
+      .reduce((acc, c) => acc + Number(c.saldo), 0);
+
+    const creditosFormatados = creditos.map((c) => ({
+      id: c.id,
+      valor: Number(c.valor),
+      saldo: Number(c.saldo),
+      expiraEm: c.expiraEm,
+      usadoEm: c.usadoEm,
+      criadoEm: c.criadoEm,
+      expirado: c.expiraEm <= agora,
+      eventoOrigemNome: c.contratacaoOrigem?.evento?.nome ?? null,
+    }));
+
+    return {
+      saldoTotal: saldoTotal.toFixed(2),
+      saldoAtivo: Number(saldoTotal.toFixed(2)),
+      creditos: creditosFormatados,
+      historico: creditosFormatados,
+    };
+  }
 
   async exportarDados(usuarioId: string) {
     const usuario = await this.prisma.usuario.findUnique({
