@@ -29,6 +29,15 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
 10. **Checklist + cronograma.** Tarefas por evento (prazo, responsável, status) e cronograma do dia (horário e
     atividade); as contratações aparecem no cronograma.
 
+## Decisões da Fase 5 (30/10/2026)
+
+11. **Denúncias** de perfil de fornecedor, avaliação ou mensagem de chat (só de conversa da qual o denunciante
+    participa), com motivo. O admin analisa e pode ocultar a avaliação/mensagem, suspender o fornecedor ou arquivar.
+12. **Auditoria de ações sensíveis**, imutável, só o admin consulta: logins (sucesso e falha), troca/recuperação de
+    senha, ações do admin, aceite de proposta, cancelamentos e mudanças de equipe — com quem, quando e IP.
+13. **Deploy em VPS com Docker**: compose de produção + nginx com HTTPS (Let's Encrypt) + backup do banco.
+14. **E-mail por SMTP genérico** configurado por variáveis; o modo simulado continua no desenvolvimento.
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação
