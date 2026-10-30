@@ -17,6 +17,7 @@ import {
 } from '../../../generated/prisma/client';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
+import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
 import { PropostasRepository } from '../repository/propostas.repository';
 
@@ -25,15 +26,18 @@ export class PropostasService {
   constructor(
     private readonly propostas: PropostasRepository,
     private readonly solicitacoes: SolicitacoesRepository,
+    private readonly fornecedores: FornecedoresRepository,
   ) {}
 
   async criar(fornecedorUsuarioId: string, solicitacaoId: string, dto: CriarPropostaDto): Promise<Proposta> {
     const solicitacao = await this.solicitacoes.buscarPorIdCompleta(solicitacaoId);
-    if (!solicitacao || solicitacao.perfilFornecedor.usuarioId !== fornecedorUsuarioId) {
+    const perfil = await this.fornecedores.buscarPorUsuarioId(fornecedorUsuarioId);
+
+    if (!solicitacao || !perfil || solicitacao.perfilFornecedorId !== perfil.id) {
       throw new NotFoundException('Solicitação não encontrada');
     }
 
-    if (solicitacao.perfilFornecedor.statusAprovacao !== StatusAprovacaoFornecedor.APROVADO) {
+    if (perfil.statusAprovacao !== StatusAprovacaoFornecedor.APROVADO) {
       throw new BadRequestException('Fornecedor deve estar aprovado para enviar propostas');
     }
 
@@ -85,8 +89,9 @@ export class PropostasService {
       throw new NotFoundException('Solicitação não encontrada');
     }
 
+    const perfil = await this.fornecedores.buscarPorUsuarioId(usuarioId);
     const ehOrganizador = solicitacao.evento.organizadorId === usuarioId;
-    const ehFornecedor = solicitacao.perfilFornecedor.usuarioId === usuarioId;
+    const ehFornecedor = perfil !== null && solicitacao.perfilFornecedorId === perfil.id;
 
     if (!ehOrganizador && !ehFornecedor) {
       throw new NotFoundException('Solicitação não encontrada');

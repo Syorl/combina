@@ -14,7 +14,14 @@ const INCLUSAO_COMPLETA = {
       },
     },
   },
-  perfilFornecedor: true,
+  perfilFornecedor: {
+    select: {
+      id: true,
+      nomeComercial: true,
+      cidade: true,
+      uf: true,
+    },
+  },
   servico: true,
   propostas: {
     orderBy: { criadoEm: 'desc' },
