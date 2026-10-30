@@ -13,6 +13,9 @@ async function criarUsuario(senha = 'senha-original'): Promise<Usuario> {
     email: 'ana@exemplo.com',
     senhaHash: await gerarHashSenha(senha),
     perfil: 'ORGANIZADOR',
+    versaoSessao: 0,
+    bloqueadoEm: null,
+    motivoBloqueio: null,
     criadoEm: new Date(),
     atualizadoEm: new Date(),
   };

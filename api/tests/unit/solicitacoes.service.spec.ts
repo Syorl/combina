@@ -36,7 +36,7 @@ describe('SolicitacoesService', () => {
   const fornecedorId = 'fornecedor-perfil-uuid-1';
   const eventoId = 'evento-uuid-1';
 
-  const eventoValido: Evento = {
+  const eventoValido: any = {
     id: eventoId,
     organizadorId,
     nome: 'Festa de Formatura',
@@ -51,7 +51,7 @@ describe('SolicitacoesService', () => {
     atualizadoEm: new Date(),
   };
 
-  const fornecedorAprovado: PerfilFornecedor = {
+  const fornecedorAprovado: any = {
     id: fornecedorId,
     usuarioId: fornecedorUsuarioId,
     nomeComercial: 'Buffet Estrela',

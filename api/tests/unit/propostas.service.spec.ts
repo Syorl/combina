@@ -39,7 +39,7 @@ describe('PropostasService', () => {
   const dataEventoFutura = new Date(Date.now() + 86400000 * 30);
   const dataValidadeFutura = new Date(Date.now() + 86400000 * 10);
 
-  const propostaComRelacoes: PropostaComRelacoes = {
+  const propostaComRelacoes: any = {
     id: propostaId,
     solicitacaoId,
     valor: new Prisma.Decimal('3500.00'),
@@ -159,6 +159,7 @@ describe('PropostasService', () => {
       agendaService,
       notificacoesService,
       { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never,
+      {} as never,
     );
   });
 
