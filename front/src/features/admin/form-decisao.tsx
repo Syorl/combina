@@ -33,7 +33,7 @@ export function FormDecisao({ denunciaId, alvo }: { denunciaId: string; alvo: 'P
           value={acao}
           onChange={(e) => { setAcao(e.target.value); setConfirmando(false); }}
           required
-          className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
+          className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
         >
           <option value="" disabled>Escolha a ação</option>
           {acoes.map((a) => <option key={a} value={a}>{ROTULOS[a]}</option>)}
@@ -50,7 +50,7 @@ export function FormDecisao({ denunciaId, alvo }: { denunciaId: string; alvo: 'P
           minLength={3}
           maxLength={1000}
           rows={3}
-          className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
+          className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
         />
       </div>
       {confirmando ? (

@@ -36,7 +36,7 @@ export function BotaoDenunciar({ alvo, alvoId, rotulo = 'Denunciar' }: Props) {
       <Alerta erro={estado.erro} />
       <div className="flex flex-col gap-1">
         <label htmlFor={`${id}-motivo`} className="text-sm font-semibold">Motivo</label>
-        <select id={`${id}-motivo`} name="motivo" required defaultValue="" className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}>
+        <select id={`${id}-motivo`} name="motivo" required defaultValue="" className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}>
           <option value="" disabled>Escolha um motivo</option>
           {Object.entries(MOTIVOS_DENUNCIA).map(([valor, texto]) => (
             <option key={valor} value={valor}>{texto}</option>
@@ -45,7 +45,7 @@ export function BotaoDenunciar({ alvo, alvoId, rotulo = 'Denunciar' }: Props) {
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${id}-descricao`} className="text-sm font-semibold">Descrição (opcional)</label>
-        <textarea id={`${id}-descricao`} name="descricao" rows={3} maxLength={1000} className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`} />
+        <textarea id={`${id}-descricao`} name="descricao" rows={3} maxLength={1000} className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`} />
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={pendente} className={`rounded-xl bg-combina-primary px-5 py-2 text-sm font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>

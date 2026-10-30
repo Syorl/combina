@@ -9,7 +9,7 @@ import { buscar } from '@/lib/servidor';
 import type { DenunciaAdmin, Pagina as PaginaApi, StatusDenuncia } from '@/types/dominio';
 
 const COR: Record<StatusDenuncia, 'amarelo' | 'verde' | 'cinza'> = { ABERTA: 'amarelo', PROCEDENTE: 'verde', ARQUIVADA: 'cinza' };
-const campo = 'rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
+const campo = 'rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 function resumo(d: DenunciaAdmin): Array<[string, React.ReactNode]> {
   const r = d.resumoAlvo;

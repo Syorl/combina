@@ -180,3 +180,21 @@ dialog.folha::backdrop { background: rgba(22, 24, 29, 0.55); animation: entrar 2
   button:not(:disabled):active, a.comprime:active { transform: none; }
   .carrossel { scroll-behavior: auto; }
 }
+
+/* ===== Linguagem visual: botões em pílula e campos arredondados ===== */
+/* Botões (e links com cara de botão) viram pílula; cartões clicáveis marcam .sem-pilula ou usam raio maior. */
+button:not(.sem-pilula):not([class*='rounded-2xl']):not([class*='rounded-3xl']):not([class*='rounded-full']),
+a[class*='rounded-xl'][class*='justify-center'][class*='min-h-1'] {
+  border-radius: 9999px;
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
+.spinner { animation: girar 700ms linear infinite; }
+
+@keyframes toast-entra { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+.toast { animation: toast-entra 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2s; }
+  .toast { animation: none; }
+}

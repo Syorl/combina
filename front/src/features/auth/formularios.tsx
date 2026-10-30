@@ -19,7 +19,7 @@ export function FormCadastro() {
       <Campo rotulo="Senha (8 a 72 caracteres)" id="senha" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />
       <div className="flex flex-col gap-1">
         <label htmlFor="perfil" className="text-sm font-semibold text-combina-dark">Perfil</label>
-        <select id="perfil" name="perfil" required defaultValue={estado.campos?.perfil ?? 'ORGANIZADOR'} className="rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-combina-primary">
+        <select id="perfil" name="perfil" required defaultValue={estado.campos?.perfil ?? 'ORGANIZADOR'} className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-combina-primary">
           <option value="ORGANIZADOR">Organizador</option>
           <option value="FORNECEDOR">Fornecedor</option>
         </select>

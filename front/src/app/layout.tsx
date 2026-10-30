@@ -4,6 +4,7 @@ import { ViewTransition } from 'react';
 import { InstalarApp } from '@/components/pwa/instalar-app';
 import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
+import { Toaster } from '@/components/ui/toasts';
 import '../styles/globals.css';
 
 // Plus Jakarta Sans (variável, 200–800), servida do próprio site: sem pedido a terceiros e sem rede no build.
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FaixaSemConexao />
         <RegistrarServiceWorker />
         <InstalarApp />
+        <Toaster />
       </body>
     </html>
   );

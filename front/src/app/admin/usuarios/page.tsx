@@ -20,7 +20,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
       <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-2xl border border-combina-border-base bg-white p-4">
         <div className="flex min-w-60 flex-1 flex-col gap-1">
           <label htmlFor="busca" className="text-sm font-semibold">Buscar por nome ou e-mail</label>
-          <input id="busca" name="busca" defaultValue={busca} maxLength={120} className="rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
+          <input id="busca" name="busca" defaultValue={busca} maxLength={120} className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
         </div>
         <button type="submit" className={classeBotao}>Buscar</button>
       </form>

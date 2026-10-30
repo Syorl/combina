@@ -257,7 +257,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
             }}
             maxLength={2000}
             rows={3}
-            className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
+            className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
           />
           <p className="text-xs text-combina-text-muted">Enter envia; Shift+Enter quebra a linha. {texto.length}/2000</p>
           {erro ? <p role="alert" className="rounded-xl border border-combina-danger-text/40 bg-combina-danger-bg px-3 py-2 text-sm text-combina-danger-text">{erro}</p> : null}

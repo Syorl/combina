@@ -65,7 +65,7 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
                 maxLength={500}
                 minLength={campoMotivo.obrigatorio ? 3 : undefined}
                 rows={3}
-                className={`rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
+                className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
               />
             </div>
           ) : null}

@@ -23,7 +23,7 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
       <form method="get" role="search" className="flex flex-wrap items-end gap-3 rounded-2xl bg-combina-surface p-4 shadow-card">
         <div className="flex min-w-56 flex-1 flex-col gap-1.5">
           <label htmlFor="eventoId" className="text-sm font-semibold">Filtrar por evento</label>
-          <select id="eventoId" name="eventoId" defaultValue={eventoId ?? ''} className="rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base">
+          <select id="eventoId" name="eventoId" defaultValue={eventoId ?? ''} className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base">
             <option value="">Todos os favoritos</option>
             {eventos.dados.map((e) => <option key={e.id} value={e.id}>{e.nome} ({formatarData(e.data, false)})</option>)}
           </select>
