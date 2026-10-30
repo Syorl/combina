@@ -3,7 +3,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { AbasEvento, contextoEvento } from '@/features/eventos/contexto';
 import { atualizarGasto } from '@/features/orcamento/actions';
 import { FormGasto } from '@/features/orcamento/formularios';
-import { paraCampoBRL, paraInputData } from '@/lib/formatar';
+import { paraCampoBRL } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { GastoManual } from '@/types/dominio';
 
@@ -21,7 +21,7 @@ export default async function EditarGasto({ params }: { params: Promise<{ id: st
       <FormGasto
         acao={atualizarGasto.bind(null, evento.id, gastoId)}
         enviar="Salvar alterações"
-        inicial={{ descricao: gasto.descricao, categoria: gasto.categoria, valor: paraCampoBRL(gasto.valor), data: paraInputData(gasto.data) }}
+        inicial={{ descricao: gasto.descricao, categoria: gasto.categoria, valor: paraCampoBRL(gasto.valor), data: gasto.data.slice(0, 10) }}
       />
     </Pagina>
   );

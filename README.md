@@ -73,6 +73,12 @@ docker compose --profile test up -d database-test
 Use `DATABASE_URL_TEST=postgresql://eventos_test:eventos_test@localhost:5433/eventos_test`.
 O banco não tem volume: os dados somem ao remover o container.
 
+### Equipe do evento
+
+O organizador (dono) convida por e-mail alguém que já tenha conta de organizador (`POST /eventos/:id/equipe/convites`; a resposta é a mesma exista a conta ou não).
+O convidado aceita ou recusa em `/painel` (`GET /convites`, `POST /convites/:id/aceitar|recusar`). Membro ativo vê o evento e edita **tarefas e cronograma**;
+orçamento, solicitações, contratações, pagamentos, cancelamento e chat continuam só do dono. Remover ou sair corta o acesso na hora (404). Limite: 20 membros por evento.
+
 ### Chat em tempo real
 
 Uma conversa por solicitação (organizador dono do evento e fornecedor destinatário), nas páginas da solicitação e da contratação.

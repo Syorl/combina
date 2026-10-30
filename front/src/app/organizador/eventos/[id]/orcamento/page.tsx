@@ -6,7 +6,7 @@ import { Dados, Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
 import { AbasEvento, contextoEvento } from '@/features/eventos/contexto';
 import { criarGasto, definirOrcamento, excluirGasto } from '@/features/orcamento/actions';
 import { FormGasto, FormOrcamento } from '@/features/orcamento/formularios';
-import { CATEGORIAS, ehNegativo, formatarBRL, formatarData, paraCampoBRL } from '@/lib/formatar';
+import { CATEGORIAS, ehNegativo, formatarBRL, formatarDiaUTC, paraCampoBRL } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { GastoManual, ResumoOrcamento } from '@/types/dominio';
 
@@ -92,7 +92,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
                   <p className="font-medium">{g.descricao} <span className="text-sm font-normal text-slate-700">· {CATEGORIAS[g.categoria]}</span></p>
                   <p>{formatarBRL(g.valor)}</p>
                 </div>
-                <p className="text-sm text-slate-700">{formatarData(g.data, false)}</p>
+                <p className="text-sm text-slate-700">{formatarDiaUTC(g.data)}</p>
                 {ativo ? (
                   <div className="flex flex-wrap items-start gap-3">
                     <Link href={`/organizador/eventos/${evento.id}/orcamento/gastos/${g.id}`} className={classeLink}>Editar</Link>

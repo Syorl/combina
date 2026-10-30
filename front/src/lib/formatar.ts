@@ -118,3 +118,8 @@ export const ehNegativo = (valor: string | null | undefined): boolean => Boolean
 
 /** Mostra "1234.50" como "1234,50" para campos de edição. */
 export const paraCampoBRL = (valor: string | null | undefined): string => (valor ? valor.replace('.', ',') : '');
+
+/** Data pura (coluna `date` da API, meia-noite UTC): mostra o dia como foi lançado, sem deslocar pelo fuso. */
+export function formatarDiaUTC(iso: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', dateStyle: 'short' }).format(new Date(iso));
+}
