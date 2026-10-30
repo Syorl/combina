@@ -3,6 +3,7 @@ import { chamarApi } from '@/lib/api';
 import { exigirUuid } from '@/lib/servidor';
 import type { PaginaMensagens } from '@/types/dominio';
 import { PainelConversa } from './painel-conversa';
+import { SilenciarConversa } from './silenciar-conversa';
 
 /** Painel de conversa de uma solicitação (histórico carregado no servidor; tempo real no navegador). */
 export async function Conversa({ solicitacaoId, papel }: { solicitacaoId: string; papel: 'ORGANIZADOR' | 'FORNECEDOR' }) {
@@ -10,6 +11,7 @@ export async function Conversa({ solicitacaoId, papel }: { solicitacaoId: string
   const resposta = await chamarApi<PaginaMensagens>(`/solicitacoes/${id}/mensagens`);
   return (
     <Secao titulo="Conversa">
+      <SilenciarConversa solicitacaoId={id} />
       {resposta.ok && resposta.dados ? (
         <PainelConversa solicitacaoId={id} papel={papel} inicial={resposta.dados} />
       ) : (
