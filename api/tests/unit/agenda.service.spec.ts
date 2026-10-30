@@ -22,13 +22,7 @@ describe('AgendaService (unitário)', () => {
     };
 
     eventosServiceMock = {
-      exigirOrganizadorDono: jest.fn().mockResolvedValue({
-        id: eventoId,
-        organizadorId: usuarioId,
-        data: dataEvento,
-        status: StatusEvento.ATIVO,
-      }),
-      exigirOrganizadorDonoParaEscrita: jest.fn().mockResolvedValue({
+      exigirAcessoEvento: jest.fn().mockResolvedValue({
         id: eventoId,
         organizadorId: usuarioId,
         data: dataEvento,

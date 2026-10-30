@@ -106,3 +106,20 @@ export function ehCaminhoRelativoSeguro(link: string): boolean {
   const temControle = [...link].some((c) => c.charCodeAt(0) < 32);
   return link.startsWith('/') && !link.startsWith('//') && !link.includes(barraInvertida) && !temControle;
 }
+
+export const STATUS_TAREFA = {
+  PENDENTE: 'Pendente',
+  EM_ANDAMENTO: 'Em andamento',
+  CONCLUIDA: 'Concluída',
+} as const;
+
+/** `true` se o decimal da API ("-100.00") é negativo. */
+export const ehNegativo = (valor: string | null | undefined): boolean => Boolean(valor && valor.startsWith('-'));
+
+/** Mostra "1234.50" como "1234,50" para campos de edição. */
+export const paraCampoBRL = (valor: string | null | undefined): string => (valor ? valor.replace('.', ',') : '');
+
+/** Data pura (coluna `date` da API, meia-noite UTC): mostra o dia como foi lançado, sem deslocar pelo fuso. */
+export function formatarDiaUTC(iso: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', dateStyle: 'short' }).format(new Date(iso));
+}
