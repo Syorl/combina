@@ -295,6 +295,24 @@ async function InicioFornecedor() {
         </Secao>
       ) : null}
 
+      <Secao titulo="Seu negócio">
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {[
+            ['/fornecedor/financeiro', 'Financeiro', 'carteira'],
+            ['/fornecedor/metricas', 'Métricas', 'grafico'],
+            ['/fornecedor/verificacao', 'Selo Verificado', 'escudo'],
+            ['/fornecedor/avaliacoes', 'Avaliações recebidas', 'estrela'],
+          ].map(([href, rotulo, icone]) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-12 items-center gap-3 rounded-xl bg-combina-background px-4 py-3 text-sm font-bold hover:bg-combina-primary-light hover:text-combina-primary-dark">
+                <Icone nome={icone as 'carteira'} tamanho={18} />
+                {rotulo}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Secao>
+
       <Secao titulo="Avaliações">
         <p className="text-sm">Veja as notas por critério, o selo de excelência e responda publicamente às avaliações.</p>
         <Link href="/fornecedor/avaliacoes" className={classeBotaoSecundario}>Ver avaliações recebidas</Link>

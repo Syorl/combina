@@ -4,7 +4,6 @@ import { Pagina } from '@/components/layout/pagina';
 import { Carregando, Paginacao, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { Icone } from '@/components/ui/icones';
-import { idsFavoritos } from '@/features/favoritos/dados';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
 import { CATEGORIAS } from '@/lib/formatar';
@@ -133,7 +132,6 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
     if (atual) atual.total += 1;
     else porCidade.set(f.municipioId, { latitude: f.latitude, longitude: f.longitude, cidade: f.cidade, uf: f.uf, total: 1 });
   }
-  const favoritos = await idsFavoritos();
   const cidades = [...porCidade.keys()];
   const pontos = [...porCidade.values()].map((c) => ({
     latitude: c.latitude,
@@ -175,7 +173,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
         <>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {resposta.dados.map((fornecedor, i) => (
-              <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fornecedor.fotos ?? []} indice={i} favorito={favoritos.has(fornecedor.id)} />
+              <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fornecedor.fotos ?? []} indice={i} favorito={fornecedor.favorito ?? false} />
             ))}
           </ul>
         </>

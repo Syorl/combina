@@ -58,6 +58,10 @@ export interface FornecedorPublico {
   servicos: Servico[];
   /** Só as fotos com descrição (a API já filtra). */
   fotos?: FotoPublica[];
+  /** Selo Verificado (CNPJ e documentos conferidos pela equipe). */
+  verificado?: boolean;
+  /** O organizador logado já favoritou este fornecedor. */
+  favorito?: boolean;
 }
 
 export interface PerfilFornecedor {
@@ -542,4 +546,94 @@ export interface Substituto {
   diferencaPreco: number;
   distanciaKm: number | null;
   fotos: FotoPublica[];
+}
+
+export interface ResumoFinanceiro {
+  recebido: Decimal;
+  aReceber: Decimal;
+  totalContratado: Decimal;
+  emPreReserva: Decimal;
+  reembolsado: Decimal;
+  proximosRepasses: Array<{ contratacaoId: string; eventoId: string; eventoNome: string; valor: Decimal; dataPrevista: string; status: string }>;
+}
+
+export interface LinhaExtrato {
+  id: string;
+  contratacaoId: string;
+  eventoNome: string;
+  tipo: 'PAGAMENTO' | 'SINAL' | 'SALDO' | 'REEMBOLSO';
+  valor: Decimal;
+  status: 'PAGO' | 'EM_CUSTODIA' | 'REPASSADO' | 'REEMBOLSADO';
+  forma: 'PIX' | 'CARTAO' | null;
+  recibo: string | null;
+  repassadoEm: string | null;
+  criadoEm: string;
+}
+
+export interface ExtratoFinanceiro {
+  dados: LinhaExtrato[];
+  total: number;
+  pagina: number;
+  limite: number;
+  totalPaginas: number;
+}
+
+export interface MetricasFornecedor {
+  periodoDias: number;
+  visualizacoes: number;
+  pedidosRecebidos: number;
+  taxaResposta: number;
+  tempoMedioRespostaMinutos: number;
+  conversaoContratacao: number;
+  totalContratacoes: number;
+  notaMedia: number | null;
+  cancelamentosPeloFornecedor: number;
+  seloExcelencia: boolean;
+}
+
+export interface StatusVerificacaoFornecedor {
+  verificado: boolean;
+  fotosValidas: number;
+  verificacao: { id: string; status: 'PENDENTE' | 'APROVADO' | 'REJEITADO'; cnpj: string; razaoSocial: string; motivoRejeicao: string | null; criadoEm: string } | null;
+}
+
+export interface DashboardEvento {
+  evento: { id: string; nome: string; tipoEvento: string | null; data: string | null; semData: boolean; status: string; diasRestantes: number | null };
+  orcamento: { totalPrevisto: Decimal; pago: Decimal; contratado: Decimal; livre: Decimal };
+  servicos: { contratados: number; total: number; progressoPercentual: number };
+  tarefasUrgentes: Array<{ id: string; titulo: string; prazo: string | null; status: string }>;
+  preReservasAtivas: Array<{ contratacaoId: string; fornecedorId: string; fornecedorNome: string; valorTotal: Decimal; valorSinal: Decimal; expiraEm: string | null; minutosRestantes: number | null }>;
+}
+
+export interface ItemFilaAdmin {
+  id: string;
+  protocolo: string;
+  tipo: 'DENUNCIA' | 'OCORRENCIA' | 'VERIFICACAO' | 'FORNECEDOR_PENDENTE';
+  prioridade: 'ALTA' | 'MEDIA' | 'BAIXA';
+  titulo: string;
+  descricao: string | null;
+  solicitante: { id: string; nome?: string; email?: string } | null;
+  criadoEm: string;
+  dados: Record<string, unknown>;
+}
+
+export interface EventoRascunho {
+  id: string;
+  nome: string;
+  tipoEvento: string | null;
+  descricao: string | null;
+  data: string | null;
+  semData: boolean;
+  horarioInicio: string | null;
+  horarioFim: string | null;
+  municipioId: number | null;
+  cidade: string | null;
+  uf: string | null;
+  bairro: string | null;
+  endereco: string | null;
+  convidadosEstimados: number | null;
+  orcamentoTotal: Decimal | number | null;
+  necessidades: string[] | null;
+  etapaAtual: number;
+  publicado: boolean;
 }

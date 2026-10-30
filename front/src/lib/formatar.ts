@@ -211,3 +211,24 @@ export const SITUACAO_MUDANCA_DATA = {
   DISPONIVEL_COM_CUSTO: 'Disponível, com custo extra',
   INDISPONIVEL: 'Indisponível',
 } as const;
+
+export const TIPOS_FILA = {
+  DENUNCIA: 'Denúncia',
+  OCORRENCIA: 'Ocorrência',
+  VERIFICACAO: 'Selo Verificado',
+  FORNECEDOR_PENDENTE: 'Fornecedor pendente',
+} as const;
+
+export const PRIORIDADES = { ALTA: 'Alta', MEDIA: 'Média', BAIXA: 'Baixa' } as const;
+
+export const TIPOS_EVENTO = ['Casamento', 'Aniversário', 'Formatura', 'Corporativo', 'Batizado', 'Chá de bebê', 'Outro'] as const;
+
+export const STATUS_PAGAMENTO_ROTULO = { PAGO: 'Pago', EM_CUSTODIA: 'Em custódia', REPASSADO: 'Repassado', REEMBOLSADO: 'Reembolsado' } as const;
+
+/** Minutos como "2 h 30 min" ou "45 min". */
+export function formatarMinutos(m: number): string {
+  if (m < 60) return `${Math.round(m)} min`;
+  const h = Math.floor(m / 60);
+  const r = Math.round(m % 60);
+  return r ? `${h} h ${r} min` : `${h} h`;
+}

@@ -38,7 +38,12 @@ export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor
               {f.bairro ? `${f.bairro} · ` : ''}{f.cidade}/{f.uf}
               {f.servicos.length > 0 ? ` · ${[...new Set(f.servicos.map((s) => CATEGORIAS[s.categoria]))].join(', ')}` : ''}
             </p>
-            {selo ? <div><SeloExcelencia /></div> : null}
+            {selo || f.verificado ? (
+              <div className="flex flex-wrap gap-2">
+                {f.verificado ? <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-info-bg px-3 py-1 text-xs font-extrabold text-combina-info-text">Verificado</span> : null}
+                {selo ? <SeloExcelencia /> : null}
+              </div>
+            ) : null}
             <div className={foto ? '[&_*]:!text-white' : ''}>
               <Reputacao notaMedia={f.notaMedia} totalAvaliacoes={f.totalAvaliacoes} cancelamentos={f.cancelamentosPeloFornecedor} />
             </div>

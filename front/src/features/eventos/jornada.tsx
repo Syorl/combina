@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ViewTransition } from 'react';
 import { Icone } from '@/components/ui/icones';
 import { formatarBRL, formatarData, somarDecimais } from '@/lib/formatar';
-import type { Contratacao, Evento, Solicitacao, Tarefa } from '@/types/dominio';
+import type { Contratacao, DashboardEvento, Evento, Solicitacao, Tarefa } from '@/types/dominio';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -62,13 +62,16 @@ export function JornadaEvento({
   tarefas,
   contratacoes,
   solicitacoes,
+  dash,
 }: {
   evento: Evento;
   tarefas: Tarefa[];
   contratacoes: Contratacao[];
   solicitacoes: Solicitacao[];
+  /** Resumo oficial da API (`GET /eventos/:id/dashboard`); quando existe, manda na contagem e nos serviços contratados. */
+  dash?: DashboardEvento | null;
 }) {
-  const dias = diasAte(evento.data);
+  const dias = dash?.evento.diasRestantes ?? diasAte(evento.data);
   const vivas = contratacoes.filter((c) => c.status === 'ATIVA' || c.status === 'PRE_RESERVADA');
   const ativas = vivas.filter((c) => c.status === 'ATIVA');
   const emAberto = solicitacoes.filter((s) => s.status === 'PENDENTE' || s.status === 'RESPONDIDA');
@@ -80,7 +83,9 @@ export function JornadaEvento({
 
   const partes: Parte[] = [
     { rotulo: 'Tarefas', feito: tarefas.filter((t) => t.status === 'CONCLUIDA').length, total: tarefas.length },
-    { rotulo: 'Fornecedores contratados', feito: ativas.length, total: vivas.length + emAberto.length },
+    dash && dash.servicos.total > 0
+      ? { rotulo: 'Fornecedores contratados', feito: dash.servicos.contratados, total: dash.servicos.total }
+      : { rotulo: 'Fornecedores contratados', feito: ativas.length, total: vivas.length + emAberto.length },
     { rotulo: 'Pagamentos', feito: Math.round(Number(pagoTexto) * 100), total: Math.round(total * 100) },
   ];
   const comBase = partes.filter((p) => p.total > 0);
@@ -103,7 +108,11 @@ export function JornadaEvento({
 
   // Próximos passos: o que o organizador pode fazer agora.
   const passos: Array<{ texto: string; href: string }> = [];
-  for (const c of vivas.filter((c) => c.status === 'PRE_RESERVADA')) passos.push({ texto: `Pague o sinal para confirmar ${c.perfilFornecedor.nomeComercial}`, href: `/organizador/contratacoes/${c.id}` });
+  for (const c of vivas.filter((c) => c.status === 'PRE_RESERVADA')) {
+    const pr = dash?.preReservasAtivas.find((p) => p.contratacaoId === c.id);
+    const resta = pr?.minutosRestantes != null ? ` (resta ${Math.floor(pr.minutosRestantes / 60)} h)` : '';
+    passos.push({ texto: `Pague o sinal para confirmar ${c.perfilFornecedor.nomeComercial}${resta}`, href: `/organizador/contratacoes/${c.id}` });
+  }
   for (const s of emAberto.filter((s) => s.propostas.some((p) => p.status === 'ENVIADA'))) passos.push({ texto: `Compare a proposta de ${s.perfilFornecedor?.nomeComercial ?? 'um fornecedor'}`, href: `/organizador/solicitacoes/${s.id}` });
   if (tarefas.length === 0) passos.push({ texto: 'Crie as primeiras tarefas do evento', href: `/organizador/eventos/${evento.id}/tarefas` });
   if (vivas.length === 0 && emAberto.length === 0) passos.push({ texto: 'Busque fornecedores e peça orçamentos', href: '/organizador/marketplace' });
@@ -118,6 +127,11 @@ export function JornadaEvento({
               <p className="text-4xl font-extrabold leading-10 tracking-[-0.8px] md:text-5xl md:leading-[3.25rem]">{rotuloDias(dias)}</p>
               <p className="text-sm text-white/70">{formatarData(evento.data)} · {evento.cidade}/{evento.uf}</p>
             </div>
+            {dash ? (
+              <p className="text-xs text-white/70">
+                Orçamento: previsto {formatarBRL(dash.orcamento.totalPrevisto)} · contratado {formatarBRL(dash.orcamento.contratado)} · pago {formatarBRL(dash.orcamento.pago)} · livre {formatarBRL(dash.orcamento.livre)}
+              </p>
+            ) : null}
             <ul className="flex flex-col gap-2">
               {partes.map((p) => (
                 <li key={p.rotulo} className="flex flex-col gap-1">
