@@ -204,6 +204,8 @@ model Usuario {
   verificacoesAnalisadas  VerificacaoFornecedor[]  @relation("VerificacoesAnalisadas")
   preferenciasNotificacao PreferenciaNotificacao[]
   conversasSilenciadas    ConversaSilenciada[]
+  sessoes                 SessaoUsuario[]
+  trocasEmail             TrocaEmail[]
 
   @@map("usuarios")
 }
@@ -644,6 +646,10 @@ enum AcaoAuditoria {
   ADMIN_VERIFICACAO_DECIDIDA
   CONTA_EXCLUIDA
   DADOS_EXPORTADOS
+  SESSAO_ENCERRADA
+  EMAIL_TROCA_SOLICITADA
+  EMAIL_ALTERADO
+  FOTO_PERFIL_ATUALIZADA
 }
 
 /// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.
@@ -928,3 +934,38 @@ model ConversaSilenciada {
 }
 
 
+
+/// Sessão de login (um aparelho/navegador). O JWT carrega só o id (`sid`); o token nunca é guardado. Revogar = encerrar.
+model SessaoUsuario {
+  id                  String    @id @default(uuid()) @db.Uuid
+  usuarioId           String    @map("usuario_id") @db.Uuid
+  /// Navegador/sistema resumido (ex.: "Edge no Windows"), nunca o User-Agent inteiro.
+  dispositivo         String    @db.VarChar(80)
+  /// IP com os últimos blocos escondidos (ex.: 189.12.*.*).
+  ipMascarado         String?   @map("ip_mascarado") @db.VarChar(45)
+  criadoEm            DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  ultimaAtividadeEm   DateTime  @default(now()) @map("ultima_atividade_em") @db.Timestamptz(3)
+  revogadaEm          DateTime? @map("revogada_em") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, criadoEm])
+  @@map("sessoes_usuario")
+}
+
+/// Pedido de troca de e-mail: só vale depois de clicar no link enviado ao e-mail NOVO (o atual segue valendo até lá).
+model TrocaEmail {
+  id        String    @id @default(uuid()) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  novoEmail String    @map("novo_email") @db.VarChar(254)
+  /// SHA-256 em hex do token enviado; o token em claro nunca é guardado.
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiraEm  DateTime  @map("expira_em") @db.Timestamptz(3)
+  usadoEm   DateTime? @map("usado_em") @db.Timestamptz(3)
+  criadoEm  DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("trocas_email")
+}

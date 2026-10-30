@@ -1,9 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Put,
@@ -32,6 +35,28 @@ export class ContaController {
   @Get()
   obterPerfil(@Req() req: RequestAutenticada) {
     return this.contaService.obterPerfil(req.usuario.id);
+  }
+
+  @Get('sessoes')
+  listarSessoes(@Req() req: RequestAutenticada) {
+    return this.contaService.listarSessoes(req.usuario.id, req.usuario.sessaoId);
+  }
+
+  @Post('sessoes/encerrar-outras')
+  @HttpCode(HttpStatus.OK)
+  encerrarOutras(@Req() req: RequestAutenticada) {
+    return this.contaService.encerrarOutrasSessoes(req.usuario.id, req.usuario.sessaoId);
+  }
+
+  @Delete('sessoes/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async encerrarSessao(@Req() req: RequestAutenticada, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.contaService.encerrarSessao(req.usuario.id, id);
+  }
+
+  @Get('acessos')
+  listarAcessos(@Req() req: RequestAutenticada) {
+    return this.contaService.listarAcessos(req.usuario.id);
   }
 
   @Patch('perfil')

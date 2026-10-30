@@ -28,7 +28,8 @@ function montar() {
   const jwt = new JwtService({ secret: 'segredo-de-teste' });
   const config = new ConfigService({ FRONT_URL: 'http://front.test' });
   const auditoria = { registrar: jest.fn().mockResolvedValue(undefined) };
-  const service = new AuthService(usuarios as never, tokens as never, jwt, mail as never, config, auditoria as never);
+  const prisma = { sessaoUsuario: { create: jest.fn().mockResolvedValue({ id: 'sessao-teste' }), updateMany: jest.fn().mockResolvedValue({ count: 0 }) } };
+  const service = new AuthService(usuarios as never, tokens as never, jwt, mail as never, config, auditoria as never, prisma as never);
   return { service, usuarios, tokens, mail, jwt, auditoria };
 }
 

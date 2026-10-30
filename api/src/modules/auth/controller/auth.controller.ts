@@ -1,9 +1,10 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { LIMITE_SENSIVEL } from '../../../config/throttle';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { AlterarSenhaDto } from '../dto/alterar-senha.dto';
 import { CadastroDto } from '../dto/cadastro.dto';
+import { ConfirmarEmailDto, TrocarEmailDto } from '../dto/trocar-email.dto';
 import { LoginDto } from '../dto/login.dto';
 import { RecuperarSenhaDto } from '../dto/recuperar-senha.dto';
 import { RedefinirSenhaDto } from '../dto/redefinir-senha.dto';
@@ -15,15 +16,15 @@ export class AuthController {
 
   @Post('cadastro')
   @Throttle(LIMITE_SENSIVEL)
-  cadastrar(@Body() dto: CadastroDto): Promise<Sessao> {
-    return this.auth.cadastrar(dto);
+  cadastrar(@Body() dto: CadastroDto, @Headers('user-agent') userAgent?: string): Promise<Sessao> {
+    return this.auth.cadastrar(dto, { userAgent });
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle(LIMITE_SENSIVEL)
-  login(@Body() dto: LoginDto): Promise<Sessao> {
-    return this.auth.login(dto);
+  login(@Body() dto: LoginDto, @Headers('user-agent') userAgent?: string): Promise<Sessao> {
+    return this.auth.login(dto, { userAgent });
   }
 
   @Post('recuperar-senha')
@@ -46,8 +47,27 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   @Throttle(LIMITE_SENSIVEL)
-  alterarSenha(@Req() request: RequestAutenticada, @Body() dto: AlterarSenhaDto): Promise<Sessao> {
-    return this.auth.alterarSenha(request.usuario.id, dto);
+  alterarSenha(@Req() request: RequestAutenticada, @Body() dto: AlterarSenhaDto, @Headers('user-agent') userAgent?: string): Promise<Sessao> {
+    return this.auth.alterarSenha(request.usuario.id, dto, { userAgent });
+  }
+
+  /** Pede a troca de e-mail: manda o link para o e-mail novo (o atual segue valendo até confirmar). Resposta igual exista ou não a conta. */
+  @Post('trocar-email')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(JwtAuthGuard)
+  @Throttle(LIMITE_SENSIVEL)
+  async trocarEmail(@Req() request: RequestAutenticada, @Body() dto: TrocarEmailDto): Promise<{ mensagem: string }> {
+    await this.auth.solicitarTrocaEmail(request.usuario.id, dto.novoEmail, dto.senha);
+    return { mensagem: 'Enviamos um link de confirmação para o novo e-mail. Ele vale por 1 hora.' };
+  }
+
+  /** Confirma o link do e-mail novo (precisa estar logado na conta que pediu). Devolve uma sessão nova: as outras caem. */
+  @Post('confirmar-email')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @Throttle(LIMITE_SENSIVEL)
+  confirmarEmail(@Req() request: RequestAutenticada, @Body() dto: ConfirmarEmailDto, @Headers('user-agent') userAgent?: string): Promise<Sessao> {
+    return this.auth.confirmarTrocaEmail(request.usuario.id, dto.token, { userAgent });
   }
 
   @Get('me')
