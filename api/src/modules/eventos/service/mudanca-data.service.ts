@@ -119,6 +119,28 @@ export class MudancaDataService {
     return solicitacao;
   }
 
+  async listarPedidosPorFornecedor(fornecedorUsuarioId: string, situacao?: SituacaoRespostaMudancaData) {
+    const perfil = await this.prisma.perfilFornecedor.findUnique({
+      where: { usuarioId: fornecedorUsuarioId },
+    });
+
+    if (!perfil) {
+      throw new NotFoundException('Perfil de fornecedor não encontrado.');
+    }
+
+    return this.mudancaDataRepo.listarPedidosPorFornecedor(perfil.id, situacao);
+  }
+
+  async buscarPedidoPorId(fornecedorUsuarioId: string, respostaId: string) {
+    const resposta = await this.mudancaDataRepo.buscarRespostaPorId(respostaId);
+
+    if (!resposta || resposta.perfilFornecedor.usuarioId !== fornecedorUsuarioId) {
+      throw new NotFoundException('Pedido de mudança de data não encontrado.');
+    }
+
+    return resposta;
+  }
+
   async responder(fornecedorUsuarioId: string, respostaId: string, dto: ResponderMudancaDataDto) {
     const resposta = await this.mudancaDataRepo.buscarRespostaPorId(respostaId);
 
