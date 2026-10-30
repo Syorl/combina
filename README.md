@@ -21,6 +21,11 @@ O front é um BFF (Next.js): o JWT fica só no cookie `sessao` (`httpOnly`, `sam
 nunca no JavaScript do navegador. O servidor do front fala com a API em `API_URL_INTERNA` (`http://api:4000`).
 Para testar em produção via HTTP puro (sem HTTPS), defina `COOKIE_SEGURO=false` no ambiente do front.
 
+Telas por perfil (após entrar, o `/painel` mostra o menu): organizador (`/organizador/eventos`, `/organizador/marketplace`,
+`/organizador/contratacoes`), fornecedor (`/fornecedor/perfil`, `/fornecedor/servicos`, `/fornecedor/solicitacoes`,
+`/fornecedor/contratacoes`) e admin (`/admin/fornecedores`). O cookie `Secure` só é aceito pelo navegador em `localhost` ou HTTPS;
+para acessar por outro host em HTTP puro, defina `COOKIE_SEGURO=false` no ambiente do front.
+
 A API aplica as migrations pendentes ao iniciar (`prisma migrate deploy`) e responde em
 `GET http://localhost:4000/health`.
 

@@ -229,12 +229,22 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       status: 'PAGO',
       modo: 'SIMULADO',
     });
+    // Projeção segura: sem ids de dono nem dados de moderação
+    expect(resAceite.body.evento).not.toHaveProperty('organizadorId');
+    expect(resAceite.body.evento.organizador).toEqual({ nome: expect.any(String) });
+    expect(resAceite.body.perfilFornecedor).not.toHaveProperty('usuarioId');
+    expect(resAceite.body.perfilFornecedor).not.toHaveProperty('statusAprovacao');
+    expect(resAceite.body.perfilFornecedor).not.toHaveProperty('motivoStatus');
 
     // 7. Ambas as partes consultam a contratação por ID
     await request(app.getHttpServer())
       .get(`/contratacoes/${contratacaoId}`)
       .set('Authorization', `Bearer ${tokenOrgA}`)
-      .expect(200);
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.evento).not.toHaveProperty('organizadorId');
+        expect(body.perfilFornecedor).not.toHaveProperty('usuarioId');
+      });
 
     await request(app.getHttpServer())
       .get(`/contratacoes/${contratacaoId}`)

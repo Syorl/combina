@@ -1,0 +1,31 @@
+import Link from 'next/link';
+import { Pagina } from '@/components/layout/pagina';
+import { Paginacao, Selo, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
+import { formatarData } from '@/lib/formatar';
+import { buscar } from '@/lib/servidor';
+import type { Evento, Pagina as PaginaApi } from '@/types/dominio';
+
+export default async function Eventos({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
+  const pagina = lerPagina((await searchParams).pagina);
+  const resposta = await buscar<PaginaApi<Evento>>('/eventos', { query: { pagina, porPagina: 10 } });
+  return (
+    <Pagina titulo="Meus eventos" acoes={<Link href="/organizador/eventos/novo" className={classeBotao}>Novo evento</Link>}>
+      {resposta.dados.length === 0 ? (
+        <Vazio>Você ainda não tem eventos. Crie o primeiro para pedir orçamentos a fornecedores.</Vazio>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {resposta.dados.map((e) => (
+            <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white p-4">
+              <div>
+                <Link href={`/organizador/eventos/${e.id}`} className={`${classeLink} font-medium`}>{e.nome}</Link>
+                <p className="text-sm text-slate-700">{formatarData(e.data)} · {e.cidade}/{e.uf}</p>
+              </div>
+              <Selo cor={e.status === 'ATIVO' ? 'verde' : 'cinza'}>{e.status === 'ATIVO' ? 'Ativo' : 'Cancelado'}</Selo>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Paginacao base="/organizador/eventos" pagina={resposta.pagina} totalPaginas={resposta.totalPaginas} />
+    </Pagina>
+  );
+}

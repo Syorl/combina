@@ -86,7 +86,7 @@ describe('ContratacoesService', () => {
 
   beforeEach(() => {
     contratacoesRepo = {
-      buscarPorIdCompleta: jest.fn(),
+      buscarPorIdComDonos: jest.fn(),
       listarPorOrganizador: jest.fn(),
       contarPorOrganizador: jest.fn(),
       listarPorFornecedor: jest.fn(),
@@ -131,22 +131,25 @@ describe('ContratacoesService', () => {
 
   describe('buscarPorId', () => {
     it('deve retornar contratação para o organizador', async () => {
-      contratacoesRepo.buscarPorIdCompleta.mockResolvedValue(contratacaoBase);
+      contratacoesRepo.buscarPorIdComDonos.mockResolvedValue(contratacaoBase);
 
       const res = await service.buscarPorId(organizadorId, contratacaoId);
-      expect(res).toEqual(contratacaoBase);
       expect(res.pagamentos).toHaveLength(1);
+      expect(res.evento).not.toHaveProperty('organizadorId');
+      expect(res.perfilFornecedor).not.toHaveProperty('usuarioId');
     });
 
     it('deve retornar contratação para o fornecedor', async () => {
-      contratacoesRepo.buscarPorIdCompleta.mockResolvedValue(contratacaoBase);
+      contratacoesRepo.buscarPorIdComDonos.mockResolvedValue(contratacaoBase);
 
       const res = await service.buscarPorId(fornecedorUsuarioId, contratacaoId);
-      expect(res).toEqual(contratacaoBase);
+      expect(res.id).toBe(contratacaoId);
+      expect(res.evento).not.toHaveProperty('organizadorId');
+      expect(res.perfilFornecedor).not.toHaveProperty('usuarioId');
     });
 
     it('deve lançar 404 para terceiro', async () => {
-      contratacoesRepo.buscarPorIdCompleta.mockResolvedValue(contratacaoBase);
+      contratacoesRepo.buscarPorIdComDonos.mockResolvedValue(contratacaoBase);
 
       await expect(service.buscarPorId('usuario-terceiro', contratacaoId)).rejects.toThrow(
         NotFoundException,

@@ -13,9 +13,9 @@ import {
   StatusProposta,
   StatusSolicitacao,
   TipoPagamento,
-  type Contratacao,
   type Proposta,
 } from '../../../generated/prisma/client';
+import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
 import { PropostasRepository } from '../repository/propostas.repository';
@@ -113,7 +113,7 @@ export class PropostasService {
     });
   }
 
-  async aceitar(organizadorId: string, propostaId: string): Promise<Contratacao> {
+  async aceitar(organizadorId: string, propostaId: string): Promise<ContratacaoProjetada> {
     const proposta = await this.propostas.buscarPorIdCompleta(propostaId);
     if (!proposta || proposta.solicitacao.evento.organizadorId !== organizadorId) {
       throw new NotFoundException('Proposta não encontrada');
@@ -180,12 +180,7 @@ export class PropostasService {
 
       return tx.contratacao.findUniqueOrThrow({
         where: { id: contratacao.id },
-        include: {
-          pagamentos: true,
-          evento: true,
-          perfilFornecedor: true,
-          proposta: true,
-        },
+        select: SELECT_CONTRATACAO,
       });
     });
   }
