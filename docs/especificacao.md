@@ -18,6 +18,17 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
    o fornecedor e o fornecedor avalia o organizador: nota de 1 a 5 e comentário opcional, uma avaliação por lado
    por contratação.
 
+## Decisões da Fase 4 (30/10/2026)
+
+7. **Equipe com conta.** O organizador convida pelo e-mail alguém que já tem conta de ORGANIZADOR. O membro vê o
+   evento e mexe em tarefas e agenda, mas não contrata, não cancela, não mexe no orçamento e não vê pagamentos.
+8. **Chat em tempo real** entre organizador e fornecedor, uma conversa por solicitação (continua após a contratação).
+   Mensagens chegam na hora (WebSocket), com histórico guardado.
+9. **Orçamento com teto e gastos automáticos.** Teto por evento (e opcional por categoria); contratações ATIVAS entram
+   sozinhas como gasto; o organizador lança gastos manuais de fora da plataforma. Mostra gasto e saldo.
+10. **Checklist + cronograma.** Tarefas por evento (prazo, responsável, status) e cronograma do dia (horário e
+    atividade); as contratações aparecem no cronograma.
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação
