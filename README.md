@@ -73,6 +73,14 @@ docker compose --profile test up -d database-test
 Use `DATABASE_URL_TEST=postgresql://eventos_test:eventos_test@localhost:5433/eventos_test`.
 O banco não tem volume: os dados somem ao remover o container.
 
+### Chat em tempo real
+
+Uma conversa por solicitação (organizador dono do evento e fornecedor destinatário), nas páginas da solicitação e da contratação.
+O navegador conecta no WebSocket (socket.io) da API com um **ticket de uso único (60 s)** pedido por Server Action; o JWT nunca sai do servidor do front.
+Variáveis: `SOCKET_URL_PUBLICA` no front (endereço público do socket; padrão do exemplo `http://localhost:4000`; vazio = mesma origem atrás de proxy)
+e `FRONT_URL` na API (única origem aceita no socket). Em produção, use um proxy com upgrade de WebSocket: veja `infra/nginx/chat-socket.conf.example`.
+Fallback sem socket: `GET/POST /solicitacoes/:id/mensagens` e `POST /solicitacoes/:id/mensagens/lidas`.
+
 ### Desenvolvimento sem Docker (em `api/`)
 
 ```bash
