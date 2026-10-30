@@ -218,20 +218,32 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .expect(200);
 
     const contratacaoId = resAceite.body.id;
-    expect(resAceite.body.status).toBe('ATIVA');
+    expect(resAceite.body.status).toBe('PRE_RESERVADA');
+    expect(resAceite.body.preReservaExpiraEm).toBeDefined();
     expect(Number(resAceite.body.valor)).toBe(4500.5);
-    expect(resAceite.body.pagamentos).toHaveLength(1);
-    expect(resAceite.body.pagamentos[0]).toMatchObject({
-      tipo: 'PAGAMENTO',
-      status: 'PAGO',
+
+    // 6.1 Organizador paga o sinal -> ATIVA com recibo CMB
+    const resSinal = await request(app.getHttpServer())
+      .post(`/contratacoes/${contratacaoId}/pagar-sinal`)
+      .set('Authorization', `Bearer ${tokenOrgA}`)
+      .send({ forma: 'PIX' })
+      .expect(200);
+
+    expect(resSinal.body.status).toBe('ATIVA');
+    expect(resSinal.body.reciboSinal).toMatch(/^CMB-\d{6}$/);
+    expect(resSinal.body.pagamentos).toHaveLength(1);
+    expect(resSinal.body.pagamentos[0]).toMatchObject({
+      tipo: 'SINAL',
+      status: 'EM_CUSTODIA',
       modo: 'SIMULADO',
+      forma: 'PIX',
     });
     // Projeção segura: sem ids de dono nem dados de moderação
-    expect(resAceite.body.evento).not.toHaveProperty('organizadorId');
-    expect(resAceite.body.evento.organizador).toEqual({ nome: expect.any(String) });
-    expect(resAceite.body.perfilFornecedor).not.toHaveProperty('usuarioId');
-    expect(resAceite.body.perfilFornecedor).not.toHaveProperty('statusAprovacao');
-    expect(resAceite.body.perfilFornecedor).not.toHaveProperty('motivoStatus');
+    expect(resSinal.body.evento).not.toHaveProperty('organizadorId');
+    expect(resSinal.body.evento.organizador).toEqual({ nome: expect.any(String) });
+    expect(resSinal.body.perfilFornecedor).not.toHaveProperty('usuarioId');
+    expect(resSinal.body.perfilFornecedor).not.toHaveProperty('statusAprovacao');
+    expect(resSinal.body.perfilFornecedor).not.toHaveProperty('motivoStatus');
 
     // 7. Ambas as partes consultam a contratação por ID
     await request(app.getHttpServer())

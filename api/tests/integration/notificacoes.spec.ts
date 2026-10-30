@@ -449,8 +449,20 @@ describe('Notificações (Integração HTTP)', () => {
         .set('Authorization', `Bearer ${tokenOrgA}`)
         .expect(200);
 
+      await request(app.getHttpServer())
+        .post(`/contratacoes/${resAceite.body.id}/pagar-sinal`)
+        .set('Authorization', `Bearer ${tokenOrgA}`)
+        .send({ forma: 'PIX' })
+        .expect(200);
+
+      const resSaldo = await request(app.getHttpServer())
+        .post(`/contratacoes/${resAceite.body.id}/pagar-saldo`)
+        .set('Authorization', `Bearer ${tokenOrgA}`)
+        .send({ forma: 'PIX' })
+        .expect(200);
+
       await prisma.notificacao.deleteMany();
-      return resAceite.body;
+      return resSaldo.body;
     }
 
     it('Fornecedor cancela -> organizador recebe CONTRATACAO_CANCELADA com valor do reembolso', async () => {
@@ -467,9 +479,8 @@ describe('Notificações (Integração HTTP)', () => {
         .set('Authorization', `Bearer ${tokenOrgA}`)
         .expect(200);
 
-      expect(resNotif.body.dados).toHaveLength(1);
-      const n = resNotif.body.dados[0];
-      expect(n.tipo).toBe('CONTRATACAO_CANCELADA');
+      const n = resNotif.body.dados.find((x: any) => x.tipo === 'CONTRATACAO_CANCELADA');
+      expect(n).toBeDefined();
       expect(n.mensagem).toContain('Reembolso: R$ 2000.00');
     });
 

@@ -137,6 +137,7 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
       const sol = await http().post('/solicitacoes').set(auth(dono.token)).send({ eventoId: ev1.body.id, fornecedorId: perfil.body.id, mensagem: 'Preciso de orçamento' });
       const prop = await http().post(`/solicitacoes/${sol.body.id}/propostas`).set(auth(forn.token)).send({ valor: 1000, descricao: 'Proposta', validaAte: futuro(10) });
       const contratacao = await http().post(`/propostas/${prop.body.id}/aceitar`).set(auth(dono.token)).expect(200);
+      await http().post(`/contratacoes/${contratacao.body.id}/pagar-sinal`).set(auth(dono.token)).send({ forma: 'PIX' }).expect(200);
       await http().post(`/contratacoes/${contratacao.body.id}/cancelar`).set(auth(forn.token)).send({ motivo: 'Imprevisto' }).expect(200);
       await http().post(`/eventos/${ev2.body.id}/cancelar`).set(auth(dono.token)).expect(200);
 

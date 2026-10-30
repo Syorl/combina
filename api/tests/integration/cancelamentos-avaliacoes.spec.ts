@@ -157,11 +157,23 @@ describe('Cancelamentos e Avaliações (Integração HTTP)', () => {
       .set('Authorization', `Bearer ${tokenOrgA}`)
       .expect(200);
 
+    await request(app.getHttpServer())
+      .post(`/contratacoes/${resAceite.body.id}/pagar-sinal`)
+      .set('Authorization', `Bearer ${tokenOrgA}`)
+      .send({ forma: 'PIX' })
+      .expect(200);
+
+    const resSaldo = await request(app.getHttpServer())
+      .post(`/contratacoes/${resAceite.body.id}/pagar-saldo`)
+      .set('Authorization', `Bearer ${tokenOrgA}`)
+      .send({ forma: 'PIX' })
+      .expect(200);
+
     return {
       eventoId,
       solicitacaoId,
       propostaId,
-      contratacao: resAceite.body,
+      contratacao: resSaldo.body,
     };
   }
 

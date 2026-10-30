@@ -19,6 +19,7 @@ import {
 import { PropostasService } from '../../src/modules/propostas/service/propostas.service';
 import { SolicitacoesRepository } from '../../src/modules/solicitacoes/repository/solicitacoes.repository';
 import { FornecedoresRepository } from '../../src/modules/fornecedores/repository/fornecedores.repository';
+import { AgendaFornecedorService } from '../../src/modules/fornecedores/service/agenda-fornecedor.service';
 import { NotificacoesService } from '../../src/modules/notificacoes/service/notificacoes.service';
 
 describe('PropostasService', () => {
@@ -26,6 +27,7 @@ describe('PropostasService', () => {
   let propostasRepo: jest.Mocked<PropostasRepository>;
   let solicitacoesRepo: jest.Mocked<SolicitacoesRepository>;
   let fornecedoresRepo: jest.Mocked<FornecedoresRepository>;
+  let agendaService: jest.Mocked<AgendaFornecedorService>;
   let notificacoesService: jest.Mocked<NotificacoesService>;
 
   const organizadorId = 'organizador-uuid-1';
@@ -141,10 +143,20 @@ describe('PropostasService', () => {
       notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
     } as unknown as jest.Mocked<NotificacoesService>;
 
+    agendaService = {
+      verificarDisponibilidade: jest.fn().mockResolvedValue({
+        disponivel: true,
+        capacidadePorDia: 1,
+        totalOcupado: 0,
+        motivo: null,
+      }),
+    } as unknown as jest.Mocked<AgendaFornecedorService>;
+
     service = new PropostasService(
       propostasRepo,
       solicitacoesRepo,
       fornecedoresRepo,
+      agendaService,
       notificacoesService,
       { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never,
     );
