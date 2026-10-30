@@ -54,17 +54,29 @@ enum StatusProposta {
 }
 
 enum StatusContratacao {
+  PRE_RESERVADA
   ATIVA
   CANCELADA
+  EXPIRADA
 }
 
 enum TipoPagamento {
   PAGAMENTO
+  SINAL
+  SALDO
   REEMBOLSO
 }
 
 enum StatusPagamento {
   PAGO
+  EM_CUSTODIA
+  REPASSADO
+  REEMBOLSADO
+}
+
+enum FormaPagamento {
+  PIX
+  CARTAO
 }
 
 enum ModoPagamento {
@@ -94,6 +106,12 @@ enum TipoNotificacao {
   FORNECEDOR_SUSPENSO
   MENSAGEM_RECEBIDA
   CONVITE_EQUIPE
+  PRE_RESERVA_EXPIRADA
+  SINAL_PAGO
+  SALDO_A_VENCER
+  SALDO_PAGO
+  REPASSE_LIBERADO
+  CREDITO_RECEBIDO
 }
 
 enum StatusTarefa {
@@ -124,6 +142,7 @@ model Usuario {
   tarefasResponsavel     Tarefa[]                @relation("ResponsavelTarefa")
   denunciasFeitas        Denuncia[]              @relation("DenunciasFeitas")
   denunciasDecididas     Denuncia[]              @relation("DenunciasDecididas")
+  creditos               CreditoOrganizador[]
 
   @@map("usuarios")
 }
@@ -201,18 +220,21 @@ model PerfilFornecedor {
   raioAtendimentoKm Int                       @default(30) @map("raio_atendimento_km")
   bairro            String?                   @db.VarChar(80)
   telefone          String?                   @db.VarChar(20)
+  capacidadePorDia  Int                       @default(1) @map("capacidade_por_dia")
+  disponivelHoje    Boolean                   @default(true) @map("disponivel_hoje")
   statusAprovacao   StatusAprovacaoFornecedor @default(PENDENTE) @map("status_aprovacao")
   motivoStatus      String?                   @map("motivo_status") @db.Text
   aprovadoEm        DateTime?                 @map("aprovado_em") @db.Timestamptz(3)
   criadoEm          DateTime                  @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm      DateTime                  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  usuario        Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  municipio      Municipio       @relation(fields: [municipioId], references: [codigoIbge])
-  servicos       Servico[]
-  solicitacoes   Solicitacao[]
-  contratacoes   Contratacao[]
-  fotosPortfolio FotoPortfolio[]
+  usuario         Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  municipio       Municipio        @relation(fields: [municipioId], references: [codigoIbge])
+  servicos        Servico[]
+  solicitacoes    Solicitacao[]
+  contratacoes    Contratacao[]
+  fotosPortfolio  FotoPortfolio[]
+  bloqueiosAgenda BloqueioAgenda[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -260,14 +282,17 @@ model Solicitacao {
 }
 
 model Proposta {
-  id            String         @id @default(uuid()) @db.Uuid
-  solicitacaoId String         @map("solicitacao_id") @db.Uuid
-  valor         Decimal        @db.Decimal(12, 2)
-  descricao     String         @db.Text
-  validaAte     DateTime       @map("valida_ate") @db.Timestamptz(3)
-  status        StatusProposta @default(ENVIADA)
-  criadoEm      DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm  DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  id              String         @id @default(uuid()) @db.Uuid
+  solicitacaoId   String         @map("solicitacao_id") @db.Uuid
+  valor           Decimal        @db.Decimal(12, 2)
+  percentualSinal Int            @default(40) @map("percentual_sinal")
+  valorSinal      Decimal        @default(0) @map("valor_sinal") @db.Decimal(12, 2)
+  saldoRestante   Decimal        @default(0) @map("saldo_restante") @db.Decimal(12, 2)
+  descricao       String         @db.Text
+  validaAte       DateTime       @map("valida_ate") @db.Timestamptz(3)
+  status          StatusProposta @default(ENVIADA)
+  criadoEm        DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm    DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   solicitacao Solicitacao  @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
   contratacao Contratacao?
@@ -282,21 +307,35 @@ model Contratacao {
   eventoId           String             @map("evento_id") @db.Uuid
   perfilFornecedorId String             @map("perfil_fornecedor_id") @db.Uuid
   valor              Decimal            @db.Decimal(12, 2)
+  percentualSinal    Int                @default(40) @map("percentual_sinal")
+  valorSinal         Decimal            @default(0) @map("valor_sinal") @db.Decimal(12, 2)
+  saldoRestante      Decimal            @default(0) @map("saldo_restante") @db.Decimal(12, 2)
   status             StatusContratacao  @default(ATIVA)
+  preReservaExpiraEm DateTime?          @map("pre_reserva_expira_em") @db.Timestamptz(3)
+  sinalPagoEm        DateTime?          @map("sinal_pago_em") @db.Timestamptz(3)
+  saldoPagoEm        DateTime?          @map("saldo_pago_em") @db.Timestamptz(3)
+  saldoVenceEm       DateTime?          @map("saldo_vence_em") @db.Timestamptz(3)
+  reciboSinal        String?            @map("recibo_sinal") @db.VarChar(20)
+  reciboSaldo        String?            @map("recibo_saldo") @db.VarChar(20)
+  creditoUsado       Decimal            @default(0) @map("credito_usado") @db.Decimal(12, 2)
+  repassadoEm        DateTime?          @map("repassado_em") @db.Timestamptz(3)
   canceladoPor       PapelCancelamento? @map("cancelado_por")
   motivoCancelamento String?            @map("motivo_cancelamento") @db.VarChar(500)
   canceladaEm        DateTime?          @map("cancelada_em") @db.Timestamptz(3)
   criadoEm           DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  proposta         Proposta         @relation(fields: [propostaId], references: [id], onDelete: Restrict)
-  evento           Evento           @relation(fields: [eventoId], references: [id], onDelete: Restrict)
-  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
-  pagamentos       Pagamento[]
-  avaliacoes       Avaliacao[]
+  proposta          Proposta             @relation(fields: [propostaId], references: [id], onDelete: Restrict)
+  evento            Evento               @relation(fields: [eventoId], references: [id], onDelete: Restrict)
+  perfilFornecedor  PerfilFornecedor     @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
+  pagamentos        Pagamento[]
+  avaliacoes        Avaliacao[]
+  creditosGerados   CreditoOrganizador[] @relation("CreditoOrigem")
+  creditosUtilizados CreditoOrganizador[] @relation("CreditoUso")
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
+  @@index([status, preReservaExpiraEm])
   @@map("contratacoes")
 }
 
@@ -322,6 +361,9 @@ model Pagamento {
   valor         Decimal         @db.Decimal(12, 2)
   status        StatusPagamento @default(PAGO)
   modo          ModoPagamento   @default(SIMULADO)
+  forma         FormaPagamento?
+  recibo        String?         @db.VarChar(20)
+  repassadoEm   DateTime?       @map("repassado_em") @db.Timestamptz(3)
   criadoEm      DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   contratacao Contratacao @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
@@ -585,3 +627,37 @@ model FotoPortfolio {
   @@index([perfilFornecedorId, ordem])
   @@map("fotos_portfolio")
 }
+
+model BloqueioAgenda {
+  id                 String           @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String           @map("perfil_fornecedor_id") @db.Uuid
+  dataInicio         DateTime         @map("data_inicio") @db.Date
+  dataFim            DateTime         @map("data_fim") @db.Date
+  motivo             String?          @db.VarChar(255)
+  criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId, dataInicio, dataFim])
+  @@map("bloqueios_agenda")
+}
+
+model CreditoOrganizador {
+  id                  String       @id @default(uuid()) @db.Uuid
+  organizadorId       String       @map("organizador_id") @db.Uuid
+  contratacaoOrigemId String?      @map("contratacao_origem_id") @db.Uuid
+  contratacaoUsoId    String?      @map("contratacao_uso_id") @db.Uuid
+  valor               Decimal      @db.Decimal(12, 2)
+  saldo               Decimal      @db.Decimal(12, 2)
+  expiraEm            DateTime     @map("expira_em") @db.Timestamptz(3)
+  usadoEm             DateTime?    @map("usado_em") @db.Timestamptz(3)
+  criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  organizador       Usuario      @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
+  contratacaoOrigem Contratacao? @relation("CreditoOrigem", fields: [contratacaoOrigemId], references: [id], onDelete: SetNull)
+  contratacaoUso    Contratacao? @relation("CreditoUso", fields: [contratacaoUsoId], references: [id], onDelete: SetNull)
+
+  @@index([organizadorId])
+  @@map("creditos_organizador")
+}
+
