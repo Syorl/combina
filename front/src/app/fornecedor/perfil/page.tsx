@@ -1,5 +1,6 @@
 import { Pagina } from '@/components/layout/pagina';
-import { Secao, Selo } from '@/components/ui/blocos';
+import Link from 'next/link';
+import { Secao, Selo, classeBotaoSecundario } from '@/components/ui/blocos';
 import { salvarPerfil } from '@/features/fornecedores/actions';
 import { FormPerfil } from '@/features/fornecedores/formularios';
 import { STATUS_APROVACAO } from '@/lib/formatar';
@@ -43,6 +44,13 @@ export default async function MeuPerfil() {
           Você ainda não tem perfil. Preencha os dados abaixo para enviar à aprovação.
         </p>
       )}
+      {perfil ? (
+        <Secao titulo="Portfólio">
+          <p className="text-sm text-combina-text-muted">Fotos dos seus trabalhos, com descrição, aparecem na sua loja.</p>
+          <Link href="/fornecedor/portfolio" className={classeBotaoSecundario}>Gerenciar portfólio</Link>
+        </Secao>
+      ) : null}
+
       {perfil?.statusAprovacao === 'SUSPENSO' ? null : (
         <Secao titulo={perfil ? 'Dados do perfil' : 'Criar perfil'}>
           <FormPerfil

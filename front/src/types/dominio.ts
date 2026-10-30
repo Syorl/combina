@@ -47,6 +47,8 @@ export interface FornecedorPublico {
   notaMedia: number | null;
   totalAvaliacoes: number;
   servicos: Servico[];
+  /** Só as fotos com descrição (a API já filtra). */
+  fotos?: FotoPublica[];
 }
 
 export interface PerfilFornecedor {
@@ -301,4 +303,26 @@ export interface RegistroAuditoria {
   ip: string | null;
   detalhes: Record<string, string | number | boolean | null> | null;
   criadoEm: string;
+}
+
+export interface FotoPublica {
+  id: string;
+  url: string;
+  urlMiniatura: string;
+  largura: number;
+  altura: number;
+  descricaoAlt: string;
+  tipoEvento: string | null;
+}
+
+export interface FotoDoDono {
+  id: string;
+  url: string;
+  urlMiniatura: string;
+  largura: number;
+  altura: number;
+  descricaoAlt: string | null;
+  tipoEvento: string | null;
+  ordem: number;
+  publicada: boolean;
 }

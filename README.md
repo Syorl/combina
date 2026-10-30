@@ -95,6 +95,13 @@ orçamento, solicitações, contratações, pagamentos, cancelamento e chat cont
 VPS Linux com Docker: `docker-compose.prod.yml` (só o nginx publica 80/443), HTTPS com Let's Encrypt, backup diário do banco e guia completo em
 [`docs/deploy.md`](docs/deploy.md). Configuração em `.env.prod` (modelo em `.env.prod.example`, nunca no git).
 
+### Portfólio e upload de imagens
+
+O fornecedor envia até 30 fotos (`POST /fornecedores/portfolio`, multipart, até 5 MB). O tipo é conferido pelo **conteúdo** (JPG/PNG/WebP), a imagem é reprocessada com `sharp`
+(sem EXIF/GPS, máx. 1920×1080, WebP + miniatura de 400 px) e guardada com nome UUID no volume `uploads` (`UPLOADS_DIR`, padrão `./uploads`). Só aparecem na loja pública as fotos com descrição
+(texto alternativo) de fornecedor aprovado. Os arquivos saem por `GET /arquivos/portfolio/:uuid.webp`; no navegador, tudo passa pelo front (`/bff/portfolio` e `/arquivos/portfolio/...`),
+então o token nunca vai ao JavaScript. Gestão em `/fornecedor/portfolio`.
+
 ### Chat em tempo real
 
 Uma conversa por solicitação (organizador dono do evento e fornecedor destinatário), nas páginas da solicitação e da contratação.

@@ -11,6 +11,7 @@ import {
 } from '../../../generated/prisma/client';
 import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
+import { PortfolioService } from '../../portfolio/service/portfolio.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { FiltroAdminFornecedoresDto } from '../dto/filtro-admin-fornecedores.dto';
@@ -23,6 +24,7 @@ export class FornecedoresService {
     private readonly fornecedores: FornecedoresRepository,
     private readonly notificacoes: NotificacoesService,
     private readonly auditoria: AuditoriaService,
+    private readonly portfolio: PortfolioService,
   ) {}
 
   async atualizarMeuPerfil(usuarioId: string, dto: AtualizarPerfilFornecedorDto): Promise<PerfilFornecedor> {
@@ -87,12 +89,13 @@ export class FornecedoresService {
     };
   }
 
-  async buscarPublicoPorId(id: string): Promise<FornecedorPublico> {
+  async buscarPublicoPorId(id: string): Promise<FornecedorPublico & { fotos: Awaited<ReturnType<PortfolioService['publicasDoPerfil']>> }> {
     const fornecedor = await this.fornecedores.buscarPublicoPorId(id);
     if (!fornecedor) {
       throw new NotFoundException('Fornecedor não encontrado');
     }
-    return fornecedor;
+    // Só as fotos com descrição aparecem na loja pública (o perfil já é aprovado e não bloqueado aqui).
+    return { ...fornecedor, fotos: await this.portfolio.publicasDoPerfil(id) };
   }
 
   async listarAdmin(filtro: FiltroAdminFornecedoresDto): Promise<RespostaPaginada<PerfilFornecedor>> {
