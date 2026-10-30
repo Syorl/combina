@@ -3,6 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   Prisma,
   StatusContratacao,
+  StatusOcorrencia,
   StatusPagamento,
   TipoNotificacao,
 } from '../../../generated/prisma/client';
@@ -20,11 +21,17 @@ export class ContratacoesCronService {
   ) {}
 
   /**
-   * Gancho para verificação de ocorrências abertas.
-   * A tarefa f6-05 implementará o módulo de ocorrências; aqui retorna false por padrão.
+   * Gancho para verificação de ocorrências abertas ou em análise.
+   * Se houver ocorrência pendente de resolução, congela o repasse financeiro.
    */
-  async temOcorrenciaAberta(_contratacaoId: string): Promise<boolean> {
-    return false;
+  async temOcorrenciaAberta(contratacaoId: string): Promise<boolean> {
+    const ocorrencia = await this.prisma.ocorrencia.findFirst({
+      where: {
+        contratacaoId,
+        status: { in: [StatusOcorrencia.ABERTA, StatusOcorrencia.EM_ANALISE] },
+      },
+    });
+    return Boolean(ocorrencia);
   }
 
   /**

@@ -21,6 +21,7 @@ import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
 import { ModeracaoModule } from './modules/moderacao/moderacao.module';
 import { LocalidadesModule } from './modules/localidades/localidades.module';
 import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
+import { OcorrenciasModule } from './modules/ocorrencias/ocorrencias.module';
 import { OrcamentoModule } from './modules/orcamento/orcamento.module';
 import { PagamentosModule } from './modules/pagamentos/pagamentos.module';
 import { PropostasModule } from './modules/propostas/propostas.module';
@@ -53,6 +54,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     ContratacoesModule,
     CancelamentosModule,
     AvaliacoesModule,
+    OcorrenciasModule,
     NotificacoesModule,
     ChatModule,
     OrcamentoModule,
