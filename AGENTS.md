@@ -6,6 +6,9 @@ Este repositório é desenvolvido por agentes orquestrados no Orca (detalhes em 
   - **Antigravity**: regras de negócio da API.
   - **Sonnet (Claude Code)**: as áreas do Claude (segurança, front-end, Docker).
 
+**Idioma: tudo em português do Brasil** — respostas no terminal, raciocínio exibido, relatórios, commits,
+comentários e documentação. Só nomes técnicos (bibliotecas, comandos, APIs) ficam no original.
+
 Cada pedido traz no topo `Executor:` e `Branch:`. Execute só pedidos endereçados a você.
 Ao terminar, responda no terminal só `CONCLUÍDO <id>` ou `BLOQUEADO <id>: motivo`.
 
