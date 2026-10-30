@@ -61,6 +61,7 @@ export default async function FilaOcorrencias({ searchParams }: { searchParams: 
                     ['Evento', `${o.contratacao.evento.nome} · ${formatarData(o.contratacao.evento.data, false)}`],
                     ['Fornecedor', o.contratacao.perfilFornecedor.nomeComercial],
                     ['Valor do contrato', formatarBRL(o.contratacao.valor)],
+                    ['Valor congelado', Number(o.valorCongelado ?? 0) > 0 ? `${formatarBRL(o.valorCongelado)} em custódia` : 'Nada em custódia'],
                     ['Aberta por', `${o.papelAutor === 'ORGANIZADOR' ? 'Organizador' : 'Fornecedor'}: ${o.autor.nome}`],
                     ['Descrição', o.descricao],
                     ...(o.evidenciasTexto ? ([['Evidências', o.evidenciasTexto]] as Array<[string, string]>) : []),
@@ -68,6 +69,16 @@ export default async function FilaOcorrencias({ searchParams }: { searchParams: 
                     ...(o.decisao ? ([['Decisão', `${DECISOES_OCORRENCIA[o.decisao]}${o.percentualReembolso ? ` (${o.percentualReembolso}%)` : ''}`], ['Justificativa', o.decisaoJustificativa ?? '—']] as Array<[string, string]>) : []),
                   ]}
                 />
+                {o.historico && o.historico.length > 0 ? (
+                  <details className="rounded-2xl bg-combina-background px-4 py-2 text-sm">
+                    <summary className="min-h-11 cursor-pointer py-2 font-bold">Linha do tempo ({o.historico.length})</summary>
+                    <ol className="flex flex-col gap-2 pb-2">
+                      {o.historico.map((h) => (
+                        <li key={h.id}><span className="text-xs text-combina-text-muted">{formatarData(h.criadoEm)}</span><br /><strong>{h.titulo}</strong>: {h.descricao}</li>
+                      ))}
+                    </ol>
+                  </details>
+                ) : null}
                 {o.status !== 'RESOLVIDA' ? (
                   <FormDecisao acao={decidirOcorrencia.bind(null, o.id)} valor={o.contratacao.valor} protocolo={o.protocolo} />
                 ) : (

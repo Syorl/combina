@@ -18,7 +18,7 @@ export default async function PaginaOcorrencia({ params }: { params: Promise<{ i
   const o = await buscar<Ocorrencia>(`/ocorrencias/${id}`);
   const visao = usuario.perfil === 'ORGANIZADOR' ? 'organizador' : 'fornecedor';
   const ehAutor = o.autorId === usuario.id;
-  const congelado = somarDecimais(...(o.contratacao.pagamentos ?? []).filter((p) => p.status === 'EM_CUSTODIA').map((p) => p.valor));
+  const congelado = (o as Ocorrencia & { valorCongelado?: string }).valorCongelado ?? somarDecimais(...(o.contratacao.pagamentos ?? []).filter((p) => p.status === 'EM_CUSTODIA').map((p) => p.valor));
   const podeResponder = !ehAutor && o.status === 'ABERTA' && !o.resposta;
 
   return (

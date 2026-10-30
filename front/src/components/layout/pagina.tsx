@@ -6,6 +6,7 @@ import type { Usuario } from '@/types/auth';
 import { lerLocal } from '@/lib/local';
 import { SeletorLocal } from './seletor-local';
 import { MenuConta } from './menu-conta';
+import { BuscaGlobal } from '@/features/busca/busca-global';
 import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
 
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
@@ -61,6 +62,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
           <NavegacaoDesktop itens={itens} />
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             {usuario.perfil === 'ORGANIZADOR' ? <SeletorLocal rotulo={local?.rotulo ?? null} /> : null}
+            {usuario.perfil !== 'ADMIN' ? <BuscaGlobal /> : null}
             <Link
               href="/notificacoes"
               aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Notificações'}
