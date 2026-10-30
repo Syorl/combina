@@ -112,6 +112,9 @@ enum TipoNotificacao {
   SALDO_PAGO
   REPASSE_LIBERADO
   CREDITO_RECEBIDO
+  AVALIACOES_REVELADAS
+  AVALIACAO_RECEBIDA
+  AVALIACAO_RESPONDIDA
 }
 
 enum StatusTarefa {
@@ -143,6 +146,7 @@ model Usuario {
   denunciasFeitas        Denuncia[]              @relation("DenunciasFeitas")
   denunciasDecididas     Denuncia[]              @relation("DenunciasDecididas")
   creditos               CreditoOrganizador[]
+  favoritos              Favorito[]
 
   @@map("usuarios")
 }
@@ -203,6 +207,7 @@ model Evento {
   tarefas         Tarefa[]
   itensCronograma ItemCronograma[]
   membros         MembroEvento[]
+  favoritos       Favorito[]
 
   @@index([organizadorId])
   @@index([municipioId])
@@ -235,6 +240,7 @@ model PerfilFornecedor {
   contratacoes    Contratacao[]
   fotosPortfolio  FotoPortfolio[]
   bloqueiosAgenda BloqueioAgenda[]
+  favoritos       Favorito[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -340,17 +346,29 @@ model Contratacao {
 }
 
 model Avaliacao {
-  id            String         @id @default(uuid()) @db.Uuid
-  contratacaoId String         @map("contratacao_id") @db.Uuid
-  autor         PapelAvaliacao
-  nota          Int
-  comentario    String?        @db.VarChar(1000)
-  ocultadaEm    DateTime?      @map("ocultada_em") @db.Timestamptz(3)
-  criadoEm      DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+  id              String         @id @default(uuid()) @db.Uuid
+  contratacaoId   String         @map("contratacao_id") @db.Uuid
+  autor           PapelAvaliacao
+  nota            Decimal        @db.Decimal(3, 1)
+  qualidade       Int?
+  pontualidade    Int?
+  comunicacao     Int?
+  cumpriuProposta Int?           @map("cumpriu_proposta")
+  custoBeneficio  Int?           @map("custo_beneficio")
+  revelada        Boolean        @default(true)
+  ocultaAte       DateTime?      @map("oculta_ate") @db.Timestamptz(3)
+  reveladaEm      DateTime?      @map("revelada_em") @db.Timestamptz(3)
+  resposta        String?        @db.VarChar(1000)
+  respondidaEm    DateTime?      @map("respondida_em") @db.Timestamptz(3)
+  comentario      String?        @db.VarChar(1000)
+  ocultadaEm      DateTime?      @map("ocultada_em") @db.Timestamptz(3)
+  criadoEm        DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   contratacao Contratacao @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
 
   @@unique([contratacaoId, autor])
+  @@index([contratacaoId])
+  @@index([revelada, ocultaAte])
   @@map("avaliacoes")
 }
 
@@ -659,5 +677,21 @@ model CreditoOrganizador {
 
   @@index([organizadorId])
   @@map("creditos_organizador")
+}
+
+model Favorito {
+  id                 String           @id @default(uuid()) @db.Uuid
+  organizadorId      String           @map("organizador_id") @db.Uuid
+  perfilFornecedorId String           @map("perfil_fornecedor_id") @db.Uuid
+  eventoId           String?          @map("evento_id") @db.Uuid
+  criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  organizador      Usuario          @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  evento           Evento?          @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+
+  @@index([organizadorId, eventoId])
+  @@index([perfilFornecedorId])
+  @@map("favoritos")
 }
 
