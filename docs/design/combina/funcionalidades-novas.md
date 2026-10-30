@@ -747,3 +747,21 @@ flowchart TD
 6. **`tarefa/front-f6-06-painel-fornecedor-loja`**: Minha Loja, Portfólio acessível, Agenda com bloqueios e métricas do fornecedor.
 7. **`tarefa/front-f6-07-ocorrencias-avaliacoes`**: Telas de abertura/acompanhamento de ocorrência e avaliação double-blind.
 8. **`tarefa/front-f6-08-pwa-push`**: Configuração do manifesto PWA, service worker, tela de instalação assistida e notificações push.
+
+---
+
+## Respostas do usuário (30/10/2026)
+
+- **Sinal (Q06/Q07):** aprovado como no design — o fornecedor define o sinal na proposta entre 30% e 50% (padrão 40%);
+  ao aceitar, pré-reserva de 48 h para pagar o sinal (depois expira); saldo vence 30 dias antes do evento, pago pela
+  plataforma (Pix/cartão **simulados**), com aviso 35 dias antes.
+- **Custódia e repasse (Q11/Q12/Q15):** tudo fica em custódia e é repassado ao fornecedor 2 dias úteis após o evento,
+  se não houver ocorrência aberta. Ocorrência pode ser aberta até 7 dias após o evento, pelo organizador **ou** pelo
+  fornecedor, e congela o repasse até a decisão da moderação.
+- **Crédito de compensação (Q10):** R$ 100 quando o fornecedor cancela, como saldo na conta do organizador, usável no
+  sinal de qualquer fornecedor por 12 meses.
+- **Avaliação (Q13) e exclusão de conta (Q19):** aprovadas — 5 critérios, oculta até a outra parte avaliar ou 14 dias;
+  avaliações antigas viram a nota geral. Exclusão anonimiza dados pessoais e mantém registros de contratações (LGPD).
+- **Cancelamento pelo organizador:** continua a decisão 5 (até 7 dias antes: reembolso de 100% do que foi pago;
+  depois: 50%), aplicada sobre o que já foi pago (sinal e, se houver, saldo).
+- **Demais perguntas (técnicas):** seguir a recomendação escrita em cada uma.
