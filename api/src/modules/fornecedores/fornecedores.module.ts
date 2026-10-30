@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { PerfisGuard } from '../../shared/guards/perfis.guard';
+import { AuditoriaModule } from '../auditoria/auditoria.module';
 import { EventosModule } from '../eventos/eventos.module';
 import { LocalidadesModule } from '../localidades/localidades.module';
 import { NotificacoesModule } from '../notificacoes/notificacoes.module';
@@ -10,18 +11,37 @@ import { AgendaFornecedorController } from './controller/agenda-fornecedor.contr
 import { FornecedoresController } from './controller/fornecedores.controller';
 import { FornecedoresRepository } from './repository/fornecedores.repository';
 import { AgendaFornecedorService } from './service/agenda-fornecedor.service';
+import { FinanceiroFornecedorService } from './service/financeiro-fornecedor.service';
 import { FornecedoresService } from './service/fornecedores.service';
+import { MetricasFornecedorService } from './service/metricas-fornecedor.service';
+import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.service';
 
 @Module({
-  imports: [NotificacoesModule, PortfolioModule, LocalidadesModule, EventosModule],
+  imports: [
+    NotificacoesModule,
+    PortfolioModule,
+    LocalidadesModule,
+    EventosModule,
+    AuditoriaModule,
+  ],
   controllers: [AgendaFornecedorController, AdminFornecedoresController, FornecedoresController],
   providers: [
     FornecedoresService,
     FornecedoresRepository,
     AgendaFornecedorService,
+    FinanceiroFornecedorService,
+    MetricasFornecedorService,
+    VerificacaoFornecedorService,
     PerfisGuard,
     JwtAuthGuard,
   ],
-  exports: [FornecedoresService, FornecedoresRepository, AgendaFornecedorService],
+  exports: [
+    FornecedoresService,
+    FornecedoresRepository,
+    AgendaFornecedorService,
+    FinanceiroFornecedorService,
+    MetricasFornecedorService,
+    VerificacaoFornecedorService,
+  ],
 })
 export class FornecedoresModule {}

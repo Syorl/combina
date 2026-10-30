@@ -83,13 +83,13 @@ export class FornecedoresService {
     return perfil;
   }
 
-  async listarMarketplace(filtro: FiltroMarketplaceDto): Promise<RespostaPaginada<FornecedorPublico>> {
+  async listarMarketplace(filtro: FiltroMarketplaceDto, usuarioId?: string): Promise<RespostaPaginada<FornecedorPublico>> {
     const pagina = filtro.pagina ?? 1;
     const porPagina = filtro.porPagina ?? 10;
     const skip = (pagina - 1) * porPagina;
 
     const [dados, total] = await Promise.all([
-      this.fornecedores.listarMarketplace(filtro, skip, porPagina),
+      this.fornecedores.listarMarketplace(filtro, skip, porPagina, usuarioId),
       this.fornecedores.contarMarketplace(filtro),
     ]);
 
@@ -102,8 +102,8 @@ export class FornecedoresService {
     };
   }
 
-  async buscarPublicoPorId(id: string): Promise<FornecedorPublico & { fotos: Awaited<ReturnType<PortfolioService['publicasDoPerfil']>> }> {
-    const fornecedor = await this.fornecedores.buscarPublicoPorId(id);
+  async buscarPublicoPorId(id: string, usuarioId?: string): Promise<FornecedorPublico & { fotos: Awaited<ReturnType<PortfolioService['publicasDoPerfil']>> }> {
+    const fornecedor = await this.fornecedores.buscarPublicoPorId(id, usuarioId);
     if (!fornecedor) {
       throw new NotFoundException('Fornecedor não encontrado');
     }
