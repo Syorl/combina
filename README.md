@@ -79,6 +79,17 @@ O organizador (dono) convida por e-mail alguém que já tenha conta de organizad
 O convidado aceita ou recusa em `/painel` (`GET /convites`, `POST /convites/:id/aceitar|recusar`). Membro ativo vê o evento e edita **tarefas e cronograma**;
 orçamento, solicitações, contratações, pagamentos, cancelamento e chat continuam só do dono. Remover ou sair corta o acesso na hora (404). Limite: 20 membros por evento.
 
+### Auditoria, e-mail e sessões
+
+- **Auditoria** imutável (`registros_auditoria`; o banco recusa UPDATE e DELETE). Registra logins (ok e falha, com o e-mail só como hash), cadastro, recuperação e troca de senha,
+  ações do admin, aceite de proposta, cancelamentos e mudanças de equipe, sempre com ator, alvo e IP; nunca senha, token ou texto de mensagem. Consulta: `GET /admin/auditoria`
+  (só ADMIN; filtros `acao`, `atorId`, `de`, `ate`). Para novas ações: `AuditoriaService.registrar(...)` (ver o comentário da classe; `ADMIN_DENUNCIA_DECIDIDA` já existe).
+- **E-mail:** `EMAIL_MODO=simulado` (padrão, escreve no log) ou `smtp` com `SMTP_HOST`, `SMTP_PORT`, `SMTP_USUARIO`, `SMTP_SENHA`, `SMTP_REMETENTE`, `SMTP_SEGURO` (veja `api/.env.example`).
+  Timeouts curtos; erro de envio fica só no log e a recuperação de senha segue respondendo 202.
+- **Sessões:** trocar ou redefinir a senha derruba os tokens anteriores (`POST /auth/alterar-senha` devolve uma sessão nova). O admin bloqueia/desbloqueia contas
+  (`POST /admin/usuarios/:id/bloquear|desbloquear`, `GET /admin/usuarios`): conta bloqueada não loga (mensagem genérica), perde a sessão e o fornecedor some do marketplace.
+- `THROTTLE_AUTH_LIMITE` (opcional, padrão 5/min) relaxa o limite das rotas de auth em testes; em produção o máximo é 100.
+
 ### Chat em tempo real
 
 Uma conversa por solicitação (organizador dono do evento e fornecedor destinatário), nas páginas da solicitação e da contratação.

@@ -2,10 +2,12 @@ import { BadRequestException, ConflictException, Injectable, Logger, Unauthorize
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma, type Usuario } from '../../../generated/prisma/client';
+import { AuditoriaService, hashEmail } from '../../auditoria/service/auditoria.service';
 import { MailService } from '../../../shared/mail/mail.service';
 import { gerarHashSenha, verificarSenha } from '../../../shared/utils/senha';
 import { gerarTokenAleatorio, hashToken } from '../../../shared/utils/token';
 import { UsuariosRepository } from '../../usuarios/repository/usuarios.repository';
+import { AlterarSenhaDto } from '../dto/alterar-senha.dto';
 import { CadastroDto } from '../dto/cadastro.dto';
 import { LoginDto } from '../dto/login.dto';
 import { RedefinirSenhaDto } from '../dto/redefinir-senha.dto';
@@ -41,6 +43,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly mail: MailService,
     private readonly config: ConfigService,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   async cadastrar(dto: CadastroDto): Promise<Sessao> {
@@ -53,6 +56,13 @@ export class AuthService {
         email: dto.email,
         senhaHash: await gerarHashSenha(dto.senha),
         perfil: dto.perfil,
+      });
+      await this.auditoria.registrar({
+        acao: 'CADASTRO',
+        atorId: usuario.id,
+        alvoTipo: 'usuario',
+        alvoId: usuario.id,
+        detalhes: { perfil: usuario.perfil },
       });
       return this.criarSessao(usuario);
     } catch (erro) {
@@ -67,15 +77,30 @@ export class AuthService {
   async login(dto: LoginDto): Promise<Sessao> {
     const usuario = await this.usuarios.buscarPorEmail(dto.email);
     const senhaConfere = await verificarSenha(dto.senha, usuario?.senhaHash ?? (await this.hashFicticio));
-    if (!usuario || !senhaConfere) {
+    if (!usuario || !senhaConfere || usuario.bloqueadoEm) {
+      // Mesma resposta para conta inexistente, senha errada e conta bloqueada; o motivo real só vai para a auditoria.
+      await this.auditoria.registrar({
+        acao: 'LOGIN_FALHA',
+        atorId: usuario?.id ?? null,
+        detalhes: {
+          emailHash: hashEmail(dto.email),
+          motivo: !usuario ? 'conta_inexistente' : usuario.bloqueadoEm ? 'conta_bloqueada' : 'senha_incorreta',
+        },
+      });
       throw new UnauthorizedException('E-mail ou senha inválidos');
     }
+    await this.auditoria.registrar({ acao: 'LOGIN_OK', atorId: usuario.id, alvoTipo: 'usuario', alvoId: usuario.id });
     return this.criarSessao(usuario);
   }
 
   /** Sempre termina sem erro, exista ou não a conta, para não permitir descobrir e-mails cadastrados. */
   async solicitarRecuperacao(email: string): Promise<void> {
     const usuario = await this.usuarios.buscarPorEmail(email);
+    await this.auditoria.registrar({
+      acao: 'RECUPERACAO_SOLICITADA',
+      atorId: usuario?.id ?? null,
+      detalhes: { emailHash: hashEmail(email), contaExiste: Boolean(usuario) },
+    });
     if (!usuario) {
       return;
     }
@@ -102,6 +127,22 @@ export class AuthService {
     if (!trocou) {
       throw new BadRequestException('Link de recuperação inválido ou expirado');
     }
+    await this.auditoria.registrar({
+      acao: 'RECUPERACAO_CONCLUIDA',
+      atorId: token.usuarioId,
+      alvoTipo: 'usuario',
+      alvoId: token.usuarioId,
+    });
+  }
+
+  async alterarSenha(usuarioId: string, dto: AlterarSenhaDto): Promise<Sessao> {
+    const usuario = await this.usuarios.buscarPorId(usuarioId);
+    if (!usuario || !(await verificarSenha(dto.senhaAtual, usuario.senhaHash))) {
+      throw new BadRequestException('Senha atual incorreta');
+    }
+    const atualizado = await this.usuarios.atualizarSenha(usuarioId, await gerarHashSenha(dto.novaSenha));
+    await this.auditoria.registrar({ acao: 'SENHA_ALTERADA', atorId: usuarioId, alvoTipo: 'usuario', alvoId: usuarioId });
+    return this.criarSessao(atualizado);
   }
 
   async perfil(usuarioId: string): Promise<UsuarioPublico> {
@@ -113,7 +154,7 @@ export class AuthService {
   }
 
   private async criarSessao(usuario: Usuario): Promise<Sessao> {
-    const accessToken = await this.jwt.signAsync({ sub: usuario.id, perfil: usuario.perfil });
+    const accessToken = await this.jwt.signAsync({ sub: usuario.id, perfil: usuario.perfil, v: usuario.versaoSessao });
     return { accessToken, usuario: paraPublico(usuario) };
   }
 }

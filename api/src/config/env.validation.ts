@@ -1,4 +1,7 @@
+import { validarLimiteAuth } from './throttle';
+
 const OBRIGATORIAS = ['DATABASE_URL', 'JWT_SECRET'] as const;
+const OBRIGATORIAS_SMTP = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_REMETENTE'] as const;
 
 /**
  * Falha cedo na inicialização se alguma variável essencial estiver ausente,
@@ -15,5 +18,30 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
     throw new Error(`PAGAMENTO_MODO inválido: ${modoPagamento}. Apenas o modo 'simulado' é suportado.`);
   }
 
+  validarEmail(config);
+  validarLimiteAuth(config);
   return config;
+}
+
+function validarEmail(config: Record<string, unknown>): void {
+  const modo = config.EMAIL_MODO ?? 'simulado';
+  if (modo === 'simulado') return;
+  if (modo !== 'smtp') {
+    throw new Error(`EMAIL_MODO inválido: ${String(modo)}. Use 'simulado' ou 'smtp'.`);
+  }
+  const ausentes = OBRIGATORIAS_SMTP.filter((chave) => !config[chave]);
+  if (ausentes.length > 0) {
+    throw new Error(`EMAIL_MODO=smtp exige: ${ausentes.join(', ')}`);
+  }
+  const porta = Number(config.SMTP_PORT);
+  if (!Number.isInteger(porta) || porta < 1 || porta > 65535) {
+    throw new Error(`SMTP_PORT inválida: ${String(config.SMTP_PORT)}`);
+  }
+  if (Boolean(config.SMTP_USUARIO) !== Boolean(config.SMTP_SENHA)) {
+    throw new Error('Informe SMTP_USUARIO e SMTP_SENHA juntos (ou nenhum dos dois, para servidor sem autenticação).');
+  }
+  const seguro = config.SMTP_SEGURO;
+  if (seguro !== undefined && seguro !== '' && seguro !== 'true' && seguro !== 'false') {
+    throw new Error(`SMTP_SEGURO inválido: ${String(seguro)}. Use 'true' ou 'false'.`);
+  }
 }

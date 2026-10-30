@@ -1,10 +1,11 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validarEnv } from './config/env.validation';
 import { HealthController } from './health.controller';
 import { AgendaModule } from './modules/agenda/agenda.module';
+import { AuditoriaModule } from './modules/auditoria/auditoria.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { AvaliacoesModule } from './modules/avaliacoes/avaliacoes.module';
@@ -22,6 +23,7 @@ import { SolicitacoesModule } from './modules/solicitacoes/solicitacoes.module';
 import { TarefasModule } from './modules/tarefas/tarefas.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 import { MailModule } from './shared/mail/mail.module';
+import { contextoRequisicao } from './shared/contexto/contexto-requisicao';
 import { PrismaModule } from './shared/prisma/prisma.module';
 
 @Module({
@@ -30,6 +32,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     MailModule,
+    AuditoriaModule,
     UsuariosModule,
     AuthModule,
     EventosModule,
@@ -51,4 +54,8 @@ import { PrismaModule } from './shared/prisma/prisma.module';
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(contextoRequisicao).forRoutes('*');
+  }
+}

@@ -103,13 +103,16 @@ enum StatusTarefa {
 }
 
 model Usuario {
-  id           String        @id @default(uuid()) @db.Uuid
-  nome         String        @db.VarChar(120)
-  email        String        @unique @db.VarChar(254)
-  senhaHash    String        @map("senha_hash")
-  perfil       PerfilUsuario
-  criadoEm     DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  id             String        @id @default(uuid()) @db.Uuid
+  nome           String        @db.VarChar(120)
+  email          String        @unique @db.VarChar(254)
+  senhaHash      String        @map("senha_hash")
+  perfil         PerfilUsuario
+  criadoEm       DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm   DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  versaoSessao   Int           @default(0) @map("versao_sessao")
+  bloqueadoEm    DateTime?     @map("bloqueado_em") @db.Timestamptz(3)
+  motivoBloqueio String?       @map("motivo_bloqueio") @db.VarChar(500)
 
   tokensRecuperacaoSenha TokenRecuperacaoSenha[]
   eventos                Evento[]
@@ -446,4 +449,44 @@ model MembroEvento {
   @@unique([eventoId, usuarioId])
   @@index([usuarioId, status])
   @@map("membros_evento")
+}
+
+enum AcaoAuditoria {
+  LOGIN_OK
+  LOGIN_FALHA
+  CADASTRO
+  RECUPERACAO_SOLICITADA
+  RECUPERACAO_CONCLUIDA
+  SENHA_ALTERADA
+  ADMIN_FORNECEDOR_APROVADO
+  ADMIN_FORNECEDOR_REJEITADO
+  ADMIN_FORNECEDOR_SUSPENSO
+  ADMIN_USUARIO_BLOQUEADO
+  ADMIN_USUARIO_DESBLOQUEADO
+  ADMIN_DENUNCIA_DECIDIDA
+  PROPOSTA_ACEITA
+  CONTRATACAO_CANCELADA
+  EVENTO_CANCELADO
+  EQUIPE_CONVITE
+  EQUIPE_ACEITE
+  EQUIPE_RECUSA
+  EQUIPE_REMOCAO
+  EQUIPE_SAIDA
+}
+
+/// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.
+model RegistroAuditoria {
+  id       String        @id @default(uuid()) @db.Uuid
+  acao     AcaoAuditoria
+  atorId   String?       @map("ator_id") @db.Uuid
+  alvoTipo String?       @map("alvo_tipo") @db.VarChar(40)
+  alvoId   String?       @map("alvo_id") @db.Uuid
+  ip       String?       @db.VarChar(45)
+  detalhes Json?
+  criadoEm DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  @@index([criadoEm])
+  @@index([atorId, criadoEm])
+  @@index([acao, criadoEm])
+  @@map("registros_auditoria")
 }

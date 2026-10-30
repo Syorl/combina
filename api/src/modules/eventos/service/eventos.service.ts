@@ -3,6 +3,7 @@ import { StatusEvento, type Evento } from '../../../generated/prisma/client';
 import type { RespostaPaginada, PaginacaoDto } from '../../../shared/dto/paginacao.dto';
 import { AtualizarEventoDto } from '../dto/atualizar-evento.dto';
 import { CriarEventoDto } from '../dto/criar-evento.dto';
+import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { EquipeRepository } from '../../equipe/repository/equipe.repository';
 import { EventosRepository } from '../repository/eventos.repository';
 
@@ -11,6 +12,7 @@ export class EventosService {
   constructor(
     private readonly eventos: EventosRepository,
     private readonly equipe: EquipeRepository,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   async criar(organizadorId: string, dto: CriarEventoDto): Promise<Evento> {
@@ -129,6 +131,8 @@ export class EventosService {
       throw new ConflictException('Cancele as contratações antes de cancelar o evento');
     }
 
-    return this.eventos.atualizar(id, { status: StatusEvento.CANCELADO });
+    const cancelado = await this.eventos.atualizar(id, { status: StatusEvento.CANCELADO });
+    await this.auditoria.registrar({ acao: 'EVENTO_CANCELADO', atorId: organizadorId, alvoTipo: 'evento', alvoId: id });
+    return cancelado;
   }
 }

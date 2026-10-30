@@ -7,6 +7,8 @@ export const VALIDADE_TICKET_MS = 60_000;
 export interface UsuarioSocket {
   id: string;
   perfil: string;
+  /** Versão da sessão na hora da conexão; se mudar (senha trocada, bloqueio), a conexão deixa de valer. */
+  versao: number;
 }
 
 const hashDe = (ticket: string): string => createHash('sha256').update(ticket).digest('hex');
@@ -39,8 +41,19 @@ export class TicketsService {
     if (consumido.count !== 1) return null;
     const registro = await this.prisma.ticketSocket.findUnique({
       where: { tokenHash },
-      select: { usuario: { select: { id: true, perfil: true } } },
+      select: { usuario: { select: { id: true, perfil: true, versaoSessao: true, bloqueadoEm: true } } },
     });
-    return registro?.usuario ?? null;
+    const u = registro?.usuario;
+    if (!u || u.bloqueadoEm) return null;
+    return { id: u.id, perfil: u.perfil, versao: u.versaoSessao };
+  }
+
+  /** A conexão continua válida enquanto a conta existir, não estiver bloqueada e a versão da sessão for a mesma. */
+  async sessaoValida(usuario: UsuarioSocket): Promise<boolean> {
+    const atual = await this.prisma.usuario.findUnique({
+      where: { id: usuario.id },
+      select: { versaoSessao: true, bloqueadoEm: true },
+    });
+    return Boolean(atual && !atual.bloqueadoEm && atual.versaoSessao === usuario.versao);
   }
 }

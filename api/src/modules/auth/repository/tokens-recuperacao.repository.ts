@@ -38,7 +38,8 @@ export class TokensRecuperacaoRepository {
       if (count === 0) {
         return false;
       }
-      await tx.usuario.update({ where: { id: token.usuarioId }, data: { senhaHash } });
+      // Trocar a senha derruba todas as sessões anteriores (versão da sessão).
+      await tx.usuario.update({ where: { id: token.usuarioId }, data: { senhaHash, versaoSessao: { increment: 1 } } });
       await tx.tokenRecuperacaoSenha.updateMany({
         where: { usuarioId: token.usuarioId, usadoEm: null },
         data: { usadoEm: agora },

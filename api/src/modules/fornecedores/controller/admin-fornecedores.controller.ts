@@ -8,11 +8,12 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { PerfilUsuario, type PerfilFornecedor } from '../../../generated/prisma/client';
 import type { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
-import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
+import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { DecisaoStatusDto } from '../dto/decisao-status.dto';
@@ -32,25 +33,27 @@ export class AdminFornecedoresController {
 
   @Post(':id/aprovar')
   @HttpCode(HttpStatus.OK)
-  aprovar(@Param('id', ParseUUIDPipe) id: string): Promise<PerfilFornecedor> {
-    return this.fornecedores.aprovar(id);
+  aprovar(@Req() req: RequestAutenticada, @Param('id', ParseUUIDPipe) id: string): Promise<PerfilFornecedor> {
+    return this.fornecedores.aprovar(id, req.usuario.id);
   }
 
   @Post(':id/rejeitar')
   @HttpCode(HttpStatus.OK)
   rejeitar(
+    @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DecisaoStatusDto,
   ): Promise<PerfilFornecedor> {
-    return this.fornecedores.rejeitar(id, dto.motivo);
+    return this.fornecedores.rejeitar(id, dto.motivo, req.usuario.id);
   }
 
   @Post(':id/suspender')
   @HttpCode(HttpStatus.OK)
   suspender(
+    @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DecisaoStatusDto,
   ): Promise<PerfilFornecedor> {
-    return this.fornecedores.suspender(id, dto.motivo);
+    return this.fornecedores.suspender(id, dto.motivo, req.usuario.id);
   }
 }

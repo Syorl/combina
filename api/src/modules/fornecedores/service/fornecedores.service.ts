@@ -10,6 +10,7 @@ import {
   type PerfilFornecedor,
 } from '../../../generated/prisma/client';
 import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
+import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { FiltroAdminFornecedoresDto } from '../dto/filtro-admin-fornecedores.dto';
@@ -21,6 +22,7 @@ export class FornecedoresService {
   constructor(
     private readonly fornecedores: FornecedoresRepository,
     private readonly notificacoes: NotificacoesService,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   async atualizarMeuPerfil(usuarioId: string, dto: AtualizarPerfilFornecedorDto): Promise<PerfilFornecedor> {
@@ -113,7 +115,7 @@ export class FornecedoresService {
     };
   }
 
-  async aprovar(id: string): Promise<PerfilFornecedor> {
+  async aprovar(id: string, adminId?: string): Promise<PerfilFornecedor> {
     const perfil = await this.fornecedores.buscarPorId(id);
     if (!perfil) {
       throw new NotFoundException('Perfil de fornecedor não encontrado');
@@ -125,6 +127,7 @@ export class FornecedoresService {
       motivoStatus: null,
     });
 
+    await this.auditoria.registrar({ acao: 'ADMIN_FORNECEDOR_APROVADO', atorId: adminId, alvoTipo: 'perfil_fornecedor', alvoId: id });
     await this.notificacoes.notificar({
       usuarioId: perfil.usuarioId,
       tipo: TipoNotificacao.FORNECEDOR_APROVADO,
@@ -136,7 +139,7 @@ export class FornecedoresService {
     return atualizado;
   }
 
-  async rejeitar(id: string, motivo: string): Promise<PerfilFornecedor> {
+  async rejeitar(id: string, motivo: string, adminId?: string): Promise<PerfilFornecedor> {
     if (!motivo || !motivo.trim()) {
       throw new BadRequestException('Motivo da rejeição é obrigatório');
     }
@@ -151,6 +154,7 @@ export class FornecedoresService {
       motivoStatus: motivo.trim(),
     });
 
+    await this.auditoria.registrar({ acao: 'ADMIN_FORNECEDOR_REJEITADO', atorId: adminId, alvoTipo: 'perfil_fornecedor', alvoId: id });
     await this.notificacoes.notificar({
       usuarioId: perfil.usuarioId,
       tipo: TipoNotificacao.FORNECEDOR_REJEITADO,
@@ -162,7 +166,7 @@ export class FornecedoresService {
     return atualizado;
   }
 
-  async suspender(id: string, motivo: string): Promise<PerfilFornecedor> {
+  async suspender(id: string, motivo: string, adminId?: string): Promise<PerfilFornecedor> {
     if (!motivo || !motivo.trim()) {
       throw new BadRequestException('Motivo da suspensão é obrigatório');
     }
@@ -177,6 +181,7 @@ export class FornecedoresService {
       motivoStatus: motivo.trim(),
     });
 
+    await this.auditoria.registrar({ acao: 'ADMIN_FORNECEDOR_SUSPENSO', atorId: adminId, alvoTipo: 'perfil_fornecedor', alvoId: id });
     await this.notificacoes.notificar({
       usuarioId: perfil.usuarioId,
       tipo: TipoNotificacao.FORNECEDOR_SUSPENSO,

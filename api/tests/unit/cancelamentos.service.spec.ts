@@ -139,6 +139,7 @@ describe('CancelamentosService e calcularReembolso', () => {
         prismaMock as unknown as PrismaService,
         pagamentosMock as unknown as PagamentosService,
         notificacoesMock as unknown as NotificacoesService,
+        { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never,
       );
     });
 

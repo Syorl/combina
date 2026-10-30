@@ -56,7 +56,7 @@ describe('FornecedoresService', () => {
       notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
     } as unknown as jest.Mocked<NotificacoesService>;
 
-    service = new FornecedoresService(repository, notificacoesMock);
+    service = new FornecedoresService(repository, notificacoesMock, { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never);
   });
 
   describe('atualizarMeuPerfil', () => {
