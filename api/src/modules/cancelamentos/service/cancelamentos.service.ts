@@ -6,8 +6,11 @@ import {
 } from '@nestjs/common';
 import {
   PapelCancelamento,
+  Prisma,
   StatusContratacao,
+  StatusPagamento,
   TipoNotificacao,
+  TipoPagamento,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import {
@@ -96,18 +99,69 @@ export class CancelamentosService {
         throw new ConflictException('Contratação já cancelada ou não está ativa');
       }
 
+      const pagamentosEfetuados = await tx.pagamento.findMany({
+        where: {
+          contratacaoId,
+          tipo: { in: [TipoPagamento.SINAL, TipoPagamento.SALDO, TipoPagamento.PAGAMENTO] },
+          status: { in: [StatusPagamento.PAGO, StatusPagamento.EM_CUSTODIA] },
+        },
+      });
+
+      const totalPago =
+        pagamentosEfetuados.length > 0
+          ? pagamentosEfetuados.reduce((acc, p) => acc.add(p.valor), new Prisma.Decimal(0))
+          : contratacao.valor;
+
       const valorReembolso = calcularReembolso(
         papel,
-        contratacao.valor,
+        totalPago,
         contratacao.evento.data,
         agora,
       );
 
-      await this.pagamentos.processarReembolsoSimulado(
-        contratacaoId,
-        valorReembolso,
-        tx,
-      );
+      if (valorReembolso.greaterThan(0)) {
+        await this.pagamentos.processarReembolsoSimulado(
+          contratacaoId,
+          valorReembolso,
+          tx,
+        );
+
+        await tx.pagamento.updateMany({
+          where: {
+            contratacaoId,
+            status: StatusPagamento.EM_CUSTODIA,
+          },
+          data: {
+            status: StatusPagamento.REEMBOLSADO,
+          },
+        });
+      }
+
+      if (papel === PapelCancelamento.FORNECEDOR) {
+        const expiraEm = new Date(agora);
+        expiraEm.setFullYear(expiraEm.getFullYear() + 1);
+
+        await tx.creditoOrganizador.create({
+          data: {
+            organizadorId: contratacao.evento.organizadorId,
+            contratacaoOrigemId: contratacaoId,
+            valor: new Prisma.Decimal('100.00'),
+            saldo: new Prisma.Decimal('100.00'),
+            expiraEm,
+          },
+        });
+
+        await this.notificacoes.notificar(
+          {
+            usuarioId: contratacao.evento.organizadorId,
+            tipo: TipoNotificacao.CREDITO_RECEBIDO,
+            titulo: 'Crédito de compensação recebido',
+            mensagem: `Você recebeu R$ 100,00 em créditos pelo cancelamento de ${contratacao.perfilFornecedor.nomeComercial}. Válido por 12 meses.`,
+            link: '/organizador/creditos',
+          },
+          tx,
+        );
+      }
 
       const destinatarioId =
         papel === PapelCancelamento.ORGANIZADOR

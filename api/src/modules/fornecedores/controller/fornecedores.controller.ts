@@ -15,13 +15,18 @@ import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jw
 import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
+import { ConsultaDisponibilidadeDto } from '../dto/consulta-disponibilidade.dto';
 import { FiltroMarketplaceDto } from '../dto/filtro-marketplace.dto';
 import type { FornecedorPublico } from '../repository/fornecedores.repository';
+import { AgendaFornecedorService } from '../service/agenda-fornecedor.service';
 import { FornecedoresService } from '../service/fornecedores.service';
 
 @Controller('fornecedores')
 export class FornecedoresController {
-  constructor(private readonly fornecedores: FornecedoresService) {}
+  constructor(
+    private readonly fornecedores: FornecedoresService,
+    private readonly agenda: AgendaFornecedorService,
+  ) {}
 
   @Put('meu-perfil')
   @UseGuards(JwtAuthGuard, PerfisGuard)
@@ -44,6 +49,14 @@ export class FornecedoresController {
   @UseGuards(JwtAuthGuard)
   listarMarketplace(@Query() filtro: FiltroMarketplaceDto): Promise<RespostaPaginada<FornecedorPublico>> {
     return this.fornecedores.listarMarketplace(filtro);
+  }
+
+  @Get(':id/disponibilidade')
+  verificarDisponibilidade(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: ConsultaDisponibilidadeDto,
+  ) {
+    return this.agenda.verificarDisponibilidade(id, new Date(query.data));
   }
 
   @Get(':id')

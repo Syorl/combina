@@ -5,14 +5,22 @@ import { LocalidadesModule } from '../localidades/localidades.module';
 import { NotificacoesModule } from '../notificacoes/notificacoes.module';
 import { PortfolioModule } from '../portfolio/portfolio.module';
 import { AdminFornecedoresController } from './controller/admin-fornecedores.controller';
+import { AgendaFornecedorController } from './controller/agenda-fornecedor.controller';
 import { FornecedoresController } from './controller/fornecedores.controller';
 import { FornecedoresRepository } from './repository/fornecedores.repository';
+import { AgendaFornecedorService } from './service/agenda-fornecedor.service';
 import { FornecedoresService } from './service/fornecedores.service';
 
 @Module({
   imports: [NotificacoesModule, PortfolioModule, LocalidadesModule],
-  controllers: [FornecedoresController, AdminFornecedoresController],
-  providers: [FornecedoresService, FornecedoresRepository, PerfisGuard, JwtAuthGuard],
-  exports: [FornecedoresService, FornecedoresRepository],
+  controllers: [AgendaFornecedorController, AdminFornecedoresController, FornecedoresController],
+  providers: [
+    FornecedoresService,
+    FornecedoresRepository,
+    AgendaFornecedorService,
+    PerfisGuard,
+    JwtAuthGuard,
+  ],
+  exports: [FornecedoresService, FornecedoresRepository, AgendaFornecedorService],
 })
 export class FornecedoresModule {}

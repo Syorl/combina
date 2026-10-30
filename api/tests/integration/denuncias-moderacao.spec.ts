@@ -188,6 +188,12 @@ describe('Denúncias e Moderação (Integração HTTP)', () => {
       .expect(200);
     contratacaoId = resContratacao.body.id;
 
+    await request(app.getHttpServer())
+      .post(`/contratacoes/${contratacaoId}/pagar-sinal`)
+      .set('Authorization', `Bearer ${tokenOrg}`)
+      .send({ forma: 'PIX' })
+      .expect(200);
+
     // 9. Envia mensagem do fornecedor no chat da solicitação
     const resMsg = await request(app.getHttpServer())
       .post(`/solicitacoes/${solicitacaoId}/mensagens`)

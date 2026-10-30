@@ -97,7 +97,13 @@ describe('ContratacoesService', () => {
       buscarPorUsuarioId: jest.fn(),
     } as unknown as jest.Mocked<FornecedoresRepository>;
 
-    service = new ContratacoesService(contratacoesRepo, fornecedoresRepo);
+    service = new ContratacoesService(
+      contratacoesRepo,
+      fornecedoresRepo,
+      {} as any,
+      { notificar: jest.fn() } as any,
+      { registrar: jest.fn(), registrarEm: jest.fn() } as any,
+    );
   });
 
   describe('listar', () => {

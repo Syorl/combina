@@ -93,6 +93,7 @@ describe('Equipe do evento (Integração HTTP)', () => {
       .send({ valor: 1000, descricao: 'Proposta secreta de valores', validaAte: new Date(Date.now() + 10 * 86_400_000).toISOString() });
     const contratacao = await http().post(`/propostas/${prop.body.id}/aceitar`).set(auth(tokenDono));
     contratacaoId = contratacao.body.id;
+    await http().post(`/contratacoes/${contratacaoId}/pagar-sinal`).set(auth(tokenDono)).send({ forma: 'PIX' });
   });
 
   describe('Convites', () => {

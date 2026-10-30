@@ -123,6 +123,13 @@ describe('CancelamentosService e calcularReembolso', () => {
                 status: StatusContratacao.CANCELADA,
               }),
             },
+            pagamento: {
+              findMany: jest.fn().mockResolvedValue([]),
+              updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+            },
+            creditoOrganizador: {
+              create: jest.fn().mockResolvedValue({ id: 'cred-1' }),
+            },
           }),
         ),
       };

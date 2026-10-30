@@ -473,6 +473,12 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .expect(200);
       const contratacaoId = resAceite.body.id;
 
+      await request(app.getHttpServer())
+        .post(`/contratacoes/${contratacaoId}/pagar-sinal`)
+        .set('Authorization', `Bearer ${tokenOrgA}`)
+        .send({ forma: 'PIX' })
+        .expect(200);
+
       // Define orçamento de 5000 para o evento
       await request(app.getHttpServer())
         .put(`/eventos/${eventoAId}/orcamento`)
@@ -659,9 +665,15 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         })
         .expect(201);
 
-      await request(app.getHttpServer())
+      const resAceiteCron = await request(app.getHttpServer())
         .post(`/propostas/${resProp.body.id}/aceitar`)
         .set('Authorization', `Bearer ${tokenOrgA}`)
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .post(`/contratacoes/${resAceiteCron.body.id}/pagar-sinal`)
+        .set('Authorization', `Bearer ${tokenOrgA}`)
+        .send({ forma: 'PIX' })
         .expect(200);
 
       // 2. Cria item manual do cronograma antes da data do evento

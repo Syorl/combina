@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Length, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Length, Max, MaxLength, Min } from 'class-validator';
 
 export class AtualizarPerfilFornecedorDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -34,4 +34,14 @@ export class AtualizarPerfilFornecedorDto {
   @IsString()
   @Length(8, 20)
   telefone?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'capacidadePorDia deve ser um número inteiro.' })
+  @Min(1, { message: 'capacidadePorDia deve ser de no mínimo 1.' })
+  capacidadePorDia?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  disponivelHoje?: boolean;
 }
