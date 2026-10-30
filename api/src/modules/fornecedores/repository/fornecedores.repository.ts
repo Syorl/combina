@@ -32,6 +32,8 @@ export interface FornecedorPublico {
   latitude: number;
   longitude: number;
   distanciaKm: number | null;
+  verificado: boolean;
+  favorito: boolean;
   cancelamentosPeloFornecedor: number;
   notaMedia: number | null;
   totalAvaliacoes: number;
@@ -62,6 +64,7 @@ const SELECAO_PUBLICA = {
   bairro: true,
   raioAtendimentoKm: true,
   municipioId: true,
+  verificado: true,
   municipio: {
     select: {
       latitude: true,
@@ -127,9 +130,14 @@ export class FornecedoresRepository {
     };
   }
 
-  async listarMarketplace(filtros: FiltrosMarketplace, skip: number, take: number): Promise<FornecedorPublico[]> {
+  async listarMarketplace(
+    filtros: FiltrosMarketplace,
+    skip: number,
+    take: number,
+    usuarioId?: string,
+  ): Promise<FornecedorPublico[]> {
     if (filtros.municipioId) {
-      return this.listarMarketplacePorRaio(filtros, skip, take);
+      return this.listarMarketplacePorRaio(filtros, skip, take, usuarioId);
     }
 
     const fornecedores = await this.prisma.perfilFornecedor.findMany({
@@ -154,11 +162,13 @@ export class FornecedoresRepository {
         bairro: f.bairro,
         raioAtendimentoKm: f.raioAtendimentoKm,
         municipioId: f.municipioId,
+        verificado: f.verificado,
         latitude: Number(f.municipio.latitude),
         longitude: Number(f.municipio.longitude),
         distanciaKm: null,
         servicos: f.servicos,
       })),
+      usuarioId,
     );
   }
 
@@ -166,6 +176,7 @@ export class FornecedoresRepository {
     filtros: FiltrosMarketplace,
     skip: number,
     take: number,
+    usuarioId?: string,
   ): Promise<FornecedorPublico[]> {
     const municipioOrigem = await this.prisma.municipio.findUnique({
       where: { codigoIbge: filtros.municipioId! },
@@ -220,6 +231,7 @@ export class FornecedoresRepository {
         bairro: string | null;
         raioAtendimentoKm: number;
         municipioId: number;
+        verificado: boolean;
         latitude: Prisma.Decimal;
         longitude: Prisma.Decimal;
         distanciaKm: number;
@@ -234,6 +246,7 @@ export class FornecedoresRepository {
         pf.bairro,
         pf.raio_atendimento_km AS "raioAtendimentoKm",
         pf.municipio_id AS "municipioId",
+        pf.verificado,
         m.latitude,
         m.longitude,
         ROUND(
@@ -302,18 +315,21 @@ export class FornecedoresRepository {
         bairro: l.bairro,
         raioAtendimentoKm: l.raioAtendimentoKm,
         municipioId: l.municipioId,
+        verificado: l.verificado,
         latitude: Number(l.latitude),
         longitude: Number(l.longitude),
         distanciaKm: Number(l.distanciaKm),
         servicos: servicosMap.get(l.id) ?? [],
       })),
+      usuarioId,
     );
   }
 
   private async enriquecerFornecedores(
     fornecedores: Array<
-      Omit<FornecedorPublico, 'cancelamentosPeloFornecedor' | 'notaMedia' | 'totalAvaliacoes' | 'fotos'>
+      Omit<FornecedorPublico, 'cancelamentosPeloFornecedor' | 'notaMedia' | 'totalAvaliacoes' | 'fotos' | 'favorito'>
     >,
+    usuarioId?: string,
   ): Promise<FornecedorPublico[]> {
     if (fornecedores.length === 0) {
       return [];
@@ -321,7 +337,7 @@ export class FornecedoresRepository {
 
     const fornecedorIds = fornecedores.map((f) => f.id);
 
-    const [cancelamentos, avaliacoes, fotos] = await Promise.all([
+    const [cancelamentos, avaliacoes, fotos, favoritos] = await Promise.all([
       this.prisma.contratacao.groupBy({
         by: ['perfilFornecedorId'],
         where: {
@@ -363,7 +379,18 @@ export class FornecedoresRepository {
           ordem: true,
         },
       }),
+      usuarioId
+        ? this.prisma.favorito.findMany({
+            where: {
+              organizadorId: usuarioId,
+              perfilFornecedorId: { in: fornecedorIds },
+            },
+            select: { perfilFornecedorId: true },
+          })
+        : Promise.resolve([]),
     ]);
+
+    const favoritosSet = new Set(favoritos.map((fav) => fav.perfilFornecedorId));
 
     const cancelamentosMap = new Map<string, number>(
       cancelamentos.map((c) => [c.perfilFornecedorId, c._count._all]),
@@ -410,6 +437,7 @@ export class FornecedoresRepository {
         notaMedia,
         totalAvaliacoes,
         fotos: fotosDoFornecedor,
+        favorito: favoritosSet.has(f.id),
       };
     });
   }
@@ -475,7 +503,7 @@ export class FornecedoresRepository {
     return resultado[0]?.total ?? 0;
   }
 
-  async buscarPublicoPorId(id: string): Promise<FornecedorPublico | null> {
+  async buscarPublicoPorId(id: string, usuarioId?: string): Promise<FornecedorPublico | null> {
     const fornecedor = await this.prisma.perfilFornecedor.findFirst({
       where: {
         id,
@@ -489,7 +517,7 @@ export class FornecedoresRepository {
       return null;
     }
 
-    const [cancelamentosCount, avaliacoesAgg] = await Promise.all([
+    const [cancelamentosCount, avaliacoesAgg, favorito] = await Promise.all([
       this.prisma.contratacao.count({
         where: {
           perfilFornecedorId: id,
@@ -506,6 +534,15 @@ export class FornecedoresRepository {
         _avg: { nota: true },
         _count: { nota: true },
       }),
+      usuarioId
+        ? this.prisma.favorito.findFirst({
+            where: {
+              organizadorId: usuarioId,
+              perfilFornecedorId: id,
+            },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
     ]);
 
     const totalAvaliacoes = avaliacoesAgg._count.nota;
@@ -526,6 +563,8 @@ export class FornecedoresRepository {
       latitude: Number(fornecedor.municipio.latitude),
       longitude: Number(fornecedor.municipio.longitude),
       distanciaKm: null,
+      verificado: fornecedor.verificado,
+      favorito: Boolean(favorito),
       servicos: fornecedor.servicos,
       cancelamentosPeloFornecedor: cancelamentosCount,
       notaMedia,

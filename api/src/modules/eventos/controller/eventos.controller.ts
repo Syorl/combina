@@ -20,6 +20,7 @@ import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { AtualizarEventoDto } from '../dto/atualizar-evento.dto';
 import { ConfirmarMudancaDataDto } from '../dto/confirmar-mudanca-data.dto';
 import { CriarEventoDto } from '../dto/criar-evento.dto';
+import { SalvarRascunhoEventoDto } from '../dto/salvar-rascunho-evento.dto';
 import { SolicitarMudancaDataDto } from '../dto/solicitar-mudanca-data.dto';
 import { EquipeService } from '../../equipe/service/equipe.service';
 import { EventosService } from '../service/eventos.service';
@@ -40,6 +41,32 @@ export class EventosController {
     return this.eventos.criar(req.usuario.id, dto);
   }
 
+  @Post('rascunho')
+  @HttpCode(HttpStatus.OK)
+  salvarRascunho(
+    @Req() req: RequestAutenticada,
+    @Body() dto: SalvarRascunhoEventoDto,
+  ): Promise<Evento> {
+    return this.eventos.salvarRascunho(req.usuario.id, dto);
+  }
+
+  @Get('rascunho/:id')
+  buscarRascunho(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<Evento> {
+    return this.eventos.buscarRascunho(req.usuario.id, id);
+  }
+
+  @Post('rascunho/:id/publicar')
+  @HttpCode(HttpStatus.OK)
+  publicarRascunho(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<Evento> {
+    return this.eventos.publicarRascunho(req.usuario.id, id);
+  }
+
   @Get()
   listar(@Req() req: RequestAutenticada, @Query() paginacao: PaginacaoDto): Promise<RespostaPaginada<Evento>> {
     return this.eventos.listar(req.usuario.id, paginacao);
@@ -49,6 +76,14 @@ export class EventosController {
   @Get('equipe')
   listarDaEquipe(@Req() req: RequestAutenticada) {
     return this.equipe.listarEventosDaEquipe(req.usuario.id);
+  }
+
+  @Get(':id/dashboard')
+  obterDashboard(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.eventos.obterDashboard(req.usuario.id, id);
   }
 
   @Get(':id')

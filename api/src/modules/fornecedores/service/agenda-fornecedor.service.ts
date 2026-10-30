@@ -187,6 +187,7 @@ export class AgendaFornecedorService {
       );
 
       const contrataçõesDia = contratacoes.filter((c) => {
+        if (!c.evento.data) return false;
         const d = new Date(c.evento.data);
         return d >= dataDiaInicio && d <= dataDiaFim;
       });

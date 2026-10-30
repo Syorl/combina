@@ -20,7 +20,7 @@ describe('ServicosService', () => {
   const perfilId = 'perfil-uuid-1';
   const outroPerfilId = 'perfil-uuid-2';
 
-  const perfilFornecedor: PerfilFornecedor = {
+  const perfilFornecedor: any = {
     id: perfilId,
     usuarioId,
     nomeComercial: 'Foto & Vídeo Studio',

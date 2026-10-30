@@ -10,6 +10,7 @@ import { AuditoriaModule } from './modules/auditoria/auditoria.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { DenunciasModule } from './modules/denuncias/denuncias.module';
+import { ContaModule } from './modules/conta/conta.module';
 import { AvaliacoesModule } from './modules/avaliacoes/avaliacoes.module';
 import { CancelamentosModule } from './modules/cancelamentos/cancelamentos.module';
 import { ContratacoesModule } from './modules/contratacoes/contratacoes.module';
@@ -65,6 +66,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     ModeracaoModule,
     LocalidadesModule,
     FavoritosModule,
+    ContaModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

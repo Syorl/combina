@@ -229,6 +229,9 @@ export class ContratacoesService {
       const valorEfetivoPago = valorSinal.minus(creditoAUsar);
 
       // 3. Vencimento do saldo (30 dias antes do evento)
+      if (!contratacao.evento.data) {
+        throw new BadRequestException('O evento precisa ter uma data definida para ser contratado');
+      }
       const dataEvento = contratacao.evento.data;
       const saldoVenceEm = new Date(dataEvento.getTime() - 30 * 24 * 60 * 60 * 1000);
 
@@ -361,7 +364,7 @@ export class ContratacoesService {
     }
 
     const agora = new Date();
-    if (agora >= contratacao.evento.data) {
+    if (contratacao.evento.data && agora >= contratacao.evento.data) {
       throw new BadRequestException('A data do evento já passou');
     }
 
@@ -484,6 +487,9 @@ export class ContratacoesService {
     }
 
     const dataEvento = contratacao.evento.data;
+    if (!dataEvento) {
+      return [];
+    }
     const inicioDia = new Date(new Date(dataEvento).setHours(0, 0, 0, 0));
     const fimDia = new Date(new Date(dataEvento).setHours(23, 59, 59, 999));
 
@@ -560,7 +566,7 @@ export class ContratacoesService {
         if (distanciaKm > f.raioAtendimentoKm) {
           continue;
         }
-      } else if (f.cidade.toLowerCase() !== contratacao.evento.cidade.toLowerCase()) {
+      } else if (contratacao.evento.cidade && f.cidade.toLowerCase() !== contratacao.evento.cidade.toLowerCase()) {
         continue;
       }
 
@@ -638,7 +644,9 @@ export class ContratacoesService {
       }
 
       const servicoId = fornecedor.servicos?.[0]?.id ?? null;
-      const dataFormatada = new Date(contratacao.evento.data).toLocaleDateString('pt-BR');
+      const dataFormatada = contratacao.evento.data
+        ? new Date(contratacao.evento.data).toLocaleDateString('pt-BR')
+        : 'A definir';
 
       const solicitacao = await this.prisma.solicitacao.create({
         data: {

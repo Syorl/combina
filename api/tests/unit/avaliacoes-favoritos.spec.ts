@@ -386,8 +386,8 @@ describe('Avaliações e Favoritos (Testes Unitários)', () => {
 
       const comp = await service.compararPropostas('org-1', 'evt-1', ['p1', 'p2']);
       expect(comp).toHaveLength(2);
-      expect(comp[0].valorTotal).toBe(5000);
-      expect(comp[0].valorSinal).toBe(2000);
+      expect(comp[0].valorTotal).toBe('5000.00');
+      expect(comp[0].valorSinal).toBe('2000.00');
       expect(comp[0].fornecedor.nomeComercial).toBe('Fornecedor A');
       expect(comp[0].fornecedor.disponibilidadeNaData).toBe('Livre');
       expect(comp[0].politicaCancelamento).toBeDefined();

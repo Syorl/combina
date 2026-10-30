@@ -19,12 +19,17 @@ import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { ConsultaDisponibilidadeDto } from '../dto/consulta-disponibilidade.dto';
+import { FiltroExtratoFinanceiroDto } from '../dto/extrato-financeiro.dto';
 import { FiltroMarketplaceDto } from '../dto/filtro-marketplace.dto';
+import { SolicitarVerificacaoDto } from '../dto/solicitar-verificacao.dto';
 import { ResponderMudancaDataDto } from '../../eventos/dto/responder-mudanca-data.dto';
 import { MudancaDataService } from '../../eventos/service/mudanca-data.service';
 import type { FornecedorPublico } from '../repository/fornecedores.repository';
 import { AgendaFornecedorService } from '../service/agenda-fornecedor.service';
+import { FinanceiroFornecedorService } from '../service/financeiro-fornecedor.service';
 import { FornecedoresService } from '../service/fornecedores.service';
+import { MetricasFornecedorService } from '../service/metricas-fornecedor.service';
+import { VerificacaoFornecedorService } from '../service/verificacao-fornecedor.service';
 
 @Controller('fornecedores')
 export class FornecedoresController {
@@ -32,6 +37,9 @@ export class FornecedoresController {
     private readonly fornecedores: FornecedoresService,
     private readonly agenda: AgendaFornecedorService,
     private readonly mudancaData: MudancaDataService,
+    private readonly financeiro: FinanceiroFornecedorService,
+    private readonly metricas: MetricasFornecedorService,
+    private readonly verificacao: VerificacaoFornecedorService,
   ) {}
 
   @Put('meu-perfil')
@@ -51,10 +59,58 @@ export class FornecedoresController {
     return this.fornecedores.buscarMeuPerfil(req.usuario.id);
   }
 
+  @Get('financeiro')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  obterResumoFinanceiro(@Req() req: RequestAutenticada) {
+    return this.financeiro.obterResumo(req.usuario.id);
+  }
+
+  @Get('financeiro/extrato')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  listarExtratoFinanceiro(
+    @Req() req: RequestAutenticada,
+    @Query() filtro: FiltroExtratoFinanceiroDto,
+  ) {
+    return this.financeiro.listarExtrato(req.usuario.id, filtro);
+  }
+
+  @Get('metricas')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  obterMetricas(
+    @Req() req: RequestAutenticada,
+    @Query('dias') dias?: string,
+  ) {
+    const periodo = dias ? Number(dias) : 90;
+    return this.metricas.obterMetricas(req.usuario.id, periodo);
+  }
+
+  @Get('verificacao')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  obterStatusVerificacao(@Req() req: RequestAutenticada) {
+    return this.verificacao.obterStatus(req.usuario.id);
+  }
+
+  @Post('verificacao')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  solicitarVerificacao(
+    @Req() req: RequestAutenticada,
+    @Body() dto: SolicitarVerificacaoDto,
+  ) {
+    return this.verificacao.solicitar(req.usuario.id, dto);
+  }
+
   @Get()
   @UseGuards(JwtAuthGuard)
-  listarMarketplace(@Query() filtro: FiltroMarketplaceDto): Promise<RespostaPaginada<FornecedorPublico>> {
-    return this.fornecedores.listarMarketplace(filtro);
+  listarMarketplace(
+    @Req() req: RequestAutenticada,
+    @Query() filtro: FiltroMarketplaceDto,
+  ): Promise<RespostaPaginada<FornecedorPublico>> {
+    return this.fornecedores.listarMarketplace(filtro, req.usuario?.id);
   }
 
   @Get(':id/disponibilidade')
@@ -65,10 +121,23 @@ export class FornecedoresController {
     return this.agenda.verificarDisponibilidade(id, new Date(query.data));
   }
 
+  @Post(':id/visualizacoes')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  registrarVisualizacao(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.metricas.registrarVisualizacao(id, req.usuario?.id);
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  buscarPublicoPorId(@Param('id', ParseUUIDPipe) id: string): Promise<FornecedorPublico> {
-    return this.fornecedores.buscarPublicoPorId(id);
+  buscarPublicoPorId(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<FornecedorPublico> {
+    return this.fornecedores.buscarPublicoPorId(id, req.usuario?.id);
   }
 
   @Post('pedidos-mudanca-data/:id/responder')

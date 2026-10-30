@@ -57,7 +57,11 @@ export class PropostasService {
       throw new BadRequestException(`Não é possível enviar proposta para uma solicitação ${solicitacao.status}`);
     }
 
-    if (solicitacao.evento.status !== StatusEvento.ATIVO || solicitacao.evento.data <= new Date()) {
+    if (
+      solicitacao.evento.status !== StatusEvento.ATIVO ||
+      !solicitacao.evento.data ||
+      solicitacao.evento.data <= new Date()
+    ) {
       throw new BadRequestException('O evento associado deve estar ativo e com data futura');
     }
 
@@ -175,6 +179,7 @@ export class PropostasService {
 
     if (
       proposta.solicitacao.evento.status !== StatusEvento.ATIVO ||
+      !proposta.solicitacao.evento.data ||
       proposta.solicitacao.evento.data <= new Date()
     ) {
       throw new BadRequestException('O evento deve estar ativo e com data futura para contratação');
@@ -184,10 +189,12 @@ export class PropostasService {
       throw new BadRequestException('O fornecedor deve estar aprovado para contratação');
     }
 
+    const dataEventoContratacao = proposta.solicitacao.evento.data;
+
     // Valida se o fornecedor possui disponibilidade na data do evento (capacidade diária e bloqueios)
     const disp = await this.agenda.verificarDisponibilidade(
       proposta.solicitacao.perfilFornecedorId,
-      proposta.solicitacao.evento.data,
+      dataEventoContratacao,
     );
     if (!disp.disponivel) {
       throw new ConflictException(
@@ -213,7 +220,7 @@ export class PropostasService {
       // Concorrência atômica: valida capacidade novamente sob transação
       const dispTx = await this.agenda.verificarDisponibilidade(
         proposta.solicitacao.perfilFornecedorId,
-        proposta.solicitacao.evento.data,
+        dataEventoContratacao,
         tx,
       );
       if (!dispTx.disponivel) {
@@ -231,7 +238,7 @@ export class PropostasService {
       const preReservaExpiraEm = new Date(Date.now() + 48 * 60 * 60 * 1000);
       // Saldo restante vence 30 dias antes do evento
       const saldoVenceEm = new Date(
-        proposta.solicitacao.evento.data.getTime() - 30 * 24 * 60 * 60 * 1000,
+        dataEventoContratacao.getTime() - 30 * 24 * 60 * 60 * 1000,
       );
 
       const contratacao = await tx.contratacao.create({
@@ -362,7 +369,9 @@ export class PropostasService {
           },
           select: { nota: true },
         }),
-        this.agenda.verificarDisponibilidade(pf.id, evento.data),
+        evento.data
+          ? this.agenda.verificarDisponibilidade(pf.id, evento.data)
+          : Promise.resolve({ disponivel: true, motivo: null }),
       ]);
 
       const notas = avaliacoes.map((a) => Number(a.nota));
@@ -387,10 +396,10 @@ export class PropostasService {
         id: proposta.id,
         solicitacaoId: proposta.solicitacaoId,
         status: proposta.status,
-        valorTotal: Number(proposta.valor),
+        valorTotal: Number(proposta.valor).toFixed(2),
         percentualSinal: proposta.percentualSinal,
-        valorSinal: Number(proposta.valorSinal),
-        saldoRestante: Number(proposta.saldoRestante),
+        valorSinal: Number(proposta.valorSinal).toFixed(2),
+        saldoRestante: Number(proposta.saldoRestante).toFixed(2),
         dataVencimentoSaldo,
         validaAte: proposta.validaAte,
         descricao: proposta.descricao,
@@ -421,10 +430,10 @@ export interface PropostaComparada {
   id: string;
   solicitacaoId: string;
   status: string;
-  valorTotal: number;
+  valorTotal: string;
   percentualSinal: number;
-  valorSinal: number;
-  saldoRestante: number;
+  valorSinal: string;
+  saldoRestante: string;
   dataVencimentoSaldo: Date | null;
   validaAte: Date;
   descricao: string;

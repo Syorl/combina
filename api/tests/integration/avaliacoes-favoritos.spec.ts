@@ -314,10 +314,10 @@ describe('Avaliações 5 Critérios, Double-Blind, Favoritos e Comparador (Integ
 
       const prop1 = res.body.find((p: any) => p.id === proposta1Id);
       expect(prop1).toBeDefined();
-      expect(prop1.valorTotal).toBe(5000);
+      expect(prop1.valorTotal).toBe('5000.00');
       expect(prop1.percentualSinal).toBe(40);
-      expect(prop1.valorSinal).toBe(2000);
-      expect(prop1.saldoRestante).toBe(3000);
+      expect(prop1.valorSinal).toBe('2000.00');
+      expect(prop1.saldoRestante).toBe('3000.00');
       expect(prop1.itensInclusos).toEqual(expect.arrayContaining(['Entradas finas', 'Prato principal']));
       expect(prop1.fornecedor.nomeComercial).toBe('Buffet Delícias da Bahia');
       expect(prop1.fornecedor.disponibilidadeNaData).toBe('Livre');

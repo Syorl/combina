@@ -1,5 +1,15 @@
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, Length, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Length,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class CriarEventoDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -8,17 +18,43 @@ export class CriarEventoDto {
   nome: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  tipoEvento?: string;
+
+  @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MaxLength(2000)
   descricao?: string;
 
-  @IsDateString()
-  data: string;
+  @IsOptional()
+  @IsBoolean()
+  semData?: boolean;
 
+  @IsOptional()
+  @IsDateString()
+  data?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  horarioInicio?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  horarioFim?: string;
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt({ message: 'municipioId deve ser um número inteiro correspondente ao código IBGE.' })
-  municipioId: number;
+  municipioId?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  bairro?: string;
 
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -31,4 +67,13 @@ export class CriarEventoDto {
   @IsInt()
   @Min(1)
   convidadosEstimados?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  orcamentoTotal?: number;
+
+  @IsOptional()
+  necessidades?: any;
 }

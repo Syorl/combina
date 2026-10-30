@@ -129,10 +129,10 @@ describe('AvaliacoesService', () => {
         id: 'aval-existente',
         contratacaoId,
         autor: PapelAvaliacao.ORGANIZADOR,
-        nota: 5,
+        nota: 5 as any,
         comentario: null,
         criadoEm: new Date(),
-      });
+      } as any);
 
       await expect(
         service.criar(organizadorId, contratacaoId, { nota: 5 }),
@@ -154,7 +154,7 @@ describe('AvaliacoesService', () => {
           comentario: 'Muito bom',
           criadoEm: new Date(),
           organizador: { primeiroNome: 'Maria' },
-        },
+        } as any,
       ]);
       avaliacoesRepo.contarPorFornecedor.mockResolvedValue(1);
 

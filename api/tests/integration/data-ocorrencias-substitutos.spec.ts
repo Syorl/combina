@@ -352,7 +352,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       const eventoAtualizado = await prisma.evento.findUniqueOrThrow({
         where: { id: eventoId },
       });
-      expect(new Date(eventoAtualizado.data).toISOString()).toBe(novaData.toISOString());
+      expect(new Date(eventoAtualizado.data!).toISOString()).toBe(novaData.toISOString());
 
       // Fornecedor 1: valor aumentou de 2000 para 2350 e saldo aumentou de 1200 para 1550
       const cont1Atualizada = await prisma.contratacao.findUniqueOrThrow({

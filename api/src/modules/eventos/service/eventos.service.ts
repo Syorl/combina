@@ -1,8 +1,17 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { StatusEvento, type Evento } from '../../../generated/prisma/client';
+import {
+  Prisma,
+  StatusContratacao,
+  StatusEvento,
+  StatusPagamento,
+  StatusTarefa,
+  type Evento,
+} from '../../../generated/prisma/client';
 import type { RespostaPaginada, PaginacaoDto } from '../../../shared/dto/paginacao.dto';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AtualizarEventoDto } from '../dto/atualizar-evento.dto';
 import { CriarEventoDto } from '../dto/criar-evento.dto';
+import { SalvarRascunhoEventoDto } from '../dto/salvar-rascunho-evento.dto';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { EquipeRepository } from '../../equipe/repository/equipe.repository';
 import { LocalidadesService } from '../../localidades/service/localidades.service';
@@ -15,28 +24,275 @@ export class EventosService {
     private readonly equipe: EquipeRepository,
     private readonly auditoria: AuditoriaService,
     private readonly localidades: LocalidadesService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async criar(organizadorId: string, dto: CriarEventoDto): Promise<Evento> {
-    const dataEvento = new Date(dto.data);
-    if (Number.isNaN(dataEvento.getTime()) || dataEvento <= new Date()) {
-      throw new BadRequestException('A data do evento deve ser futura');
+    let dataEvento: Date | null = null;
+    if (dto.data) {
+      dataEvento = new Date(dto.data);
+      if (Number.isNaN(dataEvento.getTime()) || dataEvento <= new Date()) {
+        throw new BadRequestException('A data do evento deve ser futura');
+      }
+    } else if (!dto.semData) {
+      throw new BadRequestException('A data do evento é obrigatória quando não for sem data');
     }
 
-    const municipio = await this.localidades.buscarPorCodigo(dto.municipioId);
+    let municipioId: number | null = null;
+    let cidade: string | null = null;
+    let uf: string | null = null;
+
+    if (dto.municipioId) {
+      const municipio = await this.localidades.buscarPorCodigo(dto.municipioId);
+      municipioId = municipio.codigoIbge;
+      cidade = municipio.nome;
+      uf = municipio.uf;
+    }
 
     return this.eventos.criar({
       organizadorId,
       nome: dto.nome,
+      tipoEvento: dto.tipoEvento,
       descricao: dto.descricao,
+      semData: dto.semData ?? false,
       data: dataEvento,
-      municipioId: municipio.codigoIbge,
-      cidade: municipio.nome,
-      uf: municipio.uf,
+      horarioInicio: dto.horarioInicio,
+      horarioFim: dto.horarioFim,
+      municipioId,
+      cidade,
+      uf,
+      bairro: dto.bairro,
       endereco: dto.endereco,
       convidadosEstimados: dto.convidadosEstimados,
+      orcamentoTotal: dto.orcamentoTotal !== undefined ? new Prisma.Decimal(dto.orcamentoTotal) : null,
+      necessidades: dto.necessidades ?? undefined,
+      etapaAtual: 5,
+      publicado: true,
       status: StatusEvento.ATIVO,
     });
+  }
+
+  async salvarRascunho(organizadorId: string, dto: SalvarRascunhoEventoDto): Promise<Evento> {
+    let dataEvento: Date | null | undefined = undefined;
+    if (dto.data) {
+      const parsed = new Date(dto.data);
+      if (Number.isNaN(parsed.getTime())) {
+        throw new BadRequestException('Data do evento inválida');
+      }
+      dataEvento = parsed;
+    } else if (dto.semData) {
+      dataEvento = null;
+    }
+
+    let municipioInfo: { codigoIbge: number; nome: string; uf: string } | null = null;
+    if (dto.municipioId) {
+      municipioInfo = await this.localidades.buscarPorCodigo(dto.municipioId);
+    }
+
+    if (dto.id) {
+      const evento = await this.eventos.buscarPorId(dto.id);
+      if (!evento || evento.organizadorId !== organizadorId) {
+        throw new NotFoundException('Rascunho não encontrado');
+      }
+
+      return this.eventos.atualizar(dto.id, {
+        ...(dto.nome !== undefined && { nome: dto.nome }),
+        ...(dto.tipoEvento !== undefined && { tipoEvento: dto.tipoEvento }),
+        ...(dto.descricao !== undefined && { descricao: dto.descricao }),
+        ...(dto.semData !== undefined && { semData: dto.semData }),
+        ...(dataEvento !== undefined && { data: dataEvento }),
+        ...(dto.horarioInicio !== undefined && { horarioInicio: dto.horarioInicio }),
+        ...(dto.horarioFim !== undefined && { horarioFim: dto.horarioFim }),
+        ...(municipioInfo && {
+          municipioId: municipioInfo.codigoIbge,
+          cidade: municipioInfo.nome,
+          uf: municipioInfo.uf,
+        }),
+        ...(dto.cidade !== undefined && !municipioInfo && { cidade: dto.cidade }),
+        ...(dto.uf !== undefined && !municipioInfo && { uf: dto.uf }),
+        ...(dto.bairro !== undefined && { bairro: dto.bairro }),
+        ...(dto.endereco !== undefined && { endereco: dto.endereco }),
+        ...(dto.convidadosEstimados !== undefined && { convidadosEstimados: dto.convidadosEstimados }),
+        ...(dto.orcamentoTotal !== undefined && {
+          orcamentoTotal: new Prisma.Decimal(dto.orcamentoTotal),
+        }),
+        ...(dto.necessidades !== undefined && { necessidades: dto.necessidades }),
+        ...(dto.etapaAtual !== undefined && { etapaAtual: dto.etapaAtual }),
+        publicado: false,
+      });
+    }
+
+    return this.eventos.criar({
+      organizadorId,
+      nome: dto.nome || 'Rascunho de Evento',
+      tipoEvento: dto.tipoEvento,
+      descricao: dto.descricao,
+      semData: dto.semData ?? false,
+      data: dataEvento ?? null,
+      horarioInicio: dto.horarioInicio,
+      horarioFim: dto.horarioFim,
+      municipioId: municipioInfo ? municipioInfo.codigoIbge : dto.municipioId ?? null,
+      cidade: municipioInfo ? municipioInfo.nome : dto.cidade ?? null,
+      uf: municipioInfo ? municipioInfo.uf : dto.uf ?? null,
+      bairro: dto.bairro,
+      endereco: dto.endereco,
+      convidadosEstimados: dto.convidadosEstimados,
+      orcamentoTotal: dto.orcamentoTotal !== undefined ? new Prisma.Decimal(dto.orcamentoTotal) : null,
+      necessidades: dto.necessidades ?? undefined,
+      etapaAtual: dto.etapaAtual ?? 1,
+      publicado: false,
+      status: StatusEvento.ATIVO,
+    });
+  }
+
+  async buscarRascunho(organizadorId: string, id: string): Promise<Evento> {
+    const evento = await this.eventos.buscarPorId(id);
+    if (!evento || evento.organizadorId !== organizadorId || evento.publicado) {
+      throw new NotFoundException('Rascunho não encontrado');
+    }
+    return evento;
+  }
+
+  async publicarRascunho(organizadorId: string, id: string): Promise<Evento> {
+    const evento = await this.buscarRascunho(organizadorId, id);
+
+    if (!evento.nome || evento.nome.trim().length < 2) {
+      throw new BadRequestException('O nome do evento é obrigatório para publicação');
+    }
+
+    if (!evento.semData) {
+      if (!evento.data || evento.data <= new Date()) {
+        throw new BadRequestException('Para publicar um evento com data definida, a data deve ser futura');
+      }
+    }
+
+    return this.eventos.atualizar(id, {
+      publicado: true,
+      etapaAtual: 5,
+    });
+  }
+
+  async obterDashboard(usuarioId: string, eventoId: string) {
+    const evento = await this.exigirAcessoEvento(usuarioId, eventoId, { escrita: false });
+
+    const agora = new Date();
+
+    const [contratacoes, tarefas] = await Promise.all([
+      this.prisma.contratacao.findMany({
+        where: { eventoId },
+        include: {
+          pagamentos: true,
+          perfilFornecedor: {
+            select: {
+              id: true,
+              nomeComercial: true,
+            },
+          },
+        },
+      }),
+      this.prisma.tarefa.findMany({
+        where: {
+          eventoId,
+          status: { not: StatusTarefa.CONCLUIDA },
+        },
+        orderBy: [{ prazo: 'asc' }, { ordem: 'asc' }],
+        take: 5,
+      }),
+    ]);
+
+    let totalPago = new Prisma.Decimal(0);
+    let totalContratado = new Prisma.Decimal(0);
+    const preReservasAtivas: Array<{
+      contratacaoId: string;
+      fornecedorId: string;
+      fornecedorNome: string;
+      valorTotal: string;
+      valorSinal: string;
+      expiraEm: string | null;
+      minutosRestantes: number | null;
+    }> = [];
+
+    let contratadosCount = 0;
+
+    for (const c of contratacoes) {
+      if (c.status === StatusContratacao.ATIVA) {
+        totalContratado = totalContratado.plus(c.valor);
+        contratadosCount++;
+      } else if (c.status === StatusContratacao.PRE_RESERVADA) {
+        if (!c.preReservaExpiraEm || c.preReservaExpiraEm > agora) {
+          const minutos = c.preReservaExpiraEm
+            ? Math.max(0, Math.round((c.preReservaExpiraEm.getTime() - agora.getTime()) / 60000))
+            : null;
+
+          preReservasAtivas.push({
+            contratacaoId: c.id,
+            fornecedorId: c.perfilFornecedor.id,
+            fornecedorNome: c.perfilFornecedor.nomeComercial,
+            valorTotal: c.valor.toFixed(2),
+            valorSinal: c.valorSinal.toFixed(2),
+            expiraEm: c.preReservaExpiraEm ? c.preReservaExpiraEm.toISOString() : null,
+            minutosRestantes: minutos,
+          });
+        }
+      }
+
+      for (const p of c.pagamentos) {
+        if (p.status === StatusPagamento.PAGO) {
+          totalPago = totalPago.plus(p.valor);
+        }
+      }
+    }
+
+    const orcamentoPrevisto = evento.orcamentoTotal ?? new Prisma.Decimal(0);
+    const saldoLivre = Prisma.Decimal.max(new Prisma.Decimal(0), orcamentoPrevisto.minus(totalContratado));
+
+    let diasRestantes: number | null = null;
+    if (evento.data && !evento.semData) {
+      const diffMs = evento.data.getTime() - agora.getTime();
+      diasRestantes = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+    }
+
+    let totalServicosPrevistos = 10;
+    if (Array.isArray(evento.necessidades) && evento.necessidades.length > 0) {
+      totalServicosPrevistos = evento.necessidades.length;
+    } else {
+      totalServicosPrevistos = Math.max(10, contratadosCount);
+    }
+
+    const progressoPercentual =
+      totalServicosPrevistos > 0
+        ? Math.min(100, Math.round((contratadosCount / totalServicosPrevistos) * 100))
+        : 0;
+
+    return {
+      evento: {
+        id: evento.id,
+        nome: evento.nome,
+        tipoEvento: evento.tipoEvento,
+        data: evento.data,
+        semData: evento.semData,
+        status: evento.status,
+        diasRestantes,
+      },
+      orcamento: {
+        totalPrevisto: orcamentoPrevisto.toFixed(2),
+        pago: totalPago.toFixed(2),
+        contratado: totalContratado.toFixed(2),
+        livre: saldoLivre.toFixed(2),
+      },
+      servicos: {
+        contratados: contratadosCount,
+        total: totalServicosPrevistos,
+        progressoPercentual,
+      },
+      tarefasUrgentes: tarefas.map((t) => ({
+        id: t.id,
+        titulo: t.titulo,
+        prazo: t.prazo,
+        status: t.status,
+      })),
+      preReservasAtivas,
+    };
   }
 
   async listar(organizadorId: string, paginacao: PaginacaoDto): Promise<RespostaPaginada<Evento>> {
