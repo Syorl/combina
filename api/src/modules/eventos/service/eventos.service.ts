@@ -55,6 +55,18 @@ export class EventosService {
     return evento;
   }
 
+  async exigirOrganizadorDono(usuarioId: string, eventoId: string): Promise<Evento> {
+    return this.buscarPorId(usuarioId, eventoId);
+  }
+
+  async exigirOrganizadorDonoParaEscrita(usuarioId: string, eventoId: string): Promise<Evento> {
+    const evento = await this.exigirOrganizadorDono(usuarioId, eventoId);
+    if (evento.status === StatusEvento.CANCELADO) {
+      throw new BadRequestException('Evento cancelado não permite alterações');
+    }
+    return evento;
+  }
+
   async atualizar(organizadorId: string, id: string, dto: AtualizarEventoDto): Promise<Evento> {
     const evento = await this.buscarPorId(organizadorId, id);
 

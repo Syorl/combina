@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validarEnv } from './config/env.validation';
 import { HealthController } from './health.controller';
+import { AgendaModule } from './modules/agenda/agenda.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { AvaliacoesModule } from './modules/avaliacoes/avaliacoes.module';
@@ -12,10 +13,12 @@ import { ContratacoesModule } from './modules/contratacoes/contratacoes.module';
 import { EventosModule } from './modules/eventos/eventos.module';
 import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
 import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
+import { OrcamentoModule } from './modules/orcamento/orcamento.module';
 import { PagamentosModule } from './modules/pagamentos/pagamentos.module';
 import { PropostasModule } from './modules/propostas/propostas.module';
 import { ServicosModule } from './modules/servicos/servicos.module';
 import { SolicitacoesModule } from './modules/solicitacoes/solicitacoes.module';
+import { TarefasModule } from './modules/tarefas/tarefas.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 import { MailModule } from './shared/mail/mail.module';
 import { PrismaModule } from './shared/prisma/prisma.module';
@@ -39,6 +42,9 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     AvaliacoesModule,
     NotificacoesModule,
     ChatModule,
+    OrcamentoModule,
+    TarefasModule,
+    AgendaModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
