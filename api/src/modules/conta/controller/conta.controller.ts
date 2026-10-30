@@ -12,8 +12,13 @@ import {
   Put,
   Query,
   Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
+import { memoryStorage } from 'multer';
 import { PerfilUsuario } from '../../../generated/prisma/client';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { Perfis } from '../../../shared/guards/perfis.decorator';
@@ -26,15 +31,35 @@ import {
 import { ExcluirContaDto } from '../dto/excluir-conta.dto';
 import { FiltroRecibosDto } from '../dto/filtro-recibos.dto';
 import { ContaService } from '../service/conta.service';
+import { FotoPerfilService, TAMANHO_MAXIMO_FOTO_PERFIL } from '../service/foto-perfil.service';
 
 @Controller('conta')
 @UseGuards(JwtAuthGuard)
 export class ContaController {
-  constructor(private readonly contaService: ContaService) {}
+  constructor(
+    private readonly contaService: ContaService,
+    private readonly fotoPerfil: FotoPerfilService,
+  ) {}
 
   @Get()
   obterPerfil(@Req() req: RequestAutenticada) {
     return this.contaService.obterPerfil(req.usuario.id);
+  }
+
+  /** Foto de perfil (multipart, campo `arquivo`, até 2 MB): reprocessada, sem EXIF, recortada em quadrado. */
+  @Post('foto')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseInterceptors(
+    FileInterceptor('arquivo', { storage: memoryStorage(), limits: { fileSize: TAMANHO_MAXIMO_FOTO_PERFIL, files: 1, fields: 0, parts: 2 } }),
+  )
+  enviarFoto(@Req() req: RequestAutenticada, @UploadedFile() arquivo: Express.Multer.File | undefined) {
+    return this.fotoPerfil.enviar(req.usuario.id, arquivo);
+  }
+
+  @Delete('foto')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removerFoto(@Req() req: RequestAutenticada): Promise<void> {
+    await this.fotoPerfil.remover(req.usuario.id);
   }
 
   @Get('sessoes')
