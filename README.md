@@ -90,12 +90,17 @@ orçamento, solicitações, contratações, pagamentos, cancelamento e chat cont
   (`POST /admin/usuarios/:id/bloquear|desbloquear`, `GET /admin/usuarios`): conta bloqueada não loga (mensagem genérica), perde a sessão e o fornecedor some do marketplace.
 - `THROTTLE_AUTH_LIMITE` (opcional, padrão 5/min) relaxa o limite das rotas de auth em testes; em produção o máximo é 100.
 
+### Deploy de produção
+
+VPS Linux com Docker: `docker-compose.prod.yml` (só o nginx publica 80/443), HTTPS com Let's Encrypt, backup diário do banco e guia completo em
+[`docs/deploy.md`](docs/deploy.md). Configuração em `.env.prod` (modelo em `.env.prod.example`, nunca no git).
+
 ### Chat em tempo real
 
 Uma conversa por solicitação (organizador dono do evento e fornecedor destinatário), nas páginas da solicitação e da contratação.
 O navegador conecta no WebSocket (socket.io) da API com um **ticket de uso único (60 s)** pedido por Server Action; o JWT nunca sai do servidor do front.
 Variáveis: `SOCKET_URL_PUBLICA` no front (endereço público do socket; padrão do exemplo `http://localhost:4000`; vazio = mesma origem atrás de proxy)
-e `FRONT_URL` na API (única origem aceita no socket). Em produção, use um proxy com upgrade de WebSocket: veja `infra/nginx/chat-socket.conf.example`.
+e `FRONT_URL` na API (única origem aceita no socket). Em produção, use um proxy com upgrade de WebSocket: veja `infra/nginx/templates/default.conf.template` e `docs/deploy.md`.
 Fallback sem socket: `GET/POST /solicitacoes/:id/mensagens` e `POST /solicitacoes/:id/mensagens/lidas`.
 
 ### Desenvolvimento sem Docker (em `api/`)

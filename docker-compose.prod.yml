@@ -1,0 +1,148 @@
+# Produção (VPS Linux com Docker). Só o nginx publica portas (80/443); api, front e banco ficam na rede interna.
+#
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+#
+# Veja docs/deploy.md. Segredos ficam em `.env.prod` (fora do git); aqui só há referências a variáveis.
+
+x-log: &log
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  nginx:
+    build: ./infra/nginx
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORTA:-80}:80"
+      - "${HTTPS_PORTA:-443}:443"
+    environment:
+      DOMINIO: ${DOMINIO:?defina DOMINIO no .env.prod}
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot-webroot:/var/www/certbot:ro
+    depends_on:
+      front:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    logging: *log
+    networks:
+      rede:
+        ipv4_address: 172.30.0.10
+
+  front:
+    build: ./front
+    restart: unless-stopped
+    environment:
+      API_URL_INTERNA: http://api:4000
+      # Vazio = o navegador conecta no socket na mesma origem (o nginx encaminha /socket.io/ para a API).
+      SOCKET_URL_PUBLICA: ""
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *log
+    networks:
+      rede:
+        ipv4_address: 172.30.0.11
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env.prod}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      FRONT_URL: ${URL_PUBLICA:?defina URL_PUBLICA no .env.prod}
+      # Só o nginx e o front (IPs fixos desta rede) podem informar o IP do cliente via X-Forwarded-For.
+      TRUST_PROXY: 172.30.0.10,172.30.0.11
+      PAGAMENTO_MODO: simulado
+      # Opcional: limite por minuto das rotas de auth (padrão 5; em produção o máximo aceito é 100).
+      THROTTLE_AUTH_LIMITE: ${THROTTLE_AUTH_LIMITE:-}
+      EMAIL_MODO: ${EMAIL_MODO:-simulado}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_SENHA: ${SMTP_SENHA:-}
+      SMTP_REMETENTE: ${SMTP_REMETENTE:-}
+      SMTP_SEGURO: ${SMTP_SEGURO:-}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+    logging: *log
+    networks:
+      rede:
+        ipv4_address: 172.30.0.12
+
+  database:
+    build: ./database
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env.prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env.prod}
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB no .env.prod}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    logging: *log
+    networks:
+      rede:
+        ipv4_address: 172.30.0.13
+
+  certbot:
+    image: certbot/certbot:v3.0.1
+    restart: unless-stopped
+    # Renovação automática: tenta duas vezes por dia; o nginx recarrega o certificado sozinho (a cada 6 h).
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-webroot:/var/www/certbot
+    logging: *log
+    networks:
+      - rede
+
+  backup:
+    build: ./infra/backup
+    restart: unless-stopped
+    environment:
+      PGHOST: database
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      BACKUP_HORA: ${BACKUP_HORA:-03:15}
+      TZ: America/Sao_Paulo
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+    depends_on:
+      database:
+        condition: service_healthy
+    logging: *log
+    networks:
+      - rede
+
+networks:
+  rede:
+    ipam:
+      config:
+        # Fixa a sub-rede para o TRUST_PROXY da API apontar só para nginx e front. Se colidir com outra rede
+        # do servidor, troque aqui e nos IPs acima (e em TRUST_PROXY).
+        - subnet: 172.30.0.0/24
+
+volumes:
+  pgdata:
+  uploads:
+  letsencrypt:
+  certbot-webroot:
