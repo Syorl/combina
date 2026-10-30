@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { sair } from '@/features/auth/actions';
+import { chamarApi } from '@/lib/api';
 import type { Usuario } from '@/types/auth';
 
 interface ItemMenu {
@@ -24,7 +25,10 @@ const MENUS: Record<Usuario['perfil'], ItemMenu[]> = {
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
-export function Cabecalho({ usuario }: { usuario: Usuario }) {
+export async function Cabecalho({ usuario }: { usuario: Usuario }) {
+  // Falha no contador não deve derrubar a página: cai para 0.
+  const contagem = await chamarApi<{ naoLidas: number }>('/notificacoes/contagem');
+  const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
   return (
     <header className="border-b border-slate-300 bg-white">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
@@ -37,6 +41,15 @@ export function Cabecalho({ usuario }: { usuario: Usuario }) {
               {item.rotulo}
             </Link>
           ))}
+          <Link href="/notificacoes" className={`text-sm text-slate-800 underline-offset-4 hover:underline ${foco}`}>
+            Notificações
+            {naoLidas > 0 ? (
+              <span className="ml-1 rounded-full bg-red-700 px-1.5 py-0.5 text-xs font-semibold text-white">
+                {naoLidas > 99 ? '99+' : naoLidas}
+                <span className="sr-only"> não lidas</span>
+              </span>
+            ) : null}
+          </Link>
         </nav>
         <form action={sair} className="ml-auto">
           <button type="submit" className={`text-sm text-slate-700 underline ${foco}`}>

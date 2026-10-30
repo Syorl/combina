@@ -1,22 +1,35 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
-import { Dados, Secao, Vazio, classeLink } from '@/components/ui/blocos';
+import { Dados, Reputacao, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FormSolicitacao } from '@/features/solicitacoes/form-solicitacao';
 import { CATEGORIAS, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { Evento, FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
+import type { AvaliacaoDoFornecedor, Evento, FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
 
-export default async function PaginaFornecedor({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaFornecedor({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ avaliacoes?: string }>;
+}) {
   const id = exigirUuid((await params).id);
-  const [fornecedor, eventos] = await Promise.all([
+  const paginaAvaliacoes = lerPagina((await searchParams).avaliacoes);
+  const [fornecedor, eventos, avaliacoes] = await Promise.all([
     buscar<FornecedorPublico>(`/fornecedores/${id}`),
     buscar<PaginaApi<Evento>>('/eventos', { query: { porPagina: 50 } }),
+    buscar<PaginaApi<AvaliacaoDoFornecedor>>(`/fornecedores/${id}/avaliacoes`, { query: { pagina: paginaAvaliacoes, porPagina: 5 } }),
   ]);
   const ativos = eventos.dados.filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date());
 
   return (
     <Pagina titulo={fornecedor.nomeComercial}>
       <Secao titulo="Sobre">
+        <Reputacao
+          notaMedia={fornecedor.notaMedia}
+          totalAvaliacoes={fornecedor.totalAvaliacoes}
+          cancelamentos={fornecedor.cancelamentosPeloFornecedor}
+        />
         <Dados itens={[['Local', `${fornecedor.cidade}/${fornecedor.uf}`], ['Descrição', fornecedor.descricao]]} />
       </Secao>
 
@@ -36,6 +49,25 @@ export default async function PaginaFornecedor({ params }: { params: Promise<{ i
         )}
       </Secao>
 
+      <Secao titulo="Avaliações de organizadores">
+        {avaliacoes.dados.length === 0 ? (
+          <Vazio>Este fornecedor ainda não foi avaliado.</Vazio>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {avaliacoes.dados.map((a) => (
+              <li key={a.id} className="flex flex-col gap-1 border-b border-slate-200 pb-3 last:border-0">
+                <p className="text-sm font-medium">
+                  <span aria-label={`${a.nota} de 5`}>{'★'.repeat(a.nota) + '☆'.repeat(5 - a.nota)}</span> · {a.organizador.primeiroNome}
+                </p>
+                {a.comentario ? <p className="text-sm">{a.comentario}</p> : null}
+                <p className="text-xs text-slate-700">{formatarData(a.criadoEm, false)}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <AvaliacoesPaginacao id={id} pagina={avaliacoes.pagina} totalPaginas={avaliacoes.totalPaginas} />
+      </Secao>
+
       <Secao titulo="Solicitar orçamento">
         {ativos.length === 0 ? (
           <Vazio>
@@ -51,5 +83,17 @@ export default async function PaginaFornecedor({ params }: { params: Promise<{ i
         )}
       </Secao>
     </Pagina>
+  );
+}
+
+function AvaliacoesPaginacao({ id, pagina, totalPaginas }: { id: string; pagina: number; totalPaginas: number }) {
+  if (totalPaginas <= 1) return null;
+  const href = (p: number) => `/organizador/marketplace/${id}?avaliacoes=${p}`;
+  return (
+    <nav aria-label="Paginação das avaliações" className="flex items-center justify-between text-sm">
+      {pagina > 1 ? <Link href={href(pagina - 1)} className={classeLink}>← Anteriores</Link> : <span />}
+      <span>Página {pagina} de {totalPaginas}</span>
+      {pagina < totalPaginas ? <Link href={href(pagina + 1)} className={classeLink}>Próximas →</Link> : <span />}
+    </nav>
   );
 }

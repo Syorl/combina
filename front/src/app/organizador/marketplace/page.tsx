@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
-import { Paginacao, Secao, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
+import { Paginacao, Reputacao, Secao, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
 import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
@@ -65,6 +65,11 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
             <li key={fornecedor.id}>
               <Secao titulo={fornecedor.nomeComercial}>
                 <p className="text-sm text-slate-700">{fornecedor.cidade}/{fornecedor.uf}</p>
+                <Reputacao
+                  notaMedia={fornecedor.notaMedia}
+                  totalAvaliacoes={fornecedor.totalAvaliacoes}
+                  cancelamentos={fornecedor.cancelamentosPeloFornecedor}
+                />
                 <p className="line-clamp-3 text-sm">{fornecedor.descricao}</p>
                 {fornecedor.servicos.length > 0 ? (
                   <p className="text-sm text-slate-700">

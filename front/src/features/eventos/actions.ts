@@ -52,7 +52,11 @@ export async function atualizarEvento(id: string, _: EstadoForm, dados: FormData
 export async function cancelarEvento(id: string, _: EstadoForm, __: FormData): Promise<EstadoForm> {
   await exigirUsuario('ORGANIZADOR');
   exigirUuid(id);
-  const r = await enviar(`/eventos/${id}/cancelar`, { metodo: 'POST' });
+  const r = await enviar(
+    `/eventos/${id}/cancelar`,
+    { metodo: 'POST' },
+    'Este evento tem contratação ativa. Cancele a contratação (seção "Contratações" desta página) antes de cancelar o evento.',
+  );
   if (!r.ok) return r.estado;
   revalidatePath('/organizador/eventos');
   redirect(`/organizador/eventos/${id}`);
