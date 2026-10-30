@@ -11,6 +11,7 @@ import {
   type Denuncia,
 } from '../../../generated/prisma/client';
 import { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
+import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { FornecedoresService } from '../../fornecedores/service/fornecedores.service';
 import { AcaoModeracao, DecidirDenunciaDto } from '../dto/decidir-denuncia.dto';
 import { FiltroDenunciasAdminDto } from '../dto/filtro-denuncias-admin.dto';
@@ -40,6 +41,7 @@ export class ModeracaoService {
   constructor(
     private readonly repo: ModeracaoRepository,
     private readonly fornecedoresService: FornecedoresService,
+    private readonly auditoria: AuditoriaService,
   ) {}
 
   async listarDenuncias(
@@ -93,6 +95,22 @@ export class ModeracaoService {
     denunciaId: string,
     dto: DecidirDenunciaDto,
   ): Promise<Denuncia> {
+    const { resultado, alvo, alvoId } = await this.aplicarDecisao(adminId, denunciaId, dto);
+    await this.auditoria.registrar({
+      acao: 'ADMIN_DENUNCIA_DECIDIDA',
+      atorId: adminId,
+      alvoTipo: 'denuncia',
+      alvoId: denunciaId,
+      detalhes: { acaoModeracao: dto.acao, alvo, alvoDenunciadoId: alvoId, status: resultado.status },
+    });
+    return resultado;
+  }
+
+  private async aplicarDecisao(
+    adminId: string,
+    denunciaId: string,
+    dto: DecidirDenunciaDto,
+  ): Promise<{ resultado: Denuncia; alvo: AlvoDenuncia; alvoId: string }> {
     const denuncia = await this.repo.buscarDenunciaPorId(denunciaId);
     if (!denuncia) {
       throw new NotFoundException('Denúncia não encontrada');
@@ -109,7 +127,7 @@ export class ModeracaoService {
         );
       }
 
-      return this.repo.executarDecisaoTransacional({
+      return this.concluir(denuncia, this.repo.executarDecisaoTransacional({
         denunciaId,
         alvo: denuncia.alvo,
         alvoId: denuncia.alvoId,
@@ -117,7 +135,7 @@ export class ModeracaoService {
         decisao: dto.decisao,
         decididaPorId: adminId,
         ocultarAlvo: true,
-      });
+      }));
     }
 
     if (dto.acao === AcaoModeracao.SUSPENDER_FORNECEDOR) {
@@ -128,9 +146,9 @@ export class ModeracaoService {
       }
 
       // Reusa a suspensão existente de admin/fornecedores com a notificação
-      await this.fornecedoresService.suspender(denuncia.alvoId, dto.decisao);
+      await this.fornecedoresService.suspender(denuncia.alvoId, dto.decisao, adminId);
 
-      return this.repo.executarDecisaoTransacional({
+      return this.concluir(denuncia, this.repo.executarDecisaoTransacional({
         denunciaId,
         alvo: denuncia.alvo,
         alvoId: denuncia.alvoId,
@@ -138,11 +156,11 @@ export class ModeracaoService {
         decisao: dto.decisao,
         decididaPorId: adminId,
         ocultarAlvo: false,
-      });
+      }));
     }
 
     if (dto.acao === AcaoModeracao.ARQUIVAR) {
-      return this.repo.executarDecisaoTransacional({
+      return this.concluir(denuncia, this.repo.executarDecisaoTransacional({
         denunciaId,
         alvo: denuncia.alvo,
         alvoId: denuncia.alvoId,
@@ -150,29 +168,38 @@ export class ModeracaoService {
         decisao: dto.decisao,
         decididaPorId: adminId,
         ocultarAlvo: false,
-      });
+      }));
     }
 
     throw new BadRequestException('Ação de moderação inválida');
   }
 
-  async restaurarAvaliacao(id: string): Promise<{ id: string }> {
+  private async concluir(
+    denuncia: { alvo: AlvoDenuncia; alvoId: string },
+    execucao: Promise<Denuncia>,
+  ): Promise<{ resultado: Denuncia; alvo: AlvoDenuncia; alvoId: string }> {
+    return { resultado: await execucao, alvo: denuncia.alvo, alvoId: denuncia.alvoId };
+  }
+
+  async restaurarAvaliacao(id: string, adminId?: string): Promise<{ id: string }> {
     const avaliacao = await this.repo.buscarAvaliacao(id);
     if (!avaliacao) {
       throw new NotFoundException('Avaliação não encontrada');
     }
 
     await this.repo.restaurarAvaliacao(id);
+    await this.auditoria.registrar({ acao: 'ADMIN_MODERACAO_RESTAURADA', atorId: adminId, alvoTipo: 'avaliacao', alvoId: id });
     return { id };
   }
 
-  async restaurarMensagem(id: string): Promise<{ id: string }> {
+  async restaurarMensagem(id: string, adminId?: string): Promise<{ id: string }> {
     const mensagem = await this.repo.buscarMensagem(id);
     if (!mensagem) {
       throw new NotFoundException('Mensagem não encontrada');
     }
 
     await this.repo.restaurarMensagem(id);
+    await this.auditoria.registrar({ acao: 'ADMIN_MODERACAO_RESTAURADA', atorId: adminId, alvoTipo: 'mensagem', alvoId: id });
     return { id };
   }
 

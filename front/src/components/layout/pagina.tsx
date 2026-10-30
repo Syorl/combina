@@ -20,7 +20,12 @@ const MENUS: Record<Usuario['perfil'], ItemMenu[]> = {
     { href: '/fornecedor/solicitacoes', rotulo: 'Solicitações' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações' },
   ],
-  ADMIN: [{ href: '/admin/fornecedores', rotulo: 'Fornecedores' }],
+  ADMIN: [
+    { href: '/admin/fornecedores', rotulo: 'Fornecedores' },
+    { href: '/admin/denuncias', rotulo: 'Denúncias' },
+    { href: '/admin/usuarios', rotulo: 'Usuários' },
+    { href: '/admin/auditoria', rotulo: 'Auditoria' },
+  ],
 };
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
@@ -51,7 +56,10 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
             ) : null}
           </Link>
         </nav>
-        <form action={sair} className="ml-auto">
+        <Link href="/conta/senha" className={`ml-auto text-sm text-slate-800 underline-offset-4 hover:underline ${foco}`}>
+          Alterar senha
+        </Link>
+        <form action={sair}>
           <button type="submit" className={`text-sm text-slate-700 underline ${foco}`}>
             Sair ({usuario.nome})
           </button>

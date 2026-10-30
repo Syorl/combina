@@ -11,7 +11,9 @@ CREATE TYPE "StatusDenuncia" AS ENUM ('ABERTA', 'PROCEDENTE', 'ARQUIVADA');
 ALTER TABLE "avaliacoes" ADD COLUMN     "ocultada_em" TIMESTAMPTZ(3);
 
 -- AlterTable
-ALTER TABLE "mensagens" ADD COLUMN     "ocultada_em" TIMESTAMPTZ(3);
+-- A tabela "mensagens" só nasce na migration do chat (20261030120000), que vem depois desta na ordem.
+-- Num banco novo ela ainda não existe aqui; a coluna é criada em 20261030190000_mensagens_ocultada_em.
+ALTER TABLE IF EXISTS "mensagens" ADD COLUMN IF NOT EXISTS "ocultada_em" TIMESTAMPTZ(3);
 
 -- CreateTable
 CREATE TABLE "denuncias" (

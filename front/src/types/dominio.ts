@@ -157,7 +157,9 @@ export interface MensagemChat {
   id: string;
   solicitacaoId: string;
   autor: 'ORGANIZADOR' | 'FORNECEDOR';
-  texto: string;
+  /** `null` quando a moderação ocultou a mensagem. */
+  texto: string | null;
+  ocultada?: boolean;
   criadoEm: string;
   lidaEm: string | null;
 }
@@ -240,4 +242,63 @@ export interface EventoDaEquipe {
   uf: string;
   status: 'ATIVO' | 'CANCELADO';
   organizador: { nome: string };
+}
+
+export type AlvoDenuncia = 'PERFIL_FORNECEDOR' | 'AVALIACAO' | 'MENSAGEM';
+export type MotivoDenuncia = 'SPAM' | 'CONTEUDO_OFENSIVO' | 'FRAUDE' | 'INFORMACAO_FALSA' | 'OUTRO';
+export type StatusDenuncia = 'ABERTA' | 'PROCEDENTE' | 'ARQUIVADA';
+
+export interface MinhaDenuncia {
+  id: string;
+  alvo: AlvoDenuncia;
+  motivo: MotivoDenuncia;
+  descricao: string | null;
+  status: StatusDenuncia;
+  decisao: string | null;
+  decididaEm: string | null;
+  criadoEm: string;
+}
+
+export interface DenunciaAdmin {
+  id: string;
+  alvo: AlvoDenuncia;
+  alvoId: string;
+  motivo: MotivoDenuncia;
+  descricao: string | null;
+  status: StatusDenuncia;
+  decisao: string | null;
+  decididaEm: string | null;
+  criadoEm: string;
+  resumoAlvo: Record<string, string | number | boolean | null> | null;
+  totalDenunciasAbertasDoAlvo: number;
+}
+
+export interface ResumoAdmin {
+  usuariosPorPerfil: Record<string, number>;
+  fornecedoresPorStatus: Record<string, number>;
+  eventosAtivos: number;
+  contratacoesAtivas: number;
+  denunciasAbertas: number;
+}
+
+export interface UsuarioAdmin {
+  id: string;
+  nome: string;
+  email: string;
+  perfil: 'ORGANIZADOR' | 'FORNECEDOR' | 'ADMIN';
+  criadoEm: string;
+  bloqueadoEm: string | null;
+  motivoBloqueio: string | null;
+}
+
+export interface RegistroAuditoria {
+  id: string;
+  acao: string;
+  atorId: string | null;
+  atorNome: string | null;
+  alvoTipo: string | null;
+  alvoId: string | null;
+  ip: string | null;
+  detalhes: Record<string, string | number | boolean | null> | null;
+  criadoEm: string;
 }

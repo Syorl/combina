@@ -6,7 +6,7 @@ import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { chamarApi } from '@/lib/api';
 import { formatarData } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
-import type { ConvitePendente, EventoDaEquipe } from '@/types/dominio';
+import type { ConvitePendente, EventoDaEquipe, ResumoAdmin } from '@/types/dominio';
 
 const ROTULOS = { ORGANIZADOR: 'Organizador', FORNECEDOR: 'Fornecedor', ADMIN: 'Administrador' } as const;
 
@@ -17,6 +17,8 @@ export default async function Painel() {
   const [convites, daEquipe] = organizador
     ? await Promise.all([chamarApi<ConvitePendente[]>('/convites'), chamarApi<EventoDaEquipe[]>('/eventos/equipe')])
     : [null, null];
+  const resumoAdmin = usuario.perfil === 'ADMIN' ? await chamarApi<ResumoAdmin>('/admin/resumo') : null;
+  const resumo = resumoAdmin?.ok ? resumoAdmin.dados : null;
   const listaConvites = convites?.ok ? (convites.dados ?? []) : [];
   const listaEquipe = daEquipe?.ok ? (daEquipe.dados ?? []) : [];
 
@@ -44,6 +46,21 @@ export default async function Painel() {
           </section>
         ) : null}
 
+        {resumo ? (
+          <Secao titulo="Resumo da plataforma">
+            <Dados
+              itens={[
+                ['Organizadores', String(resumo.usuariosPorPerfil.ORGANIZADOR ?? 0)],
+                ['Fornecedores', String(resumo.usuariosPorPerfil.FORNECEDOR ?? 0)],
+                ['Fornecedores pendentes de aprovação', String(resumo.fornecedoresPorStatus.PENDENTE ?? 0)],
+                ['Eventos ativos', String(resumo.eventosAtivos)],
+                ['Contratações ativas', String(resumo.contratacoesAtivas)],
+                ['Denúncias abertas', <Link key="d" href="/admin/denuncias" className={classeLink}>{resumo.denunciasAbertas}</Link>],
+              ]}
+            />
+          </Secao>
+        ) : null}
+
         <Secao titulo="Sua conta">
           <Dados itens={[['Nome', usuario.nome], ['E-mail', usuario.email], ['Perfil', ROTULOS[usuario.perfil]]]} />
         </Secao>
@@ -68,6 +85,10 @@ export default async function Painel() {
                 <Link href={item.href} className={classeLink}>{item.rotulo}</Link>
               </li>
             ))}
+            {usuario.perfil !== 'ADMIN' ? (
+              <li><Link href="/denuncias" className={classeLink}>Minhas denúncias</Link></li>
+            ) : null}
+            <li><Link href="/conta/senha" className={classeLink}>Alterar senha</Link></li>
           </ul>
         </Secao>
       </Pagina>

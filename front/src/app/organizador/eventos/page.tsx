@@ -1,15 +1,26 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Pagina } from '@/components/layout/pagina';
-import { Paginacao, Selo, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
+import { Carregando, Paginacao, Selo, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
 import { formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Evento, Pagina as PaginaApi } from '@/types/dominio';
 
 export default async function Eventos({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   const pagina = lerPagina((await searchParams).pagina);
-  const resposta = await buscar<PaginaApi<Evento>>('/eventos', { query: { pagina, porPagina: 10 } });
   return (
     <Pagina titulo="Meus eventos" acoes={<Link href="/organizador/eventos/novo" className={classeBotao}>Novo evento</Link>}>
+      <Suspense fallback={<Carregando />}>
+        <ListaEventos pagina={pagina} />
+      </Suspense>
+    </Pagina>
+  );
+}
+
+async function ListaEventos({ pagina }: { pagina: number }) {
+  const resposta = await buscar<PaginaApi<Evento>>('/eventos', { query: { pagina, porPagina: 10 } });
+  return (
+    <>
       {resposta.dados.length === 0 ? (
         <Vazio>Você ainda não tem eventos. Crie o primeiro para pedir orçamentos a fornecedores.</Vazio>
       ) : (
@@ -26,6 +37,6 @@ export default async function Eventos({ searchParams }: { searchParams: Promise<
         </ul>
       )}
       <Paginacao base="/organizador/eventos" pagina={resposta.pagina} totalPaginas={resposta.totalPaginas} />
-    </Pagina>
+    </>
   );
 }

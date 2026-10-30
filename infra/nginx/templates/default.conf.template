@@ -1,0 +1,117 @@
+# Um único domínio público (${DOMINIO}):
+#   /            -> front (Next.js)
+#   /socket.io/  -> api (WebSocket do chat)
+# A API não é exposta: o navegador nunca fala com ela direto (o front é BFF); só o socket passa por aqui.
+
+server_tokens off;
+
+# Limites de taxa básicos. O de /auth só conta POST (login, cadastro, recuperação), por IP.
+limit_req_zone $binary_remote_addr zone=geral:10m rate=30r/s;
+map $request_method $chave_auth {
+    POST    $binary_remote_addr;
+    default "";
+}
+limit_req_zone $chave_auth zone=auth:10m rate=10r/m;
+limit_req_status 429;
+limit_conn_zone $binary_remote_addr zone=conexoes:10m;
+
+map $http_upgrade $conexao_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80 default_server;
+    server_name ${DOMINIO} _;
+
+    # Desafio HTTP-01 do Let's Encrypt e checagem de saúde (sem redirecionar).
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location = /nginx-health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+    location / {
+        # Domínio fixo (não $host): evita redirecionamento aberto por Host forjado.
+        return 301 https://${DOMINIO}$request_uri;
+    }
+}
+
+# Qualquer outro nome (acesso por IP, Host forjado) é recusado no TLS.
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMINIO};
+
+    ssl_certificate     /etc/nginx/ssl/fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # Sem uploads por enquanto: corpo pequeno.
+    client_max_body_size 1m;
+    client_body_timeout 15s;
+    client_header_timeout 15s;
+
+    limit_req zone=geral burst=60 nodelay;
+    limit_conn conexoes 40;
+
+    # Cabeçalhos de segurança (definidos só aqui: add_header em `location` apagaria os do servidor).
+    # CSP para o Next.js: ele injeta scripts/estilos inline, então 'unsafe-inline'; o socket é a mesma origem (wss).
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' wss://${DOMINIO}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+
+    # Chat em tempo real.
+    location /socket.io/ {
+        proxy_pass http://api:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $conexao_upgrade;
+        proxy_set_header Host $http_host;
+        proxy_set_header Origin $http_origin;
+        # SOBRESCREVE (não acrescenta) com o IP real: o cliente não consegue forjar X-Forwarded-For.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # Login, cadastro e recuperação de senha (Server Actions fazem POST nestas rotas): limite extra por IP.
+    location /auth/ {
+        limit_req zone=auth burst=15 nodelay;
+        proxy_pass http://front:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location / {
+        proxy_pass http://front:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 60s;
+    }
+}

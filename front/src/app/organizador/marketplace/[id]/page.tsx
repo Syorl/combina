@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Reputacao, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { FormSolicitacao } from '@/features/solicitacoes/form-solicitacao';
 import { CATEGORIAS, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
@@ -31,6 +32,7 @@ export default async function PaginaFornecedor({
           cancelamentos={fornecedor.cancelamentosPeloFornecedor}
         />
         <Dados itens={[['Local', `${fornecedor.cidade}/${fornecedor.uf}`], ['Descrição', fornecedor.descricao]]} />
+        <BotaoDenunciar alvo="PERFIL_FORNECEDOR" alvoId={id} rotulo="Denunciar este perfil" />
       </Secao>
 
       <Secao titulo="Serviços">
@@ -61,6 +63,7 @@ export default async function PaginaFornecedor({
                 </p>
                 {a.comentario ? <p className="text-sm">{a.comentario}</p> : null}
                 <p className="text-xs text-slate-700">{formatarData(a.criadoEm, false)}</p>
+                <BotaoDenunciar alvo="AVALIACAO" alvoId={a.id} rotulo="Denunciar avaliação" />
               </li>
             ))}
           </ul>
