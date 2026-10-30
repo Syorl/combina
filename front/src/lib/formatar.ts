@@ -123,3 +123,31 @@ export const paraCampoBRL = (valor: string | null | undefined): string => (valor
 export function formatarDiaUTC(iso: string): string {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', dateStyle: 'short' }).format(new Date(iso));
 }
+
+export const MOTIVOS_DENUNCIA = {
+  SPAM: 'Spam ou propaganda',
+  CONTEUDO_OFENSIVO: 'Conteúdo ofensivo',
+  FRAUDE: 'Fraude ou golpe',
+  INFORMACAO_FALSA: 'Informação falsa',
+  OUTRO: 'Outro motivo',
+} as const;
+
+export const ALVOS_DENUNCIA = {
+  PERFIL_FORNECEDOR: 'Perfil de fornecedor',
+  AVALIACAO: 'Avaliação',
+  MENSAGEM: 'Mensagem de chat',
+} as const;
+
+export const STATUS_DENUNCIA = {
+  ABERTA: 'Em análise',
+  PROCEDENTE: 'Procedente',
+  ARQUIVADA: 'Arquivada',
+} as const;
+
+export const ACOES_AUDITORIA = [
+  'LOGIN_OK', 'LOGIN_FALHA', 'CADASTRO', 'RECUPERACAO_SOLICITADA', 'RECUPERACAO_CONCLUIDA', 'SENHA_ALTERADA',
+  'ADMIN_FORNECEDOR_APROVADO', 'ADMIN_FORNECEDOR_REJEITADO', 'ADMIN_FORNECEDOR_SUSPENSO',
+  'ADMIN_USUARIO_BLOQUEADO', 'ADMIN_USUARIO_DESBLOQUEADO', 'ADMIN_DENUNCIA_DECIDIDA', 'ADMIN_MODERACAO_RESTAURADA',
+  'PROPOSTA_ACEITA', 'CONTRATACAO_CANCELADA', 'EVENTO_CANCELADO',
+  'EQUIPE_CONVITE', 'EQUIPE_ACEITE', 'EQUIPE_RECUSA', 'EQUIPE_REMOCAO', 'EQUIPE_SAIDA',
+] as const;

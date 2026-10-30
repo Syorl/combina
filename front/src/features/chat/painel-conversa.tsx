@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { MensagemChat, PaginaMensagens } from '@/types/dominio';
+import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { carregarMensagens, enviarMensagemHttp, marcarLidasHttp, obterTicketChat } from './actions';
 
 type Papel = MensagemChat['autor'];
@@ -228,7 +229,12 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
                   {minha ? 'Você' : ROTULO[m.autor]} · {hora(m.criadoEm)}
                   {!minha && novas.has(m.id) ? <span className="ml-2 rounded-full bg-indigo-700 px-2 py-0.5 text-white">Nova</span> : null}
                 </p>
-                <p className="whitespace-pre-wrap break-words text-sm text-slate-900">{m.texto}</p>
+                {m.texto === null || m.ocultada ? (
+                  <p className="text-sm italic text-slate-700">Mensagem removida pela moderação.</p>
+                ) : (
+                  <p className="whitespace-pre-wrap break-words text-sm text-slate-900">{m.texto}</p>
+                )}
+                {!minha && m.texto !== null && !m.ocultada ? <BotaoDenunciar alvo="MENSAGEM" alvoId={m.id} rotulo="Denunciar mensagem" /> : null}
                 {minha ? <p className="text-right text-xs text-slate-600">{m.lidaEm ? 'Lida' : 'Enviada'}</p> : null}
               </div>
             );

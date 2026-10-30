@@ -32,3 +32,48 @@ export async function rejeitarFornecedor(id: string, _: EstadoForm, dados: FormD
 export async function suspenderFornecedor(id: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
   return decidir(id, 'suspender', dados);
 }
+
+const ACOES_DECISAO = ['OCULTAR', 'SUSPENDER_FORNECEDOR', 'ARQUIVAR'];
+
+/** Decide uma denúncia: ação e decisão (texto) são obrigatórias. */
+export async function decidirDenuncia(denunciaId: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ADMIN');
+  exigirUuid(denunciaId);
+  const acao = texto(dados, 'acao');
+  const decisao = texto(dados, 'decisao');
+  if (!ACOES_DECISAO.includes(acao)) return { erro: 'Escolha uma ação.' };
+  if (decisao.length < 3) return { erro: 'Escreva a decisão (mínimo de 3 caracteres).' };
+  const r = await enviar(`/admin/denuncias/${denunciaId}/decidir`, { metodo: 'POST', corpo: { acao, decisao } }, 'Esta denúncia já foi decidida.');
+  if (!r.ok) return r.estado;
+  revalidatePath('/admin/denuncias');
+  return {};
+}
+
+export async function restaurarModeracao(tipo: 'avaliacoes' | 'mensagens', alvoId: string, _: EstadoForm, __: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ADMIN');
+  exigirUuid(alvoId);
+  const r = await enviar(`/admin/moderacao/${tipo}/${alvoId}/restaurar`, { metodo: 'POST' });
+  if (!r.ok) return r.estado;
+  revalidatePath('/admin/denuncias');
+  return {};
+}
+
+export async function bloquearUsuario(usuarioId: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ADMIN');
+  exigirUuid(usuarioId);
+  const motivo = texto(dados, 'motivo');
+  if (motivo.length < 3) return { erro: 'Informe o motivo (mínimo de 3 caracteres).' };
+  const r = await enviar(`/admin/usuarios/${usuarioId}/bloquear`, { metodo: 'POST', corpo: { motivo } });
+  if (!r.ok) return r.estado;
+  revalidatePath('/admin/usuarios');
+  return {};
+}
+
+export async function desbloquearUsuario(usuarioId: string, _: EstadoForm, __: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ADMIN');
+  exigirUuid(usuarioId);
+  const r = await enviar(`/admin/usuarios/${usuarioId}/desbloquear`, { metodo: 'POST' });
+  if (!r.ok) return r.estado;
+  revalidatePath('/admin/usuarios');
+  return {};
+}

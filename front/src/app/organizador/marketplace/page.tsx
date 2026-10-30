@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Pagina } from '@/components/layout/pagina';
-import { Paginacao, Reputacao, Secao, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
+import { Carregando, Paginacao, Reputacao, Secao, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
 import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
@@ -22,10 +23,6 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
   const cidade = f.cidade?.slice(0, 100);
   const busca = f.busca?.slice(0, 120);
   const pagina = lerPagina(f.pagina);
-  const resposta = await buscar<PaginaApi<FornecedorPublico>>('/fornecedores', {
-    query: { pagina, porPagina: 10, categoria, uf, cidade, busca },
-  });
-
   return (
     <Pagina titulo="Fornecedores">
       <form method="get" className="grid grid-cols-1 gap-3 rounded-lg border border-slate-300 bg-white p-4 sm:grid-cols-2" role="search">
@@ -57,6 +54,20 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
         </div>
       </form>
 
+      <Suspense fallback={<Carregando />} key={`${pagina}-${categoria}-${uf}-${cidade}-${busca}`}>
+        <ListaFornecedores pagina={pagina} categoria={categoria} uf={uf} cidade={cidade} busca={busca} />
+      </Suspense>
+    </Pagina>
+  );
+}
+
+async function ListaFornecedores(params: { pagina: number; categoria?: string; uf?: string; cidade?: string; busca?: string }) {
+  const { pagina, categoria, uf, cidade, busca } = params;
+  const resposta = await buscar<PaginaApi<FornecedorPublico>>('/fornecedores', {
+    query: { pagina, porPagina: 10, categoria, uf, cidade, busca },
+  });
+  return (
+    <>
       {resposta.dados.length === 0 ? (
         <Vazio>Nenhum fornecedor encontrado com esses filtros.</Vazio>
       ) : (
@@ -88,6 +99,6 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
         totalPaginas={resposta.totalPaginas}
         params={{ categoria, uf, cidade, busca }}
       />
-    </Pagina>
+    </>
   );
 }

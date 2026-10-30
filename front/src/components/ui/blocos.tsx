@@ -105,3 +105,12 @@ export function Reputacao({
     </p>
   );
 }
+
+/** Fallback de carregamento para listas dentro de `<Suspense>` (a página não usa `loading.tsx` para poder devolver 404 real). */
+export function Carregando() {
+  return (
+    <p role="status" className="rounded-md border border-slate-300 bg-white p-4 text-sm text-slate-700">
+      Carregando...
+    </p>
+  );
+}
