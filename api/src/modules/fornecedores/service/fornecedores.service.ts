@@ -44,6 +44,8 @@ export class FornecedoresService {
         raioAtendimentoKm: dto.raioAtendimentoKm ?? 30,
         bairro: dto.bairro,
         telefone: dto.telefone,
+        capacidadePorDia: dto.capacidadePorDia ?? 1,
+        disponivelHoje: dto.disponivelHoje ?? true,
         statusAprovacao: StatusAprovacaoFornecedor.PENDENTE,
       });
     }
@@ -66,6 +68,8 @@ export class FornecedoresService {
       raioAtendimentoKm: dto.raioAtendimentoKm ?? existente.raioAtendimentoKm,
       bairro: dto.bairro !== undefined ? dto.bairro : existente.bairro,
       telefone: dto.telefone,
+      capacidadePorDia: dto.capacidadePorDia ?? existente.capacidadePorDia,
+      disponivelHoje: dto.disponivelHoje !== undefined ? dto.disponivelHoje : existente.disponivelHoje,
       statusAprovacao: novoStatus,
       ...(existente.statusAprovacao === StatusAprovacaoFornecedor.REJEITADO && { motivoStatus: null }),
     });

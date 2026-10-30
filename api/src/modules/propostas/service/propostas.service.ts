@@ -5,24 +5,23 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  ModoPagamento,
   StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusEvento,
-  StatusPagamento,
   StatusProposta,
   StatusSolicitacao,
   TipoNotificacao,
-  TipoPagamento,
   type Proposta,
 } from '../../../generated/prisma/client';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
+import { AgendaFornecedorService } from '../../fornecedores/service/agenda-fornecedor.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
 import { PropostasRepository } from '../repository/propostas.repository';
+import { calcularSinalESaldo } from '../utils/sinal.util';
 
 @Injectable()
 export class PropostasService {
@@ -30,6 +29,7 @@ export class PropostasService {
     private readonly propostas: PropostasRepository,
     private readonly solicitacoes: SolicitacoesRepository,
     private readonly fornecedores: FornecedoresRepository,
+    private readonly agenda: AgendaFornecedorService,
     private readonly notificacoes: NotificacoesService,
     private readonly auditoria: AuditoriaService,
   ) {}
@@ -65,6 +65,11 @@ export class PropostasService {
       );
     }
 
+    const { percentualSinal, valorSinal, saldoRestante } = calcularSinalESaldo(
+      dto.valor,
+      dto.percentualSinal,
+    );
+
     return this.propostas.executarTransacao(async (tx) => {
       await this.propostas.substituirEnviadas(solicitacaoId, tx);
 
@@ -72,6 +77,9 @@ export class PropostasService {
         {
           solicitacaoId,
           valor: dto.valor,
+          percentualSinal,
+          valorSinal,
+          saldoRestante,
           descricao: dto.descricao,
           validaAte,
           status: StatusProposta.ENVIADA,
@@ -172,6 +180,17 @@ export class PropostasService {
       throw new BadRequestException('O fornecedor deve estar aprovado para contratação');
     }
 
+    // Valida se o fornecedor possui disponibilidade na data do evento (capacidade diária e bloqueios)
+    const disp = await this.agenda.verificarDisponibilidade(
+      proposta.solicitacao.perfilFornecedorId,
+      proposta.solicitacao.evento.data,
+    );
+    if (!disp.disponivel) {
+      throw new ConflictException(
+        disp.motivo || 'Fornecedor não possui disponibilidade na data do evento',
+      );
+    }
+
     return this.propostas.executarTransacao(async (tx) => {
       const atualizacao = await tx.proposta.updateMany({
         where: {
@@ -187,10 +206,29 @@ export class PropostasService {
         throw new ConflictException('Proposta já foi aceita ou atualizada por outra requisição');
       }
 
+      // Concorrência atômica: valida capacidade novamente sob transação
+      const dispTx = await this.agenda.verificarDisponibilidade(
+        proposta.solicitacao.perfilFornecedorId,
+        proposta.solicitacao.evento.data,
+        tx,
+      );
+      if (!dispTx.disponivel) {
+        throw new ConflictException(
+          dispTx.motivo || 'Data do evento já ocupada na agenda do fornecedor',
+        );
+      }
+
       await tx.solicitacao.update({
         where: { id: proposta.solicitacaoId },
         data: { status: StatusSolicitacao.CONTRATADA },
       });
+
+      // Pré-reserva expira em 48 horas a contar do momento do aceite
+      const preReservaExpiraEm = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      // Saldo restante vence 30 dias antes do evento
+      const saldoVenceEm = new Date(
+        proposta.solicitacao.evento.data.getTime() - 30 * 24 * 60 * 60 * 1000,
+      );
 
       const contratacao = await tx.contratacao.create({
         data: {
@@ -198,17 +236,12 @@ export class PropostasService {
           eventoId: proposta.solicitacao.eventoId,
           perfilFornecedorId: proposta.solicitacao.perfilFornecedorId,
           valor: proposta.valor,
-          status: StatusContratacao.ATIVA,
-        },
-      });
-
-      await tx.pagamento.create({
-        data: {
-          contratacaoId: contratacao.id,
-          tipo: TipoPagamento.PAGAMENTO,
-          valor: proposta.valor,
-          status: StatusPagamento.PAGO,
-          modo: ModoPagamento.SIMULADO,
+          percentualSinal: proposta.percentualSinal,
+          valorSinal: proposta.valorSinal,
+          saldoRestante: proposta.saldoRestante,
+          status: StatusContratacao.PRE_RESERVADA,
+          preReservaExpiraEm,
+          saldoVenceEm,
         },
       });
 
@@ -216,8 +249,8 @@ export class PropostasService {
         {
           usuarioId: proposta.solicitacao.perfilFornecedor.usuarioId,
           tipo: TipoNotificacao.PROPOSTA_ACEITA,
-          titulo: 'Proposta aceita',
-          mensagem: `Sua proposta para o evento "${proposta.solicitacao.evento.nome}" foi aceita! Contratação gerada.`,
+          titulo: 'Proposta aceita (Pré-reserva de 48h)',
+          mensagem: `Sua proposta para o evento "${proposta.solicitacao.evento.nome}" foi aceita! A data está pré-reservada por 48 horas aguardando pagamento do sinal.`,
           link: `/fornecedor/contratacoes/${contratacao.id}`,
         },
         tx,
@@ -228,7 +261,7 @@ export class PropostasService {
         atorId: organizadorId,
         alvoTipo: 'contratacao',
         alvoId: contratacao.id,
-        detalhes: { propostaId: proposta.id },
+        detalhes: { propostaId: proposta.id, preReservaExpiraEm },
       });
 
       return tx.contratacao.findUniqueOrThrow({
