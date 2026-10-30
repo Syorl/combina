@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { execSync } from 'node:child_process';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import { executarSeedMunicipios } from '../../src/scripts/seed-municipios';
 
 const urlBancoTeste = process.env.DATABASE_URL_TEST;
 
@@ -36,7 +37,7 @@ export async function limparTabelas(): Promise<void> {
   const prisma = obterPrismaClient();
   const tabelas: Array<{ tablename: string }> = await prisma.$queryRawUnsafe(`
     SELECT tablename FROM pg_tables
-    WHERE schemaname = 'public' AND tablename != '_prisma_migrations';
+    WHERE schemaname = 'public' AND tablename NOT IN ('_prisma_migrations', 'municipios');
   `);
   if (tabelas.length > 0) {
     const nomes = tabelas.map((t) => `"${t.tablename}"`).join(', ');
@@ -50,6 +51,7 @@ beforeAll(async () => {
     stdio: 'pipe',
   });
   await limparTabelas();
+  await executarSeedMunicipios(urlBancoTeste);
 });
 
 afterEach(async () => {

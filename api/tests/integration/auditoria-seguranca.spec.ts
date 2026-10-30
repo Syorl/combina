@@ -106,7 +106,7 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
       const login = await http().post('/auth/login').send({ email: 'ana@teste.com', senha: 'NovaSenhaForte456!' }).expect(200);
       await http().post('/auth/alterar-senha').set(auth(login.body.accessToken)).send({ senhaAtual: 'NovaSenhaForte456!', novaSenha: 'OutraSenhaForte789!' }).expect(200);
 
-      const perfil = await http().put('/fornecedores/meu-perfil').set(auth(forn.token)).send({ nomeComercial: 'Buffet', descricao: 'Buffet', cidade: 'Campinas', uf: 'SP' });
+      const perfil = await http().put('/fornecedores/meu-perfil').set(auth(forn.token)).send({ nomeComercial: 'Buffet', descricao: 'Buffet', municipioId: 3509502 });
       await http().post(`/admin/fornecedores/${perfil.body.id}/aprovar`).set(auth(admin.token)).expect(200);
       await http().post(`/admin/fornecedores/${perfil.body.id}/suspender`).set(auth(admin.token)).send({ motivo: 'Denúncia confirmada' }).expect(200);
       await http().post(`/admin/fornecedores/${perfil.body.id}/rejeitar`).set(auth(admin.token)).send({ motivo: 'Dados incompletos' }).expect(200);
@@ -128,11 +128,11 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
       const dono = await cadastrar('Dono', 'dono@teste.com', 'ORGANIZADOR');
       const membro = await cadastrar('Maria', 'membro@teste.com', 'ORGANIZADOR');
       const forn = await cadastrar('Fornecedor', 'forn@teste.com', 'FORNECEDOR');
-      const perfil = await http().put('/fornecedores/meu-perfil').set(auth(forn.token)).send({ nomeComercial: 'Buffet', descricao: 'Buffet', cidade: 'Campinas', uf: 'SP' });
+      const perfil = await http().put('/fornecedores/meu-perfil').set(auth(forn.token)).send({ nomeComercial: 'Buffet', descricao: 'Buffet', municipioId: 3509502 });
       await prisma.perfilFornecedor.update({ where: { id: perfil.body.id }, data: { statusAprovacao: 'APROVADO' } });
       const futuro = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString();
-      const ev1 = await http().post('/eventos').set(auth(dono.token)).send({ nome: 'Casamento', data: futuro(40), cidade: 'Campinas', uf: 'SP' });
-      const ev2 = await http().post('/eventos').set(auth(dono.token)).send({ nome: 'Aniversário', data: futuro(50), cidade: 'Campinas', uf: 'SP' });
+      const ev1 = await http().post('/eventos').set(auth(dono.token)).send({ nome: 'Casamento', data: futuro(40), municipioId: 3509502 });
+      const ev2 = await http().post('/eventos').set(auth(dono.token)).send({ nome: 'Aniversário', data: futuro(50), municipioId: 3509502 });
 
       const sol = await http().post('/solicitacoes').set(auth(dono.token)).send({ eventoId: ev1.body.id, fornecedorId: perfil.body.id, mensagem: 'Preciso de orçamento' });
       const prop = await http().post(`/solicitacoes/${sol.body.id}/propostas`).set(auth(forn.token)).send({ valor: 1000, descricao: 'Proposta', validaAte: futuro(10) });
@@ -234,7 +234,7 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
       const admin = await criarAdmin();
       const forn = await cadastrar('Fornecedor Flor', 'forn@teste.com', 'FORNECEDOR');
       const org = await cadastrar('Org', 'org@teste.com', 'ORGANIZADOR');
-      const perfil = await http().put('/fornecedores/meu-perfil').set(auth(forn.token)).send({ nomeComercial: 'Buffet Flor', descricao: 'Buffet', cidade: 'Campinas', uf: 'SP' });
+      const perfil = await http().put('/fornecedores/meu-perfil').set(auth(forn.token)).send({ nomeComercial: 'Buffet Flor', descricao: 'Buffet', municipioId: 3509502 });
       await prisma.perfilFornecedor.update({ where: { id: perfil.body.id }, data: { statusAprovacao: 'APROVADO' } });
       expect((await http().get('/fornecedores').set(auth(org.token))).body.dados).toHaveLength(1);
 

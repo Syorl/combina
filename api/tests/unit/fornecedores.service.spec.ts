@@ -15,11 +15,13 @@ import {
 } from '../../src/modules/fornecedores/repository/fornecedores.repository';
 import { FornecedoresService } from '../../src/modules/fornecedores/service/fornecedores.service';
 import { NotificacoesService } from '../../src/modules/notificacoes/service/notificacoes.service';
+import { LocalidadesService } from '../../src/modules/localidades/service/localidades.service';
 
 describe('FornecedoresService', () => {
   let service: FornecedoresService;
   let repository: jest.Mocked<FornecedoresRepository>;
   let notificacoesMock: jest.Mocked<NotificacoesService>;
+  let localidadesMock: jest.Mocked<LocalidadesService>;
 
   const usuarioId = 'fornecedor-user-uuid-1';
   const perfilId = 'perfil-uuid-1';
@@ -31,6 +33,9 @@ describe('FornecedoresService', () => {
     descricao: 'Especialista em festas',
     cidade: 'São Paulo',
     uf: 'SP',
+    municipioId: 3550308,
+    raioAtendimentoKm: 30,
+    bairro: 'Jardins',
     telefone: '11999999999',
     statusAprovacao: StatusAprovacaoFornecedor.PENDENTE,
     motivoStatus: null,
@@ -56,7 +61,23 @@ describe('FornecedoresService', () => {
       notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
     } as unknown as jest.Mocked<NotificacoesService>;
 
-    service = new FornecedoresService(repository, notificacoesMock, { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never);
+    localidadesMock = {
+      buscarPorCodigo: jest.fn().mockResolvedValue({
+        codigoIbge: 3550308,
+        nome: 'São Paulo',
+        uf: 'SP',
+        latitude: -23.5505,
+        longitude: -46.6333,
+        capital: true,
+      }),
+    } as unknown as jest.Mocked<LocalidadesService>;
+
+    service = new FornecedoresService(
+      repository,
+      notificacoesMock,
+      { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never,
+      localidadesMock,
+    );
   });
 
   describe('atualizarMeuPerfil', () => {
@@ -67,14 +88,18 @@ describe('FornecedoresService', () => {
       const resultado = await service.atualizarMeuPerfil(usuarioId, {
         nomeComercial: 'Buffet Delícia',
         descricao: 'Especialista em festas',
-        cidade: 'São Paulo',
-        uf: 'SP',
+        municipioId: 3550308,
+        raioAtendimentoKm: 30,
+        bairro: 'Jardins',
       });
 
       expect(resultado).toBeDefined();
       expect(repository.criar).toHaveBeenCalledWith(
         expect.objectContaining({
           usuarioId,
+          municipioId: 3550308,
+          cidade: 'São Paulo',
+          uf: 'SP',
           statusAprovacao: StatusAprovacaoFornecedor.PENDENTE,
         }),
       );
@@ -96,8 +121,7 @@ describe('FornecedoresService', () => {
       const resultado = await service.atualizarMeuPerfil(usuarioId, {
         nomeComercial: 'Buffet Delícia Corrigido',
         descricao: 'Especialista em festas',
-        cidade: 'São Paulo',
-        uf: 'SP',
+        municipioId: 3550308,
       });
 
       expect(repository.atualizar).toHaveBeenCalledWith(
@@ -122,8 +146,7 @@ describe('FornecedoresService', () => {
         service.atualizarMeuPerfil(usuarioId, {
           nomeComercial: 'Tentativa de Alteração',
           descricao: 'Desc',
-          cidade: 'SP',
-          uf: 'SP',
+          municipioId: 3550308,
         }),
       ).rejects.toThrow(ForbiddenException);
 

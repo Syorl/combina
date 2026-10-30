@@ -106,8 +106,7 @@ describe('Cancelamentos e Avaliações (Integração HTTP)', () => {
       .send({
         nomeComercial: 'Buffet Delícia',
         descricao: 'Buffet e bebidas requintadas',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     fornecedorFPerfilId = resPerfilF.body.id;
 
@@ -125,8 +124,7 @@ describe('Cancelamentos e Avaliações (Integração HTTP)', () => {
       .send({
         nome: 'Casamento Teste',
         data: dataEvento.toISOString(),
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       })
       .expect(201);
     const eventoId = resEvento.body.id;
@@ -514,8 +512,7 @@ describe('Cancelamentos e Avaliações (Integração HTTP)', () => {
         .send({
           nome: 'Festa de Aniversário',
           data: new Date(Date.now() + 20 * 24 * 3600 * 1000).toISOString(),
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(201);
 

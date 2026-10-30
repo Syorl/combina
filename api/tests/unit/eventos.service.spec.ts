@@ -3,11 +3,13 @@ import { StatusEvento, type Evento } from '../../src/generated/prisma/client';
 import { EventosRepository } from '../../src/modules/eventos/repository/eventos.repository';
 import { EquipeRepository } from '../../src/modules/equipe/repository/equipe.repository';
 import { EventosService } from '../../src/modules/eventos/service/eventos.service';
+import { LocalidadesService } from '../../src/modules/localidades/service/localidades.service';
 
 describe('EventosService', () => {
   let service: EventosService;
   let repository: jest.Mocked<EventosRepository>;
   let equipe: jest.Mocked<EquipeRepository>;
+  let localidades: jest.Mocked<LocalidadesService>;
 
   const organizadorId = 'organizador-uuid-1';
   const outroOrganizadorId = 'organizador-uuid-2';
@@ -20,6 +22,7 @@ describe('EventosService', () => {
     data: new Date(Date.now() + 86400000 * 30), // 30 dias no futuro
     cidade: 'São Paulo',
     uf: 'SP',
+    municipioId: 3550308,
     endereco: 'Rua das Flores, 123',
     convidadosEstimados: 150,
     status: StatusEvento.ATIVO,
@@ -38,7 +41,23 @@ describe('EventosService', () => {
     } as unknown as jest.Mocked<EventosRepository>;
 
     equipe = { ehMembroAtivo: jest.fn().mockResolvedValue(false) } as unknown as jest.Mocked<EquipeRepository>;
-    service = new EventosService(repository, equipe, { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never);
+    localidades = {
+      buscarPorCodigo: jest.fn().mockResolvedValue({
+        codigoIbge: 3550308,
+        nome: 'São Paulo',
+        uf: 'SP',
+        latitude: -23.5505,
+        longitude: -46.6333,
+        capital: true,
+      }),
+    } as unknown as jest.Mocked<LocalidadesService>;
+
+    service = new EventosService(
+      repository,
+      equipe,
+      { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never,
+      localidades,
+    );
   });
 
   describe('criar', () => {
@@ -49,8 +68,7 @@ describe('EventosService', () => {
       const resultado = await service.criar(organizadorId, {
         nome: 'Festa de Aniversário',
         data: dataFutura,
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3550308,
       });
 
       expect(resultado).toBeDefined();
@@ -58,6 +76,9 @@ describe('EventosService', () => {
         expect.objectContaining({
           organizadorId,
           nome: 'Festa de Aniversário',
+          municipioId: 3550308,
+          cidade: 'São Paulo',
+          uf: 'SP',
           status: StatusEvento.ATIVO,
         }),
       );
@@ -70,8 +91,7 @@ describe('EventosService', () => {
         service.criar(organizadorId, {
           nome: 'Festa Antiga',
           data: dataPassada,
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3550308,
         }),
       ).rejects.toThrow(BadRequestException);
 
