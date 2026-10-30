@@ -53,17 +53,19 @@ export class ModeracaoController {
   @Post('moderacao/avaliacoes/:id/restaurar')
   @HttpCode(HttpStatus.OK)
   restaurarAvaliacao(
+    @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ id: string }> {
-    return this.moderacaoService.restaurarAvaliacao(id);
+    return this.moderacaoService.restaurarAvaliacao(id, req.usuario.id);
   }
 
   @Post('moderacao/mensagens/:id/restaurar')
   @HttpCode(HttpStatus.OK)
   restaurarMensagem(
+    @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ id: string }> {
-    return this.moderacaoService.restaurarMensagem(id);
+    return this.moderacaoService.restaurarMensagem(id, req.usuario.id);
   }
 
   @Get('resumo')

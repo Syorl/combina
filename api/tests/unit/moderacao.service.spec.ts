@@ -37,7 +37,7 @@ describe('ModeracaoService (unitário)', () => {
       suspender: jest.fn(),
     };
 
-    service = new ModeracaoService(repoMock, fornecedoresServiceMock);
+    service = new ModeracaoService(repoMock, fornecedoresServiceMock, { registrar: jest.fn().mockResolvedValue(undefined) } as never);
   });
 
   describe('decidirDenuncia', () => {
@@ -147,6 +147,7 @@ describe('ModeracaoService (unitário)', () => {
       expect(fornecedoresServiceMock.suspender).toHaveBeenCalledWith(
         'perfil-1',
         'Fraude comprovada nos serviços',
+        expect.any(String),
       );
       expect(repoMock.executarDecisaoTransacional).toHaveBeenCalledWith(
         expect.objectContaining({

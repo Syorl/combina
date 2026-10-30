@@ -591,4 +591,40 @@ describe('Denúncias e Moderação (Integração HTTP)', () => {
       expect(typeof res.body.denunciasAbertas).toBe('number');
     });
   });
+  describe('Auditoria da moderação', () => {
+    it('decisões e restaurações entram na auditoria com o admin como ator; suspensão leva o adminId', async () => {
+      const denunciar = (alvo: string, alvoId: string, token: string) =>
+        request(app.getHttpServer()).post('/denuncias').set('Authorization', `Bearer ${token}`).send({ alvo, alvoId, motivo: 'FRAUDE' }).expect(201);
+
+      const dAval = await denunciar('AVALIACAO', avaliacaoId, tokenForn);
+      await request(app.getHttpServer())
+        .post(`/admin/denuncias/${dAval.body.id}/decidir`)
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .send({ acao: 'OCULTAR', decisao: 'Comentário ofensivo' })
+        .expect(200);
+      await request(app.getHttpServer()).post(`/admin/moderacao/avaliacoes/${avaliacaoId}/restaurar`).set('Authorization', `Bearer ${tokenAdmin}`).expect(200);
+
+      const dPerfil = await denunciar('PERFIL_FORNECEDOR', perfilFornecedorId, tokenOrg);
+      await request(app.getHttpServer())
+        .post(`/admin/denuncias/${dPerfil.body.id}/decidir`)
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .send({ acao: 'SUSPENDER_FORNECEDOR', decisao: 'Fraude confirmada' })
+        .expect(200);
+
+      const decididas = await prisma.registroAuditoria.findMany({ where: { acao: 'ADMIN_DENUNCIA_DECIDIDA' }, orderBy: { criadoEm: 'asc' } });
+      expect(decididas).toHaveLength(2);
+      expect(decididas[0]).toMatchObject({ atorId: usuarioAdminId, alvoTipo: 'denuncia', alvoId: dAval.body.id });
+      expect(decididas[0].detalhes).toMatchObject({ acaoModeracao: 'OCULTAR', alvo: 'AVALIACAO', status: 'PROCEDENTE' });
+      expect(decididas[1].detalhes).toMatchObject({ acaoModeracao: 'SUSPENDER_FORNECEDOR', alvo: 'PERFIL_FORNECEDOR' });
+      expect(JSON.stringify(decididas)).not.toContain('Fraude confirmada'); // o texto da decisão não vai para a auditoria
+
+      const restauradas = await prisma.registroAuditoria.findMany({ where: { acao: 'ADMIN_MODERACAO_RESTAURADA' } });
+      expect(restauradas).toHaveLength(1);
+      expect(restauradas[0]).toMatchObject({ atorId: usuarioAdminId, alvoTipo: 'avaliacao', alvoId: avaliacaoId });
+
+      const suspensoes = await prisma.registroAuditoria.findMany({ where: { acao: 'ADMIN_FORNECEDOR_SUSPENSO' } });
+      expect(suspensoes).toHaveLength(1);
+      expect(suspensoes[0]).toMatchObject({ atorId: usuarioAdminId, alvoId: perfilFornecedorId });
+    });
+  });
 });
