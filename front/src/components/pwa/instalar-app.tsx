@@ -48,9 +48,9 @@ export function InstalarApp() {
   const [aba, setAba] = useState<'android' | 'iphone'>('android');
 
   useEffect(() => {
-    if (jaInstalado() || dispensadoRecentemente()) return;
+    const bloqueado = jaInstalado() || dispensadoRecentemente();
     let tempo: ReturnType<typeof setTimeout> | undefined;
-    if (ehIos()) {
+    if (!bloqueado && ehIos()) {
       tempo = setTimeout(() => {
         setAba('iphone');
         setAberto(true);
@@ -59,13 +59,20 @@ export function InstalarApp() {
     const aoOferecer = (e: Event) => {
       e.preventDefault(); // guardamos o evento para abrir só quando a folha aparecer
       setEvento(e as EventoInstalacao);
-      tempo = setTimeout(() => setAberto(true), 4000);
+      if (!bloqueado) tempo = setTimeout(() => setAberto(true), 4000);
     };
     const aoInstalar = () => setAberto(false);
+    // Pedido explícito (menu da conta): abre a folha mesmo se a pessoa já tinha dispensado antes.
+    const aoPedir = () => {
+      if (ehIos()) setAba('iphone');
+      setAberto(true);
+    };
+    window.addEventListener('combina:instalar', aoPedir);
     window.addEventListener('beforeinstallprompt', aoOferecer);
     window.addEventListener('appinstalled', aoInstalar);
     return () => {
       clearTimeout(tempo);
+      window.removeEventListener('combina:instalar', aoPedir);
       window.removeEventListener('beforeinstallprompt', aoOferecer);
       window.removeEventListener('appinstalled', aoInstalar);
     };

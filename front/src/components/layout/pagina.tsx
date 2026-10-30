@@ -5,6 +5,7 @@ import { chamarApi } from '@/lib/api';
 import type { Usuario } from '@/types/auth';
 import { lerLocal } from '@/lib/local';
 import { SeletorLocal } from './seletor-local';
+import { MenuConta } from './menu-conta';
 import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
 
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
@@ -37,14 +38,6 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
 const botaoIcone =
   'relative flex size-11 items-center justify-center rounded-full text-combina-dark transition-colors hover:bg-combina-background';
 
-const iniciais = (nome: string) =>
-  nome
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-
 /**
  * Cabeçalho (logo, navegação, notificações, conta e sair) e, no celular, barra inferior.
  * Para o organizador inclui o seletor de local (cidade escolhida, em cookie).
@@ -54,6 +47,8 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
   const contagem = await chamarApi<{ naoLidas: number }>('/notificacoes/contagem');
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
   const itens = MENUS[usuario.perfil];
+  const conta = await chamarApi<{ fotoUrl: string | null }>('/conta');
+  const fotoUrl = conta.ok ? (conta.dados?.fotoUrl ?? null) : null;
   // O organizador escolhe a cidade para a busca; o fornecedor tem a cidade-base no perfil da loja.
   const local = usuario.perfil === 'ORGANIZADOR' ? await lerLocal() : null;
   return (
@@ -82,17 +77,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
                 </span>
               ) : null}
             </Link>
-            <Link href="/conta/senha" aria-label={`Minha conta, ${usuario.nome}`} className={botaoIcone}>
-              <span className="flex size-9 items-center justify-center rounded-full bg-combina-primary-light text-sm font-extrabold text-combina-primary-dark">
-                {iniciais(usuario.nome)}
-              </span>
-            </Link>
-            <form action={sair}>
-              <button type="submit" aria-label="Sair" className={`${botaoIcone} md:w-auto md:gap-2 md:px-3 md:text-sm md:font-semibold`}>
-                <Icone nome="sair" />
-                <span className="hidden md:inline">Sair</span>
-              </button>
-            </form>
+            <MenuConta nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} sair={sair} />
           </div>
         </div>
       </header>
