@@ -21,6 +21,9 @@ import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { DecidirDenunciaDto } from '../dto/decidir-denuncia.dto';
 import { FiltroDenunciasAdminDto } from '../dto/filtro-denuncias-admin.dto';
+import { FiltroFilaAdminDto } from '../dto/filtro-fila-admin.dto';
+import { DecidirVerificacaoDto } from '../../fornecedores/dto/decidir-verificacao.dto';
+import { VerificacaoFornecedorService } from '../../fornecedores/service/verificacao-fornecedor.service';
 import { ResumoAdmin } from '../repository/moderacao.repository';
 import {
   ItemDenunciaAdmin,
@@ -31,7 +34,25 @@ import {
 @UseGuards(JwtAuthGuard, PerfisGuard)
 @Perfis(PerfilUsuario.ADMIN)
 export class ModeracaoController {
-  constructor(private readonly moderacaoService: ModeracaoService) {}
+  constructor(
+    private readonly moderacaoService: ModeracaoService,
+    private readonly verificacaoService: VerificacaoFornecedorService,
+  ) {}
+
+  @Get('fila')
+  obterFila(@Query() filtros: FiltroFilaAdminDto) {
+    return this.moderacaoService.obterFilaUnificada(filtros);
+  }
+
+  @Post('verificacoes/:id/decidir')
+  @HttpCode(HttpStatus.OK)
+  decidirVerificacao(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecidirVerificacaoDto,
+  ) {
+    return this.verificacaoService.decidir(id, req.usuario.id, dto);
+  }
 
   @Get('denuncias')
   listarDenuncias(

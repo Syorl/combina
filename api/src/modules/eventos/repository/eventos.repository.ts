@@ -16,7 +16,7 @@ export class EventosRepository {
 
   listarPorOrganizador(organizadorId: string, skip: number, take: number): Promise<Evento[]> {
     return this.prisma.evento.findMany({
-      where: { organizadorId },
+      where: { organizadorId, publicado: true },
       orderBy: { data: 'asc' },
       skip,
       take,
@@ -25,7 +25,7 @@ export class EventosRepository {
 
   contarPorOrganizador(organizadorId: string): Promise<number> {
     return this.prisma.evento.count({
-      where: { organizadorId },
+      where: { organizadorId, publicado: true },
     });
   }
 

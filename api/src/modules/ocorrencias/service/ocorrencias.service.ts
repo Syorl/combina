@@ -51,6 +51,9 @@ export class OcorrenciasService {
     }
 
     // Prazo: até 7 dias corridos após o evento
+    if (!contratacao.evento.data) {
+      throw new BadRequestException('Evento sem data definida não permite abertura de ocorrência.');
+    }
     const agora = new Date();
     const dataEvento = new Date(contratacao.evento.data);
     const limite7Dias = new Date(dataEvento.getTime() + 7 * 24 * 60 * 60 * 1000);

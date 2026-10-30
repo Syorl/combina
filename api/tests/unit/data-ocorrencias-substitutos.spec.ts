@@ -373,7 +373,7 @@ describe('Mudar Data, Ocorrências e Substitutos (Testes Unitários)', () => {
       const novaData = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const res = await service.solicitarAlteracaoData(orgId, eventoId, { novaData });
 
-      expect(res.solicitacao).toBeNull();
+      expect((res as any).solicitacao).toBeNull();
       expect(prismaMock.evento.update).toHaveBeenCalled();
       expect(auditoriaMock.registrarEm).toHaveBeenCalledWith(
         expect.anything(),

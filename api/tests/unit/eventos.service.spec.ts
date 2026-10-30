@@ -14,7 +14,7 @@ describe('EventosService', () => {
   const organizadorId = 'organizador-uuid-1';
   const outroOrganizadorId = 'organizador-uuid-2';
 
-  const eventoBase: Evento = {
+  const eventoBase: any = {
     id: 'evento-uuid-1',
     organizadorId,
     nome: 'Casamento Teste',
@@ -57,6 +57,7 @@ describe('EventosService', () => {
       equipe,
       { registrar: jest.fn().mockResolvedValue(undefined), registrarEm: jest.fn().mockResolvedValue(undefined) } as never,
       localidades,
+      {} as never,
     );
   });
 

@@ -197,6 +197,7 @@ export class ContratacoesCronService {
     let repassesRealizados = 0;
 
     for (const c of contratacoes) {
+      if (!c.evento.data) continue;
       // Data de liberação: data do evento + 2 dias úteis
       const dataLiberacao = adicionarDiasUteis(c.evento.data, 2);
 

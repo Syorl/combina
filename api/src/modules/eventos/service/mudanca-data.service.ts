@@ -95,7 +95,7 @@ export class MudancaDataService {
 
     const solicitacao = await this.mudancaDataRepo.criarSolicitacaoComRespostas({
       eventoId,
-      dataAtual: evento.data,
+      dataAtual: evento.data!,
       novaDataProposta: novaData,
       prazoRespostaEm,
       contratacoes: contratacoes.map((c) => ({

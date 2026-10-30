@@ -37,7 +37,12 @@ describe('ModeracaoService (unitário)', () => {
       suspender: jest.fn(),
     };
 
-    service = new ModeracaoService(repoMock, fornecedoresServiceMock, { registrar: jest.fn().mockResolvedValue(undefined) } as never);
+    service = new ModeracaoService(
+      repoMock,
+      fornecedoresServiceMock,
+      { registrar: jest.fn().mockResolvedValue(undefined) } as never,
+      {} as never,
+    );
   });
 
   describe('decidirDenuncia', () => {

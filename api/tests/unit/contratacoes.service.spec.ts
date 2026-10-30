@@ -24,7 +24,7 @@ describe('ContratacoesService', () => {
   const fornecedorId = 'fornecedor-perfil-uuid-1';
   const contratacaoId = 'contratacao-uuid-1';
 
-  const contratacaoBase: ContratacaoComRelacoes = {
+  const contratacaoBase: any = {
     id: contratacaoId,
     propostaId: 'proposta-uuid-1',
     eventoId: 'evento-uuid-1',
@@ -102,7 +102,6 @@ describe('ContratacoesService', () => {
       fornecedoresRepo,
       {} as any,
       { notificar: jest.fn() } as any,
-      { registrar: jest.fn(), registrarEm: jest.fn() } as any,
     );
   });
 
