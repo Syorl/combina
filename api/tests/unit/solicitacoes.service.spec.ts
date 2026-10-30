@@ -14,6 +14,7 @@ import {
 import { EventosRepository } from '../../src/modules/eventos/repository/eventos.repository';
 import { FornecedoresRepository } from '../../src/modules/fornecedores/repository/fornecedores.repository';
 import { ServicosRepository } from '../../src/modules/servicos/repository/servicos.repository';
+import { AvaliacoesRepository } from '../../src/modules/avaliacoes/repository/avaliacoes.repository';
 import {
   SolicitacoesRepository,
   type SolicitacaoComRelacoes,
@@ -26,6 +27,7 @@ describe('SolicitacoesService', () => {
   let eventosRepo: jest.Mocked<EventosRepository>;
   let fornecedoresRepo: jest.Mocked<FornecedoresRepository>;
   let servicosRepo: jest.Mocked<ServicosRepository>;
+  let avaliacoesRepo: jest.Mocked<AvaliacoesRepository>;
 
   const organizadorId = 'organizador-uuid-1';
   const fornecedorUsuarioId = 'fornecedor-user-uuid-1';
@@ -114,14 +116,26 @@ describe('SolicitacoesService', () => {
 
     fornecedoresRepo = {
       buscarPorId: jest.fn(),
-      buscarPorUsuarioId: jest.fn(),
+      buscarPorUsuarioId: jest.fn().mockImplementation(async (id: string) =>
+        id === fornecedorUsuarioId ? fornecedorAprovado : null,
+      ),
     } as unknown as jest.Mocked<FornecedoresRepository>;
 
     servicosRepo = {
       buscarPorId: jest.fn(),
     } as unknown as jest.Mocked<ServicosRepository>;
 
-    service = new SolicitacoesService(solicitacoesRepo, eventosRepo, fornecedoresRepo, servicosRepo);
+    avaliacoesRepo = {
+      obterStatsOrganizador: jest.fn().mockResolvedValue({ notaMedia: 4.8, totalAvaliacoes: 5 }),
+    } as unknown as jest.Mocked<AvaliacoesRepository>;
+
+    service = new SolicitacoesService(
+      solicitacoesRepo,
+      eventosRepo,
+      fornecedoresRepo,
+      servicosRepo,
+      avaliacoesRepo,
+    );
   });
 
   describe('criar', () => {

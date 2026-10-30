@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { StatusEvento, type Evento } from '../../src/generated/prisma/client';
 import { EventosRepository } from '../../src/modules/eventos/repository/eventos.repository';
 import { EventosService } from '../../src/modules/eventos/service/eventos.service';
@@ -32,6 +32,7 @@ describe('EventosService', () => {
       listarPorOrganizador: jest.fn(),
       contarPorOrganizador: jest.fn(),
       atualizar: jest.fn(),
+      temContratacaoAtiva: jest.fn().mockResolvedValue(false),
     } as unknown as jest.Mocked<EventosRepository>;
 
     service = new EventosService(repository);
@@ -173,6 +174,16 @@ describe('EventosService', () => {
       const resultado = await service.cancelar(organizadorId, eventoBase.id);
 
       expect(resultado.status).toBe(StatusEvento.CANCELADO);
+      expect(repository.atualizar).not.toHaveBeenCalled();
+    });
+
+    it('deve lançar ConflictException se o evento tiver contratação ativa', async () => {
+      repository.buscarPorId.mockResolvedValue(eventoBase);
+      repository.temContratacaoAtiva.mockResolvedValue(true);
+
+      await expect(service.cancelar(organizadorId, eventoBase.id)).rejects.toThrow(
+        ConflictException,
+      );
       expect(repository.atualizar).not.toHaveBeenCalled();
     });
 

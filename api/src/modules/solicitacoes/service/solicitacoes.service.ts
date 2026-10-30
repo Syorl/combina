@@ -15,6 +15,7 @@ import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginac
 import { EventosRepository } from '../../eventos/repository/eventos.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
 import { ServicosRepository } from '../../servicos/repository/servicos.repository';
+import { AvaliacoesRepository } from '../../avaliacoes/repository/avaliacoes.repository';
 import { CriarSolicitacaoDto } from '../dto/criar-solicitacao.dto';
 import { FiltroSolicitacoesEnviadasDto } from '../dto/filtro-solicitacoes-enviadas.dto';
 import { SolicitacoesRepository, type SolicitacaoComRelacoes } from '../repository/solicitacoes.repository';
@@ -38,13 +39,18 @@ export interface SolicitacaoParaFornecedor {
     convidadosEstimados: number | null;
     organizador: {
       nome: string;
+      notaMedia?: number | null;
+      totalAvaliacoes?: number;
     };
   };
   servico: SolicitacaoComRelacoes['servico'];
   propostas: SolicitacaoComRelacoes['propostas'];
 }
 
-function sanitizarParaFornecedor(solicitacao: SolicitacaoComRelacoes): SolicitacaoParaFornecedor {
+function sanitizarParaFornecedor(
+  solicitacao: SolicitacaoComRelacoes,
+  stats?: { notaMedia: number | null; totalAvaliacoes: number },
+): SolicitacaoParaFornecedor {
   return {
     id: solicitacao.id,
     eventoId: solicitacao.eventoId,
@@ -64,6 +70,10 @@ function sanitizarParaFornecedor(solicitacao: SolicitacaoComRelacoes): Solicitac
       convidadosEstimados: solicitacao.evento.convidadosEstimados,
       organizador: {
         nome: solicitacao.evento.organizador.nome,
+        ...(stats !== undefined && {
+          notaMedia: stats.notaMedia,
+          totalAvaliacoes: stats.totalAvaliacoes,
+        }),
       },
     },
     servico: solicitacao.servico,
@@ -78,6 +88,7 @@ export class SolicitacoesService {
     private readonly eventos: EventosRepository,
     private readonly fornecedores: FornecedoresRepository,
     private readonly servicos: ServicosRepository,
+    private readonly avaliacoes: AvaliacoesRepository,
   ) {}
 
   async criar(organizadorId: string, dto: CriarSolicitacaoDto): Promise<Solicitacao> {
@@ -163,7 +174,7 @@ export class SolicitacoesService {
     ]);
 
     return {
-      dados: dados.map(sanitizarParaFornecedor),
+      dados: dados.map((s) => sanitizarParaFornecedor(s)),
       total,
       pagina,
       porPagina,
@@ -177,15 +188,19 @@ export class SolicitacoesService {
       throw new NotFoundException('Solicitação não encontrada');
     }
 
+    const perfilFornecedor = await this.fornecedores.buscarPorUsuarioId(usuarioId);
     const ehOrganizador = solicitacao.evento.organizadorId === usuarioId;
-    const ehFornecedor = solicitacao.perfilFornecedor.usuarioId === usuarioId;
+    const ehFornecedor = Boolean(
+      perfilFornecedor && solicitacao.perfilFornecedorId === perfilFornecedor.id,
+    );
 
     if (!ehOrganizador && !ehFornecedor) {
       throw new NotFoundException('Solicitação não encontrada');
     }
 
     if (ehFornecedor && !ehOrganizador) {
-      return sanitizarParaFornecedor(solicitacao);
+      const stats = await this.avaliacoes.obterStatsOrganizador(solicitacao.evento.organizador.id);
+      return sanitizarParaFornecedor(solicitacao, stats);
     }
 
     return solicitacao;
@@ -224,7 +239,12 @@ export class SolicitacoesService {
 
   async recusar(fornecedorUsuarioId: string, id: string, motivo?: string): Promise<Solicitacao> {
     const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
-    if (!solicitacao || solicitacao.perfilFornecedor.usuarioId !== fornecedorUsuarioId) {
+    if (!solicitacao) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    const perfil = await this.fornecedores.buscarPorUsuarioId(fornecedorUsuarioId);
+    if (!perfil || solicitacao.perfilFornecedorId !== perfil.id) {
       throw new NotFoundException('Solicitação não encontrada');
     }
 

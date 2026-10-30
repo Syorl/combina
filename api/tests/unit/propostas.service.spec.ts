@@ -18,11 +18,13 @@ import {
 } from '../../src/modules/propostas/repository/propostas.repository';
 import { PropostasService } from '../../src/modules/propostas/service/propostas.service';
 import { SolicitacoesRepository } from '../../src/modules/solicitacoes/repository/solicitacoes.repository';
+import { FornecedoresRepository } from '../../src/modules/fornecedores/repository/fornecedores.repository';
 
 describe('PropostasService', () => {
   let service: PropostasService;
   let propostasRepo: jest.Mocked<PropostasRepository>;
   let solicitacoesRepo: jest.Mocked<SolicitacoesRepository>;
+  let fornecedoresRepo: jest.Mocked<FornecedoresRepository>;
 
   const organizadorId = 'organizador-uuid-1';
   const fornecedorUsuarioId = 'fornecedor-user-uuid-1';
@@ -127,7 +129,13 @@ describe('PropostasService', () => {
       buscarPorIdCompleta: jest.fn(),
     } as unknown as jest.Mocked<SolicitacoesRepository>;
 
-    service = new PropostasService(propostasRepo, solicitacoesRepo);
+    fornecedoresRepo = {
+      buscarPorUsuarioId: jest.fn().mockImplementation(async (id: string) =>
+        id === fornecedorUsuarioId ? (propostaComRelacoes.solicitacao.perfilFornecedor as any) : null,
+      ),
+    } as unknown as jest.Mocked<FornecedoresRepository>;
+
+    service = new PropostasService(propostasRepo, solicitacoesRepo, fornecedoresRepo);
   });
 
   describe('criar', () => {
