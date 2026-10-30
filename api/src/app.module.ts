@@ -10,6 +10,7 @@ import { CancelamentosModule } from './modules/cancelamentos/cancelamentos.modul
 import { ContratacoesModule } from './modules/contratacoes/contratacoes.module';
 import { EventosModule } from './modules/eventos/eventos.module';
 import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
+import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
 import { PagamentosModule } from './modules/pagamentos/pagamentos.module';
 import { PropostasModule } from './modules/propostas/propostas.module';
 import { ServicosModule } from './modules/servicos/servicos.module';
@@ -35,6 +36,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     ContratacoesModule,
     CancelamentosModule,
     AvaliacoesModule,
+    NotificacoesModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -4,8 +4,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { StatusAprovacaoFornecedor, type PerfilFornecedor } from '../../../generated/prisma/client';
+import {
+  StatusAprovacaoFornecedor,
+  TipoNotificacao,
+  type PerfilFornecedor,
+} from '../../../generated/prisma/client';
 import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
+import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { FiltroAdminFornecedoresDto } from '../dto/filtro-admin-fornecedores.dto';
 import { FiltroMarketplaceDto } from '../dto/filtro-marketplace.dto';
@@ -13,7 +18,10 @@ import { FornecedoresRepository, type FornecedorPublico } from '../repository/fo
 
 @Injectable()
 export class FornecedoresService {
-  constructor(private readonly fornecedores: FornecedoresRepository) {}
+  constructor(
+    private readonly fornecedores: FornecedoresRepository,
+    private readonly notificacoes: NotificacoesService,
+  ) {}
 
   async atualizarMeuPerfil(usuarioId: string, dto: AtualizarPerfilFornecedorDto): Promise<PerfilFornecedor> {
     const existente = await this.fornecedores.buscarPorUsuarioId(usuarioId);
@@ -111,11 +119,21 @@ export class FornecedoresService {
       throw new NotFoundException('Perfil de fornecedor não encontrado');
     }
 
-    return this.fornecedores.atualizar(id, {
+    const atualizado = await this.fornecedores.atualizar(id, {
       statusAprovacao: StatusAprovacaoFornecedor.APROVADO,
       aprovadoEm: new Date(),
       motivoStatus: null,
     });
+
+    await this.notificacoes.notificar({
+      usuarioId: perfil.usuarioId,
+      tipo: TipoNotificacao.FORNECEDOR_APROVADO,
+      titulo: 'Perfil aprovado',
+      mensagem: 'Seu perfil de fornecedor foi aprovado! Agora você está visível no marketplace.',
+      link: '/fornecedor/perfil',
+    });
+
+    return atualizado;
   }
 
   async rejeitar(id: string, motivo: string): Promise<PerfilFornecedor> {
@@ -128,10 +146,20 @@ export class FornecedoresService {
       throw new NotFoundException('Perfil de fornecedor não encontrado');
     }
 
-    return this.fornecedores.atualizar(id, {
+    const atualizado = await this.fornecedores.atualizar(id, {
       statusAprovacao: StatusAprovacaoFornecedor.REJEITADO,
       motivoStatus: motivo.trim(),
     });
+
+    await this.notificacoes.notificar({
+      usuarioId: perfil.usuarioId,
+      tipo: TipoNotificacao.FORNECEDOR_REJEITADO,
+      titulo: 'Perfil rejeitado',
+      mensagem: `Seu perfil de fornecedor foi rejeitado. Motivo: ${motivo.trim()}.`,
+      link: '/fornecedor/perfil',
+    });
+
+    return atualizado;
   }
 
   async suspender(id: string, motivo: string): Promise<PerfilFornecedor> {
@@ -144,9 +172,19 @@ export class FornecedoresService {
       throw new NotFoundException('Perfil de fornecedor não encontrado');
     }
 
-    return this.fornecedores.atualizar(id, {
+    const atualizado = await this.fornecedores.atualizar(id, {
       statusAprovacao: StatusAprovacaoFornecedor.SUSPENSO,
       motivoStatus: motivo.trim(),
     });
+
+    await this.notificacoes.notificar({
+      usuarioId: perfil.usuarioId,
+      tipo: TipoNotificacao.FORNECEDOR_SUSPENSO,
+      titulo: 'Perfil suspenso',
+      mensagem: `Seu perfil de fornecedor foi suspenso. Motivo: ${motivo.trim()}.`,
+      link: '/fornecedor/perfil',
+    });
+
+    return atualizado;
   }
 }

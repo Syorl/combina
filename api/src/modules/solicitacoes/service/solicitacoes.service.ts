@@ -9,6 +9,7 @@ import {
   StatusEvento,
   StatusProposta,
   StatusSolicitacao,
+  TipoNotificacao,
   type Solicitacao,
 } from '../../../generated/prisma/client';
 import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
@@ -16,6 +17,7 @@ import { EventosRepository } from '../../eventos/repository/eventos.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
 import { ServicosRepository } from '../../servicos/repository/servicos.repository';
 import { AvaliacoesRepository } from '../../avaliacoes/repository/avaliacoes.repository';
+import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarSolicitacaoDto } from '../dto/criar-solicitacao.dto';
 import { FiltroSolicitacoesEnviadasDto } from '../dto/filtro-solicitacoes-enviadas.dto';
 import { SolicitacoesRepository, type SolicitacaoComRelacoes } from '../repository/solicitacoes.repository';
@@ -89,6 +91,7 @@ export class SolicitacoesService {
     private readonly fornecedores: FornecedoresRepository,
     private readonly servicos: ServicosRepository,
     private readonly avaliacoes: AvaliacoesRepository,
+    private readonly notificacoes: NotificacoesService,
   ) {}
 
   async criar(organizadorId: string, dto: CriarSolicitacaoDto): Promise<Solicitacao> {
@@ -118,13 +121,23 @@ export class SolicitacoesService {
       throw new ConflictException('Já existe uma solicitação em andamento para este evento e fornecedor');
     }
 
-    return this.solicitacoes.criar({
+    const solicitacao = await this.solicitacoes.criar({
       eventoId: dto.eventoId,
       perfilFornecedorId: dto.fornecedorId,
       servicoId: dto.servicoId,
       mensagem: dto.mensagem,
       status: StatusSolicitacao.PENDENTE,
     });
+
+    await this.notificacoes.notificar({
+      usuarioId: fornecedor.usuarioId,
+      tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+      titulo: 'Nova solicitação recebida',
+      mensagem: `Você recebeu uma solicitação para o evento "${evento.nome}".`,
+      link: `/fornecedor/solicitacoes/${solicitacao.id}`,
+    });
+
+    return solicitacao;
   }
 
   async listarEnviadas(
@@ -219,6 +232,8 @@ export class SolicitacoesService {
       throw new BadRequestException('Solicitação não pode ser cancelada no status atual');
     }
 
+    const perfilFornecedor = await this.fornecedores.buscarPorId(solicitacao.perfilFornecedorId);
+
     return this.solicitacoes.executarTransacao(async (tx) => {
       await tx.proposta.updateMany({
         where: {
@@ -230,10 +245,25 @@ export class SolicitacoesService {
         },
       });
 
-      return tx.solicitacao.update({
+      const atualizada = await tx.solicitacao.update({
         where: { id },
         data: { status: StatusSolicitacao.CANCELADA },
       });
+
+      if (perfilFornecedor) {
+        await this.notificacoes.notificar(
+          {
+            usuarioId: perfilFornecedor.usuarioId,
+            tipo: TipoNotificacao.SOLICITACAO_CANCELADA,
+            titulo: 'Solicitação cancelada',
+            mensagem: `A solicitação para o evento "${solicitacao.evento.nome}" foi cancelada pelo organizador.`,
+            link: `/fornecedor/solicitacoes/${solicitacao.id}`,
+          },
+          tx,
+        );
+      }
+
+      return atualizada;
     });
   }
 
@@ -266,13 +296,27 @@ export class SolicitacoesService {
         },
       });
 
-      return tx.solicitacao.update({
+      const atualizada = await tx.solicitacao.update({
         where: { id },
         data: {
           status: StatusSolicitacao.RECUSADA,
           ...(motivo && { motivoRecusa: motivo }),
         },
       });
+
+      const motivoTexto = motivo?.trim() ? ` Motivo: ${motivo.trim()}.` : '.';
+      await this.notificacoes.notificar(
+        {
+          usuarioId: solicitacao.evento.organizadorId,
+          tipo: TipoNotificacao.SOLICITACAO_RECUSADA,
+          titulo: 'Solicitação recusada',
+          mensagem: `A solicitação para o evento "${solicitacao.evento.nome}" foi recusada pelo fornecedor ${solicitacao.perfilFornecedor.nomeComercial}${motivoTexto}`,
+          link: `/organizador/solicitacoes/${solicitacao.id}`,
+        },
+        tx,
+      );
+
+      return atualizada;
     });
   }
 }

@@ -7,12 +7,14 @@ import {
 import {
   PapelCancelamento,
   StatusContratacao,
+  TipoNotificacao,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import {
   SELECT_CONTRATACAO,
   type ContratacaoProjetada,
 } from '../../contratacoes/repository/contratacao.select';
+import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { PagamentosService } from '../../pagamentos/service/pagamentos.service';
 import { CancelarContratacaoDto } from '../dto/cancelar-contratacao.dto';
 import { calcularReembolso } from './reembolso.util';
@@ -22,6 +24,7 @@ export class CancelamentosService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pagamentos: PagamentosService,
+    private readonly notificacoes: NotificacoesService,
   ) {}
 
   async cancelar(
@@ -39,11 +42,13 @@ export class CancelamentosService {
           select: {
             organizadorId: true,
             data: true,
+            nome: true,
           },
         },
         perfilFornecedor: {
           select: {
             usuarioId: true,
+            nomeComercial: true,
           },
         },
       },
@@ -99,6 +104,32 @@ export class CancelamentosService {
       await this.pagamentos.processarReembolsoSimulado(
         contratacaoId,
         valorReembolso,
+        tx,
+      );
+
+      const destinatarioId =
+        papel === PapelCancelamento.ORGANIZADOR
+          ? contratacao.perfilFornecedor.usuarioId
+          : contratacao.evento.organizadorId;
+
+      const mensagem =
+        papel === PapelCancelamento.ORGANIZADOR
+          ? `A contratação para o evento "${contratacao.evento.nome}" foi cancelada pelo organizador.`
+          : `A contratação com ${contratacao.perfilFornecedor.nomeComercial} para o evento "${contratacao.evento.nome}" foi cancelada pelo fornecedor. Reembolso: R$ ${valorReembolso.toFixed(2)}.`;
+
+      const link =
+        papel === PapelCancelamento.ORGANIZADOR
+          ? `/fornecedor/contratacoes/${contratacaoId}`
+          : `/organizador/contratacoes/${contratacaoId}`;
+
+      await this.notificacoes.notificar(
+        {
+          usuarioId: destinatarioId,
+          tipo: TipoNotificacao.CONTRATACAO_CANCELADA,
+          titulo: 'Contratação cancelada',
+          mensagem,
+          link,
+        },
         tx,
       );
 
