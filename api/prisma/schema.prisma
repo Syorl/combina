@@ -121,6 +121,8 @@ enum TipoNotificacao {
   OCORRENCIA_ABERTA
   OCORRENCIA_RESPONDIDA
   OCORRENCIA_DECIDIDA
+  VERIFICACAO_APROVADA
+  VERIFICACAO_REJEITADA
 }
 
 enum StatusMudancaData {
@@ -158,6 +160,12 @@ enum DecisaoOcorrencia {
   ACORDO_PARCIAL
 }
 
+enum StatusVerificacao {
+  PENDENTE
+  APROVADO
+  REJEITADO
+}
+
 enum StatusTarefa {
   PENDENTE
   EM_ANDAMENTO
@@ -190,6 +198,7 @@ model Usuario {
   favoritos              Favorito[]
   ocorrenciasCriadas     Ocorrencia[]            @relation("OcorrenciasCriadas")
   ocorrenciasDecididas   Ocorrencia[]            @relation("OcorrenciasDecididas")
+  verificacoesAnalisadas VerificacaoFornecedor[] @relation("VerificacoesAnalisadas")
 
   @@map("usuarios")
 }
@@ -229,32 +238,42 @@ model Evento {
   id                  String       @id @default(uuid()) @db.Uuid
   organizadorId       String       @map("organizador_id") @db.Uuid
   nome                String       @db.VarChar(120)
+  tipoEvento          String?      @map("tipo_evento") @db.VarChar(50)
   descricao           String?      @db.Text
-  data                DateTime     @db.Timestamptz(3)
-  municipioId         Int          @map("municipio_id")
-  cidade              String       @db.VarChar(100)
-  uf                  String       @db.Char(2)
+  semData             Boolean      @default(false) @map("sem_data")
+  data                DateTime?    @db.Timestamptz(3)
+  horarioInicio       String?      @map("horario_inicio") @db.VarChar(10)
+  horarioFim          String?      @map("horario_fim") @db.VarChar(10)
+  municipioId         Int?         @map("municipio_id")
+  cidade              String?      @db.VarChar(100)
+  uf                  String?      @db.Char(2)
+  bairro              String?      @db.VarChar(80)
   endereco            String?      @db.VarChar(255)
   convidadosEstimados Int?         @map("convidados_estimados")
+  orcamentoTotal      Decimal?     @map("orcamento_total") @db.Decimal(12, 2)
+  necessidades        Json?        @db.JsonB
+  etapaAtual          Int          @default(5) @map("etapa_atual")
+  publicado           Boolean      @default(true)
   status              StatusEvento @default(ATIVO)
   criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm        DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  organizador Usuario   @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
-  municipio   Municipio @relation(fields: [municipioId], references: [codigoIbge])
+  organizador Usuario    @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
+  municipio   Municipio? @relation(fields: [municipioId], references: [codigoIbge])
 
-  solicitacoes    Solicitacao[]
-  contratacoes    Contratacao[]
-  orcamento       Orcamento?
-  gastosManuais   GastoManual[]
-  tarefas         Tarefa[]
-  itensCronograma ItemCronograma[]
-  membros         MembroEvento[]
-  favoritos       Favorito[]
+  solicitacoes        Solicitacao[]
+  contratacoes        Contratacao[]
+  orcamento           Orcamento?
+  gastosManuais       GastoManual[]
+  tarefas             Tarefa[]
+  itensCronograma     ItemCronograma[]
+  membros             MembroEvento[]
+  favoritos           Favorito[]
   solicitacoesMudanca SolicitacaoMudancaData[]
 
   @@index([organizadorId])
   @@index([municipioId])
+  @@index([status])
   @@map("eventos")
 }
 
@@ -269,23 +288,26 @@ model PerfilFornecedor {
   raioAtendimentoKm Int                       @default(30) @map("raio_atendimento_km")
   bairro            String?                   @db.VarChar(80)
   telefone          String?                   @db.VarChar(20)
-  capacidadePorDia  Int                       @default(1) @map("capacidade_por_dia")
-  disponivelHoje    Boolean                   @default(true) @map("disponivel_hoje")
-  statusAprovacao   StatusAprovacaoFornecedor @default(PENDENTE) @map("status_aprovacao")
-  motivoStatus      String?                   @map("motivo_status") @db.Text
-  aprovadoEm        DateTime?                 @map("aprovado_em") @db.Timestamptz(3)
-  criadoEm          DateTime                  @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm      DateTime                  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  capacidadePorDia     Int                             @default(1) @map("capacidade_por_dia")
+  disponivelHoje       Boolean                         @default(true) @map("disponivel_hoje")
+  verificado           Boolean                         @default(false)
+  statusAprovacao      StatusAprovacaoFornecedor       @default(PENDENTE) @map("status_aprovacao")
+  motivoStatus         String?                         @map("motivo_status") @db.Text
+  aprovadoEm           DateTime?                       @map("aprovado_em") @db.Timestamptz(3)
+  criadoEm             DateTime                        @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm         DateTime                        @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  usuario         Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  municipio       Municipio        @relation(fields: [municipioId], references: [codigoIbge])
-  servicos        Servico[]
-  solicitacoes    Solicitacao[]
-  contratacoes    Contratacao[]
-  fotosPortfolio  FotoPortfolio[]
-  bloqueiosAgenda BloqueioAgenda[]
-  favoritos       Favorito[]
+  usuario              Usuario                         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  municipio            Municipio                       @relation(fields: [municipioId], references: [codigoIbge])
+  servicos             Servico[]
+  solicitacoes         Solicitacao[]
+  contratacoes         Contratacao[]
+  fotosPortfolio       FotoPortfolio[]
+  bloqueiosAgenda      BloqueioAgenda[]
+  favoritos            Favorito[]
   respostasMudancaData RespostaMudancaDataFornecedor[]
+  verificacao          VerificacaoFornecedor?
+  visualizacoesDiarias VisualizacaoFornecedorDiaria[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -613,6 +635,9 @@ enum AcaoAuditoria {
   EQUIPE_SAIDA
   EVENTO_DATA_ALTERADA
   ADMIN_OCORRENCIA_DECIDIDA
+  ADMIN_VERIFICACAO_DECIDIDA
+  CONTA_EXCLUIDA
+  DADOS_EXPORTADOS
 }
 
 /// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.
@@ -829,5 +854,39 @@ model HistoricoOcorrencia {
 
   @@index([ocorrenciaId])
   @@map("historico_ocorrencias")
+}
+
+model VerificacaoFornecedor {
+  id                           String            @id @default(uuid()) @db.Uuid
+  perfilFornecedorId           String            @unique @map("perfil_fornecedor_id") @db.Uuid
+  cnpj                         String            @db.VarChar(20)
+  razaoSocial                  String            @map("razao_social") @db.VarChar(150)
+  telefoneVerificado           String            @map("telefone_verificado") @db.VarChar(25)
+  comprovanteEnderecoDescricao String            @map("comprovante_endereco_descricao") @db.Text
+  status                       StatusVerificacao @default(PENDENTE)
+  motivoRejeicao               String?           @map("motivo_rejeicao") @db.Text
+  analisadoPorId               String?           @map("analisado_por_id") @db.Uuid
+  analisadoEm                  DateTime?         @map("analisado_em") @db.Timestamptz(3)
+  criadoEm                     DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm                 DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  analisadoPor     Usuario?         @relation("VerificacoesAnalisadas", fields: [analisadoPorId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("verificacoes_fornecedor")
+}
+
+model VisualizacaoFornecedorDiaria {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  data               DateTime @db.Date
+  quantidade         Int      @default(0)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@unique([perfilFornecedorId, data])
+  @@index([perfilFornecedorId, data])
+  @@map("visualizacoes_fornecedor_diarias")
 }
 
