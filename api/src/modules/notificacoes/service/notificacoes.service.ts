@@ -1,15 +1,21 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   Prisma,
   TipoNotificacao,
   type Notificacao,
 } from '../../../generated/prisma/client';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
+import { MailService } from '../../../shared/mail/mail.service';
 import type { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import type { FiltroNotificacoesDto } from '../dto/filtro-notificacoes.dto';
 import {
   NotificacoesRepository,
   type NotificacaoProjetada,
 } from '../repository/notificacoes.repository';
+import {
+  TIPOS_CRITICOS_EMAIL,
+  TIPOS_SEGURANCA_OBRIGATORIOS,
+} from '../../conta/service/conta.service';
 
 export interface CriarNotificacaoParams {
   usuarioId: string;
@@ -25,22 +31,82 @@ export interface ContagemNotificacoesResposta {
 
 @Injectable()
 export class NotificacoesService {
-  constructor(private readonly notificacoesRepo: NotificacoesRepository) {}
+  private readonly logger = new Logger(NotificacoesService.name);
+
+  constructor(
+    private readonly notificacoesRepo: NotificacoesRepository,
+    private readonly prisma: PrismaService,
+    private readonly mail: MailService,
+  ) {}
 
   async notificar(
     params: CriarNotificacaoParams,
     tx?: Prisma.TransactionClient,
-  ): Promise<Notificacao> {
-    return this.notificacoesRepo.criar(
-      {
-        usuarioId: params.usuarioId,
-        tipo: params.tipo,
-        titulo: params.titulo,
-        mensagem: params.mensagem,
-        link: params.link,
-      },
-      tx,
-    );
+  ): Promise<Notificacao | null> {
+    const prismaClient = (tx && 'preferenciaNotificacao' in tx) ? tx : this.prisma;
+    const ehSeguranca = TIPOS_SEGURANCA_OBRIGATORIOS.has(params.tipo);
+
+    let deveEnviarPlataforma = true;
+    let deveEnviarEmail = false;
+
+    if (ehSeguranca) {
+      deveEnviarPlataforma = true;
+      deveEnviarEmail = true;
+    } else {
+      const preferencia = await prismaClient.preferenciaNotificacao.findUnique({
+        where: {
+          usuarioId_tipo: {
+            usuarioId: params.usuarioId,
+            tipo: params.tipo,
+          },
+        },
+      });
+
+      if (preferencia) {
+        deveEnviarPlataforma = preferencia.plataforma;
+        deveEnviarEmail = preferencia.email;
+      } else {
+        deveEnviarPlataforma = true;
+        deveEnviarEmail = TIPOS_CRITICOS_EMAIL.has(params.tipo);
+      }
+    }
+
+    let notificacaoCriada: Notificacao | null = null;
+    if (deveEnviarPlataforma) {
+      notificacaoCriada = await this.notificacoesRepo.criar(
+        {
+          usuarioId: params.usuarioId,
+          tipo: params.tipo,
+          titulo: params.titulo,
+          mensagem: params.mensagem,
+          link: params.link,
+        },
+        tx,
+      );
+    }
+
+    if (deveEnviarEmail) {
+      try {
+        const usuario = await prismaClient.usuario.findUnique({
+          where: { id: params.usuarioId },
+          select: { email: true },
+        });
+
+        if (usuario?.email) {
+          await this.mail.enviar({
+            para: usuario.email,
+            assunto: params.titulo,
+            texto: `${params.mensagem}\n\nAcesse: ${params.link}`,
+          });
+        }
+      } catch (erro) {
+        this.logger.error(
+          `Falha ao enviar e-mail de notificação para usuarioId=${params.usuarioId}: ${erro}`,
+        );
+      }
+    }
+
+    return notificacaoCriada;
   }
 
   async listar(

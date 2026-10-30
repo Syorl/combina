@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { Subject } from 'rxjs';
 import { TipoNotificacao, type Mensagem } from '../../../generated/prisma/client';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { ChatRepository, type ContextoConversa } from '../repository/chat.repository';
 import { LimiteEnvio } from './limite-envio';
@@ -54,6 +55,7 @@ export class ChatService {
     private readonly repo: ChatRepository,
     private readonly presenca: PresencaService,
     private readonly notificacoes: NotificacoesService,
+    private readonly prisma: PrismaService,
   ) {}
 
   /** Só o organizador dono do evento e o fornecedor destinatário têm acesso; qualquer outro caso é "não existe". */
@@ -121,6 +123,17 @@ export class ChatService {
     const destinatarioId =
       acesso.papel === 'ORGANIZADOR' ? contexto.perfilFornecedor.usuarioId : contexto.evento.organizadorId;
     if (destinatarioId === autorId) return;
+
+    const silenciada = await this.prisma.conversaSilenciada.findUnique({
+      where: {
+        usuarioId_solicitacaoId: {
+          usuarioId: destinatarioId,
+          solicitacaoId: acesso.solicitacaoId,
+        },
+      },
+    });
+    if (silenciada) return;
+
     if (this.presenca.estaConectado(salaDaConversa(acesso.solicitacaoId), destinatarioId)) return;
 
     const link =
