@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   ModoPagamento,
+  PapelAvaliacao,
   PerfilUsuario,
   Prisma,
   StatusContratacao,
@@ -59,18 +60,22 @@ export class ContratacoesService {
         this.contratacoes.contarPorFornecedor(perfilForn.id),
       ]);
 
-      // Mascara endereço se a contratação não estiver ATIVA (privacidade pré-sinal)
+      // Mascara endereço se a contratação não estiver ATIVA e oculta avaliações não reveladas da outra parte
       const dadosMascarados = dados.map((c) => {
+        const avaliacoes = (c.avaliacoes ?? []).filter(
+          (a) => a.revelada || a.autor === PapelAvaliacao.FORNECEDOR,
+        );
         if (c.status !== StatusContratacao.ATIVA) {
           return {
             ...c,
+            avaliacoes,
             evento: {
               ...c.evento,
               endereco: null,
             },
           };
         }
-        return c;
+        return { ...c, avaliacoes };
       });
 
       return {
@@ -87,8 +92,15 @@ export class ContratacoesService {
       this.contratacoes.contarPorOrganizador(usuarioId),
     ]);
 
+    const dadosFiltrados = dados.map((c) => ({
+      ...c,
+      avaliacoes: (c.avaliacoes ?? []).filter(
+        (a) => a.revelada || a.autor === PapelAvaliacao.ORGANIZADOR,
+      ),
+    }));
+
     return {
-      dados,
+      dados: dadosFiltrados,
       total,
       pagina,
       porPagina,
@@ -115,7 +127,14 @@ export class ContratacoesService {
       evento.endereco = null;
     }
 
-    return { ...contratacao, evento, perfilFornecedor };
+    const avaliacoes = (contratacao.avaliacoes ?? []).filter((a) => {
+      if (a.revelada) return true;
+      if (ehFornecedor && a.autor === PapelAvaliacao.FORNECEDOR) return true;
+      if (!ehFornecedor && a.autor === PapelAvaliacao.ORGANIZADOR) return true;
+      return false;
+    });
+
+    return { ...contratacao, avaliacoes, evento, perfilFornecedor };
   }
 
   async pagarSinal(

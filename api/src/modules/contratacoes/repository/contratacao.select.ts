@@ -56,7 +56,17 @@ export const SELECT_CONTRATACAO = {
     orderBy: { criadoEm: 'asc' },
   },
   avaliacoes: {
-    select: { id: true, autor: true, nota: true, comentario: true, criadoEm: true },
+    select: {
+      id: true,
+      autor: true,
+      nota: true,
+      comentario: true,
+      revelada: true,
+      ocultaAte: true,
+      resposta: true,
+      respondidaEm: true,
+      criadoEm: true,
+    },
     orderBy: { criadoEm: 'asc' },
   },
 } as const satisfies Prisma.ContratacaoSelect;

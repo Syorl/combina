@@ -324,6 +324,7 @@ export class FornecedoresRepository {
         where: {
           contratacao: { perfilFornecedorId: { in: fornecedorIds } },
           autor: PapelAvaliacao.ORGANIZADOR,
+          revelada: true,
           ocultadaEm: null,
         },
         select: {
@@ -343,7 +344,7 @@ export class FornecedoresRepository {
     for (const a of avaliacoes) {
       const fid = a.contratacao.perfilFornecedorId;
       const notas = notasMap.get(fid) ?? [];
-      notas.push(a.nota);
+      notas.push(Number(a.nota));
       notasMap.set(fid, notas);
     }
 
