@@ -114,8 +114,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       .send({
         nomeComercial: 'Buffet Imperial',
         descricao: 'Buffet completo para casamentos',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     perfilFornecedorId = resPerfil.body.id;
 
@@ -145,8 +144,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         nome: 'Casamento A',
         descricao: 'Casamento luxo',
         data: '2026-12-25T18:00:00.000Z',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     eventoAId = resEventoA.body.id;
 
@@ -157,8 +155,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       .send({
         nome: 'Aniversário B',
         data: '2026-12-30T19:00:00.000Z',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     eventoBId = resEventoB.body.id;
 
@@ -169,8 +166,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       .send({
         nome: 'Evento Cancelado',
         data: '2026-11-20T18:00:00.000Z',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     eventoCanceladoId = resEventoCanc.body.id;
     await request(app.getHttpServer())

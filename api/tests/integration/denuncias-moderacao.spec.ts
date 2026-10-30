@@ -124,8 +124,7 @@ describe('Denúncias e Moderação (Integração HTTP)', () => {
       .send({
         nomeComercial: 'Buffet Real',
         descricao: 'Buffet para casamentos',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     perfilFornecedorId = resPerfil.body.id;
 
@@ -155,8 +154,7 @@ describe('Denúncias e Moderação (Integração HTTP)', () => {
       .send({
         nome: 'Festa de Casamento',
         data: dataEventoFuturo,
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       })
       .expect(201);
     const eventoId = resEvento.body.id;

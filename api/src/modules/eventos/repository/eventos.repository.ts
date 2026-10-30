@@ -29,7 +29,7 @@ export class EventosRepository {
     });
   }
 
-  atualizar(id: string, dados: Prisma.EventoUpdateInput): Promise<Evento> {
+  atualizar(id: string, dados: Prisma.EventoUncheckedUpdateInput): Promise<Evento> {
     return this.prisma.evento.update({
       where: { id },
       data: dados,

@@ -111,8 +111,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
           nome: 'Casamento Privado A',
           descricao: 'Evento exclusivo',
           data: dataFutura,
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
           convidadosEstimados: 200,
         })
         .expect(201);
@@ -155,8 +154,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
         .send({
           nome: 'Evento Para Cancelar',
           data: dataFutura,
-          cidade: 'Santos',
-          uf: 'SP',
+          municipioId: 3548500,
         })
         .expect(201);
 
@@ -187,8 +185,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
         .send({
           nome: 'Evento no Passado',
           data: dataPassada,
-          cidade: 'São Paulo',
-          uf: 'SP',
+          municipioId: 3550308,
         })
         .expect(400);
     });
@@ -203,8 +200,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
         .send({
           nomeComercial: 'Buffet Estrela Dourada',
           descricao: 'Alta gastronomia para casamentos',
-          cidade: 'Ribeirão Preto',
-          uf: 'SP',
+          municipioId: 3543402,
           telefone: '16999998888',
         })
         .expect(200);
@@ -279,8 +275,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
         .send({
           nomeComercial: 'Decorações Encanto',
           descricao: 'Arranjos florais',
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(200);
 
@@ -359,8 +354,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
         .send({
           nome: 'Evento Invadido',
           data: dataFutura,
-          cidade: 'São Paulo',
-          uf: 'SP',
+          municipioId: 3550308,
           organizadorId: 'uuid-forjado',
         })
         .expect(400);
@@ -371,8 +365,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
         .send({
           nome: 'Evento Invadido',
           data: dataFutura,
-          cidade: 'São Paulo',
-          uf: 'SP',
+          municipioId: 3550308,
           status: 'CANCELADO',
         })
         .expect(400);
@@ -385,8 +378,7 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
         .send({
           nomeComercial: 'Fornecedor Esperto',
           descricao: 'Tentando autoaprovação',
-          cidade: 'São Paulo',
-          uf: 'SP',
+          municipioId: 3550308,
           statusAprovacao: 'APROVADO',
         })
         .expect(400);

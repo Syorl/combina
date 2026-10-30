@@ -118,8 +118,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nomeComercial: 'Buffet F',
         descricao: 'Buffet e bebidas',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     fornecedorFPerfilId = resPerfilF.body.id;
 
@@ -148,8 +147,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nomeComercial: 'Fotografia C',
         descricao: 'Fotos',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     fornecedorCPerfilId = resPerfilC.body.id;
   });
@@ -165,8 +163,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nome: 'Formatura Medicina',
         data: dataEvento,
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       })
       .expect(201);
     const eventoId = resEvento.body.id;
@@ -262,8 +259,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nome: 'Evento Secreto A',
         data: dataEvento,
-        cidade: 'SP',
-        uf: 'SP',
+        municipioId: 3550308,
       })
       .expect(201);
     const eventoId = resEvento.body.id;
@@ -339,8 +335,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nome: 'Evento Teste',
         data: dataEvento,
-        cidade: 'SP',
-        uf: 'SP',
+        municipioId: 3550308,
       })
       .expect(201);
 
@@ -380,8 +375,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nome: 'Evento Teste',
         data: dataEvento,
-        cidade: 'SP',
-        uf: 'SP',
+        municipioId: 3550308,
       })
       .expect(201);
 
@@ -407,8 +401,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nome: 'Evento Concorrência',
         data: dataEvento,
-        cidade: 'SP',
-        uf: 'SP',
+        municipioId: 3550308,
       })
       .expect(201);
 
@@ -464,8 +457,7 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       .send({
         nome: 'Evento DTO Check',
         data: dataEvento,
-        cidade: 'SP',
-        uf: 'SP',
+        municipioId: 3550308,
       })
       .expect(201);
 

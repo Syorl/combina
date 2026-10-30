@@ -143,12 +143,29 @@ model TokenRecuperacaoSenha {
   @@map("tokens_recuperacao_senha")
 }
 
+model Municipio {
+  codigoIbge Int     @id @map("codigo_ibge")
+  nome       String  @db.VarChar(120)
+  uf         String  @db.Char(2)
+  latitude   Decimal @db.Decimal(9, 6)
+  longitude  Decimal @db.Decimal(9, 6)
+  capital    Boolean @default(false)
+  nomeBusca  String  @map("nome_busca") @db.VarChar(120)
+
+  eventos      Evento[]
+  fornecedores PerfilFornecedor[]
+
+  @@index([nomeBusca])
+  @@map("municipios")
+}
+
 model Evento {
   id                  String       @id @default(uuid()) @db.Uuid
   organizadorId       String       @map("organizador_id") @db.Uuid
   nome                String       @db.VarChar(120)
   descricao           String?      @db.Text
   data                DateTime     @db.Timestamptz(3)
+  municipioId         Int          @map("municipio_id")
   cidade              String       @db.VarChar(100)
   uf                  String       @db.Char(2)
   endereco            String?      @db.VarChar(255)
@@ -157,7 +174,8 @@ model Evento {
   criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm        DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  organizador Usuario @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
+  organizador Usuario   @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
+  municipio   Municipio @relation(fields: [municipioId], references: [codigoIbge])
 
   solicitacoes    Solicitacao[]
   contratacoes    Contratacao[]
@@ -168,30 +186,36 @@ model Evento {
   membros         MembroEvento[]
 
   @@index([organizadorId])
+  @@index([municipioId])
   @@map("eventos")
 }
 
 model PerfilFornecedor {
-  id              String                    @id @default(uuid()) @db.Uuid
-  usuarioId       String                    @unique @map("usuario_id") @db.Uuid
-  nomeComercial   String                    @map("nome_comercial") @db.VarChar(120)
-  descricao       String                    @db.Text
-  cidade          String                    @db.VarChar(100)
-  uf              String                    @db.Char(2)
-  telefone        String?                   @db.VarChar(20)
-  statusAprovacao StatusAprovacaoFornecedor @default(PENDENTE) @map("status_aprovacao")
-  motivoStatus    String?                   @map("motivo_status") @db.Text
-  aprovadoEm      DateTime?                 @map("aprovado_em") @db.Timestamptz(3)
-  criadoEm        DateTime                  @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm    DateTime                  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  id                String                    @id @default(uuid()) @db.Uuid
+  usuarioId         String                    @unique @map("usuario_id") @db.Uuid
+  nomeComercial     String                    @map("nome_comercial") @db.VarChar(120)
+  descricao         String                    @db.Text
+  municipioId       Int                       @map("municipio_id")
+  cidade            String                    @db.VarChar(100)
+  uf                String                    @db.Char(2)
+  raioAtendimentoKm Int                       @default(30) @map("raio_atendimento_km")
+  bairro            String?                   @db.VarChar(80)
+  telefone          String?                   @db.VarChar(20)
+  statusAprovacao   StatusAprovacaoFornecedor @default(PENDENTE) @map("status_aprovacao")
+  motivoStatus      String?                   @map("motivo_status") @db.Text
+  aprovadoEm        DateTime?                 @map("aprovado_em") @db.Timestamptz(3)
+  criadoEm          DateTime                  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm      DateTime                  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   usuario        Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  municipio      Municipio       @relation(fields: [municipioId], references: [codigoIbge])
   servicos       Servico[]
   solicitacoes   Solicitacao[]
   contratacoes   Contratacao[]
   fotosPortfolio FotoPortfolio[]
 
   @@index([statusAprovacao, uf, cidade])
+  @@index([municipioId])
   @@map("perfis_fornecedor")
 }
 

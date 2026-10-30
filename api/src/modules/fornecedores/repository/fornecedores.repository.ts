@@ -16,6 +16,12 @@ export interface FornecedorPublico {
   descricao: string;
   cidade: string;
   uf: string;
+  bairro: string | null;
+  raioAtendimentoKm: number;
+  municipioId: number;
+  latitude: number;
+  longitude: number;
+  distanciaKm: number | null;
   cancelamentosPeloFornecedor: number;
   notaMedia: number | null;
   totalAvaliacoes: number;
@@ -33,6 +39,7 @@ export interface FiltrosMarketplace {
   uf?: string;
   cidade?: string;
   busca?: string;
+  municipioId?: number;
 }
 
 const SELECAO_PUBLICA = {
@@ -41,6 +48,15 @@ const SELECAO_PUBLICA = {
   descricao: true,
   cidade: true,
   uf: true,
+  bairro: true,
+  raioAtendimentoKm: true,
+  municipioId: true,
+  municipio: {
+    select: {
+      latitude: true,
+      longitude: true,
+    },
+  },
   servicos: {
     where: { ativo: true },
     select: {
@@ -75,7 +91,7 @@ export class FornecedoresRepository {
     return this.prisma.perfilFornecedor.create({ data: dados });
   }
 
-  atualizar(id: string, dados: Prisma.PerfilFornecedorUpdateInput): Promise<PerfilFornecedor> {
+  atualizar(id: string, dados: Prisma.PerfilFornecedorUncheckedUpdateInput): Promise<PerfilFornecedor> {
     return this.prisma.perfilFornecedor.update({
       where: { id },
       data: dados,
@@ -101,6 +117,10 @@ export class FornecedoresRepository {
   }
 
   async listarMarketplace(filtros: FiltrosMarketplace, skip: number, take: number): Promise<FornecedorPublico[]> {
+    if (filtros.municipioId) {
+      return this.listarMarketplacePorRaio(filtros, skip, take);
+    }
+
     const fornecedores = await this.prisma.perfilFornecedor.findMany({
       where: this.montarWhereMarketplace(filtros),
       select: SELECAO_PUBLICA,
@@ -109,6 +129,181 @@ export class FornecedoresRepository {
       take,
     });
 
+    if (fornecedores.length === 0) {
+      return [];
+    }
+
+    return this.enriquecerFornecedores(
+      fornecedores.map((f) => ({
+        id: f.id,
+        nomeComercial: f.nomeComercial,
+        descricao: f.descricao,
+        cidade: f.cidade,
+        uf: f.uf,
+        bairro: f.bairro,
+        raioAtendimentoKm: f.raioAtendimentoKm,
+        municipioId: f.municipioId,
+        latitude: Number(f.municipio.latitude),
+        longitude: Number(f.municipio.longitude),
+        distanciaKm: null,
+        servicos: f.servicos,
+      })),
+    );
+  }
+
+  private async listarMarketplacePorRaio(
+    filtros: FiltrosMarketplace,
+    skip: number,
+    take: number,
+  ): Promise<FornecedorPublico[]> {
+    const municipioOrigem = await this.prisma.municipio.findUnique({
+      where: { codigoIbge: filtros.municipioId! },
+    });
+
+    if (!municipioOrigem) {
+      return [];
+    }
+
+    const latOrigem = Number(municipioOrigem.latitude);
+    const lonOrigem = Number(municipioOrigem.longitude);
+
+    const condicoes: Prisma.Sql[] = [
+      Prisma.sql`pf.status_aprovacao = 'APROVADO'::"StatusAprovacaoFornecedor"`,
+      Prisma.sql`u.bloqueado_em IS NULL`,
+      Prisma.sql`(
+        6371 * 2 * ASIN(SQRT(
+          POWER(SIN(RADIANS(m.latitude - ${latOrigem}) / 2), 2) +
+          COS(RADIANS(${latOrigem})) * COS(RADIANS(m.latitude)) *
+          POWER(SIN(RADIANS(m.longitude - ${lonOrigem}) / 2), 2)
+        ))
+      ) <= pf.raio_atendimento_km`,
+    ];
+
+    if (filtros.uf) {
+      condicoes.push(Prisma.sql`pf.uf = ${filtros.uf}`);
+    }
+    if (filtros.cidade) {
+      condicoes.push(Prisma.sql`pf.cidade ILIKE ${'%' + filtros.cidade + '%'}`);
+    }
+    if (filtros.busca) {
+      condicoes.push(Prisma.sql`pf.nome_comercial ILIKE ${'%' + filtros.busca + '%'}`);
+    }
+    if (filtros.categoria) {
+      condicoes.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM "servicos" s
+        WHERE s.perfil_fornecedor_id = pf.id
+          AND s.categoria = ${filtros.categoria}::"CategoriaServico"
+          AND s.ativo = true
+      )`);
+    }
+
+    const whereClause = Prisma.join(condicoes, ' AND ');
+
+    const linhas = await this.prisma.$queryRaw<
+      Array<{
+        id: string;
+        nomeComercial: string;
+        descricao: string;
+        cidade: string;
+        uf: string;
+        bairro: string | null;
+        raioAtendimentoKm: number;
+        municipioId: number;
+        latitude: Prisma.Decimal;
+        longitude: Prisma.Decimal;
+        distanciaKm: number;
+      }>
+    >(Prisma.sql`
+      SELECT
+        pf.id,
+        pf.nome_comercial AS "nomeComercial",
+        pf.descricao,
+        pf.cidade,
+        pf.uf,
+        pf.bairro,
+        pf.raio_atendimento_km AS "raioAtendimentoKm",
+        pf.municipio_id AS "municipioId",
+        m.latitude,
+        m.longitude,
+        ROUND(
+          6371 * 2 * ASIN(SQRT(
+            POWER(SIN(RADIANS(m.latitude - ${latOrigem}) / 2), 2) +
+            COS(RADIANS(${latOrigem})) * COS(RADIANS(m.latitude)) *
+            POWER(SIN(RADIANS(m.longitude - ${lonOrigem}) / 2), 2)
+          ))
+        )::INTEGER AS "distanciaKm"
+      FROM "perfis_fornecedor" pf
+      INNER JOIN "municipios" m ON pf.municipio_id = m.codigo_ibge
+      INNER JOIN "usuarios" u ON pf.usuario_id = u.id
+      WHERE ${whereClause}
+      ORDER BY "distanciaKm" ASC, pf.nome_comercial ASC
+      LIMIT ${take} OFFSET ${skip};
+    `);
+
+    if (linhas.length === 0) {
+      return [];
+    }
+
+    const fornecedorIds = linhas.map((l) => l.id);
+
+    const servicos = await this.prisma.servico.findMany({
+      where: {
+        perfilFornecedorId: { in: fornecedorIds },
+        ativo: true,
+      },
+      select: {
+        id: true,
+        perfilFornecedorId: true,
+        categoria: true,
+        titulo: true,
+        descricao: true,
+        precoBase: true,
+      },
+    });
+
+    const servicosMap = new Map<string, Array<{
+      id: string;
+      categoria: CategoriaServico;
+      titulo: string;
+      descricao: string;
+      precoBase: Prisma.Decimal | null;
+    }>>();
+
+    for (const s of servicos) {
+      const lista = servicosMap.get(s.perfilFornecedorId) ?? [];
+      lista.push({
+        id: s.id,
+        categoria: s.categoria,
+        titulo: s.titulo,
+        descricao: s.descricao,
+        precoBase: s.precoBase,
+      });
+      servicosMap.set(s.perfilFornecedorId, lista);
+    }
+
+    return this.enriquecerFornecedores(
+      linhas.map((l) => ({
+        id: l.id,
+        nomeComercial: l.nomeComercial,
+        descricao: l.descricao,
+        cidade: l.cidade,
+        uf: l.uf,
+        bairro: l.bairro,
+        raioAtendimentoKm: l.raioAtendimentoKm,
+        municipioId: l.municipioId,
+        latitude: Number(l.latitude),
+        longitude: Number(l.longitude),
+        distanciaKm: Number(l.distanciaKm),
+        servicos: servicosMap.get(l.id) ?? [],
+      })),
+    );
+  }
+
+  private async enriquecerFornecedores(
+    fornecedores: Array<
+      Omit<FornecedorPublico, 'cancelamentosPeloFornecedor' | 'notaMedia' | 'totalAvaliacoes'>
+    >,
+  ): Promise<FornecedorPublico[]> {
     if (fornecedores.length === 0) {
       return [];
     }
@@ -170,10 +365,65 @@ export class FornecedoresRepository {
     });
   }
 
-  contarMarketplace(filtros: FiltrosMarketplace): Promise<number> {
-    return this.prisma.perfilFornecedor.count({
-      where: this.montarWhereMarketplace(filtros),
+  async contarMarketplace(filtros: FiltrosMarketplace): Promise<number> {
+    if (!filtros.municipioId) {
+      return this.prisma.perfilFornecedor.count({
+        where: this.montarWhereMarketplace(filtros),
+      });
+    }
+
+    const municipioOrigem = await this.prisma.municipio.findUnique({
+      where: { codigoIbge: filtros.municipioId },
     });
+
+    if (!municipioOrigem) {
+      return 0;
+    }
+
+    const latOrigem = Number(municipioOrigem.latitude);
+    const lonOrigem = Number(municipioOrigem.longitude);
+
+    const condicoes: Prisma.Sql[] = [
+      Prisma.sql`pf.status_aprovacao = 'APROVADO'::"StatusAprovacaoFornecedor"`,
+      Prisma.sql`u.bloqueado_em IS NULL`,
+      Prisma.sql`(
+        6371 * 2 * ASIN(SQRT(
+          POWER(SIN(RADIANS(m.latitude - ${latOrigem}) / 2), 2) +
+          COS(RADIANS(${latOrigem})) * COS(RADIANS(m.latitude)) *
+          POWER(SIN(RADIANS(m.longitude - ${lonOrigem}) / 2), 2)
+        ))
+      ) <= pf.raio_atendimento_km`,
+    ];
+
+    if (filtros.uf) {
+      condicoes.push(Prisma.sql`pf.uf = ${filtros.uf}`);
+    }
+    if (filtros.cidade) {
+      condicoes.push(Prisma.sql`pf.cidade ILIKE ${'%' + filtros.cidade + '%'}`);
+    }
+    if (filtros.busca) {
+      condicoes.push(Prisma.sql`pf.nome_comercial ILIKE ${'%' + filtros.busca + '%'}`);
+    }
+    if (filtros.categoria) {
+      condicoes.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM "servicos" s
+        WHERE s.perfil_fornecedor_id = pf.id
+          AND s.categoria = ${filtros.categoria}::"CategoriaServico"
+          AND s.ativo = true
+      )`);
+    }
+
+    const whereClause = Prisma.join(condicoes, ' AND ');
+
+    const resultado = await this.prisma.$queryRaw<Array<{ total: number }>>(Prisma.sql`
+      SELECT COUNT(*)::INTEGER AS total
+      FROM "perfis_fornecedor" pf
+      INNER JOIN "municipios" m ON pf.municipio_id = m.codigo_ibge
+      INNER JOIN "usuarios" u ON pf.usuario_id = u.id
+      WHERE ${whereClause};
+    `);
+
+    return resultado[0]?.total ?? 0;
   }
 
   async buscarPublicoPorId(id: string): Promise<FornecedorPublico | null> {
@@ -216,7 +466,18 @@ export class FornecedoresRepository {
         : null;
 
     return {
-      ...fornecedor,
+      id: fornecedor.id,
+      nomeComercial: fornecedor.nomeComercial,
+      descricao: fornecedor.descricao,
+      cidade: fornecedor.cidade,
+      uf: fornecedor.uf,
+      bairro: fornecedor.bairro,
+      raioAtendimentoKm: fornecedor.raioAtendimentoKm,
+      municipioId: fornecedor.municipioId,
+      latitude: Number(fornecedor.municipio.latitude),
+      longitude: Number(fornecedor.municipio.longitude),
+      distanciaKm: null,
+      servicos: fornecedor.servicos,
       cancelamentosPeloFornecedor: cancelamentosCount,
       notaMedia,
       totalAvaliacoes,

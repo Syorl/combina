@@ -19,16 +19,9 @@ export class AtualizarEventoDto {
   data?: string;
 
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @Length(2, 100)
-  cidade?: string;
-
-  @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
-  @IsString()
-  @Length(2, 2)
-  uf?: string;
+  @Type(() => Number)
+  @IsInt({ message: 'municipioId deve ser um número inteiro correspondente ao código IBGE.' })
+  municipioId?: number;
 
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))

@@ -1,5 +1,5 @@
-import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsEnum, IsInt, IsOptional, IsString, Length, MaxLength } from 'class-validator';
 import { CategoriaServico } from '../../../generated/prisma/client';
 import { PaginacaoDto } from '../../../shared/dto/paginacao.dto';
 
@@ -25,4 +25,9 @@ export class FiltroMarketplaceDto extends PaginacaoDto {
   @IsString()
   @MaxLength(120)
   busca?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'municipioId deve ser um número inteiro correspondente ao código IBGE.' })
+  municipioId?: number;
 }

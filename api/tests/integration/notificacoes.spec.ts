@@ -110,8 +110,7 @@ describe('Notificações (Integração HTTP)', () => {
       .send({
         nomeComercial: 'Buffet Festas',
         descricao: 'Buffet completo',
-        cidade: 'Campinas',
-        uf: 'SP',
+        municipioId: 3509502,
       });
     fornecedorFPerfilId = resPerfilF.body.id;
   });
@@ -196,8 +195,7 @@ describe('Notificações (Integração HTTP)', () => {
         .send({
           nome: 'Casamento Carlos',
           data: new Date(Date.now() + 15 * 24 * 3600 * 1000).toISOString(),
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(201);
 
@@ -230,8 +228,7 @@ describe('Notificações (Integração HTTP)', () => {
         .send({
           nome: 'Festa de Aniversário',
           data: new Date(Date.now() + 15 * 24 * 3600 * 1000).toISOString(),
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(201);
 
@@ -268,8 +265,7 @@ describe('Notificações (Integração HTTP)', () => {
         .send({
           nome: 'Formatura',
           data: new Date(Date.now() + 15 * 24 * 3600 * 1000).toISOString(),
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(201);
 
@@ -309,8 +305,7 @@ describe('Notificações (Integração HTTP)', () => {
         .send({
           nome: 'Bodas de Prata',
           data: dataEvento.toISOString(),
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(201);
 
@@ -368,8 +363,7 @@ describe('Notificações (Integração HTTP)', () => {
         .send({
           nome: 'Festa de Fim de Ano',
           data: dataEvento.toISOString(),
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(201);
 
@@ -426,8 +420,7 @@ describe('Notificações (Integração HTTP)', () => {
         .send({
           nome: 'Evento Especial',
           data: dataEvento.toISOString(),
-          cidade: 'Campinas',
-          uf: 'SP',
+          municipioId: 3509502,
         })
         .expect(201);
 

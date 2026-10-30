@@ -64,7 +64,7 @@ describe('Portfólio do fornecedor e upload seguro (Integração HTTP)', () => {
     tokenFornB = await cad('Fornecedor Bruno', 'bruno@teste.com', 'FORNECEDOR');
     tokenOrg = await cad('Org Ana', 'ana@teste.com', 'ORGANIZADOR');
     const perfil = (token: string, nome: string) =>
-      http().put('/fornecedores/meu-perfil').set(auth(token)).send({ nomeComercial: nome, descricao: 'Decoração', cidade: 'Salvador', uf: 'BA' }).expect(200);
+      http().put('/fornecedores/meu-perfil').set(auth(token)).send({ nomeComercial: nome, descricao: 'Decoração', municipioId: 2927408 }).expect(200);
     perfilId = (await perfil(tokenForn, 'Flor Decor')).body.id;
     perfilBId = (await perfil(tokenFornB, 'Bruno Buffet')).body.id;
     await prisma.perfilFornecedor.updateMany({ data: { statusAprovacao: 'APROVADO' } });

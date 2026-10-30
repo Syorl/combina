@@ -73,13 +73,13 @@ describe('Equipe do evento (Integração HTTP)', () => {
     const perfil = await http()
       .put('/fornecedores/meu-perfil')
       .set(auth(tokenForn))
-      .send({ nomeComercial: 'Buffet Flor', descricao: 'Buffet', cidade: 'Campinas', uf: 'SP' });
+      .send({ nomeComercial: 'Buffet Flor', descricao: 'Buffet', municipioId: 3509502 });
     await prisma.perfilFornecedor.update({ where: { id: perfil.body.id }, data: { statusAprovacao: 'APROVADO' } });
 
     const evento = await http()
       .post('/eventos')
       .set(auth(tokenDono))
-      .send({ nome: 'Casamento', data: new Date(Date.now() + 40 * 86_400_000).toISOString(), cidade: 'Campinas', uf: 'SP' });
+      .send({ nome: 'Casamento', data: new Date(Date.now() + 40 * 86_400_000).toISOString(), municipioId: 3509502 });
     eventoId = evento.body.id;
 
     const sol = await http()

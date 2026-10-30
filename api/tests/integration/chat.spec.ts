@@ -91,13 +91,13 @@ describe('Chat (Integração HTTP + WebSocket)', () => {
     const perfil = await request(app.getHttpServer())
       .put('/fornecedores/meu-perfil')
       .set(auth(tokenForn))
-      .send({ nomeComercial: 'Buffet Festas', descricao: 'Buffet completo', cidade: 'Campinas', uf: 'SP' });
+      .send({ nomeComercial: 'Buffet Festas', descricao: 'Buffet completo', municipioId: 3509502 });
     await prisma.perfilFornecedor.update({ where: { id: perfil.body.id }, data: { statusAprovacao: 'APROVADO' } });
 
     const evento = await request(app.getHttpServer())
       .post('/eventos')
       .set(auth(tokenOrg))
-      .send({ nome: 'Casamento', data: new Date(Date.now() + 40 * 86_400_000).toISOString(), cidade: 'Campinas', uf: 'SP' });
+      .send({ nome: 'Casamento', data: new Date(Date.now() + 40 * 86_400_000).toISOString(), municipioId: 3509502 });
     eventoId = evento.body.id;
 
     const sol = await request(app.getHttpServer())
