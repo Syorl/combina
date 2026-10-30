@@ -167,3 +167,77 @@ export interface PaginaMensagens {
   proximoCursor: string | null;
   podeEscrever: boolean;
 }
+
+export type StatusTarefa = 'PENDENTE' | 'EM_ANDAMENTO' | 'CONCLUIDA';
+
+export interface Tarefa {
+  id: string;
+  titulo: string;
+  descricao: string | null;
+  prazo: string | null;
+  responsavelId: string | null;
+  responsavelUsuario: { nome: string } | null;
+  status: StatusTarefa;
+}
+
+export interface ItemCronograma {
+  id: string;
+  inicio: string;
+  fim: string | null;
+  atividade: string;
+  local: string | null;
+  observacao: string | null;
+  origem: 'MANUAL' | 'CONTRATACAO';
+}
+
+export interface ResumoCategoria {
+  categoria: Categoria;
+  teto: Decimal | null;
+  gasto: Decimal;
+  saldo: Decimal | null;
+}
+
+export interface ResumoOrcamento {
+  teto: Decimal | null;
+  gastoTotal: Decimal;
+  saldo: Decimal | null;
+  categorias: ResumoCategoria[];
+}
+
+export interface GastoManual {
+  id: string;
+  descricao: string;
+  categoria: Categoria;
+  valor: Decimal;
+  data: string;
+}
+
+export interface MembroEquipe {
+  id: string;
+  usuarioId: string;
+  nome: string;
+  status: 'CONVIDADO' | 'ATIVO';
+  email?: string;
+}
+
+export interface EquipeEvento {
+  dono: { usuarioId: string; nome: string };
+  souDono: boolean;
+  membros: MembroEquipe[];
+}
+
+export interface ConvitePendente {
+  id: string;
+  convidadoEm: string;
+  evento: { id: string; nome: string; data: string; cidade: string; uf: string; organizador: { nome: string } };
+}
+
+export interface EventoDaEquipe {
+  id: string;
+  nome: string;
+  data: string;
+  cidade: string;
+  uf: string;
+  status: 'ATIVO' | 'CANCELADO';
+  organizador: { nome: string };
+}

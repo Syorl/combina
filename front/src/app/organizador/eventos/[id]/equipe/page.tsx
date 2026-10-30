@@ -1,0 +1,55 @@
+import { notFound } from 'next/navigation';
+import { Pagina } from '@/components/layout/pagina';
+import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
+import { Dados, Secao, Selo, Vazio } from '@/components/ui/blocos';
+import { convidarMembro, removerMembro } from '@/features/equipe/actions';
+import { FormConvite } from '@/features/equipe/formularios';
+import { AbasEvento, contextoEvento } from '@/features/eventos/contexto';
+import { buscar } from '@/lib/servidor';
+import type { EquipeEvento } from '@/types/dominio';
+
+export default async function Equipe({ params }: { params: Promise<{ id: string }> }) {
+  const evento = await contextoEvento((await params).id);
+  if (!evento.souDono) notFound();
+  const equipe = await buscar<EquipeEvento>(`/eventos/${evento.id}/equipe`);
+  const ativo = evento.status === 'ATIVO';
+
+  return (
+    <Pagina titulo={`Equipe: ${evento.nome}`}>
+      <AbasEvento evento={evento} atual="equipe" />
+      <p className="text-sm text-slate-700">
+        Membros da equipe veem o evento e editam tarefas e cronograma. Eles não contratam, não cancelam, não veem orçamento nem pagamentos.
+      </p>
+
+      <Secao titulo="Pessoas">
+        <Dados itens={[['Organizador', equipe.dono.nome]]} />
+        {equipe.membros.length === 0 ? (
+          <Vazio>Nenhum membro ainda. Convide alguém que já tenha conta de organizador.</Vazio>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {equipe.membros.map((m) => (
+              <li key={m.id} className="flex flex-col gap-2 border-b border-slate-200 pb-3 last:border-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">{m.nome} <span className="text-sm font-normal text-slate-700">· {m.email}</span></p>
+                  <Selo cor={m.status === 'ATIVO' ? 'verde' : 'amarelo'}>{m.status === 'ATIVO' ? 'Ativo' : 'Convite pendente'}</Selo>
+                </div>
+                <AcaoConfirmada
+                  acao={removerMembro.bind(null, evento.id, m.id)}
+                  rotulo={m.status === 'ATIVO' ? 'Remover da equipe' : 'Cancelar convite'}
+                  perigo
+                  confirmacao={m.status === 'ATIVO' ? `Remover ${m.nome}? O acesso é cancelado na hora.` : `Cancelar o convite para ${m.nome}?`}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Secao>
+
+      {ativo ? (
+        <Secao titulo="Convidar por e-mail">
+          <FormConvite acao={convidarMembro.bind(null, evento.id)} />
+        </Secao>
+      ) : null}
+    </Pagina>
+  );
+}

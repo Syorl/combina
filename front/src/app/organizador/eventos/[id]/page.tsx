@@ -3,6 +3,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { cancelarEvento } from '@/features/eventos/actions';
+import { AbasEvento } from '@/features/eventos/contexto';
 import { STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { Contratacao, Evento, Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
@@ -22,6 +23,8 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
       titulo={evento.nome}
       acoes={ativo ? <Link href={`/organizador/eventos/${id}/editar`} className={classeBotaoSecundario}>Editar</Link> : undefined}
     >
+      <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
+
       <Secao titulo="Detalhes">
         <Dados
           itens={[
