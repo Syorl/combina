@@ -60,6 +60,9 @@ describe('FornecedoresService', () => {
       buscarPublicoPorId: jest.fn(),
       listarAdmin: jest.fn(),
       contarAdmin: jest.fn(),
+      listarVitrines: jest.fn(),
+      listarAvaliacoesPublicas: jest.fn(),
+      contarAvaliacoesPublicas: jest.fn(),
     } as unknown as jest.Mocked<FornecedoresRepository>;
 
     notificacoesMock = {
@@ -311,6 +314,136 @@ describe('FornecedoresService', () => {
     it('deve rejeitar tentativa de suspensão sem motivo', async () => {
       await expect(service.suspender(perfilId, '   ')).rejects.toThrow(BadRequestException);
       expect(repository.atualizar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Vitrines Públicas e Loja Pública', () => {
+    it('listarVitrinePublica deve sanitizar campos privados e devolver paginação', async () => {
+      repository.listarMarketplace.mockResolvedValue([
+        {
+          id: perfilId,
+          nomeComercial: 'Buffet Delícia',
+          descricao: 'Especialista em festas',
+          cidade: 'São Paulo',
+          uf: 'SP',
+          bairro: 'Jardins',
+          bairroId: 'bairro-1',
+          raioAtendimentoKm: 30,
+          municipioId: 3550308,
+          latitude: -23.55,
+          longitude: -46.63,
+          distanciaKm: 5,
+          verificado: true,
+          logoUrl: 'logo.webp',
+          capaUrl: 'capa.webp',
+          favorito: true,
+          cancelamentosPeloFornecedor: 0,
+          notaMedia: 4.8,
+          totalAvaliacoes: 10,
+          precoAPartirDe: 1200,
+          servicos: [
+            {
+              id: 's-1',
+              categoria: CategoriaServico.BUFFET,
+              titulo: 'Buffet',
+              descricao: 'Buffet completo',
+              precoBase: null,
+            },
+          ],
+        },
+      ]);
+      repository.contarMarketplace.mockResolvedValue(1);
+
+      const res = await service.listarVitrinePublica({ pagina: 1, porPagina: 10 });
+
+      expect(res.total).toBe(1);
+      expect(res.dados[0].nomeComercial).toBe('Buffet Delícia');
+      expect((res.dados[0] as any).favorito).toBeUndefined();
+      expect((res.dados[0] as any).latitude).toBeUndefined();
+      expect((res.dados[0] as any).longitude).toBeUndefined();
+      expect((res.dados[0] as any).distanciaKm).toBeUndefined();
+    });
+
+    it('buscarLojaPublica deve retornar perfil sanitizado', async () => {
+      repository.buscarPublicoPorId.mockResolvedValue({
+        id: perfilId,
+        nomeComercial: 'Buffet Delícia',
+        descricao: 'Especialista em festas',
+        cidade: 'São Paulo',
+        uf: 'SP',
+        bairro: 'Jardins',
+        bairroId: 'bairro-1',
+        raioAtendimentoKm: 30,
+        municipioId: 3550308,
+        latitude: -23.55,
+        longitude: -46.63,
+        distanciaKm: null,
+        verificado: true,
+        logoUrl: null,
+        capaUrl: null,
+        favorito: false,
+        cancelamentosPeloFornecedor: 0,
+        notaMedia: 5.0,
+        totalAvaliacoes: 2,
+        precoAPartirDe: 800,
+        servicos: [],
+      });
+
+      const res = await service.buscarLojaPublica(perfilId);
+
+      expect(res.id).toBe(perfilId);
+      expect((res as any).favorito).toBeUndefined();
+      expect((res as any).latitude).toBeUndefined();
+      expect((res as any).longitude).toBeUndefined();
+    });
+
+    it('listarAvaliacoesPublicas deve retornar avaliações com autor abreviado e paginação', async () => {
+      repository.buscarPublicoPorId.mockResolvedValue({
+        id: perfilId,
+      } as any);
+      repository.listarAvaliacoesPublicas.mockResolvedValue([
+        {
+          id: 'av-1',
+          nota: 5,
+          qualidade: 5,
+          pontualidade: 5,
+          comunicacao: 5,
+          cumpriuProposta: 5,
+          custoBeneficio: 5,
+          comentario: 'Muito bom!',
+          resposta: null,
+          respondidaEm: null,
+          criadoEm: new Date(),
+          autorNome: 'Carlos S.',
+          organizador: {
+            primeiroNome: 'Carlos S.',
+            nomeAbreviado: 'Carlos S.',
+            fotoUrl: null,
+          },
+        },
+      ]);
+      repository.contarAvaliacoesPublicas.mockResolvedValue(1);
+
+      const res = await service.listarAvaliacoesPublicas(perfilId, { pagina: 1, porPagina: 10 });
+
+      expect(res.dados).toHaveLength(1);
+      expect(res.dados[0].autorNome).toBe('Carlos S.');
+    });
+
+    it('listarVitrinesPublicas deve repassar consulta ao repositório', async () => {
+      repository.listarVitrines.mockResolvedValue([
+        {
+          uf: 'SP',
+          cidade: 'São Paulo',
+          categoria: 'BUFFET',
+          bairro: 'Centro',
+          totalFornecedores: 2,
+        },
+      ]);
+
+      const res = await service.listarVitrinesPublicas();
+      expect(res).toHaveLength(1);
+      expect(res[0].cidade).toBe('São Paulo');
     });
   });
 });
