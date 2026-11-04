@@ -21,6 +21,12 @@ O usuário quer uma aba de **Conversas** (como no OLX/WhatsApp). Hoje só existe
 - Leitura por usuário (não por mensagem): tabela `conversas_leitura` (usuarioId, solicitacaoId, lidaAte, arquivada),
   única no par. Terceiros → 404 em tudo. A prévia nunca vaza mensagem que o usuário não poderia ler no chat.
 
+## Ajustes da revisão da f6-21
+- `ViaCepService`: o cache em memória não tem limite; limite a ~5.000 entradas (descartar as mais antigas).
+- `POST /localidades/bairros`: qualquer conta cria nomes que aparecem no autocomplete público. Só aceite o bairro se
+  o Nominatim o encontrar dentro da cidade **ou** se vier de uma consulta de CEP (ViaCEP) daquela cidade; senão 422.
+  Com `GEOCODIFICACAO_ATIVA=false` (testes), mantenha o comportamento atual.
+
 ## Testes
 Integração: lista só as conversas do usuário, ordenação, contagem de não lidas sobe com mensagem nova e zera ao
 marcar lida, arquivar/desarquivar, terceiro → 404, equipe sem acesso ao chat não vê. Banco `.../eventos_test`.
