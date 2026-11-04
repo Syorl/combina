@@ -5,6 +5,8 @@ Este repositório é desenvolvido por agentes orquestrados no Orca (detalhes em 
 - **Workers** implementam o pedido e entregam um relatório curto:
   - **Antigravity**: regras de negócio da API.
   - **Sonnet (Claude Code)**: as áreas do Claude (segurança, front-end, Docker).
+  - **OpusDesign (Claude Code, Opus)**: design e experiência do front — telas novas, sistema visual, animações e
+    refinamento de UX em `front/`. Trabalha em tarefas separadas das do Sonnet (nunca as mesmas telas ao mesmo tempo).
 
 **Idioma: tudo em português do Brasil** — respostas no terminal, raciocínio exibido, relatórios, commits,
 comentários e documentação. Só nomes técnicos (bibliotecas, comandos, APIs) ficam no original.
