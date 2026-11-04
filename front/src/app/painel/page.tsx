@@ -1,5 +1,6 @@
 import { Carrossel } from '@/components/ui/carrossel';
 import { Contador } from '@/components/ui/contador';
+import { LojaPronta } from '@/features/onboarding/loja-pronta';
 import { ProximoPasso, type Passo } from '@/components/layout/proximo-passo';
 import Link from 'next/link';
 import { ViewTransition } from 'react';
@@ -29,6 +30,8 @@ import type {
   PerfilFornecedor,
   ResumoAdmin,
   Solicitacao,
+  BloqueioAgendaFornecedor,
+  Pacote,
 } from '@/types/dominio';
 
 const COR_APROVACAO = { PENDENTE: 'amarelo', APROVADO: 'verde', REJEITADO: 'vermelho', SUSPENSO: 'vermelho' } as const;
@@ -270,10 +273,12 @@ async function InicioOrganizador() {
 }
 
 async function InicioFornecedor() {
-  const [perfil, pedidos, agendaResp] = await Promise.all([
+  const [perfil, pedidos, agendaResp, pacotesResp, bloqueiosResp] = await Promise.all([
     chamarApi<PerfilFornecedor>('/fornecedores/meu-perfil'),
     chamarApi<PaginaApi<Solicitacao>>('/solicitacoes/recebidas', { query: { porPagina: 5 } }),
     chamarApi<AgendaMes>('/fornecedores/agenda', { query: { mes: mesAtual() } }),
+    chamarApi<Pacote[]>('/fornecedores/me/pacotes'),
+    chamarApi<BloqueioAgendaFornecedor[]>('/fornecedores/me/agenda'),
   ]);
   const agenda = agendaResp.ok ? agendaResp.dados : null;
   const pedidosResp = await chamarApi<PedidoMudancaData[]>('/fornecedores/pedidos-mudanca-data', { query: { situacao: 'PENDENTE' } });
@@ -285,6 +290,14 @@ async function InicioFornecedor() {
 
   return (
     <>
+      {/* Onboarding curto (só com loja criada e se as consultas responderam: sem dado, não cobra nada). */}
+      {meuPerfil && pacotesResp.ok && bloqueiosResp.ok ? (
+        <LojaPronta
+          temMarca={Boolean(meuPerfil.logoUrl && meuPerfil.capaUrl)}
+          temPacote={(pacotesResp.dados ?? []).length > 0}
+          temAgenda={(bloqueiosResp.dados ?? []).some((b) => b.origem === 'MANUAL')}
+        />
+      ) : null}
       <Secao titulo="Sua loja">
         {meuPerfil ? (
           <>
