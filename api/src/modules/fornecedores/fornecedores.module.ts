@@ -9,11 +9,13 @@ import { PortfolioModule } from '../portfolio/portfolio.module';
 import { AdminFornecedoresController } from './controller/admin-fornecedores.controller';
 import { AgendaFornecedorController } from './controller/agenda-fornecedor.controller';
 import { FornecedoresController } from './controller/fornecedores.controller';
+import { MeFornecedorController } from './controller/me-fornecedor.controller';
 import { FornecedoresRepository } from './repository/fornecedores.repository';
 import { AgendaFornecedorService } from './service/agenda-fornecedor.service';
 import { FinanceiroFornecedorService } from './service/financeiro-fornecedor.service';
 import { FornecedoresService } from './service/fornecedores.service';
 import { MetricasFornecedorService } from './service/metricas-fornecedor.service';
+import { PacotesFornecedorService } from './service/pacotes-fornecedor.service';
 import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.service';
 
 @Module({
@@ -24,11 +26,17 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     EventosModule,
     AuditoriaModule,
   ],
-  controllers: [AgendaFornecedorController, AdminFornecedoresController, FornecedoresController],
+  controllers: [
+    MeFornecedorController,
+    AgendaFornecedorController,
+    AdminFornecedoresController,
+    FornecedoresController,
+  ],
   providers: [
     FornecedoresService,
     FornecedoresRepository,
     AgendaFornecedorService,
+    PacotesFornecedorService,
     FinanceiroFornecedorService,
     MetricasFornecedorService,
     VerificacaoFornecedorService,
@@ -39,6 +47,7 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     FornecedoresService,
     FornecedoresRepository,
     AgendaFornecedorService,
+    PacotesFornecedorService,
     FinanceiroFornecedorService,
     MetricasFornecedorService,
     VerificacaoFornecedorService,

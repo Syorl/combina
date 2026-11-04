@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, MaxLength } from 'class-validator';
+import { IsEnum, IsISO8601, IsInt, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Length, MaxLength } from 'class-validator';
 import { CategoriaServico } from '../../../generated/prisma/client';
 import { PaginacaoDto } from '../../../shared/dto/paginacao.dto';
 
@@ -34,4 +34,14 @@ export class FiltroMarketplaceDto extends PaginacaoDto {
   @IsOptional()
   @IsUUID('4', { message: 'bairroId deve ser um UUID válido.' })
   bairroId?: string;
+
+  @IsOptional()
+  @IsISO8601({}, { message: 'data deve estar no formato ISO8601 (YYYY-MM-DD)' })
+  data?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({}, { message: 'precoMax deve ser um número' })
+  @IsPositive({ message: 'precoMax deve ser maior que zero' })
+  precoMax?: number;
 }

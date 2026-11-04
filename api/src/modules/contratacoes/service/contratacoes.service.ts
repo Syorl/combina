@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   ModoPagamento,
+  OrigemBloqueioAgenda,
   PapelAvaliacao,
   PerfilUsuario,
   Prisma,
@@ -264,6 +265,41 @@ export class ContratacoesService {
           modo: ModoPagamento.SIMULADO,
           forma: dto.forma,
           recibo,
+        },
+      });
+
+      // 5.1. Bloqueia a data automaticamente na agenda do fornecedor
+      const dataInicioDia = new Date(
+        Date.UTC(
+          dataEvento.getUTCFullYear(),
+          dataEvento.getUTCMonth(),
+          dataEvento.getUTCDate(),
+          0,
+          0,
+          0,
+          0,
+        ),
+      );
+      const dataFimDia = new Date(
+        Date.UTC(
+          dataEvento.getUTCFullYear(),
+          dataEvento.getUTCMonth(),
+          dataEvento.getUTCDate(),
+          23,
+          59,
+          59,
+          999,
+        ),
+      );
+
+      await tx.bloqueioAgenda.create({
+        data: {
+          perfilFornecedorId: contratacao.perfilFornecedorId,
+          dataInicio: dataInicioDia,
+          dataFim: dataFimDia,
+          motivo: `Contratação: ${contratacao.evento.nome}`,
+          origem: OrigemBloqueioAgenda.CONTRATACAO,
+          contratacaoId: contratacao.id,
         },
       });
 

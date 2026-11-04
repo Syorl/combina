@@ -1,7 +1,12 @@
-import { IsISO8601, IsNotEmpty } from 'class-validator';
+import { IsISO8601, IsOptional, IsString, Matches } from 'class-validator';
 
 export class ConsultaDisponibilidadeDto {
+  @IsOptional()
   @IsISO8601()
-  @IsNotEmpty({ message: 'A data da consulta é obrigatória' })
-  data!: string;
+  data?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}$/, { message: 'mes deve estar no formato YYYY-MM' })
+  mes?: string;
 }

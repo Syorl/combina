@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  OrigemBloqueioAgenda,
   Prisma,
   StatusContratacao,
   type BloqueioAgenda,
@@ -231,6 +232,115 @@ export class AgendaFornecedorService {
     };
   }
 
+  async listarBloqueios(usuarioId: string): Promise<BloqueioAgenda[]> {
+    const perfil = await this.prisma.perfilFornecedor.findUnique({
+      where: { usuarioId },
+      select: { id: true },
+    });
+
+    if (!perfil) {
+      throw new NotFoundException('Perfil de fornecedor não encontrado');
+    }
+
+    return this.prisma.bloqueioAgenda.findMany({
+      where: { perfilFornecedorId: perfil.id },
+      orderBy: [{ dataInicio: 'asc' }, { criadoEm: 'asc' }],
+    });
+  }
+
+  async obterDisponibilidadePublicaMes(perfilFornecedorId: string, mesStr: string) {
+    const perfil = await this.prisma.perfilFornecedor.findUnique({
+      where: { id: perfilFornecedorId },
+      select: { id: true, capacidadePorDia: true },
+    });
+
+    if (!perfil) {
+      throw new NotFoundException('Perfil de fornecedor não encontrado');
+    }
+
+    const [anoStr, mesNumeroStr] = mesStr.split('-');
+    const ano = Number.parseInt(anoStr, 10);
+    const mesIndex = Number.parseInt(mesNumeroStr, 10) - 1;
+
+    const dataInicioMes = new Date(Date.UTC(ano, mesIndex, 1, 0, 0, 0, 0));
+    const ultimoDia = new Date(Date.UTC(ano, mesIndex + 1, 0)).getUTCDate();
+    const dataFimMes = new Date(Date.UTC(ano, mesIndex, ultimoDia, 23, 59, 59, 999));
+
+    const agora = new Date();
+
+    const [bloqueios, contratacoes] = await Promise.all([
+      this.prisma.bloqueioAgenda.findMany({
+        where: {
+          perfilFornecedorId: perfil.id,
+          dataInicio: { lte: dataFimMes },
+          dataFim: { gte: dataInicioMes },
+        },
+      }),
+      this.prisma.contratacao.findMany({
+        where: {
+          perfilFornecedorId: perfil.id,
+          OR: [
+            { status: StatusContratacao.ATIVA },
+            {
+              status: StatusContratacao.PRE_RESERVADA,
+              preReservaExpiraEm: { gt: agora },
+            },
+          ],
+          evento: {
+            data: {
+              gte: dataInicioMes,
+              lte: dataFimMes,
+            },
+          },
+        },
+        select: {
+          evento: {
+            select: {
+              data: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    const diasLivres: string[] = [];
+    const diasOcupados: string[] = [];
+    const dias: Array<{ data: string; disponivel: boolean }> = [];
+
+    for (let dia = 1; dia <= ultimoDia; dia++) {
+      const dataStr = `${anoStr}-${mesNumeroStr}-${String(dia).padStart(2, '0')}`;
+      const dataDiaInicio = new Date(Date.UTC(ano, mesIndex, dia, 0, 0, 0, 0));
+      const dataDiaFim = new Date(Date.UTC(ano, mesIndex, dia, 23, 59, 59, 999));
+
+      const temBloqueio = bloqueios.some(
+        (b) => b.dataInicio <= dataDiaFim && b.dataFim >= dataDiaInicio,
+      );
+
+      const ocupacao = contratacoes.filter((c) => {
+        if (!c.evento.data) return false;
+        const d = new Date(c.evento.data);
+        return d >= dataDiaInicio && d <= dataDiaFim;
+      }).length;
+
+      const disponivel = !temBloqueio && ocupacao < perfil.capacidadePorDia;
+
+      if (disponivel) {
+        diasLivres.push(dataStr);
+      } else {
+        diasOcupados.push(dataStr);
+      }
+
+      dias.push({ data: dataStr, disponivel });
+    }
+
+    return {
+      mes: mesStr,
+      diasLivres,
+      diasOcupados,
+      dias,
+    };
+  }
+
   async bloquearData(usuarioId: string, dto: BloquearAgendaDto): Promise<BloqueioAgenda> {
     const perfil = await this.prisma.perfilFornecedor.findUnique({
       where: { usuarioId },
@@ -272,6 +382,12 @@ export class AgendaFornecedorService {
 
     if (!bloqueio || bloqueio.perfilFornecedorId !== perfil.id) {
       throw new NotFoundException('Bloqueio de agenda não encontrado');
+    }
+
+    if (bloqueio.origem === OrigemBloqueioAgenda.CONTRATACAO) {
+      throw new BadRequestException(
+        'Bloqueios originados por contratações só podem ser removidos pelo cancelamento da contratação',
+      );
     }
 
     await this.prisma.bloqueioAgenda.delete({

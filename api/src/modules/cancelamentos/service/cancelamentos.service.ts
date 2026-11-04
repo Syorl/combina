@@ -99,6 +99,13 @@ export class CancelamentosService {
         throw new ConflictException('Contratação já cancelada ou não está ativa');
       }
 
+      // Libera o bloqueio de agenda gerado por esta contratação
+      await tx.bloqueioAgenda.deleteMany({
+        where: {
+          contratacaoId,
+        },
+      });
+
       const pagamentosEfetuados = await tx.pagamento.findMany({
         where: {
           contratacaoId,

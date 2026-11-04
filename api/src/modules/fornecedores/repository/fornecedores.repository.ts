@@ -40,6 +40,7 @@ export interface FornecedorPublico {
   cancelamentosPeloFornecedor: number;
   notaMedia: number | null;
   totalAvaliacoes: number;
+  precoAPartirDe?: number | null;
   servicos: Array<{
     id: string;
     categoria: CategoriaServico;
@@ -57,6 +58,8 @@ export interface FiltrosMarketplace {
   busca?: string;
   municipioId?: number;
   bairroId?: string;
+  data?: string;
+  precoMax?: number;
 }
 
 const SELECAO_PUBLICA = {
@@ -127,6 +130,34 @@ export class FornecedoresRepository {
   }
 
   private montarWhereMarketplace(filtros: FiltrosMarketplace): Prisma.PerfilFornecedorWhereInput {
+    let dataInicioDia: Date | undefined;
+    let dataFimDia: Date | undefined;
+    if (filtros.data) {
+      const dataFiltro = new Date(filtros.data);
+      dataInicioDia = new Date(
+        Date.UTC(
+          dataFiltro.getUTCFullYear(),
+          dataFiltro.getUTCMonth(),
+          dataFiltro.getUTCDate(),
+          0,
+          0,
+          0,
+          0,
+        ),
+      );
+      dataFimDia = new Date(
+        Date.UTC(
+          dataFiltro.getUTCFullYear(),
+          dataFiltro.getUTCMonth(),
+          dataFiltro.getUTCDate(),
+          23,
+          59,
+          59,
+          999,
+        ),
+      );
+    }
+
     return {
       statusAprovacao: StatusAprovacaoFornecedor.APROVADO,
       usuario: { bloqueadoEm: null },
@@ -138,6 +169,22 @@ export class FornecedoresRepository {
           some: {
             categoria: filtros.categoria,
             ativo: true,
+          },
+        },
+      }),
+      ...(dataInicioDia && dataFimDia && {
+        bloqueiosAgenda: {
+          none: {
+            dataInicio: { lte: dataFimDia },
+            dataFim: { gte: dataInicioDia },
+          },
+        },
+      }),
+      ...(filtros.precoMax !== undefined && filtros.precoMax !== null && {
+        pacotes: {
+          some: {
+            ativo: true,
+            precoAPartirDe: { lte: filtros.precoMax },
           },
         },
       }),
@@ -251,6 +298,47 @@ export class FornecedoresRepository {
         WHERE s.perfil_fornecedor_id = pf.id
           AND s.categoria = ${filtros.categoria}::"CategoriaServico"
           AND s.ativo = true
+      )`);
+    }
+
+    if (filtros.data) {
+      const dataFiltro = new Date(filtros.data);
+      const dataInicioDia = new Date(
+        Date.UTC(
+          dataFiltro.getUTCFullYear(),
+          dataFiltro.getUTCMonth(),
+          dataFiltro.getUTCDate(),
+          0,
+          0,
+          0,
+          0,
+        ),
+      );
+      const dataFimDia = new Date(
+        Date.UTC(
+          dataFiltro.getUTCFullYear(),
+          dataFiltro.getUTCMonth(),
+          dataFiltro.getUTCDate(),
+          23,
+          59,
+          59,
+          999,
+        ),
+      );
+      condicoes.push(Prisma.sql`NOT EXISTS (
+        SELECT 1 FROM "bloqueios_agenda" ba
+        WHERE ba.perfil_fornecedor_id = pf.id
+          AND ba.data_inicio <= ${dataFimDia}::date
+          AND ba.data_fim >= ${dataInicioDia}::date
+      )`);
+    }
+
+    if (filtros.precoMax !== undefined && filtros.precoMax !== null) {
+      condicoes.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM "pacotes" pac
+        WHERE pac.perfil_fornecedor_id = pf.id
+          AND pac.ativo = true
+          AND pac.preco_a_partir_de <= ${filtros.precoMax}
       )`);
     }
 
@@ -381,7 +469,7 @@ export class FornecedoresRepository {
 
     const fornecedorIds = fornecedores.map((f) => f.id);
 
-    const [cancelamentos, avaliacoes, fotos, favoritos] = await Promise.all([
+    const [cancelamentos, avaliacoes, fotos, favoritos, menoresPrecos] = await Promise.all([
       this.prisma.contratacao.groupBy({
         by: ['perfilFornecedorId'],
         where: {
@@ -432,6 +520,16 @@ export class FornecedoresRepository {
             select: { perfilFornecedorId: true },
           })
         : Promise.resolve([]),
+      this.prisma.pacote.groupBy({
+        by: ['perfilFornecedorId'],
+        where: {
+          perfilFornecedorId: { in: fornecedorIds },
+          ativo: true,
+        },
+        _min: {
+          precoAPartirDe: true,
+        },
+      }),
     ]);
 
     const favoritosSet = new Set(favoritos.map((fav) => fav.perfilFornecedorId));
@@ -439,6 +537,13 @@ export class FornecedoresRepository {
     const cancelamentosMap = new Map<string, number>(
       cancelamentos.map((c) => [c.perfilFornecedorId, c._count._all]),
     );
+
+    const menoresPrecosMap = new Map<string, number>();
+    for (const p of menoresPrecos) {
+      if (p._min.precoAPartirDe !== null) {
+        menoresPrecosMap.set(p.perfilFornecedorId, Number(p._min.precoAPartirDe));
+      }
+    }
 
     const notasMap = new Map<string, number[]>();
     for (const a of avaliacoes) {
@@ -480,6 +585,7 @@ export class FornecedoresRepository {
         cancelamentosPeloFornecedor,
         notaMedia,
         totalAvaliacoes,
+        precoAPartirDe: menoresPrecosMap.get(f.id) ?? null,
         fotos: fotosDoFornecedor,
         favorito: favoritosSet.has(f.id),
       };
@@ -552,6 +658,47 @@ export class FornecedoresRepository {
       )`);
     }
 
+    if (filtros.data) {
+      const dataFiltro = new Date(filtros.data);
+      const dataInicioDia = new Date(
+        Date.UTC(
+          dataFiltro.getUTCFullYear(),
+          dataFiltro.getUTCMonth(),
+          dataFiltro.getUTCDate(),
+          0,
+          0,
+          0,
+          0,
+        ),
+      );
+      const dataFimDia = new Date(
+        Date.UTC(
+          dataFiltro.getUTCFullYear(),
+          dataFiltro.getUTCMonth(),
+          dataFiltro.getUTCDate(),
+          23,
+          59,
+          59,
+          999,
+        ),
+      );
+      condicoes.push(Prisma.sql`NOT EXISTS (
+        SELECT 1 FROM "bloqueios_agenda" ba
+        WHERE ba.perfil_fornecedor_id = pf.id
+          AND ba.data_inicio <= ${dataFimDia}::date
+          AND ba.data_fim >= ${dataInicioDia}::date
+      )`);
+    }
+
+    if (filtros.precoMax !== undefined && filtros.precoMax !== null) {
+      condicoes.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM "pacotes" pac
+        WHERE pac.perfil_fornecedor_id = pf.id
+          AND pac.ativo = true
+          AND pac.preco_a_partir_de <= ${filtros.precoMax}
+      )`);
+    }
+
     const whereClause = Prisma.join(condicoes, ' AND ');
 
     const resultado = await this.prisma.$queryRaw<Array<{ total: number }>>(Prisma.sql`
@@ -580,7 +727,7 @@ export class FornecedoresRepository {
       return null;
     }
 
-    const [cancelamentosCount, avaliacoesAgg, favorito] = await Promise.all([
+    const [cancelamentosCount, avaliacoesAgg, favorito, menorPacote] = await Promise.all([
       this.prisma.contratacao.count({
         where: {
           perfilFornecedorId: id,
@@ -606,6 +753,13 @@ export class FornecedoresRepository {
             select: { id: true },
           })
         : Promise.resolve(null),
+      this.prisma.pacote.aggregate({
+        where: {
+          perfilFornecedorId: id,
+          ativo: true,
+        },
+        _min: { precoAPartirDe: true },
+      }),
     ]);
 
     const totalAvaliacoes = avaliacoesAgg._count.nota;
@@ -613,6 +767,10 @@ export class FornecedoresRepository {
       avaliacoesAgg._avg.nota !== null
         ? Number(avaliacoesAgg._avg.nota.toFixed(1))
         : null;
+
+    const precoAPartirDe = menorPacote._min.precoAPartirDe
+      ? Number(menorPacote._min.precoAPartirDe)
+      : null;
 
     return {
       id: fornecedor.id,
@@ -635,6 +793,7 @@ export class FornecedoresRepository {
       cancelamentosPeloFornecedor: cancelamentosCount,
       notaMedia,
       totalAvaliacoes,
+      precoAPartirDe,
     };
   }
 
