@@ -209,6 +209,7 @@ model Usuario {
   verificacoesAnalisadas  VerificacaoFornecedor[]  @relation("VerificacoesAnalisadas")
   preferenciasNotificacao PreferenciaNotificacao[]
   conversasSilenciadas    ConversaSilenciada[]
+  conversasLeitura        ConversaLeitura[]
   sessoes                 SessaoUsuario[]
   trocasEmail             TrocaEmail[]
 
@@ -389,6 +390,7 @@ model Solicitacao {
   propostas            Proposta[]
   mensagens            Mensagem[]
   conversasSilenciadas ConversaSilenciada[]
+  conversasLeitura     ConversaLeitura[]
 
   @@index([perfilFornecedorId, status])
   @@index([eventoId])
@@ -964,6 +966,22 @@ model ConversaSilenciada {
   @@index([usuarioId])
   @@index([solicitacaoId])
   @@map("conversas_silenciadas")
+}
+
+model ConversaLeitura {
+  id            String   @id @default(uuid()) @db.Uuid
+  usuarioId     String   @map("usuario_id") @db.Uuid
+  solicitacaoId String   @map("solicitacao_id") @db.Uuid
+  lidaAte       DateTime @default(now()) @map("lida_ate") @db.Timestamptz(3)
+  arquivada     Boolean  @default(false)
+
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  solicitacao Solicitacao @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, solicitacaoId])
+  @@index([usuarioId])
+  @@index([solicitacaoId])
+  @@map("conversas_leitura")
 }
 
 
