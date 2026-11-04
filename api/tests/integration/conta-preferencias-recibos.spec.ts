@@ -456,11 +456,145 @@ describe('Conta, Preferências de Notificação, Silenciamento de Chat e Recibos
         .expect(404);
     });
 
-    it('deve retornar 404 se um terceiro tentar desseilenciar a conversa', async () => {
+    it('deve retornar 404 se um terceiro tentar desilenciar a conversa', async () => {
       await request(app.getHttpServer())
         .delete(`/solicitacoes/${solicitacaoId}/silenciar`)
         .set('Authorization', `Bearer ${tokenTerceiro}`)
         .expect(404);
+    });
+
+    it('deve retornar 404 se um terceiro tentar obter o estado de silenciamento', async () => {
+      await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenTerceiro}`)
+        .expect(404);
+    });
+
+    it('deve refletir o ciclo silenciar -> true -> reativar -> false nas rotas GET de solicitacao, mensagens e silenciar', async () => {
+      // 1. Estado inicial (não silenciada)
+      const rGetSilenciarInicial = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetSilenciarInicial.body).toEqual({ silenciada: false });
+
+      const rGetSolicitacaoInicial = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetSolicitacaoInicial.body.silenciada).toBe(false);
+
+      const rGetMensagensInicial = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/mensagens`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetMensagensInicial.body.silenciada).toBe(false);
+
+      // 2. Silenciar conversa pelo organizador
+      const resPost = await request(app.getHttpServer())
+        .post(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(resPost.body).toEqual({ silenciada: true });
+
+      // Verificar que o estado passou a ser true para o organizador
+      const rGetSilenciarAtivo = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetSilenciarAtivo.body).toEqual({ silenciada: true });
+
+      const rGetSolicitacaoAtivo = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetSolicitacaoAtivo.body.silenciada).toBe(true);
+
+      const rGetMensagensAtivo = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/mensagens`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetMensagensAtivo.body.silenciada).toBe(true);
+
+      // O fornecedor ainda vê silenciada = false (silenciamento é individual)
+      const rGetSilenciarForn = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(200);
+      expect(rGetSilenciarForn.body).toEqual({ silenciada: false });
+
+      const rGetSolicitacaoForn = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(200);
+      expect(rGetSolicitacaoForn.body.silenciada).toBe(false);
+
+      const rGetMensagensForn = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/mensagens`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(200);
+      expect(rGetMensagensForn.body.silenciada).toBe(false);
+
+      // 3. Reativar conversa pelo organizador
+      const resDelete = await request(app.getHttpServer())
+        .delete(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(resDelete.body).toEqual({ silenciada: false });
+
+      // Verificar que o estado voltou para false
+      const rGetSilenciarReativado = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetSilenciarReativado.body).toEqual({ silenciada: false });
+
+      const rGetSolicitacaoReativado = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetSolicitacaoReativado.body.silenciada).toBe(false);
+
+      const rGetMensagensReativado = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/mensagens`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetMensagensReativado.body.silenciada).toBe(false);
+    });
+
+    it('fornecedor pode silenciar e reativar a conversa para si', async () => {
+      // Fornecedor silencia
+      const resPost = await request(app.getHttpServer())
+        .post(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(200);
+      expect(resPost.body).toEqual({ silenciada: true });
+
+      const rGetSilenciarForn = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(200);
+      expect(rGetSilenciarForn.body).toEqual({ silenciada: true });
+
+      // Organizador não é afetado
+      const rGetSilenciarOrg = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenOrg1}`)
+        .expect(200);
+      expect(rGetSilenciarOrg.body).toEqual({ silenciada: false });
+
+      // Fornecedor desilencia
+      const resDelete = await request(app.getHttpServer())
+        .delete(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(200);
+      expect(resDelete.body).toEqual({ silenciada: false });
+
+      const rGetSilenciarFornDepois = await request(app.getHttpServer())
+        .get(`/solicitacoes/${solicitacaoId}/silenciar`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(200);
+      expect(rGetSilenciarFornDepois.body).toEqual({ silenciada: false });
     });
 
     it('organizador silencia a conversa com sucesso (POST e DELETE idempotente)', async () => {

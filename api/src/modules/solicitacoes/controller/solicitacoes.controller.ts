@@ -21,7 +21,7 @@ import { CriarSolicitacaoDto } from '../dto/criar-solicitacao.dto';
 import { FiltroSolicitacoesEnviadasDto } from '../dto/filtro-solicitacoes-enviadas.dto';
 import { RecusarSolicitacaoDto } from '../dto/recusar-solicitacao.dto';
 import type { SolicitacaoComRelacoes } from '../repository/solicitacoes.repository';
-import { SolicitacoesService, type SolicitacaoParaFornecedor } from '../service/solicitacoes.service';
+import { SolicitacoesService, type SolicitacaoDetalhe, type SolicitacaoParaFornecedor } from '../service/solicitacoes.service';
 
 @Controller('solicitacoes')
 export class SolicitacoesController {
@@ -59,8 +59,17 @@ export class SolicitacoesController {
   buscarPorId(
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<SolicitacaoComRelacoes | SolicitacaoParaFornecedor> {
+  ): Promise<SolicitacaoDetalhe> {
     return this.solicitacoes.buscarPorId(req.usuario.id, id);
+  }
+
+  @Get(':id/silenciar')
+  @UseGuards(JwtAuthGuard)
+  obterEstadoSilenciada(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ silenciada: boolean }> {
+    return this.solicitacoes.obterEstadoSilenciada(req.usuario.id, id);
   }
 
   @Post(':id/cancelar')

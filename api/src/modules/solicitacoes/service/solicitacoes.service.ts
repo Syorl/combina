@@ -33,6 +33,7 @@ export interface SolicitacaoParaFornecedor {
   motivoRecusa: string | null;
   criadoEm: Date;
   atualizadoEm: Date;
+  silenciada?: boolean;
   evento: {
     id: string;
     nome: string;
@@ -49,6 +50,10 @@ export interface SolicitacaoParaFornecedor {
   servico: SolicitacaoComRelacoes['servico'];
   propostas: SolicitacaoComRelacoes['propostas'];
 }
+
+export type SolicitacaoDetalhe = (SolicitacaoComRelacoes | SolicitacaoParaFornecedor) & {
+  silenciada: boolean;
+};
 
 function sanitizarParaFornecedor(
   solicitacao: SolicitacaoComRelacoes,
@@ -201,7 +206,7 @@ export class SolicitacoesService {
     };
   }
 
-  async buscarPorId(usuarioId: string, id: string): Promise<SolicitacaoComRelacoes | SolicitacaoParaFornecedor> {
+  async buscarPorId(usuarioId: string, id: string): Promise<SolicitacaoDetalhe> {
     const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
     if (!solicitacao) {
       throw new NotFoundException('Solicitação não encontrada');
@@ -217,12 +222,30 @@ export class SolicitacoesService {
       throw new NotFoundException('Solicitação não encontrada');
     }
 
+    const conversaSilenciada = this.prisma
+      ? await this.prisma.conversaSilenciada.findUnique({
+          where: {
+            usuarioId_solicitacaoId: {
+              usuarioId,
+              solicitacaoId: id,
+            },
+          },
+        })
+      : null;
+    const silenciada = Boolean(conversaSilenciada);
+
     if (ehFornecedor && !ehOrganizador) {
       const stats = await this.avaliacoes.obterStatsOrganizador(solicitacao.evento.organizador.id);
-      return sanitizarParaFornecedor(solicitacao, stats);
+      return {
+        ...sanitizarParaFornecedor(solicitacao, stats),
+        silenciada,
+      };
     }
 
-    return solicitacao;
+    return {
+      ...solicitacao,
+      silenciada,
+    };
   }
 
   async cancelar(organizadorId: string, id: string): Promise<Solicitacao> {
@@ -324,6 +347,36 @@ export class SolicitacoesService {
 
       return atualizada;
     });
+  }
+
+  async obterEstadoSilenciada(usuarioId: string, id: string): Promise<{ silenciada: boolean }> {
+    const solicitacao = await this.solicitacoes.buscarPorIdCompleta(id);
+    if (!solicitacao) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    const perfilFornecedor = await this.fornecedores.buscarPorUsuarioId(usuarioId);
+    const ehOrganizador = solicitacao.evento.organizadorId === usuarioId;
+    const ehFornecedor = Boolean(
+      perfilFornecedor && solicitacao.perfilFornecedorId === perfilFornecedor.id,
+    );
+
+    if (!ehOrganizador && !ehFornecedor) {
+      throw new NotFoundException('Solicitação não encontrada');
+    }
+
+    const conversaSilenciada = this.prisma
+      ? await this.prisma.conversaSilenciada.findUnique({
+          where: {
+            usuarioId_solicitacaoId: {
+              usuarioId,
+              solicitacaoId: id,
+            },
+          },
+        })
+      : null;
+
+    return { silenciada: Boolean(conversaSilenciada) };
   }
 
   async silenciar(usuarioId: string, id: string): Promise<{ silenciada: boolean }> {
