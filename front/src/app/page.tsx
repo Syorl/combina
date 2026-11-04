@@ -1,29 +1,36 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Icone, Logo, type NomeIcone } from '@/components/ui/icones';
+import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { classeBotao, classeBotaoEscuro, classeBotaoSecundario } from '@/components/ui/blocos';
+import { CenaCasamento, CenaCorporativo, CenaFesta } from '@/features/inicio/cenas';
+import { Encontro } from '@/features/inicio/encontro';
+import { Historia } from '@/features/inicio/historia';
 import { CATEGORIAS } from '@/lib/formatar';
 import { obterUsuario } from '@/lib/sessao';
+import type { Categoria } from '@/types/dominio';
+import '@/features/inicio/inicio.css';
 
-const PASSOS: Array<[string, string, string]> = [
-  ['1', 'Conte sobre o evento', 'Data, cidade, convidados e orçamento. Leva poucos minutos.'],
-  ['2', 'Peça propostas', 'Escolha fornecedores aprovados e envie o pedido com a sua mensagem.'],
-  ['3', 'Compare e converse', 'Veja o valor e a descrição de cada proposta e tire dúvidas no chat em tempo real.'],
-  ['4', 'Contrate e acompanhe', 'Aceite a proposta e siga orçamento, tarefas, cronograma e equipe num só painel.'],
+const CENAS: Array<[string, string, (p: { className?: string }) => React.ReactNode]> = [
+  ['Aniversários e festas', 'Do buffet ao DJ, para a festa de 15 anos ou o churrasco dos 40.', CenaFesta],
+  ['Casamentos', 'Espaço, cerimonial, flores e fotografia, combinados com calma.', CenaCasamento],
+  ['Eventos corporativos', 'Convenções, lançamentos e confraternizações com nota fiscal e prazo.', CenaCorporativo],
 ];
 
-const DESTAQUES: Array<[NomeIcone, string]> = [
-  ['escudo', 'Fornecedores aprovados pela equipe'],
-  ['carteira', 'Reembolso integral se o fornecedor cancelar'],
-  ['mensagem', 'Conversa direta com o fornecedor'],
+const GARANTIAS: Array<[NomeIcone, string, string]> = [
+  ['escudo', 'Fornecedores aprovados', 'Cada loja passa pela equipe antes de aparecer na busca.'],
+  ['carteira', 'Reembolso integral', 'Se o fornecedor cancelar, o seu dinheiro volta inteiro.'],
+  ['mensagem', 'Tudo por escrito', 'Proposta, conversa e combinados ficam guardados no evento.'],
 ];
+
+const tituloSecao = 'text-[28px] font-extrabold leading-9 tracking-[-0.6px] md:text-[40px] md:leading-[46px] md:tracking-[-1px]';
 
 export default async function BoasVindas() {
   if (await obterUsuario()) redirect('/painel');
   return (
-    <div className="min-h-screen bg-combina-background">
-      <header className="border-b border-combina-border-base bg-combina-surface">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-3 px-4 py-2 md:px-8">
+    <div className="min-h-screen overflow-x-clip bg-combina-background">
+      <header className="vidro-regular sticky top-0 z-30 border-b border-combina-border-base">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-2 md:px-8">
           <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
             <Logo />
           </Link>
@@ -39,90 +46,103 @@ export default async function BoasVindas() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 py-10 md:grid-cols-[1.1fr_0.9fr] md:px-8 md:py-16">
-          <div className="flex flex-col gap-5">
-            <p className="text-sm font-bold text-combina-primary-dark">Para casamentos, festas e eventos corporativos</p>
-            <h1 className="text-[32px] font-extrabold leading-[38px] tracking-[-0.6px] md:text-5xl md:leading-[56px]">
+        {/* Abertura: título forte à esquerda, o encontro dos círculos à direita (no celular, em cima). */}
+        <section className="mx-auto grid max-w-[1200px] items-center gap-6 px-4 pb-12 pt-8 md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:px-8 md:pb-20 md:pt-16">
+          <div className="order-2 flex flex-col gap-6 md:order-1">
+            <h1 className="text-[40px] font-extrabold leading-[44px] tracking-[-1.2px] md:text-[64px] md:leading-[66px] md:tracking-[-2px]">
               Seu evento inteiro, combinado em um só lugar.
             </h1>
-            <p className="max-w-prose text-base leading-6 text-combina-text-subtle md:text-lg md:leading-7">
-              Encontre fornecedores, compare propostas, contrate e acompanhe o orçamento sem planilha nem grupo de WhatsApp.
+            <p className="max-w-[46ch] text-[17px] leading-[26px] text-combina-text-subtle md:text-lg md:leading-7">
+              Encontre fornecedores, compare propostas, contrate e acompanhe o orçamento sem planilha nem grupo de mensagens.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/auth/cadastro" className={classeBotao}>
                 Criar conta e começar
-                <Icone nome="seta" tamanho={18} />
               </Link>
               <Link href="/auth/login" className={classeBotaoSecundario}>
                 Já tenho conta
               </Link>
             </div>
-            <ul className="flex flex-col gap-2 pt-2">
-              {DESTAQUES.map(([icone, texto]) => (
-                <li key={texto} className="flex items-center gap-2 text-sm font-semibold text-combina-text-subtle">
-                  <span className="flex size-8 items-center justify-center rounded-full bg-combina-success-bg text-combina-success-text">
-                    <Icone nome={icone} tamanho={16} />
-                  </span>
-                  {texto}
-                </li>
-              ))}
-            </ul>
           </div>
-          <div aria-hidden="true" className="hidden justify-center md:flex">
-            <div className="relative h-72 w-72">
-              <span className="absolute left-4 top-8 size-52 rounded-full bg-combina-primary" />
-              <span className="absolute right-0 top-16 size-48 rounded-full border-[10px] border-combina-dark" />
-            </div>
+          <div className="order-1 md:order-2">
+            <Encontro />
           </div>
         </section>
 
-        <section aria-labelledby="categorias" className="mx-auto max-w-[1200px] px-4 py-8 md:px-8">
-          <h2 id="categorias" className="text-2xl font-extrabold tracking-[-0.4px]">Tudo o que o seu evento precisa</h2>
-          <p className="mt-1 text-combina-text-muted">Fornecedores de cada área, prontos para receber o seu pedido.</p>
-          <ul className="mt-5 flex flex-wrap gap-2">
-            {Object.values(CATEGORIAS).map((nome) => (
-              <li key={nome} className="rounded-full bg-combina-surface px-4 py-2 text-sm font-bold text-combina-dark shadow-card">
-                {nome}
+        <section aria-labelledby="tipos" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
+          <h2 id="tipos" className={tituloSecao}>Que festa é a sua?</h2>
+          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+            {CENAS.map(([titulo, texto, Cena]) => (
+              <li key={titulo}>
+                <Link href="/auth/cadastro" className="cena-cartao group flex h-full flex-col overflow-hidden rounded-3xl bg-combina-surface shadow-card outline-offset-4 transition-shadow hover:shadow-marca focus-visible:outline-2 focus-visible:outline-combina-primary">
+                  <span className="flex aspect-[16/10] items-center justify-center px-6 pt-6">
+                    <Cena className="h-full w-full" />
+                  </span>
+                  <span className="flex flex-col gap-1 p-6 pt-2">
+                    <span className="text-xl font-extrabold tracking-[-0.3px] group-hover:underline">{titulo}</span>
+                    <span className="text-[15px] leading-[22px] text-combina-text-subtle">{texto}</span>
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="como-funciona" className="mx-auto max-w-[1200px] px-4 py-8 md:px-8">
-          <h2 id="como-funciona" className="text-2xl font-extrabold tracking-[-0.4px]">Como funciona</h2>
-          <p className="mt-1 text-combina-text-muted">Do primeiro pedido ao evento, em quatro passos.</p>
-          <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PASSOS.map(([numero, titulo, texto]) => (
-              <li key={numero} className="flex flex-col gap-2 rounded-2xl bg-combina-surface p-5 shadow-card">
-                <span className="flex size-9 items-center justify-center rounded-full bg-combina-primary-light text-sm font-extrabold text-combina-primary-dark">{numero}</span>
-                <h3 className="text-[17px] font-extrabold leading-[22px]">{titulo}</h3>
-                <p className="text-sm leading-5 text-combina-text-subtle">{texto}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section aria-labelledby="imprevisto" className="mx-auto max-w-[1200px] px-4 py-8 md:px-8">
-          <div className="rounded-3xl bg-combina-dark-surface p-6 text-white md:p-10">
-            <h2 id="imprevisto" className="text-2xl font-extrabold tracking-[-0.4px] !text-white">Imprevisto? Você não fica na mão.</h2>
-            <p className="mt-2 max-w-prose text-white/80">
-              Se o fornecedor cancelar a contratação, você recebe o reembolso integral e é avisado na hora.
-            </p>
+        <section aria-labelledby="como-funciona" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
+          <h2 id="como-funciona" className={tituloSecao}>Do pedido à festa</h2>
+          <p className="mt-2 max-w-[52ch] text-[17px] leading-[26px] text-combina-text-subtle">Quatro passos, um painel. Role para ver como fica no seu celular.</p>
+          <div className="mt-10">
+            <Historia />
           </div>
         </section>
 
-        <section aria-labelledby="fornecedor" className="mx-auto max-w-[1200px] px-4 py-8 md:px-8">
-          <div className="flex flex-col items-start gap-3 rounded-3xl bg-combina-primary-light p-6 md:flex-row md:items-center md:justify-between md:p-10">
-            <div>
-              <h2 id="fornecedor" className="text-2xl font-extrabold tracking-[-0.4px]">Tem um negócio de eventos?</h2>
-              <p className="mt-1 text-combina-text-subtle">Cadastre a sua loja e receba pedidos de quem está planejando.</p>
+        <section aria-labelledby="garantias" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8">
+          <div className="rounded-[32px] bg-combina-dark-surface p-6 text-white md:p-12">
+            <h2 id="garantias" className={`${tituloSecao} max-w-[18ch] !text-white`}>Imprevisto? Você não fica na mão.</h2>
+            <ul className="mt-8 grid gap-6 md:grid-cols-3">
+              {GARANTIAS.map(([icone, titulo, texto]) => (
+                <li key={titulo} className="flex flex-col gap-2">
+                  <span className="flex size-11 items-center justify-center rounded-full bg-white/10 text-white">
+                    <Icone nome={icone} tamanho={20} />
+                  </span>
+                  <span className="text-lg font-extrabold">{titulo}</span>
+                  <span className="text-[15px] leading-[22px] text-white/80">{texto}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="categorias" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
+          <h2 id="categorias" className={tituloSecao}>Tudo o que o seu evento precisa</h2>
+          <ul className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
+            {(Object.entries(CATEGORIAS) as Array<[Categoria, string]>).map(([chave, nome]) => (
+              <li key={chave} className="flex flex-col items-center gap-2 rounded-2xl bg-combina-surface px-2 py-4 text-center shadow-card">
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-combina-primary-light p-2">
+                  <IlustracaoCategoria categoria={chave} className="size-full" />
+                </span>
+                <span className="text-[13px] font-bold leading-[18px]">{nome}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="fornecedor" className="mx-auto max-w-[1200px] px-4 pb-16 pt-4 md:px-8">
+          <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-[32px] bg-combina-primary-light p-6 md:flex-row md:items-center md:justify-between md:p-12">
+            <div className="relative">
+              <h2 id="fornecedor" className="text-2xl font-extrabold tracking-[-0.4px] md:text-[30px] md:leading-9">Tem um negócio de eventos?</h2>
+              <p className="mt-1 max-w-[46ch] text-[15px] leading-[22px] text-combina-text-subtle">Monte a sua loja, mostre o portfólio e receba pedidos de quem já tem data marcada.</p>
             </div>
-            <Link href="/auth/cadastro" className={classeBotao}>Quero ser fornecedor</Link>
+            <Link href="/auth/cadastro" className={`${classeBotao} relative`}>Quero ser fornecedor</Link>
+            <svg aria-hidden="true" viewBox="0 0 200 120" className="pointer-events-none absolute -bottom-10 -right-8 w-56 opacity-60 md:opacity-100" fill="none">
+              <circle cx="80" cy="70" r="46" fill="var(--color-combina-primary)" opacity="0.18" />
+              <circle cx="122" cy="70" r="42" stroke="var(--color-combina-dark)" strokeOpacity="0.18" strokeWidth="8" />
+            </svg>
           </div>
         </section>
       </main>
 
-      <footer className="mt-6 border-t border-combina-border-base bg-combina-surface">
+      <footer className="border-t border-combina-border-base bg-combina-surface">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-6 md:px-8">
           <Logo />
           <p className="text-sm text-combina-text-muted">Planejamento de eventos, do pedido ao dia da festa.</p>
