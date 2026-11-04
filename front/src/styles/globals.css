@@ -323,3 +323,12 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   .toast[data-tipo='info'] { background: rgb(29, 78, 216); }
   dialog.folha::backdrop { background: rgba(8, 9, 12, 0.6); }
 }
+
+/* Loja (f7-07): paralaxe leve da capa (o contêiner usa overflow: clip; com hidden ele viraria scroll container e a timeline não andaria). Enquanto a capa sai da tela, a imagem desce mais devagar que a página.
+   Só transform, só com scroll-driven animations e sem prefers-reduced-motion; sem suporte, a capa fica parada. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .capa-paralaxe { animation: capa-paralaxe linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes capa-paralaxe { from { transform: scale(1.06); } to { transform: scale(1.06) translateY(14%); } }
