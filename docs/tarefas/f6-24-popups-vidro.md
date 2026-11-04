@@ -37,6 +37,13 @@ Crie tokens de material (ex.: `--vidro-fino`, `--vidro-regular`, `--vidro-espess
 Use as skills `vectorlab-ux-skills:surfaces`, `vectorlab-ux-skills:transitions`, `vectorlab-ux-skills:motion`,
 `vectorlab-ux-skills:reduced-motion` e `frontend-design:frontend-design`. Cite no relatório o que cada uma mudou.
 
+## 3. Carrosséis (acréscimo do usuário)
+No computador não dá para ver o resto do carrossel "Perto de você" (e os outros carrosséis horizontais): o mouse
+não rola para o lado. Em todos os carrosséis: setas anterior/próximo (botões redondos de vidro, aparecem no hover e
+somem nas pontas), rolagem por roda/trackpad horizontal e arrastar com o mouse, `scroll-snap`, degradê nas bordas
+indicando que há mais, teclado (setas quando focado) e `aria-label`. No celular continua o deslizar com o dedo.
+Aproveite: "a 0,0 km" nos cartões vira "No seu bairro"/"Na sua cidade" quando a distância for menor que 1 km.
+
 ## Verificação
 Front: build e lint. Navegador em 375 e 1280 px, claro e escuro: abrir `/localizacao` a partir do Início e da busca
 e pela URL direta, e cada popup revisado; registre no relatório as telas conferidas.
