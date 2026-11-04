@@ -1,0 +1,72 @@
+/* Página inicial pública (f7-07). Só transform/opacity, nos tokens de movimento; tudo cai para estático
+   com prefers-reduced-motion e, na história, sem suporte a scroll-driven animations. */
+
+/* ===== Abertura: o encontro dos dois círculos ===== */
+.encontro-disco, .encontro-anel { transform-box: view-box; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .encontro-disco { animation: encontro-disco 900ms var(--ease-saida) 150ms backwards; }
+  .encontro-anel { animation: encontro-anel 900ms var(--ease-saida) 150ms backwards; }
+  .encontro-rotulo { animation: fade-entra var(--mov-300) var(--ease-saida) 150ms backwards; }
+  /* O selo e o confete chegam quando os círculos terminam de se encontrar. */
+  .encontro-selo { animation: encontro-selo var(--mov-300) var(--ease-saida) 950ms backwards; }
+  .encontro-confete { animation: fade-entra var(--mov-300) var(--ease-saida) 1000ms backwards; }
+}
+@keyframes encontro-disco { from { transform: translateX(-56px); } to { transform: none; } }
+@keyframes encontro-anel { from { transform: translateX(56px); } to { transform: none; } }
+/* O centramento horizontal vem da propriedade `translate` (Tailwind); aqui só `transform`, sem conflito. */
+@keyframes encontro-selo { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* ===== Cenas: realce no computador (ponteiro fino), a cena sobe um pouco ===== */
+.cena-cartao svg { transition: transform var(--mov-200) var(--ease-saida); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cena-cartao:hover svg, .cena-cartao:focus-visible svg { transform: translateY(-6px) scale(1.02); }
+}
+
+/* ===== História: confete fixo e "digitando" (decorativos) ===== */
+.confete-fixo {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, var(--color-combina-primary) 0 4px, transparent 5px),
+    radial-gradient(circle at 86% 14%, var(--color-combina-dark) 0 3px, transparent 4px),
+    radial-gradient(circle at 78% 70%, var(--color-combina-primary) 0 3px, transparent 4px),
+    radial-gradient(circle at 18% 78%, var(--color-combina-dark) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 8%, var(--color-combina-primary) 0 2px, transparent 3px);
+}
+.digitando { display: inline-block; width: 18px; height: 6px; border-radius: 999px;
+  background: radial-gradient(circle, var(--color-combina-text-muted) 0 2px, transparent 2.5px) 0 50% / 6px 6px repeat-x; }
+
+/* ===== História guiada pela rolagem (computador, com suporte, sem movimento reduzido) ===== */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .historia { timeline-scope: --passo-1, --passo-2, --passo-3, --passo-4; }
+    .historia-passo-1 { view-timeline: --passo-1 block; }
+    .historia-passo-2 { view-timeline: --passo-2 block; }
+    .historia-passo-3 { view-timeline: --passo-3 block; }
+    .historia-passo-4 { view-timeline: --passo-4 block; }
+    .historia-tela-solta { display: none; }
+    .historia-palco { display: block; }
+
+    /* A tela do passo aparece quando o passo chega ao meio da tela e sai quando ele vai embora. */
+    .historia-tela { opacity: 0; animation: historia-tela linear both; animation-range: cover 25% cover 75%; }
+    .historia-tela-1 { animation-timeline: --passo-1; }
+    .historia-tela-2 { animation-timeline: --passo-2; }
+    .historia-tela-3 { animation-timeline: --passo-3; }
+    .historia-tela-4 { animation-timeline: --passo-4; }
+    /* A primeira fica visível antes de rolar; a última, depois. */
+    .historia-tela-1 { animation-name: historia-tela-primeira; }
+    .historia-tela-4 { animation-name: historia-tela-ultima; }
+
+    /* O passo lido ganha um anel terracota no número (o texto nunca é atenuado: contraste AA o tempo todo). */
+    .historia-marca::after { content: ''; position: absolute; inset: -6px; border: 2px solid var(--color-combina-primary); border-radius: 999px;
+      opacity: 0; animation: historia-foco linear both; animation-range: cover 25% cover 75%; }
+    .historia-passo-1 .historia-marca::after { animation-timeline: --passo-1; }
+    .historia-passo-2 .historia-marca::after { animation-timeline: --passo-2; }
+    .historia-passo-3 .historia-marca::after { animation-timeline: --passo-3; }
+    .historia-passo-4 .historia-marca::after { animation-timeline: --passo-4; }
+  }
+}
+@keyframes historia-tela { 0% { opacity: 0; transform: translateY(16px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-16px); } }
+@keyframes historia-tela-primeira { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-16px); } }
+@keyframes historia-tela-ultima { 0% { opacity: 0; transform: translateY(16px); } 20%, 100% { opacity: 1; transform: none; } }
+@keyframes historia-foco { 0%, 100% { opacity: 0; transform: scale(0.8); } 20%, 80% { opacity: 1; transform: none; } }

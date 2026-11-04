@@ -18,15 +18,15 @@ export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor
   return (
     <section aria-label={`Capa de ${f.nomeComercial}`} className="-mx-4 md:mx-0">
       <ViewTransition name={`loja-${f.id}`} share="morph" default="none">
-        <div className="relative h-[52dvh] max-h-[520px] min-h-72 w-full overflow-hidden bg-combina-border-light md:rounded-3xl">
+        <div className="relative h-[52dvh] max-h-[520px] min-h-72 w-full overflow-clip bg-combina-border-light md:rounded-3xl">
           {f.capaUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada (WebP 1920×640) pela API
-            <img src={f.capaUrl} alt="" width={1920} height={640} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={f.capaUrl} alt="" width={1920} height={640} loading="eager" fetchPriority="high" className="capa-paralaxe absolute inset-0 h-full w-full object-cover" />
           ) : foto ? (
             // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API; dimensões reservadas
-            <img src={foto.url} alt={foto.descricaoAlt} width={foto.largura} height={foto.altura} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={foto.url} alt={foto.descricaoAlt} width={foto.largura} height={foto.altura} loading="eager" fetchPriority="high" className="capa-paralaxe absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-combina-primary-light">
+            <div className="capa-paralaxe absolute inset-0 flex items-center justify-center bg-combina-primary-light">
               <IlustracaoCategoria categoria={categoria} className="size-40" />
             </div>
           )}
