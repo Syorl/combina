@@ -65,6 +65,17 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     (`POST /conversas/:id/lida`, `POST/DELETE /conversas/:id/arquivar`), além do total de não lidas para o selo da
     aba (`GET /conversas/nao-lidas`). Terceiros e membros de equipe sem acesso ao chat recebem 404. Emissão em tempo
     real via WebSocket de `conversa:atualizada` (solicitacaoId, prévia, naoLidas) ao enviar nova mensagem.
+22. **Painéis com métricas (fornecedor e admin) e indicação:**
+    - **Visitas à loja:** tabela diária agregada `visitas_loja` (perfilFornecedorId, dia, total) incrementada sem guardar
+      identificador de quem visitou (sem IP, sem usuário); visitas do próprio fornecedor (dono) são ignoradas.
+    - **Métricas do Fornecedor (`GET /fornecedores/me/metricas?periodo=30d|90d|12m`):** visitas, pedidos recebidos,
+      taxa e tempo médio de resposta, propostas aceitas, faturamento (Decimal), nota média e séries temporais por dia/mês.
+    - **Métricas do Admin (`GET /admin/metricas` - restrito a ADMIN):** usuários novos, fornecedores ativos e pendentes,
+      pedidos, contratações, valor em custódia, ocorrências abertas, denúncias pendentes por período, top categorias e cidades.
+    - **Programa de Indicação:** código por usuário (`GET /conta/indicacao`) e listagem de indicados com nome mascarado.
+      Cadastro público aceita `codigoIndicacao` opcional com proibição estrita de autoindicação. Quando o indicado fecha
+      sua primeira contratação ativa (sinal pago), tanto o indicador quanto o indicado recebem créditos de indicação
+      (padrão R$ 50, validade de 12 meses), concedidos uma única vez por indicado.
 
 ## Fluxo do MVP
 
