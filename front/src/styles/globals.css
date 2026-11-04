@@ -157,6 +157,8 @@ html[data-sem-rede] form:not([method='get']):not([role='search']):not([data-offl
 
 /** Entrada escalonada: defina style={{ '--i': n }} em cada item. 30 ms entre itens e no máximo 6 degraus (≈180 ms no total). Só roda na 1ª pintura. */
 .anim-entrar { animation: entrar var(--mov-200) var(--ease-saida) both; animation-delay: calc(min(var(--i, 0), 6) * 30ms); }
+.anim-cascata { animation: entrar var(--mov-200) var(--ease-saida) backwards; animation-delay: calc(min(var(--i, 0), 6) * 30ms); }
+/* `backwards` (e não `both`): depois da entrada o transform volta a ser do elemento, livre para as animações de layout do Motion. */
 .anim-subir { animation: subir var(--mov-200) var(--ease-saida) both; }
 .anim-pulso { animation: pulso var(--mov-200) var(--ease-saida); }
 .anim-salto { animation: salto var(--mov-200) var(--ease-saida); }
@@ -228,6 +230,7 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
    O significado nunca depende só do movimento: toasts e erros têm texto e ícone; carregando tem texto e aria-busy. */
 @media (prefers-reduced-motion: reduce) {
   .anim-entrar, .anim-subir { animation: fade-entra var(--mov-150) linear both; animation-delay: 0ms; }
+  .anim-cascata { animation: fade-entra var(--mov-150) linear backwards; animation-delay: 0ms; }
   .anim-pulso, .anim-salto, .anim-anel, .esqueleto::after, .confete span, .check-desenha { animation: none !important; }
   .confete { display: none; }
   .check-desenha { stroke-dashoffset: 0 !important; }
@@ -322,4 +325,11 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   .toast[data-tipo='erro'] { background: rgb(180, 35, 24); }
   .toast[data-tipo='info'] { background: rgb(29, 78, 216); }
   dialog.folha::backdrop { background: rgba(8, 9, 12, 0.6); }
+}
+
+/* Comparador de propostas (f7-06): no celular os cartões deslizam um a um e encaixam logo depois da coluna de critérios,
+   que é `sticky`; sobra uma fresta do próximo cartão para indicar que há mais. No computador, colunas lado a lado. */
+@media (max-width: 767px) {
+  .comparador { scroll-snap-type: x mandatory; scroll-padding-inline-start: calc(16px + 12px + 104px + 12px); }
+  .comparador-cartao { scroll-snap-align: start; width: calc(100vw - 180px); min-width: 200px; max-width: 300px; }
 }

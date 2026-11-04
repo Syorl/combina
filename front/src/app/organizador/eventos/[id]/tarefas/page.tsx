@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
+import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
 import { AbasEvento, BotaoSairDaEquipe, contextoEvento, pessoasDoEvento } from '@/features/eventos/contexto';
 import { criarTarefa, excluirTarefa, mudarStatusTarefa } from '@/features/tarefas/actions';
 import { FormTarefa } from '@/features/tarefas/formularios';
@@ -36,9 +37,9 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
         {tarefas.length === 0 ? (
           <Vazio icone="check">Nenhuma tarefa ainda. Adicione a primeira abaixo.</Vazio>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {tarefas.map((t) => (
-              <li key={t.id} className="flex flex-col gap-2 border-b border-combina-border-light pb-3 last:border-0">
+          <ListaAnimada className="flex flex-col gap-3">
+            {tarefas.map((t, i) => (
+              <ItemAnimado key={t.id} indice={i} className="flex flex-col gap-2 border-b border-combina-border-light bg-combina-surface pb-3 last:border-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className={`font-medium ${t.status === 'CONCLUIDA' ? 'text-combina-text-muted line-through' : ''}`}>{t.titulo}</p>
                   <Selo cor={COR[t.status]}>{STATUS_TAREFA[t.status]}</Selo>
@@ -56,9 +57,9 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
                     <AcaoConfirmada acao={excluirTarefa.bind(null, evento.id, t.id)} rotulo="Excluir" perigo confirmacao="Excluir esta tarefa?" />
                   </div>
                 ) : null}
-              </li>
+              </ItemAnimado>
             ))}
-          </ul>
+          </ListaAnimada>
         )}
       </Secao>
 

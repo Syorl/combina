@@ -7,6 +7,7 @@ import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
 import { Movimento } from '@/components/ui/movimento';
 import { Toaster } from '@/components/ui/toasts';
+import { SITE_URL } from '@/lib/site';
 import { lerTema } from '@/lib/tema';
 import '../styles/globals.css';
 
@@ -19,6 +20,8 @@ const jakarta = localFont({
 });
 
 export const metadata: Metadata = {
+  // Base dos links absolutos (canônico, Open Graph) gerados a partir de caminhos relativos.
+  metadataBase: new URL(SITE_URL),
   title: { default: 'Combina', template: '%s · Combina' },
   description: 'Planejamento de eventos, do pedido ao dia da festa.',
   applicationName: 'Combina',
