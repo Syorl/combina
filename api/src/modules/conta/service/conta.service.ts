@@ -118,21 +118,25 @@ export class ContaService {
 
       let plataforma = true;
       let email = TIPOS_CRITICOS_EMAIL.has(tipo);
+      let push = true;
 
       if (salva) {
         plataforma = salva.plataforma;
         email = salva.email;
+        push = salva.push;
       }
 
       if (ehSeguranca) {
         plataforma = true;
         email = true;
+        push = true;
       }
 
       return {
         tipo,
         plataforma,
         email,
+        push,
         obrigatorio: ehSeguranca,
       };
     });
@@ -146,6 +150,7 @@ export class ContaService {
       const ehSeguranca = TIPOS_SEGURANCA_OBRIGATORIOS.has(item.tipo);
       const plataforma = ehSeguranca ? true : item.plataforma;
       const email = ehSeguranca ? true : item.email;
+      const push = ehSeguranca ? true : (item.push ?? true);
 
       await this.prisma.preferenciaNotificacao.upsert({
         where: {
@@ -159,10 +164,12 @@ export class ContaService {
           tipo: item.tipo,
           plataforma,
           email,
+          push,
         },
         update: {
           plataforma,
           email,
+          push,
         },
       });
     }

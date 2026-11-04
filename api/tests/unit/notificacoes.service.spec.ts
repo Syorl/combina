@@ -163,6 +163,104 @@ describe('NotificacoesService', () => {
         }),
       );
     });
+
+    it('deve enviar push quando pushService estiver disponível e canal ativo', async () => {
+      const pushServiceMock = {
+        enviarParaUsuario: jest.fn().mockResolvedValue(undefined),
+      } as any;
+      const serviceComPush = new NotificacoesService(
+        repository,
+        prisma as PrismaService,
+        mail,
+        pushServiceMock,
+      );
+
+      repository.criar.mockResolvedValue(notificacaoBase);
+
+      await serviceComPush.notificar({
+        usuarioId,
+        tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+        titulo: 'Nova solicitação',
+        mensagem: 'Você recebeu uma solicitação',
+        link: '/fornecedor/solicitacoes/123',
+      });
+
+      expect(pushServiceMock.enviarParaUsuario).toHaveBeenCalledWith(
+        usuarioId,
+        expect.objectContaining({
+          titulo: 'Nova solicitação',
+          mensagem: 'Você recebeu uma solicitação',
+          link: '/fornecedor/solicitacoes/123',
+          tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+        }),
+      );
+    });
+
+    it('não deve enviar push quando usuário desabilitou nas preferências', async () => {
+      const pushServiceMock = {
+        enviarParaUsuario: jest.fn().mockResolvedValue(undefined),
+      } as any;
+      const serviceComPush = new NotificacoesService(
+        repository,
+        prisma as PrismaService,
+        mail,
+        pushServiceMock,
+      );
+
+      prisma.preferenciaNotificacao.findUnique.mockResolvedValue({
+        id: 'pref-1',
+        usuarioId,
+        tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+        plataforma: true,
+        email: false,
+        push: false,
+      });
+
+      repository.criar.mockResolvedValue(notificacaoBase);
+
+      await serviceComPush.notificar({
+        usuarioId,
+        tipo: TipoNotificacao.SOLICITACAO_RECEBIDA,
+        titulo: 'Nova solicitação',
+        mensagem: 'Você recebeu uma solicitação',
+        link: '/fornecedor/solicitacoes/123',
+      });
+
+      expect(repository.criar).toHaveBeenCalled();
+      expect(pushServiceMock.enviarParaUsuario).not.toHaveBeenCalled();
+    });
+
+    it('deve enviar push obrigatoriamente para tipos de segurança mesmo com push=false salvo', async () => {
+      const pushServiceMock = {
+        enviarParaUsuario: jest.fn().mockResolvedValue(undefined),
+      } as any;
+      const serviceComPush = new NotificacoesService(
+        repository,
+        prisma as PrismaService,
+        mail,
+        pushServiceMock,
+      );
+
+      repository.criar.mockResolvedValue({
+        ...notificacaoBase,
+        tipo: TipoNotificacao.FORNECEDOR_SUSPENSO,
+      });
+
+      await serviceComPush.notificar({
+        usuarioId,
+        tipo: TipoNotificacao.FORNECEDOR_SUSPENSO,
+        titulo: 'Conta suspensa',
+        mensagem: 'Conta suspensa',
+        link: '/conta',
+      });
+
+      expect(pushServiceMock.enviarParaUsuario).toHaveBeenCalledWith(
+        usuarioId,
+        expect.objectContaining({
+          tipo: TipoNotificacao.FORNECEDOR_SUSPENSO,
+        }),
+      );
+    });
   });
 
   describe('listar', () => {

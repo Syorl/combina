@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsEnum, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsEnum, IsOptional, ValidateNested } from 'class-validator';
 import { TipoNotificacao } from '../../../generated/prisma/client';
 
 export class ItemPreferenciaNotificacaoDto {
@@ -11,6 +11,10 @@ export class ItemPreferenciaNotificacaoDto {
 
   @IsBoolean({ message: 'O campo email deve ser booleano.' })
   email: boolean;
+
+  @IsOptional()
+  @IsBoolean({ message: 'O campo push deve ser booleano.' })
+  push?: boolean;
 }
 
 export class AtualizarPreferenciasNotificacaoDto {

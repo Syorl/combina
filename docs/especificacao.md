@@ -65,6 +65,15 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     (`POST /conversas/:id/lida`, `POST/DELETE /conversas/:id/arquivar`), além do total de não lidas para o selo da
     aba (`GET /conversas/nao-lidas`). Terceiros e membros de equipe sem acesso ao chat recebem 404. Emissão em tempo
     real via WebSocket de `conversa:atualizada` (solicitacaoId, prévia, naoLidas) ao enviar nova mensagem.
+22. **Notificações Push (Web Push) e Lembretes:** suporte a Web Push via biblioteca `web-push` com chaves VAPID
+    configuradas por variáveis (`VAPID_PUBLICA`, `VAPID_PRIVADA`, `VAPID_ASSUNTO`); se ausentes, o push permanece
+    desligado sem quebrar a API. Inscrições armazenadas na tabela `inscricoes_push` (usuarioId, endpoint único, p256dh,
+    auth, userAgent curto, criadoEm), gerenciadas por `POST/DELETE /notificacoes/push/inscricao` e consulta da chave
+    pública por `GET /notificacoes/push/chave-publica`. Resposta 404 ou 410 do serviço Web Push remove automaticamente
+    a inscrição extinta. O push é disparado nos mesmos eventos das notificações internas, respeitando o canal `push`
+    nas preferências da conta e conversas silenciadas (conversas silenciadas não disparam push nem notificação interna).
+    Lembretes idempotentes por cron (não repetem envio graças à tabela `lembretes_enviados`): evento em 7 dias, evento
+    em 1 dia, saldo vencendo em 3 dias e avaliação pós-evento para organizador e fornecedor.
 
 ## Decisões da Fase 7 (04/11/2026)
 
