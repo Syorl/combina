@@ -125,7 +125,11 @@ export default async function BoasVindas() {
       <footer className="mt-6 border-t border-combina-border-base bg-combina-surface">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-6 md:px-8">
           <Logo />
-          <p className="text-sm text-combina-text-muted">Planejamento de eventos, do pedido ao dia da festa.</p>
+          <p className="text-sm text-combina-text-muted">Planejamento de eventos, do pedido ao dia da festa. Projeto acadêmico, pagamentos simulados.</p>
+          <nav aria-label="Informações legais" className="flex flex-wrap gap-x-4">
+            <Link href="/termos" className="inline-flex min-h-11 items-center text-sm font-semibold text-combina-dark underline underline-offset-2">Termos de uso</Link>
+            <Link href="/privacidade" className="inline-flex min-h-11 items-center text-sm font-semibold text-combina-dark underline underline-offset-2">Política de privacidade</Link>
+          </nav>
         </div>
       </footer>
     </div>

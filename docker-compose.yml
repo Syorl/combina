@@ -2,6 +2,9 @@ services:
   front:
     build: ./front
     env_file: ./front/.env
+    environment:
+      # Endereço público do site (links canônicos, sitemap, robots). Defina no `.env` da raiz; padrão local.
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
     networks:
       default:
         ipv4_address: 172.29.77.10
@@ -16,6 +19,10 @@ services:
       # Só o front (IP fixo abaixo) pode informar o IP do usuário via X-Forwarded-For.
       # Nunca use um valor genérico: a porta 4000 também está exposta no host.
       TRUST_PROXY: 172.29.77.10
+      # Notificações push (Web Push). Vazios = push desligado. Defina no `.env` da raiz.
+      VAPID_PUBLICA: ${VAPID_PUBLICA:-}
+      VAPID_PRIVADA: ${VAPID_PRIVADA:-}
+      VAPID_ASSUNTO: ${VAPID_ASSUNTO:-}
     ports: ["4000:4000"]
     volumes: ["uploads:/app/uploads"]
     depends_on:

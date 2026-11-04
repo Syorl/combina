@@ -83,6 +83,10 @@ export function Cartao({ titulo, children }: { titulo: string; children: React.R
         <h1 className="text-2xl font-extrabold tracking-[-0.4px]">{titulo}</h1>
         {children}
       </div>
+      <nav aria-label="Informações legais" className="flex flex-wrap gap-x-4 text-sm">
+        <Link href="/termos" className="inline-flex min-h-11 items-center text-combina-text-muted underline underline-offset-2">Termos de uso</Link>
+        <Link href="/privacidade" className="inline-flex min-h-11 items-center text-combina-text-muted underline underline-offset-2">Política de privacidade</Link>
+      </nav>
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { InstalarApp } from '@/components/pwa/instalar-app';
 import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
 import { Movimento } from '@/components/ui/movimento';
+import { AvisoCookies } from '@/components/ui/aviso-cookies';
 import { Toaster } from '@/components/ui/toasts';
 import { SITE_URL } from '@/lib/site';
 import { lerTema } from '@/lib/tema';
@@ -53,6 +54,7 @@ export default async function RootLayout({ children, modal }: { children: React.
         <RegistrarServiceWorker />
         <InstalarApp />
         <Toaster />
+        <AvisoCookies />
       </body>
     </html>
   );

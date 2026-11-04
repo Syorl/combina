@@ -45,6 +45,7 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     await page.getByLabel('Nome', { exact: true }).fill('Organizador E2E');
     await page.getByLabel('E-mail').fill(conta);
     await page.getByLabel(/^Senha/).fill(SENHA);
+    await page.getByLabel(/Li e aceito/).check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
     await expect(page).toHaveURL(/\/painel/);
     await criarEvento(page, guardar.evento);

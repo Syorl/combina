@@ -8,8 +8,9 @@ test.describe('cadastro, login e sair', () => {
     await page.getByLabel('E-mail').fill(conta);
     await page.getByLabel(/^Senha/).fill(SENHA);
     await page.getByLabel('Perfil').selectOption({ label: 'Organizador' });
+    await page.getByLabel(/Li e aceito/).check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
-    await expect(page).toHaveURL(/\/painel/);
+    await expect(page).toHaveURL(new RegExp('/painel'));
     await expect(page.getByRole('heading', { name: /Olá, Pessoa/ })).toBeVisible();
 
     await page.getByRole('button', { name: /Menu da conta/ }).click();
@@ -18,6 +19,23 @@ test.describe('cadastro, login e sair', () => {
 
     await entrar(page, conta);
     await expect(page.getByRole('heading', { name: /Olá, Pessoa/ })).toBeVisible();
+  });
+
+  test('o cadastro exige aceitar os termos e a política', async ({ page }, info) => {
+    await abrir(page, '/auth/cadastro');
+    await page.getByLabel('Nome', { exact: true }).fill('Sem Aceite');
+    await page.getByLabel('E-mail').fill(`e2e-sem-aceite-${Date.now()}-${info.project.name}@exemplo.combina.dev`);
+    await page.getByLabel(/^Senha/).fill(SENHA);
+    const aceite = page.getByLabel(/Li e aceito/);
+    await expect(aceite).not.toBeChecked();
+    await page.getByRole('button', { name: 'Criar conta' }).click();
+    // O navegador barra o envio: continua no cadastro e a caixa fica inválida.
+    await expect(page).toHaveURL(new RegExp('/auth/cadastro'));
+    await expect(aceite).toHaveJSProperty('validity.valueMissing', true);
+    await expect(page.getByRole('link', { name: 'Termos de uso' }).first()).toHaveAttribute('href', '/termos');
+    await aceite.check();
+    await page.getByRole('button', { name: 'Criar conta' }).click();
+    await expect(page).toHaveURL(new RegExp('/painel'));
   });
 
   test('senha errada mostra o erro e não entra', async ({ page }) => {
