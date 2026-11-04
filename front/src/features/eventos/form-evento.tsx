@@ -2,7 +2,7 @@
 
 import { Campo } from '@/components/ui/campos';
 import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
-import { CampoCidade } from '@/features/localizacao/campo-cidade';
+import { CampoLocal } from '@/features/localizacao/campo-local';
 import type { EstadoForm } from '@/types/auth';
 
 export interface ValoresEvento {
@@ -11,6 +11,7 @@ export interface ValoresEvento {
   data?: string;
   municipioId?: string;
   cidadeRotulo?: string;
+  bairro?: string;
   endereco?: string;
   convidadosEstimados?: string;
 }
@@ -30,11 +31,9 @@ export function FormEvento({ acao, inicial = {}, enviar }: Props) {
           <>
             <Campo rotulo="Nome do evento" id="nome" required minLength={2} maxLength={120} defaultValue={v.nome} />
             <Campo rotulo="Data e hora (horário de Brasília)" id="data" type="datetime-local" required defaultValue={v.data} />
-            <CampoCidade
-              nome="municipioId"
-              rotulo="Cidade do evento"
-              obrigatorio
-              inicial={v.municipioId && v.cidadeRotulo ? { codigo: Number(v.municipioId), rotulo: v.cidadeRotulo } : null}
+            <CampoLocal
+              rotuloCidade="Cidade do evento"
+              inicial={v.municipioId && v.cidadeRotulo ? { codigo: Number(v.municipioId), rotulo: v.cidadeRotulo, bairro: v.bairro } : null}
             />
             <Campo rotulo="Endereço (opcional)" id="endereco" maxLength={255} defaultValue={v.endereco} />
             <Campo rotulo="Convidados estimados (opcional)" id="convidadosEstimados" type="number" min={1} defaultValue={v.convidadosEstimados} />

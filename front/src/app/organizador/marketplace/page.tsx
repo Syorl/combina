@@ -43,6 +43,8 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
   const local = await lerLocal();
   const todas = f.todas === '1';
   const municipioId = todas ? undefined : local?.codigo;
+  const bairroId = todas ? undefined : local?.bairro?.id;
+  const rotuloLocal = local ? `${local.bairro ? `${local.bairro.nome}, ` : ''}${local.rotulo}` : '';
   const vista = f.vista === 'mapa' ? 'mapa' : 'lista';
 
   return (
@@ -52,7 +54,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
         <Icone nome="pino" className="text-combina-primary" />
         {municipioId && local ? (
           <p className="flex-1 text-sm">
-            Fornecedores que atendem <strong>{local.rotulo}</strong>, do mais perto para o mais longe.
+            Fornecedores que atendem <strong>{rotuloLocal}</strong>, do mais perto para o mais longe.
           </p>
         ) : (
           <p className="flex-1 text-sm">
@@ -61,7 +63,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
         )}
         <div className="flex flex-wrap gap-2">
           <Link href="/localizacao?voltar=/organizador/marketplace" className={`${classeBotaoSecundario} min-h-11 text-sm`}>
-            {local ? 'Mudar cidade' : 'Escolher cidade'}
+            {local ? 'Mudar local' : 'Escolher cidade'}
           </Link>
           {local && !todas ? (
             <Link href={`/organizador/marketplace?todas=1${categoria ? `&categoria=${categoria}` : ''}${busca ? `&busca=${encodeURIComponent(busca)}` : ''}`} className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>
@@ -69,7 +71,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
             </Link>
           ) : null}
           {local && todas ? (
-            <Link href="/organizador/marketplace" className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>Voltar para {local.rotulo}</Link>
+            <Link href="/organizador/marketplace" className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>Voltar para {rotuloLocal}</Link>
           ) : null}
         </div>
       </div>
@@ -113,25 +115,26 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
         ))}
       </nav>
 
-      <Suspense fallback={<Carregando />} key={`${pagina}-${categoria}-${municipioId}-${busca}-${vista}`}>
-        <ListaFornecedores pagina={pagina} categoria={categoria} municipioId={municipioId} busca={busca} todas={todas} vista={vista} />
+      <Suspense fallback={<Carregando />} key={`${pagina}-${categoria}-${municipioId}-${bairroId}-${busca}-${vista}`}>
+        <ListaFornecedores pagina={pagina} categoria={categoria} municipioId={municipioId} bairroId={bairroId} busca={busca} todas={todas} vista={vista} />
       </Suspense>
     </Pagina>
   );
 }
 
-async function ListaFornecedores(params: { pagina: number; categoria?: string; municipioId?: number; busca?: string; todas: boolean; vista: 'lista' | 'mapa' }) {
-  const { pagina, categoria, municipioId, busca, todas, vista } = params;
+async function ListaFornecedores(params: { pagina: number; categoria?: string; municipioId?: number; bairroId?: string; busca?: string; todas: boolean; vista: 'lista' | 'mapa' }) {
+  const { pagina, categoria, municipioId, bairroId, busca, todas, vista } = params;
   const resposta = await buscar<PaginaApi<FornecedorPublico>>('/fornecedores', {
-    query: { pagina, porPagina: 10, categoria, municipioId, busca },
+    query: { pagina, porPagina: 10, categoria, municipioId, bairroId, busca },
   });
 
-  // Mapa: um marcador por cidade com fornecedores nesta página (o centro da cidade, nunca endereço).
-  const porCidade = new Map<number, { latitude: number; longitude: number; cidade: string; uf: string; total: number }>();
+  // Mapa: um marcador por bairro (ou cidade) com fornecedores nesta página: o centro do bairro, nunca o endereço.
+  const chaveLocal = (f: FornecedorPublico) => `${f.municipioId}|${f.bairro ?? ''}`;
+  const porCidade = new Map<string, { latitude: number; longitude: number; cidade: string; uf: string; total: number }>();
   for (const f of resposta.dados) {
-    const atual = porCidade.get(f.municipioId);
+    const atual = porCidade.get(chaveLocal(f));
     if (atual) atual.total += 1;
-    else porCidade.set(f.municipioId, { latitude: f.latitude, longitude: f.longitude, cidade: f.cidade, uf: f.uf, total: 1 });
+    else porCidade.set(chaveLocal(f), { latitude: f.latitude, longitude: f.longitude, cidade: f.bairro ? `${f.bairro}, ${f.cidade}` : f.cidade, uf: f.uf, total: 1 });
   }
   const cidades = [...porCidade.keys()];
   const pontos = [...porCidade.values()].map((c) => ({
@@ -151,7 +154,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
             ) : undefined
           }
         >
-          {municipioId ? 'Nenhum fornecedor atende essa cidade com esses filtros.' : 'Nenhum fornecedor encontrado com esses filtros.'}
+          {municipioId ? (bairroId ? 'Nenhum fornecedor atende esse bairro com esses filtros.' : 'Nenhum fornecedor atende essa cidade com esses filtros.') : 'Nenhum fornecedor encontrado com esses filtros.'}
         </Vazio>
       ) : (
         vista === 'mapa' ? (
@@ -161,13 +164,13 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
             cartoes={resposta.dados.map<CartaoMapa>((x) => ({
               id: x.id,
               nome: x.nomeComercial,
-              local: `${x.bairro ? `${x.bairro} · ` : ''}${x.cidade}/${x.uf}`,
+              local: `${x.bairro ? `${x.bairro}, ` : ''}${x.cidade}/${x.uf}`,
               nota: x.notaMedia === null || x.notaMedia === undefined ? 'Novo' : `★ ${x.notaMedia.toFixed(1).replace('.', ',')}`,
               distancia: x.distanciaKm !== null && x.distanciaKm !== undefined ? rotuloDistancia(x.distanciaKm) : null,
               href: `/organizador/marketplace/${x.id}`,
               foto: x.fotos?.[0] ? { url: x.fotos[0].urlMiniatura, alt: x.fotos[0].descricaoAlt } : null,
               categoria: x.servicos[0]?.categoria ?? 'OUTROS',
-              pontoIndice: cidades.indexOf(x.municipioId),
+              pontoIndice: cidades.indexOf(chaveLocal(x)),
             }))}
           />
         ) : (

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Campo } from '@/components/ui/campos';
 import { CampoMoeda, CampoTelefone } from '@/components/ui/campos-mascarados';
 import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
-import { CampoCidade } from '@/features/localizacao/campo-cidade';
+import { CampoLocal } from '@/features/localizacao/campo-local';
 import { CATEGORIAS, calcularSinal, formatarBRL, lerValorBRL } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
 
@@ -33,15 +33,12 @@ export function FormPerfil({
           <>
             <Campo rotulo="Nome comercial" id="nomeComercial" required minLength={2} maxLength={120} defaultValue={v.nomeComercial} />
             <AreaTexto rotulo="Descrição" id="descricao" required maxLength={3000} defaultValue={v.descricao} />
-            <CampoCidade
-              nome="municipioId"
-              rotulo="Cidade-base"
-              obrigatorio
-              inicial={inicial ? { codigo: inicial.municipioId, rotulo: inicial.cidadeRotulo } : null}
-              ajuda="Onde fica a sua loja. Os organizadores desta cidade e das vizinhas dentro do seu raio encontram você."
+            <CampoLocal
+              rotuloCidade="Cidade-base"
+              inicial={inicial ? { codigo: inicial.municipioId, rotulo: inicial.cidadeRotulo, bairro: String(v.bairro ?? '') } : null}
+              ajudaCidade="Onde fica a sua loja. Os organizadores desta cidade e das vizinhas dentro do seu raio encontram você."
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Campo rotulo="Bairro (opcional)" id="bairro" maxLength={80} defaultValue={String(v.bairro ?? '')} />
               <Campo
                 rotulo="Raio de atendimento (km)"
                 id="raioAtendimentoKm"

@@ -14,7 +14,7 @@ RUN npm run build && npm prune --omit=dev
 # --- runtime: só o necessário para migrar e servir ---
 FROM node:24-alpine
 WORKDIR /app
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl fontconfig ttf-dejavu
 ENV NODE_ENV=production \
     PRISMA_HIDE_UPDATE_MESSAGE=1
 

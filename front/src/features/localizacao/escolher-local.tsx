@@ -3,7 +3,8 @@
 import { useState, useTransition } from 'react';
 import { Icone } from '@/components/ui/icones';
 import { Alerta } from '@/components/ui/campos';
-import { escolherCidade, removerLocal, usarMinhaLocalizacao } from './actions';
+import { escolherLocal, removerLocal, usarMinhaLocalizacao, type Cidade } from './actions';
+import { CampoBairro } from './campo-bairro';
 import { CampoCidade } from './campo-cidade';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
@@ -13,6 +14,8 @@ export function EscolherLocal({ voltar, atual }: { voltar: string; atual: string
   const [erro, setErro] = useState<string | null>(null);
   const [emAndamento, iniciar] = useTransition();
   const [procurando, setProcurando] = useState(false);
+  const [cidade, setCidade] = useState<Cidade | null>(null);
+  const [bairro, setBairro] = useState('');
 
   function aoClicarGps() {
     setErro(null);
@@ -62,13 +65,29 @@ export function EscolherLocal({ voltar, atual }: { voltar: string; atual: string
         <CampoCidade
           nome="cidade"
           rotulo="Cidade"
-          aoEscolher={(c) =>
-            iniciar(async () => {
-              const r = await escolherCidade(c.codigoIbge, c.nome, voltar);
-              if (r?.erro) setErro(r.erro);
-            })
-          }
+          aoEscolher={(c) => {
+            setCidade(c);
+            setBairro('');
+          }}
         />
+        {cidade ? (
+          <>
+            <CampoBairro municipioId={cidade.codigoIbge} valor={bairro} aoMudar={setBairro} ajuda="Opcional: o bairro deixa a lista do mais perto para o mais longe mais precisa." />
+            <button
+              type="button"
+              disabled={emAndamento}
+              onClick={() =>
+                iniciar(async () => {
+                  const r = await escolherLocal(cidade.codigoIbge, cidade.nome, bairro, voltar);
+                  if (r?.erro) setErro(r.erro);
+                })
+              }
+              className={`inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
+            >
+              {emAndamento ? 'Salvando...' : `Usar ${cidade.nome}${bairro.trim() ? `, ${bairro.trim()}` : ''}`}
+            </button>
+          </>
+        ) : null}
       </section>
 
       {atual ? (
