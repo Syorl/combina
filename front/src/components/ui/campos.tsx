@@ -1,6 +1,16 @@
 import Link from 'next/link';
 import type { InputHTMLAttributes } from 'react';
-import { Logo } from './icones';
+import { Icone, Logo, type NomeIcone } from './icones';
+
+/** Ícone padrão de um botão de envio, escolhido pelo verbo do rótulo ("Salvar…", "Excluir…", "Enviar…"). */
+export function iconeDoRotulo(rotulo: string): NomeIcone | null {
+  const r = rotulo.trim().toLowerCase();
+  if (/^(excluir|remover|apagar|encerrar|cancelar|recusar|rejeitar|bloquear|suspender)/.test(r)) return 'fechar';
+  if (/^(criar|novo|nova|adicionar|convidar|lançar|lancar|abrir)/.test(r)) return 'mais';
+  if (/^(enviar|publicar|pedir|responder|registrar|pagar|solicitar)/.test(r)) return 'seta';
+  if (/^(salvar|confirmar|aceitar|aprovar|alterar|atualizar|trocar|liberar)/.test(r)) return 'check';
+  return null;
+}
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
@@ -22,17 +32,18 @@ export function Campo({ rotulo, id, ajuda, ...props }: { rotulo: string; id: str
   );
 }
 
-export function Botao({ children, carregando, motivoDesabilitado }: { children: React.ReactNode; carregando: boolean; /** Explica por que o botão está desabilitado (lido por leitores de tela e mostrado ao passar o mouse). */ motivoDesabilitado?: string }) {
+export function Botao({ children, carregando, motivoDesabilitado, icone }: { children: React.ReactNode; carregando: boolean; /** Explica por que o botão está desabilitado (lido por leitores de tela e mostrado ao passar o mouse). */ motivoDesabilitado?: string; /** Ícone antes do texto; omitido, vem do verbo do rótulo; `false` não mostra. */ icone?: NomeIcone | false }) {
+  const nomeIcone = icone === false ? null : (icone ?? (typeof children === 'string' ? iconeDoRotulo(children) : null));
   return (
     <button
       type="submit"
       disabled={carregando || Boolean(motivoDesabilitado)}
       aria-busy={carregando}
       title={motivoDesabilitado}
-      className={`relative inline-flex min-h-12 items-center justify-center rounded-full bg-combina-primary px-7 font-bold text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
+      className={`relative inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-combina-primary px-7 font-bold text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
     >
       {/* O texto continua ocupando o espaço (invisível) para o botão não mudar de largura ao carregar. */}
-      <span className={carregando ? 'invisible' : ''}>{children}</span>
+      <span className={`inline-flex items-center gap-2 ${carregando ? 'invisible' : ''}`}>{nomeIcone ? <Icone nome={nomeIcone} tamanho={18} /> : null}{children}</span>
       {carregando ? (
         <span role="status" className="absolute inset-0 flex items-center justify-center">
           <span aria-hidden="true" className="spinner size-5 rounded-full border-[3px] border-white/40 border-t-white" />

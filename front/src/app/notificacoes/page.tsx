@@ -34,7 +34,7 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
       </nav>
 
       {resposta.dados.length === 0 ? (
-        <Vazio>{somenteNaoLidas ? 'Nenhuma notificação não lida.' : 'Você ainda não tem notificações.'}</Vazio>
+        <Vazio icone="sino">{somenteNaoLidas ? 'Nenhuma notificação não lida.' : 'Você ainda não tem notificações.'}</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((n) => (

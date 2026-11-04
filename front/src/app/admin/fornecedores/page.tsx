@@ -29,7 +29,7 @@ export default async function FornecedoresAdmin({ searchParams }: { searchParams
       </nav>
 
       {resposta.dados.length === 0 ? (
-        <Vazio>Nenhum fornecedor com status “{STATUS_APROVACAO[status]}”.</Vazio>
+        <Vazio icone="loja">Nenhum fornecedor com status “{STATUS_APROVACAO[status]}”.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((p) => (

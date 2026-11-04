@@ -1,29 +1,59 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { useActionState, useEffect, useRef } from 'react';
+import { limparRascunho, restaurarRascunho, salvarRascunho } from '@/lib/rascunho';
 import type { EstadoForm } from '@/types/auth';
 import { Alerta, Botao } from './campos';
+import type { NomeIcone } from './icones';
+import { useFolha } from './folha';
 import { toast } from './toasts';
 
 interface Props {
   acao: (estado: EstadoForm, dados: FormData) => Promise<EstadoForm>;
   enviar: string;
   children: (estado: EstadoForm) => React.ReactNode;
+  /** Ícone no botão de enviar; se omitido, vem do verbo do rótulo. */
+  icone?: NomeIcone | false;
+  /**
+   * Rascunho local: `true` (padrão) usa a rota + o rótulo do botão como chave; informe um texto para diferenciar
+   * formulários iguais na mesma página (ex.: um por item de lista); `false` desliga.
+   */
+  rascunho?: boolean | string;
 }
 
 /** Formulário ligado a uma Server Action: erro/sucesso, botão com estado de carregando e valores preservados. */
-export function FormAcao({ acao, enviar, children }: Props) {
+export function FormAcao({ acao, enviar, children, icone, rascunho = true }: Props) {
   const [estado, executar, pendente] = useActionState(acao, {});
-  // Sucesso aparece como toast (some sozinho); o erro fica na tela, junto do formulário.
+  const folha = useFolha();
+  const caminho = usePathname();
+  const form = useRef<HTMLFormElement>(null);
+  const chave = rascunho === false ? null : `${caminho}|${enviar}|${typeof rascunho === 'string' ? rascunho : ''}`;
+  // Sucesso aparece como toast (some sozinho) e fecha o popup, se o formulário estiver num; o erro fica na tela.
   useEffect(() => {
-    if (estado.mensagem) toast(estado.mensagem);
-  }, [estado]);
+    if (!estado.mensagem) return;
+    toast(estado.mensagem);
+    if (chave) limparRascunho(chave);
+    folha?.fechar();
+  }, [estado]); // eslint-disable-line react-hooks/exhaustive-deps -- reage só a um novo resultado da ação
+  // Ao abrir, devolve o que ficou digitado numa visita anterior.
+  useEffect(() => {
+    if (chave && form.current && restaurarRascunho(chave, form.current)) toast('Recuperamos o que você tinha digitado.');
+  }, [chave]);
   return (
-    <form action={executar} className="flex flex-col gap-4">
+    <form
+      ref={form}
+      action={(dados) => {
+        if (chave) limparRascunho(chave);
+        executar(dados);
+      }}
+      onInput={chave ? (e) => salvarRascunho(chave, e.currentTarget) : undefined}
+      className="flex flex-col gap-4"
+    >
       <Alerta erro={estado.erro} />
       {children(estado)}
       <div>
-        <Botao carregando={pendente}>{enviar}</Botao>
+        <Botao carregando={pendente} icone={icone}>{enviar}</Botao>
       </div>
     </form>
   );

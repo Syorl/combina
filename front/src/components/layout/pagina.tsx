@@ -7,6 +7,7 @@ import { lerLocal } from '@/lib/local';
 import { SeletorLocal } from './seletor-local';
 import { MenuConta } from './menu-conta';
 import { BuscaGlobal } from '@/features/busca/busca-global';
+import { Trilha } from './trilha';
 import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
 
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
@@ -92,6 +93,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
 export function Pagina({ titulo, children, acoes, tituloOculto }: { titulo: string; children: React.ReactNode; acoes?: React.ReactNode; tituloOculto?: boolean }) {
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-8">
+      <Trilha titulo={titulo} />
       <div className={tituloOculto && !acoes ? 'sr-only' : 'flex flex-wrap items-center justify-between gap-3'}>
         <h1 className="text-2xl font-extrabold tracking-[-0.4px] md:text-[30px] md:leading-9 md:tracking-[-0.6px]">{titulo}</h1>
         {acoes}

@@ -39,7 +39,7 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
 
       <Secao titulo="Propostas recebidas">
         {s.propostas.length === 0 ? (
-          <Vazio>O fornecedor ainda não enviou proposta.</Vazio>
+          <Vazio icone="documento">O fornecedor ainda não enviou proposta.</Vazio>
         ) : (
           <ul className="flex flex-col gap-4">
             {s.propostas.map((p) => {

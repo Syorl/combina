@@ -6,8 +6,15 @@ import { toast } from '@/components/ui/toasts';
 import { silenciarConversa } from '@/features/conta/acoes';
 
 /** Silencia (ou reativa) só os avisos de mensagem desta conversa. As mensagens continuam chegando no chat. */
-export function SilenciarConversa({ solicitacaoId }: { solicitacaoId: string }) {
-  const [silenciada, setSilenciada] = useState(false);
+/** `silenciadaInicial` vem da API (`silenciada` da conversa), para o botão já abrir no estado real. */
+export function SilenciarConversa({ solicitacaoId, silenciadaInicial }: { solicitacaoId: string; silenciadaInicial: boolean }) {
+  const [silenciada, setSilenciada] = useState(silenciadaInicial);
+  // Depois de um refresh da página (ex.: salvou noutro aparelho), segue o valor novo do servidor.
+  const [visto, setVisto] = useState(silenciadaInicial);
+  if (visto !== silenciadaInicial) {
+    setVisto(silenciadaInicial);
+    setSilenciada(silenciadaInicial);
+  }
   const [pendente, iniciar] = useTransition();
 
   function alternar() {
@@ -23,7 +30,7 @@ export function SilenciarConversa({ solicitacaoId }: { solicitacaoId: string }) 
 
   return (
     <button type="button" onClick={alternar} disabled={pendente} aria-pressed={silenciada} className="inline-flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white px-4 text-sm font-bold hover:bg-combina-background disabled:opacity-60">
-      <Icone nome="sino" tamanho={16} /> {silenciada ? 'Reativar avisos da conversa' : 'Silenciar avisos da conversa'}
+      <Icone nome={silenciada ? 'sinoMudo' : 'sino'} tamanho={16} /> {silenciada ? 'Reativar avisos da conversa' : 'Silenciar avisos da conversa'}
     </button>
   );
 }

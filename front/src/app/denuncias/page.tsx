@@ -12,7 +12,7 @@ export default async function MinhasDenuncias({ searchParams }: { searchParams: 
   return (
     <Pagina titulo="Minhas denúncias">
       {resposta.dados.length === 0 ? (
-        <Vazio>Você ainda não fez nenhuma denúncia. Use o botão “Denunciar” em perfis, avaliações e mensagens.</Vazio>
+        <Vazio icone="alerta">Você ainda não fez nenhuma denúncia. Use o botão “Denunciar” em perfis, avaliações e mensagens.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((d) => (

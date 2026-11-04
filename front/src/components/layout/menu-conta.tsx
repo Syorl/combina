@@ -8,9 +8,9 @@ import { Icone, type NomeIcone } from '@/components/ui/icones';
 
 const ITENS: Array<[string, string, NomeIcone]> = [
   ['/conta', 'Meu perfil', 'usuario'],
-  ['/conta/notificacoes', 'Configurações e notificações', 'sino'],
+  ['/conta/notificacoes', 'Configurações e notificações', 'engrenagem'],
   ['/conta/seguranca', 'Segurança', 'chave'],
-  ['/suporte', 'Ajuda', 'mensagem'],
+  ['/suporte', 'Ajuda', 'ajuda'],
 ];
 
 const linha = 'flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left text-sm font-bold hover:bg-combina-background';
@@ -45,7 +45,7 @@ export function MenuConta({ nome, email, fotoUrl, sair }: { nome: string; email:
             }}
             className={linha}
           >
-            <Icone nome="mais" tamanho={18} /> Instalar o app
+            <Icone nome="download" tamanho={18} /> Instalar o app
           </button>
           <form action={sair}>
             <button type="submit" className={`${linha} text-combina-danger-text`}>

@@ -1,6 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { createContext, useContext, useEffect, useId, useRef } from 'react';
+
+/** Dá a quem está dentro de uma folha o jeito de fechá-la (ex.: formulário que terminou com sucesso). */
+const FolhaContexto = createContext<{ fechar: () => void } | null>(null);
+export const useFolha = () => useContext(FolhaContexto);
 
 interface Props {
   aberta: boolean;
@@ -70,7 +74,7 @@ export function Folha({ aberta, aoFechar, titulo, children }: Props) {
       </div>
       <div className="flex flex-col gap-4 px-5 pb-6 pt-2 md:pt-6">
         <h2 id={idTitulo} className="text-xl font-extrabold tracking-[-0.3px]">{titulo}</h2>
-        {aberta ? children : null}
+        {aberta ? <FolhaContexto.Provider value={{ fechar: aoFechar }}>{children}</FolhaContexto.Provider> : null}
       </div>
     </dialog>
   );

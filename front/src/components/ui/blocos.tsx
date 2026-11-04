@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Icone, type NomeIcone } from './icones';
+import { type NomeIcone } from './icones';
+import { IlustracaoVazio } from './ilustracoes';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
@@ -19,13 +20,11 @@ export function Secao({ titulo, children }: { titulo: string; children: React.Re
   );
 }
 
-/** Estado vazio: ícone, mensagem e, se houver, uma ação. */
+/** Estado vazio: ilustração do tema, mensagem e, se houver, uma ação. */
 export function Vazio({ children, icone = 'inbox', acao }: { children: React.ReactNode; icone?: NomeIcone; acao?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-combina-border-focus bg-white/60 p-6 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-combina-background text-combina-text-muted">
-        <Icone nome={icone} tamanho={22} />
-      </span>
+      <IlustracaoVazio nome={icone} />
       <p className="max-w-prose text-[15px] leading-[22px] text-combina-text-subtle">{children}</p>
       {acao}
     </div>

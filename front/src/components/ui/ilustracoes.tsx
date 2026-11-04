@@ -1,4 +1,5 @@
 import type { Categoria } from '@/types/dominio';
+import { CAMINHOS, type NomeIcone } from './icones';
 
 const TERRACOTA = '#D9381E';
 const GRAFITE = '#16181D';
@@ -82,6 +83,28 @@ export function IlustracaoCategoria({ categoria, className = 'size-16' }: { cate
   return (
     <svg viewBox="0 0 64 64" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       {DESENHOS[categoria] ?? DESENHOS.OUTROS}
+    </svg>
+  );
+}
+
+/**
+ * Ilustração de estado vazio no mesmo estilo (traço grafite e terracota): um cartão inclinado com o desenho
+ * do tema, confete e um brilho. Todos os estados vazios usam esta; o tema vem do mesmo nome do ícone.
+ */
+export function IlustracaoVazio({ nome, className = 'size-24' }: { nome: NomeIcone; className?: string }) {
+  return (
+    <svg viewBox="0 0 96 96" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <circle cx="48" cy="50" r="34" fill="#FBE9E5" stroke="none" />
+      <rect x="22" y="24" width="52" height="52" rx="14" fill="#FFFFFF" stroke={GRAFITE} transform="rotate(-6 48 50)" />
+      <g transform="translate(30 32) scale(1.5)" stroke={TERRACOTA} strokeWidth="1.7">
+        {CAMINHOS[nome].map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
+      <path d="M78 20v8M74 24h8" stroke={GRAFITE} />
+      <circle cx="16" cy="30" r="3" stroke={TERRACOTA} />
+      <circle cx="82" cy="72" r="2.5" stroke={GRAFITE} />
+      <path d="M14 70l6 2-2 6" stroke={TERRACOTA} />
     </svg>
   );
 }

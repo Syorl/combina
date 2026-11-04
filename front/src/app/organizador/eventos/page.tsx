@@ -22,7 +22,7 @@ async function ListaEventos({ pagina }: { pagina: number }) {
   return (
     <>
       {resposta.dados.length === 0 ? (
-        <Vazio>Você ainda não tem eventos. Crie o primeiro para pedir orçamentos a fornecedores.</Vazio>
+        <Vazio icone="calendario">Você ainda não tem eventos. Crie o primeiro para pedir orçamentos a fornecedores.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((e, i) => (

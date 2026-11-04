@@ -1,5 +1,6 @@
 'use client';
 
+import { Icone } from '@/components/ui/icones';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
@@ -88,9 +89,9 @@ export function EnviadorFotos({ restantes }: { restantes: number }) {
           type="button"
           onClick={() => entrada.current?.click()}
           disabled={ocupado || restantes === 0}
-          className={`inline-flex min-h-12 items-center justify-center rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
         >
-          {ocupado ? 'Enviando...' : 'Escolher fotos'}
+          {ocupado ? 'Enviando...' : <><Icone nome="camera" tamanho={18} /> Escolher fotos</>}
         </button>
         <label htmlFor="fotos" className="text-sm text-combina-text-muted">JPG, PNG ou WebP, até 5 MB cada. Você pode escolher várias de uma vez.</label>
       </div>
