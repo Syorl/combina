@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
   CategoriaServico,
+  FonteBairro,
   ModoPagamento,
   PapelAvaliacao,
   PapelCancelamento,
@@ -18,6 +19,7 @@ import {
   TipoPagamento,
 } from '../generated/prisma/client';
 import { gerarHashSenha } from '../shared/utils/senha';
+import { normalizarNomeBusca } from '../modules/localidades/utils/localizacao.util';
 import { apagarFotosPerfil, apagarMarcas, gerarFotoPerfilDemo, gerarMarcaDemo } from './imagens-demo';
 
 const SUFIXO_EMAIL = '@exemplo.combina.dev';
@@ -243,6 +245,12 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
     });
 
     // 4. Criação dos ~100 Fornecedores Fictícios (102 no total: 95 aprovados, 5 pendentes, 2 suspensos)
+    const codigosCidades = CIDADES_ALVO.map((c) => c.codigoIbge);
+    const municipiosDb = await prisma.municipio.findMany({
+      where: { codigoIbge: { in: codigosCidades } },
+    });
+    const mapaMunicipios = new Map(municipiosDb.map((m) => [m.codigoIbge, m]));
+
     const perfisFornecedorCriados = [];
     const TOTAL_FORNECEDORES = 102;
 
@@ -264,7 +272,26 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       });
 
       const cidadeAlvo = CIDADES_ALVO[i % CIDADES_ALVO.length];
-      const bairro = cidadeAlvo.bairros[i % cidadeAlvo.bairros.length];
+      const nomeBairro = cidadeAlvo.bairros[i % cidadeAlvo.bairros.length];
+      const munDb = mapaMunicipios.get(cidadeAlvo.codigoIbge);
+
+      const bairroObj = await prisma.bairro.upsert({
+        where: {
+          municipioId_nomeBusca: {
+            municipioId: cidadeAlvo.codigoIbge,
+            nomeBusca: normalizarNomeBusca(nomeBairro),
+          },
+        },
+        update: {},
+        create: {
+          municipioId: cidadeAlvo.codigoIbge,
+          nome: nomeBairro,
+          nomeBusca: normalizarNomeBusca(nomeBairro),
+          latitude: munDb ? munDb.latitude : 0,
+          longitude: munDb ? munDb.longitude : 0,
+          fonte: FonteBairro.CIDADE,
+        },
+      });
 
       let statusAprovacao: StatusAprovacaoFornecedor = StatusAprovacaoFornecedor.APROVADO;
       let motivoStatus: string | null = null;
@@ -293,7 +320,7 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
           municipioId: cidadeAlvo.codigoIbge,
           cidade: cidadeAlvo.nome,
           uf: cidadeAlvo.uf,
-          bairro,
+          bairroId: bairroObj.id,
           raioAtendimentoKm,
           telefone: `(11) 98${padNum}-${padNum}`,
           statusAprovacao,

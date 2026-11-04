@@ -68,6 +68,10 @@ export class SalvarRascunhoEventoDto {
   uf?: string;
 
   @IsOptional()
+  @IsUUID('4', { message: 'bairroId deve ser um UUID válido.' })
+  bairroId?: string;
+
+  @IsOptional()
   @IsString()
   @MaxLength(80)
   bairro?: string;

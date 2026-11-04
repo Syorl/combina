@@ -6,6 +6,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Length,
   MaxLength,
   Min,
@@ -50,6 +51,10 @@ export class CriarEventoDto {
   @Type(() => Number)
   @IsInt({ message: 'municipioId deve ser um número inteiro correspondente ao código IBGE.' })
   municipioId?: number;
+
+  @IsOptional()
+  @IsUUID('4', { message: 'bairroId deve ser um UUID válido.' })
+  bairroId?: string;
 
   @IsOptional()
   @IsString()

@@ -27,6 +27,7 @@ export interface FornecedorPublico {
   cidade: string;
   uf: string;
   bairro: string | null;
+  bairroId?: string | null;
   raioAtendimentoKm: number;
   municipioId: number;
   latitude: number;
@@ -55,6 +56,7 @@ export interface FiltrosMarketplace {
   cidade?: string;
   busca?: string;
   municipioId?: number;
+  bairroId?: string;
 }
 
 const SELECAO_PUBLICA = {
@@ -63,7 +65,15 @@ const SELECAO_PUBLICA = {
   descricao: true,
   cidade: true,
   uf: true,
-  bairro: true,
+  bairroId: true,
+  bairro: {
+    select: {
+      id: true,
+      nome: true,
+      latitude: true,
+      longitude: true,
+    },
+  },
   raioAtendimentoKm: true,
   municipioId: true,
   verificado: true,
@@ -94,14 +104,14 @@ export class FornecedoresRepository {
   buscarPorUsuarioId(usuarioId: string): Promise<PerfilFornecedor | null> {
     return this.prisma.perfilFornecedor.findUnique({
       where: { usuarioId },
-      include: { servicos: true },
+      include: { servicos: true, bairro: true },
     });
   }
 
   buscarPorId(id: string): Promise<PerfilFornecedor | null> {
     return this.prisma.perfilFornecedor.findUnique({
       where: { id },
-      include: { servicos: true },
+      include: { servicos: true, bairro: true },
     });
   }
 
@@ -140,7 +150,7 @@ export class FornecedoresRepository {
     take: number,
     usuarioId?: string,
   ): Promise<FornecedorPublico[]> {
-    if (filtros.municipioId) {
+    if (filtros.bairroId || filtros.municipioId) {
       return this.listarMarketplacePorRaio(filtros, skip, take, usuarioId);
     }
 
@@ -163,14 +173,15 @@ export class FornecedoresRepository {
         descricao: f.descricao,
         cidade: f.cidade,
         uf: f.uf,
-        bairro: f.bairro,
+        bairro: f.bairro?.nome ?? null,
+        bairroId: f.bairroId ?? null,
         raioAtendimentoKm: f.raioAtendimentoKm,
         municipioId: f.municipioId,
         verificado: f.verificado,
         logoUrl: f.logoUrl,
         capaUrl: f.capaUrl,
-        latitude: Number(f.municipio.latitude),
-        longitude: Number(f.municipio.longitude),
+        latitude: Number(f.bairro?.latitude ?? f.municipio.latitude),
+        longitude: Number(f.bairro?.longitude ?? f.municipio.longitude),
         distanciaKm: null,
         servicos: f.servicos,
       })),
@@ -184,25 +195,43 @@ export class FornecedoresRepository {
     take: number,
     usuarioId?: string,
   ): Promise<FornecedorPublico[]> {
-    const municipioOrigem = await this.prisma.municipio.findUnique({
-      where: { codigoIbge: filtros.municipioId! },
-    });
+    let latOrigem: number;
+    let lonOrigem: number;
 
-    if (!municipioOrigem) {
+    if (filtros.bairroId) {
+      const bairroOrigem = await this.prisma.bairro.findUnique({
+        where: { id: filtros.bairroId },
+      });
+
+      if (!bairroOrigem) {
+        return [];
+      }
+
+      latOrigem = Number(bairroOrigem.latitude);
+      lonOrigem = Number(bairroOrigem.longitude);
+    } else if (filtros.municipioId) {
+      const municipioOrigem = await this.prisma.municipio.findUnique({
+        where: { codigoIbge: filtros.municipioId },
+      });
+
+      if (!municipioOrigem) {
+        return [];
+      }
+
+      latOrigem = Number(municipioOrigem.latitude);
+      lonOrigem = Number(municipioOrigem.longitude);
+    } else {
       return [];
     }
-
-    const latOrigem = Number(municipioOrigem.latitude);
-    const lonOrigem = Number(municipioOrigem.longitude);
 
     const condicoes: Prisma.Sql[] = [
       Prisma.sql`pf.status_aprovacao = 'APROVADO'::"StatusAprovacaoFornecedor"`,
       Prisma.sql`u.bloqueado_em IS NULL`,
       Prisma.sql`(
         6371 * 2 * ASIN(SQRT(
-          POWER(SIN(RADIANS(m.latitude - ${latOrigem}) / 2), 2) +
-          COS(RADIANS(${latOrigem})) * COS(RADIANS(m.latitude)) *
-          POWER(SIN(RADIANS(m.longitude - ${lonOrigem}) / 2), 2)
+          POWER(SIN(RADIANS(COALESCE(b.latitude, m.latitude) - ${latOrigem}) / 2), 2) +
+          COS(RADIANS(${latOrigem})) * COS(RADIANS(COALESCE(b.latitude, m.latitude))) *
+          POWER(SIN(RADIANS(COALESCE(b.longitude, m.longitude) - ${lonOrigem}) / 2), 2)
         ))
       ) <= pf.raio_atendimento_km`,
     ];
@@ -235,6 +264,7 @@ export class FornecedoresRepository {
         cidade: string;
         uf: string;
         bairro: string | null;
+        bairroId: string | null;
         raioAtendimentoKm: number;
         municipioId: number;
         verificado: boolean;
@@ -251,23 +281,25 @@ export class FornecedoresRepository {
         pf.descricao,
         pf.cidade,
         pf.uf,
-        pf.bairro,
+        b.nome AS "bairro",
+        pf.bairro_id AS "bairroId",
         pf.raio_atendimento_km AS "raioAtendimentoKm",
         pf.municipio_id AS "municipioId",
         pf.verificado,
         pf.logo_url AS "logoUrl",
         pf.capa_url AS "capaUrl",
-        m.latitude,
-        m.longitude,
+        COALESCE(b.latitude, m.latitude) AS latitude,
+        COALESCE(b.longitude, m.longitude) AS longitude,
         ROUND(
           6371 * 2 * ASIN(SQRT(
-            POWER(SIN(RADIANS(m.latitude - ${latOrigem}) / 2), 2) +
-            COS(RADIANS(${latOrigem})) * COS(RADIANS(m.latitude)) *
-            POWER(SIN(RADIANS(m.longitude - ${lonOrigem}) / 2), 2)
+            POWER(SIN(RADIANS(COALESCE(b.latitude, m.latitude) - ${latOrigem}) / 2), 2) +
+            COS(RADIANS(${latOrigem})) * COS(RADIANS(COALESCE(b.latitude, m.latitude))) *
+            POWER(SIN(RADIANS(COALESCE(b.longitude, m.longitude) - ${lonOrigem}) / 2), 2)
           ))
         )::INTEGER AS "distanciaKm"
       FROM "perfis_fornecedor" pf
       INNER JOIN "municipios" m ON pf.municipio_id = m.codigo_ibge
+      LEFT JOIN "bairros" b ON pf.bairro_id = b.id
       INNER JOIN "usuarios" u ON pf.usuario_id = u.id
       WHERE ${whereClause}
       ORDER BY "distanciaKm" ASC, pf.nome_comercial ASC
@@ -455,31 +487,49 @@ export class FornecedoresRepository {
   }
 
   async contarMarketplace(filtros: FiltrosMarketplace): Promise<number> {
-    if (!filtros.municipioId) {
+    if (!filtros.bairroId && !filtros.municipioId) {
       return this.prisma.perfilFornecedor.count({
         where: this.montarWhereMarketplace(filtros),
       });
     }
 
-    const municipioOrigem = await this.prisma.municipio.findUnique({
-      where: { codigoIbge: filtros.municipioId },
-    });
+    let latOrigem: number;
+    let lonOrigem: number;
 
-    if (!municipioOrigem) {
+    if (filtros.bairroId) {
+      const bairroOrigem = await this.prisma.bairro.findUnique({
+        where: { id: filtros.bairroId },
+      });
+
+      if (!bairroOrigem) {
+        return 0;
+      }
+
+      latOrigem = Number(bairroOrigem.latitude);
+      lonOrigem = Number(bairroOrigem.longitude);
+    } else if (filtros.municipioId) {
+      const municipioOrigem = await this.prisma.municipio.findUnique({
+        where: { codigoIbge: filtros.municipioId },
+      });
+
+      if (!municipioOrigem) {
+        return 0;
+      }
+
+      latOrigem = Number(municipioOrigem.latitude);
+      lonOrigem = Number(municipioOrigem.longitude);
+    } else {
       return 0;
     }
-
-    const latOrigem = Number(municipioOrigem.latitude);
-    const lonOrigem = Number(municipioOrigem.longitude);
 
     const condicoes: Prisma.Sql[] = [
       Prisma.sql`pf.status_aprovacao = 'APROVADO'::"StatusAprovacaoFornecedor"`,
       Prisma.sql`u.bloqueado_em IS NULL`,
       Prisma.sql`(
         6371 * 2 * ASIN(SQRT(
-          POWER(SIN(RADIANS(m.latitude - ${latOrigem}) / 2), 2) +
-          COS(RADIANS(${latOrigem})) * COS(RADIANS(m.latitude)) *
-          POWER(SIN(RADIANS(m.longitude - ${lonOrigem}) / 2), 2)
+          POWER(SIN(RADIANS(COALESCE(b.latitude, m.latitude) - ${latOrigem}) / 2), 2) +
+          COS(RADIANS(${latOrigem})) * COS(RADIANS(COALESCE(b.latitude, m.latitude))) *
+          POWER(SIN(RADIANS(COALESCE(b.longitude, m.longitude) - ${lonOrigem}) / 2), 2)
         ))
       ) <= pf.raio_atendimento_km`,
     ];
@@ -508,6 +558,7 @@ export class FornecedoresRepository {
       SELECT COUNT(*)::INTEGER AS total
       FROM "perfis_fornecedor" pf
       INNER JOIN "municipios" m ON pf.municipio_id = m.codigo_ibge
+      LEFT JOIN "bairros" b ON pf.bairro_id = b.id
       INNER JOIN "usuarios" u ON pf.usuario_id = u.id
       WHERE ${whereClause};
     `);
@@ -569,11 +620,12 @@ export class FornecedoresRepository {
       descricao: fornecedor.descricao,
       cidade: fornecedor.cidade,
       uf: fornecedor.uf,
-      bairro: fornecedor.bairro,
+      bairro: fornecedor.bairro?.nome ?? null,
+      bairroId: fornecedor.bairroId ?? null,
       raioAtendimentoKm: fornecedor.raioAtendimentoKm,
       municipioId: fornecedor.municipioId,
-      latitude: Number(fornecedor.municipio.latitude),
-      longitude: Number(fornecedor.municipio.longitude),
+      latitude: Number(fornecedor.bairro?.latitude ?? fornecedor.municipio.latitude),
+      longitude: Number(fornecedor.bairro?.longitude ?? fornecedor.municipio.longitude),
       distanciaKm: null,
       verificado: fornecedor.verificado,
       logoUrl: fornecedor.logoUrl,

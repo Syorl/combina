@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, IsString, Length, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min } from 'class-validator';
 
 export class AtualizarPerfilFornecedorDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -24,9 +24,13 @@ export class AtualizarPerfilFornecedorDto {
   raioAtendimentoKm?: number;
 
   @IsOptional()
+  @IsUUID('4', { message: 'bairroId deve ser um UUID válido.' })
+  bairroId?: string;
+
+  @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @MaxLength(80, { message: 'bairro deve ter no máximo 80 caracteres.' })
+  @MaxLength(120, { message: 'bairro deve ter no máximo 120 caracteres.' })
   bairro?: string;
 
   @IsOptional()

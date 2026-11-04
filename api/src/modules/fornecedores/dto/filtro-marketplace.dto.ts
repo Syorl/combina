@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Length, MaxLength } from 'class-validator';
 import { CategoriaServico } from '../../../generated/prisma/client';
 import { PaginacaoDto } from '../../../shared/dto/paginacao.dto';
 
@@ -30,4 +30,8 @@ export class FiltroMarketplaceDto extends PaginacaoDto {
   @Type(() => Number)
   @IsInt({ message: 'municipioId deve ser um número inteiro correspondente ao código IBGE.' })
   municipioId?: number;
+
+  @IsOptional()
+  @IsUUID('4', { message: 'bairroId deve ser um UUID válido.' })
+  bairroId?: string;
 }
