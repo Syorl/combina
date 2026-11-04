@@ -143,6 +143,12 @@ describe('SolicitacoesService', () => {
         upsert: jest.fn().mockResolvedValue({}),
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
+      bloqueioAgenda: {
+        findFirst: jest.fn().mockResolvedValue(null),
+      },
+      pacote: {
+        findUnique: jest.fn().mockResolvedValue(null),
+      },
     };
 
     service = new SolicitacoesService(

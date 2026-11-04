@@ -130,6 +130,9 @@ describe('CancelamentosService e calcularReembolso', () => {
             creditoOrganizador: {
               create: jest.fn().mockResolvedValue({ id: 'cred-1' }),
             },
+            bloqueioAgenda: {
+              deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+            },
           }),
         ),
       };

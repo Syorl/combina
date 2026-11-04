@@ -458,7 +458,7 @@ describe('Cancelamentos e Avaliações (Integração HTTP)', () => {
         .expect(201);
 
       // Cria contratação 2 e conclui com avaliação de 4 estrelas
-      const dataEvento2 = new Date(Date.now() + 5 * 24 * 3600 * 1000);
+      const dataEvento2 = new Date(Date.now() + 6 * 24 * 3600 * 1000);
       const c2 = await contratar(dataEvento2, 1000);
       await prisma.evento.update({
         where: { id: c2.eventoId },
@@ -471,7 +471,7 @@ describe('Cancelamentos e Avaliações (Integração HTTP)', () => {
         .expect(201);
 
       // Cria contratação 3 que é cancelada pelo fornecedor (penalidade)
-      const dataEvento3 = new Date(Date.now() + 5 * 24 * 3600 * 1000);
+      const dataEvento3 = new Date(Date.now() + 7 * 24 * 3600 * 1000);
       const c3 = await contratar(dataEvento3, 1000);
       await request(app.getHttpServer())
         .post(`/contratacoes/${c3.contratacao.id}/cancelar`)
