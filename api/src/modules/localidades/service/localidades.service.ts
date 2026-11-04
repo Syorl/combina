@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { FonteBairro, type Bairro, type Municipio } from '../../../generated/prisma/client';
@@ -84,6 +85,23 @@ export class LocalidadesService {
       municipio.nome,
       municipio.uf,
     );
+
+    const geocodificacaoAtiva =
+      typeof this.geocodificacaoService?.estaAtiva === 'function'
+        ? this.geocodificacaoService.estaAtiva()
+        : process.env.GEOCODIFICACAO_ATIVA !== 'false';
+
+    if (geocodificacaoAtiva) {
+      const existeNoViaCep =
+        typeof this.viaCepService?.existeBairroEmCache === 'function'
+          ? this.viaCepService.existeBairroEmCache(municipioId, nomeLimpo)
+          : false;
+      if (!geo && !existeNoViaCep) {
+        throw new UnprocessableEntityException(
+          'Bairro não reconhecido pelo Nominatim nem pela consulta de CEP para este município.',
+        );
+      }
+    }
 
     let latitude = Number(municipio.latitude);
     let longitude = Number(municipio.longitude);

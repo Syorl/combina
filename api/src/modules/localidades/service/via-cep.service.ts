@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException, RequestTimeoutException } from '@nestjs/common';
+import { normalizarNomeBusca } from '../utils/localizacao.util';
 
 export interface EnderecoCepResposta {
   cep: string;
@@ -13,6 +14,20 @@ export interface EnderecoCepResposta {
 export class ViaCepService {
   private readonly cache = new Map<string, { dado: EnderecoCepResposta; expiraEm: number }>();
   private readonly ttlMs = 24 * 60 * 60 * 1000;
+  private readonly limiteMaximoCache = 5000;
+
+  existeBairroEmCache(codigoIbge: number, nomeBairro: string): boolean {
+    const agora = Date.now();
+    const nomeBairroNorm = normalizarNomeBusca(nomeBairro);
+    for (const item of this.cache.values()) {
+      if (item.expiraEm > agora && item.dado.codigoIbge === codigoIbge) {
+        if (normalizarNomeBusca(item.dado.bairro) === nomeBairroNorm) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 
   async consultar(cep: string): Promise<EnderecoCepResposta> {
     if (!cep || typeof cep !== 'string') {
@@ -57,6 +72,15 @@ export class ViaCepService {
         bairro: json.bairro || '',
         logradouro: json.logradouro || '',
       };
+
+      if (this.cache.has(cepNumerico)) {
+        this.cache.delete(cepNumerico);
+      } else if (this.cache.size >= this.limiteMaximoCache) {
+        const chaveMaisAntiga = this.cache.keys().next().value;
+        if (chaveMaisAntiga !== undefined) {
+          this.cache.delete(chaveMaisAntiga);
+        }
+      }
 
       this.cache.set(cepNumerico, { dado: resultado, expiraEm: agora + this.ttlMs });
       return resultado;
