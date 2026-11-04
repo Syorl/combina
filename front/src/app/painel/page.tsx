@@ -111,7 +111,7 @@ async function InicioOrganizador() {
   const passos: Passo[] = [];
   if (aguardandoSinal[0]) passos.push({ href: `/organizador/contratacoes/${aguardandoSinal[0].id}`, titulo: 'Pague o sinal', detalhe: `${aguardandoSinal[0].evento.nome} com ${aguardandoSinal[0].perfilFornecedor.nomeComercial}: a data fica reservada por pouco tempo.`, icone: 'carteira' });
   if (respondidas[0]) passos.push({ href: `/organizador/solicitacoes/${respondidas[0].id}`, titulo: respondidas.length === 1 ? 'Responda 1 proposta' : `Responda ${respondidas.length} propostas`, detalhe: 'Compare, aceite ou peça ajustes para fechar com o fornecedor.', icone: 'documento' });
-  if (!principal) passos.push({ href: '/organizador/eventos/novo', titulo: 'Crie o seu evento', detalhe: 'Data, local e orçamento em poucas etapas.', icone: 'calendario' });
+  if (!principal) passos.push({ href: '/organizador/comecar', titulo: 'Crie o seu evento', detalhe: 'Três perguntas rápidas e o painel fica pronto.', icone: 'calendario' });
   else if (totalPedidos === 0) passos.push({ href: '/organizador/marketplace', titulo: 'Peça orçamentos', detalhe: `Encontre fornecedores para ${principal.nome} e peça propostas.`, icone: 'busca' });
   if (passos.length === 0 && principal) passos.push({ href: `/organizador/eventos/${principal.id}`, titulo: 'Veja a jornada do evento', detalhe: `Tarefas, orçamento e cronograma de ${principal.nome}.`, icone: 'calendario' });
   const listaConvites = convites.ok ? (convites.dados ?? []) : [];
@@ -229,7 +229,7 @@ async function InicioOrganizador() {
         {listaEventos.length === 0 ? (
           <Vazio
             icone="calendario"
-            acao={<Link href="/organizador/eventos/novo" className={classeBotao}>Criar o primeiro evento</Link>}
+            acao={<Link href="/organizador/comecar" className={classeBotao}>Criar o primeiro evento</Link>}
           >
             Você ainda não tem eventos. Crie um para pedir propostas a fornecedores e acompanhar o orçamento.
           </Vazio>

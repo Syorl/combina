@@ -71,7 +71,9 @@ export function JornadaEvento({
   /** Resumo oficial da API (`GET /eventos/:id/dashboard`); quando existe, manda na contagem e nos serviços contratados. */
   dash?: DashboardEvento | null;
 }) {
-  const dias = dash?.evento.diasRestantes ?? diasAte(evento.data);
+  // Evento criado com "ainda não sei a data" vem com `data` nula: sem contagem, sem marco do dia.
+  const temData = Boolean(evento.data);
+  const dias = temData ? (dash?.evento.diasRestantes ?? diasAte(evento.data)) : null;
   const vivas = contratacoes.filter((c) => c.status === 'ATIVA' || c.status === 'PRE_RESERVADA');
   const ativas = vivas.filter((c) => c.status === 'ATIVA');
   const emAberto = solicitacoes.filter((s) => s.status === 'PENDENTE' || s.status === 'RESPONDIDA');
@@ -103,7 +105,7 @@ export function JornadaEvento({
   for (const t of tarefas.filter((t) => t.status !== 'CONCLUIDA' && t.prazo)) {
     marcos.push({ quando: new Date(t.prazo as string), texto: `Tarefa: ${t.titulo}`, href: `/organizador/eventos/${evento.id}/tarefas` });
   }
-  marcos.push({ quando: new Date(evento.data), texto: `Dia do evento: ${evento.nome}` });
+  if (temData) marcos.push({ quando: new Date(evento.data), texto: `Dia do evento: ${evento.nome}` });
   marcos.sort((a, b) => a.quando.getTime() - b.quando.getTime());
 
   // Próximos passos: o que o organizador pode fazer agora.
@@ -124,8 +126,8 @@ export function JornadaEvento({
           <Anel pct={pct} />
           <div className="flex flex-1 flex-col gap-3">
             <div>
-              <p className="text-4xl font-extrabold leading-10 tracking-[-0.8px] md:text-5xl md:leading-[3.25rem]">{rotuloDias(dias)}</p>
-              <p className="text-sm text-white/70">{formatarData(evento.data)} · {evento.cidade}/{evento.uf}</p>
+              <p className="text-4xl font-extrabold leading-10 tracking-[-0.8px] md:text-5xl md:leading-[3.25rem]">{dias === null ? 'Data a definir' : rotuloDias(dias)}</p>
+              <p className="text-sm text-white/70">{temData ? `${formatarData(evento.data)} · ` : ''}{evento.cidade}/{evento.uf}</p>
             </div>
             {dash ? (
               <p className="text-xs text-white/70">
