@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { SeletorTema } from '@/components/ui/seletor-tema';
 import { lerTema } from '@/lib/tema';
-import { Pagina } from '@/components/layout/pagina';
+import { ATALHOS_CONTA, Pagina } from '@/components/layout/pagina';
+import { Icone } from '@/components/ui/icones';
 import { Secao } from '@/components/ui/blocos';
 import { salvarPerfilConta } from '@/features/conta/acoes';
 import { EditarCampo } from '@/features/conta/editar-campo';
 import { FotoPerfil } from '@/features/conta/foto-perfil';
-import { buscar } from '@/lib/servidor';
+import { buscar, exigirUsuario } from '@/lib/servidor';
 
 export const metadata = { title: 'Meu perfil' };
 
@@ -24,9 +25,20 @@ interface Conta {
 export default async function Perfil() {
   const tema = lerTema((await cookies()).get('tema')?.value);
   const c = await buscar<Conta>('/conta');
+  const usuario = await exigirUsuario();
+  const atalhos = ATALHOS_CONTA[usuario.perfil];
   const dados = { nome: c.nome, telefone: c.telefone ?? '', bio: c.bio ?? '' };
   return (
     <Pagina titulo="Meu perfil">
+      {atalhos.length > 0 ? (
+        <nav aria-label="Atalhos" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {atalhos.map((a) => (
+            <Link key={a.href} href={a.href} className="flex min-h-12 items-center gap-3 rounded-2xl bg-combina-surface px-4 py-3 text-sm font-bold shadow-card transition-shadow hover:shadow-marca">
+              <Icone nome={a.icone} tamanho={18} className="text-combina-primary" /> {a.rotulo}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       <Secao titulo="Aparência">
         <p className="text-sm text-combina-text-muted">Escolha entre claro, escuro ou seguir o seu aparelho. Vale só neste navegador.</p>
         <SeletorTema inicial={tema} />

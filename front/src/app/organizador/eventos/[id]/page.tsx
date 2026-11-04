@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Celebracao } from '@/components/ui/celebracao';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Dados, Secao, Selo, Vazio, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
+import { Icone } from '@/components/ui/icones';
+import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { cancelarEvento } from '@/features/eventos/actions';
 import { AbasEvento } from '@/features/eventos/contexto';
 import { JornadaEvento } from '@/features/eventos/jornada';
@@ -61,6 +62,12 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
           />
         ) : null}
       </Secao>
+
+      {ativo ? (
+        <Link href={`/organizador/marketplace?eventoId=${id}`} className={`${classeBotao} self-start`}>
+          <Icone nome="busca" tamanho={18} /> Buscar fornecedores perto do evento
+        </Link>
+      ) : null}
 
       <Secao titulo="Solicitações enviadas">
         {solicitacoes.dados.length === 0 ? (

@@ -11,6 +11,7 @@ import { MenuConta } from './menu-conta';
 import { BuscaGlobal } from '@/features/busca/busca-global';
 import { Trilha } from './trilha';
 import { PuxarParaAtualizar } from './puxar-atualizar';
+import { ConversasAoVivo } from './conversas-ao-vivo';
 import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
 
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
@@ -54,6 +55,9 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
   const contagem = await chamarApi<{ naoLidas: number }>('/notificacoes/contagem');
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
   const itens = MENUS[usuario.perfil];
+  const itensCelular = MENUS_CELULAR[usuario.perfil];
+  const conversas = usuario.perfil === 'ADMIN' ? null : await chamarApi<{ total: number }>('/conversas/nao-lidas');
+  const conversasNaoLidas = conversas?.ok ? (conversas.dados?.total ?? 0) : 0;
   const conta = await chamarApi<{ fotoUrl: string | null }>('/conta');
   const fotoUrl = conta.ok ? (conta.dados?.fotoUrl ?? null) : null;
   // O organizador escolhe a cidade para a busca; o fornecedor tem a cidade-base no perfil da loja.
@@ -65,7 +69,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
           <Link href="/painel" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
             <Logo textoSoDesktop />
           </Link>
-          <NavegacaoDesktop itens={itens} />
+          <NavegacaoDesktop itens={itens} conversasNaoLidas={conversasNaoLidas} />
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             {usuario.perfil === 'ORGANIZADOR' ? <SeletorLocal rotulo={local?.rotulo ?? null} /> : null}
             {usuario.perfil !== 'ADMIN' ? <BuscaGlobal /> : null}
@@ -85,11 +89,12 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
                 </span>
               ) : null}
             </Link>
-            <MenuConta nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} tema={lerTema((await cookies()).get('tema')?.value)} sair={sair} />
+            <MenuConta atalhos={ATALHOS_CONTA[usuario.perfil]} nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} tema={lerTema((await cookies()).get('tema')?.value)} sair={sair} />
           </div>
         </div>
       </header>
-      <BarraInferior itens={itens} />
+      {usuario.perfil !== 'ADMIN' ? <ConversasAoVivo inicial={conversasNaoLidas} /> : null}
+      <BarraInferior itens={itensCelular} conversasNaoLidas={conversasNaoLidas} />
       <PuxarParaAtualizar />
     </>
   );
@@ -109,4 +114,37 @@ export function Pagina({ titulo, children, acoes, tituloOculto }: { titulo: stri
   );
 }
 
-export { MENUS };
+/** Barra de abas do celular: 5 abas. Favoritos, contratações e o resto ficam dentro de Conta. Admin mantém o menu completo. */
+const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
+  ORGANIZADOR: [
+    { href: '/painel', rotulo: 'Início', icone: 'casa' },
+    { href: '/organizador/eventos', rotulo: 'Eventos', icone: 'calendario' },
+    { href: '/organizador/marketplace', rotulo: 'Buscar', icone: 'busca' },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
+    { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
+  ],
+  FORNECEDOR: [
+    { href: '/painel', rotulo: 'Início', icone: 'casa' },
+    { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
+    { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
+    { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
+  ],
+  ADMIN: MENUS.ADMIN,
+};
+
+/** O que saiu da barra do celular e mora em Conta (menu da conta e página /conta). */
+const ATALHOS_CONTA: Record<Usuario['perfil'], ItemNavegacao[]> = {
+  ORGANIZADOR: [
+    { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'estrela' },
+    { href: '/organizador/contratacoes', rotulo: 'Contratações', icone: 'documento' },
+  ],
+  FORNECEDOR: [
+    { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
+    { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
+  ],
+  ADMIN: [],
+};
+
+export { MENUS, ATALHOS_CONTA };

@@ -19,7 +19,7 @@ const ITENS: Array<[string, string, NomeIcone]> = [
 const linha = 'flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left text-sm font-bold hover:bg-combina-background';
 
 /** Menu da conta em popup a partir do avatar: perfil, configurações, ajuda, instalar o app e sair. */
-export function MenuConta({ nome, email, fotoUrl, tema, sair }: { nome: string; email: string; fotoUrl?: string | null; tema: Tema; sair: () => Promise<void> }) {
+export function MenuConta({ atalhos = [], nome, email, fotoUrl, tema, sair }: { atalhos?: Array<{ href: string; rotulo: string; icone: NomeIcone }>; nome: string; email: string; fotoUrl?: string | null; tema: Tema; sair: () => Promise<void> }) {
   const [aberto, setAberto] = useState(false);
   return (
     <>
@@ -36,7 +36,7 @@ export function MenuConta({ nome, email, fotoUrl, tema, sair }: { nome: string; 
         </div>
         <SeletorTema inicial={tema} />
         <nav aria-label="Conta" className="flex flex-col gap-1">
-          {ITENS.map(([href, rotulo, icone]) => (
+          {[...atalhos.map((a): [string, string, NomeIcone] => [a.href, a.rotulo, a.icone]), ...ITENS].map(([href, rotulo, icone]) => (
             <Link key={href} href={href} onClick={() => setAberto(false)} className={linha}>
               <Icone nome={icone} tamanho={18} /> {rotulo}
             </Link>
