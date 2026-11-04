@@ -187,6 +187,25 @@ export default config;
 
 ---
 
+### 1.9 Movimento guiado pela rolagem e "o encontro" (f7-07)
+
+- **Assinatura visual:** os dois círculos do logo (disco terracota + anel grafite) são o elemento de palco do produto.
+  Na página inicial pública eles deslizam um até o outro na carga (900 ms, `--ease-saida`) e o selo "Combinou." aparece
+  na base. É o **único** movimento que não responde a uma ação do usuário; o resto da interface continua discreto.
+- **Cenas de evento** (`features/inicio/cenas.tsx`): ilustrações próprias no idioma do logo (círculos, traço grafite,
+  terracota, fundo `primary-light`). No casamento, as alianças são os dois círculos entrelaçados. Cores só por token,
+  então o modo escuro sai sozinho.
+- **Scroll-driven animations do CSS** (sem JS): história "Do pedido à festa" com celular preso ao lado trocando de tela
+  por `view-timeline` (um por passo, `timeline-scope` no contêiner) e paralaxe leve da capa da loja (`animation-timeline: view()`).
+  Regras: só `transform`/`opacity`; sempre dentro de `@supports (animation-timeline: view())` e
+  `@media (prefers-reduced-motion: no-preference)`; sem suporte, tudo fica estático e completo (cada passo mostra a própria tela).
+  Texto nunca é atenuado para indicar foco (contraste AA o tempo todo); o destaque é um anel no número do passo.
+- **Armadilha:** um contêiner com `overflow: hidden` vira scroll container e prende a `view()` timeline. Para recortar
+  sem quebrar a animação, use `overflow: clip`.
+- **Títulos de seção de marketing:** 28/36 px no celular e 40/46 px no computador (`-1px` de tracking); h1 da página inicial 40/44 → 64/66 px.
+
+---
+
 ## 2. Mapa Completo de Telas (86 Telas)
 
 A tabela abaixo mapeia todas as 86 telas do protótipo (`canvas.json`) para suas rotas no Next.js, perfil de permissão necessário e endpoints correspondentes da API NestJS (existentes ou novos a criar).
