@@ -2,7 +2,7 @@
 
 Executor: Antigravity
 
-Branch: `tarefa/f7-04-confianca` (a partir da `main` com a f7-03)
+Branch: `tarefa/f7-04-confianca` (a partir da `main`; banco de teste `.../eventos_test_f703` se rodar depois da f7-03 na mesma worktree)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f7-04-confianca-relatorio.md`.
 
 - **Contrato**: ao aceitar a proposta, gerar um contrato (PDF com `pdfkit` ou similar, versão fixada) com partes,
