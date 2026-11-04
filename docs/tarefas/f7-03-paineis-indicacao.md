@@ -2,7 +2,7 @@
 
 Executor: Antigravity
 
-Branch: `tarefa/f7-03-paineis-indicacao` (a partir da `main` com a f7-02)
+Branch: `tarefa/f7-03-paineis-indicacao` (a partir da `main`; roda em paralelo com f7-01 e f7-02)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f7-03-paineis-indicacao-relatorio.md`.
 
 - Visitas à loja: tabela agregada por dia (`visitas_loja`: perfilFornecedorId, dia, total), incrementada sem guardar
@@ -17,3 +17,6 @@ Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f7-03-paineis-indic
 
 Testes de integração para métricas (números conferidos com dados montados), admin-only, indicação (uma vez,
 sem autoindicação). build/test/test:integration passam.
+
+## Paralelo
+Outras tarefas da API rodam ao mesmo tempo em outras worktrees. No `schema.prisma` só acrescente modelos/campos **no fim** do arquivo (ou no fim do modelo), migration com timestamp próprio, e não altere módulos que a sua tarefa não cita. Banco de teste exclusivo: `.../eventos_test_f703`.

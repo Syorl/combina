@@ -2,7 +2,7 @@
 
 Executor: Antigravity
 
-Branch: `tarefa/f7-02-notificacoes-push` (a partir da `main` com a f7-01)
+Branch: `tarefa/f7-02-notificacoes-push` (a partir da `main`; roda em paralelo com f7-01 e f7-03)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f7-02-notificacoes-push-relatorio.md`.
 
 - Biblioteca `web-push` (versão fixada). Chaves VAPID por variável (`VAPID_PUBLICA`, `VAPID_PRIVADA`, `VAPID_ASSUNTO`);
@@ -19,3 +19,6 @@ Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f7-02-notificacoes-
 
 Testes com envio falso: preferências respeitadas, conversa silenciada não recebe push de mensagem, 410 remove a
 inscrição, lembrete não duplica. build/test/test:integration passam.
+
+## Paralelo
+Outras tarefas da API rodam ao mesmo tempo em outras worktrees. No `schema.prisma` só acrescente modelos/campos **no fim** do arquivo (ou no fim do modelo), migration com timestamp próprio, e não altere módulos que a sua tarefa não cita. Banco de teste exclusivo: `.../eventos_test_f702`.
