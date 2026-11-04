@@ -2,25 +2,93 @@ import Link from 'next/link';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Secao, Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
+import { Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
+import { Icone } from '@/components/ui/icones';
 import { AbasEvento, contextoEvento } from '@/features/eventos/contexto';
 import { aceitarProposta } from '@/features/solicitacoes/actions';
 import { chamarApi } from '@/lib/api';
 import { ehUuid, formatarBRL, formatarData } from '@/lib/formatar';
-import type { PropostaComparada } from '@/types/dominio';
+import type { Evento, FornecedorPublico, Pagina as PaginaApi, PropostaComparada, Solicitacao } from '@/types/dominio';
 
 export const metadata = { title: 'Comparar propostas' };
 
 const dinheiro = (n: number) => formatarBRL(n.toFixed(2));
+const nota = (n: number) => n.toFixed(1).replace('.', ',');
 
-const Lista = ({ itens }: { itens: string[] }) =>
+/** Distância em linha reta entre os centros dos municípios (a API nunca expõe o endereço do fornecedor). */
+function distanciaKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
+  const rad = (g: number) => (g * Math.PI) / 180;
+  const dLat = rad(b.latitude - a.latitude);
+  const dLng = rad(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+function rotuloTempo(ms: number): string {
+  const min = Math.max(1, Math.round(ms / 60_000));
+  if (min < 60) return `${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 48) return `${h} h`;
+  return `${Math.round(h / 24)} dias`;
+}
+
+interface Extra {
+  verificado: boolean;
+  distancia: string | null;
+  respondeuEm: string | null;
+  venceEmDias: number;
+}
+
+/** Dados que a rota de comparação não traz (selo, distância, tempo de resposta), lidos de rotas já existentes; falhas viram "—". */
+async function complementos(eventoId: string, propostas: PropostaComparada[]): Promise<Map<string, Extra>> {
+  const [evento, solicitacoes, ...fornecedores] = await Promise.all([
+    chamarApi<Evento>(`/eventos/${eventoId}`),
+    chamarApi<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { eventoId, porPagina: 50 } }),
+    ...propostas.map((p) => chamarApi<FornecedorPublico>(`/fornecedores/${p.fornecedor.id}`)),
+  ]);
+  const local = evento.dados ? await chamarApi<{ latitude: number; longitude: number }>(`/localidades/${evento.dados.municipioId}`) : null;
+  const origem = local?.ok ? local.dados : null;
+
+  const mapa = new Map<string, Extra>();
+  const agora = Date.now();
+  propostas.forEach((p, i) => {
+    const f = fornecedores[i]?.dados ?? null;
+    const s = solicitacoes.dados?.dados.find((x) => x.id === p.solicitacaoId);
+    const enviada = s?.propostas.find((x) => x.id === p.id);
+    let distancia: string | null = null;
+    if (origem && f) {
+      const km = distanciaKm(origem, f);
+      distancia = km < 1 ? 'Na cidade do evento' : `${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km do evento`;
+    }
+    mapa.set(p.id, {
+      verificado: Boolean(f?.verificado),
+      distancia,
+      venceEmDias: Math.ceil((new Date(p.validaAte).getTime() - agora) / 86_400_000),
+      respondeuEm: s && enviada ? rotuloTempo(new Date(enviada.criadoEm).getTime() - new Date(s.criadoEm).getTime()) : null,
+    });
+  });
+  return mapa;
+}
+
+const ListaItens = ({ itens, vazio }: { itens: string[]; vazio: string }) =>
   itens.length ? (
-    <ul className="list-disc pl-4">{itens.map((i) => <li key={i}>{i}</li>)}</ul>
+    <ul className="flex flex-col gap-1">
+      {itens.map((i) => (
+        <li key={i} className="flex gap-2">
+          <Icone nome="check" tamanho={16} className="mt-0.5 shrink-0 text-combina-success-text" aria-hidden="true" />
+          <span>{i}</span>
+        </li>
+      ))}
+    </ul>
   ) : (
-    <span className="text-combina-text-muted">Não detalhado</span>
+    <span className="text-combina-text-muted">{vazio}</span>
   );
 
-/** Comparador de 2 a 4 propostas do evento (lado a lado), com aceite a partir da própria comparação. */
+/**
+ * Comparador de 2 a 4 propostas do evento. Uma tabela de verdade (leitores de tela leem "critério × fornecedor"),
+ * desenhada como colunas-cartão: no computador ficam lado a lado; no celular a coluna de critérios fica presa à esquerda
+ * e os cartões deslizam com scroll-snap, um por vez.
+ */
 export default async function Comparar({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ids?: string | string[] }> }) {
   const evento = await contextoEvento((await params).id);
   const bruto = (await searchParams).ids;
@@ -33,79 +101,136 @@ export default async function Comparar({ params, searchParams }: { params: Promi
   } else {
     const r = await chamarApi<PropostaComparada[]>(`/eventos/${evento.id}/propostas/comparar`, { query: { ids: ids.join(',') } });
     if (r.ok && r.dados) propostas = r.dados;
-    else erro = r.status === 400 || r.status === 404 ? 'Não foi possível comparar: as propostas precisam estar enviadas (sem resposta) e ser deste evento.' : (r.erro ?? 'Não foi possível comparar agora.');
+    else erro = r.status === 400 || r.status === 404 ? 'Não foi possível comparar: as propostas precisam estar em aberto (sem resposta sua) e ser deste evento.' : (r.erro ?? 'Não foi possível comparar agora.');
   }
-  const menor = propostas.length > 0 ? Math.min(...propostas.map((p) => p.valorTotal)) : 0;
 
+  if (erro) {
+    return (
+      <Pagina titulo="Comparar propostas">
+        <AbasEvento evento={evento} atual="resumo" />
+        <Vazio icone="alerta" acao={<Link href={`/organizador/eventos/${evento.id}`} className={classeBotao}>Escolher propostas</Link>}>{erro}</Vazio>
+      </Pagina>
+    );
+  }
+
+  const extras = await complementos(evento.id, propostas);
+  const menor = Math.min(...propostas.map((p) => p.valorTotal));
+  const notas = propostas.map((p) => p.fornecedor.notaMedia).filter((n): n is number => n !== null);
+  const melhorNota = notas.length ? Math.max(...notas) : null;
+  // Só destaca quando há diferença de verdade (empate entre todos não ajuda a decidir).
+  const destacaPreco = propostas.some((p) => p.valorTotal !== menor);
+  const destacaNota = melhorNota !== null && (notas.length < propostas.length || notas.some((n) => n !== melhorNota));
+  const ehMenor = (p: PropostaComparada) => destacaPreco && p.valorTotal === menor;
+  const ehMelhorNota = (p: PropostaComparada) => destacaNota && p.fornecedor.notaMedia === melhorNota;
   const linhas: Array<[string, (p: PropostaComparada) => React.ReactNode]> = [
     ['Valor total', (p) => (
-      <span className="flex flex-wrap items-center gap-2">
-        <strong className="text-lg">{dinheiro(p.valorTotal)}</strong>
-        {p.valorTotal === menor && propostas.length > 1 ? <Selo cor="verde">menor preço</Selo> : null}
-      </span>
+      <div className="flex flex-col gap-1">
+        <strong className="text-[22px] font-extrabold leading-7 tracking-[-0.3px]">{dinheiro(p.valorTotal)}</strong>
+        {ehMenor(p) ? <Selo cor="verde">Menor preço</Selo> : destacaPreco ? <span className="text-xs text-combina-text-muted">+ {dinheiro(p.valorTotal - menor)} que a mais barata</span> : null}
+      </div>
     )],
-    ['Sinal', (p) => `${dinheiro(p.valorSinal)} (${p.percentualSinal}%)`],
+    ['Sinal para reservar', (p) => <><strong>{dinheiro(p.valorSinal)}</strong> <span className="text-combina-text-muted">({p.percentualSinal}%)</span></>],
     ['Saldo', (p) => `${dinheiro(p.saldoRestante)}${p.dataVencimentoSaldo ? `, até ${formatarData(p.dataVencimentoSaldo, false)}` : ''}`],
-    ['Proposta válida até', (p) => formatarData(p.validaAte, false)],
-    ['O que está incluso', (p) => <Lista itens={p.itensInclusos} />],
-    ['Não incluso', (p) => <Lista itens={p.itensNaoInclusos} />],
-    ['Disponibilidade na data', (p) => p.fornecedor.disponibilidadeNaData],
-    ['Avaliação', (p) => (p.fornecedor.notaMedia === null ? 'Sem avaliações' : `★ ${p.fornecedor.notaMedia.toFixed(1).replace('.', ',')} (${p.fornecedor.totalAvaliacoes})`)],
-    ['Cancelamentos (90 dias)', (p) => (p.fornecedor.cancelamentos90Dias === 0 ? 'Nenhum' : String(p.fornecedor.cancelamentos90Dias))],
-    ['Política de cancelamento', (p) => p.politicaCancelamento],
+    ['O que inclui', (p) => <ListaItens itens={p.itensInclusos} vazio="Não detalhado" />],
+    ['Não inclui', (p) => (p.itensNaoInclusos.length ? <span className="text-combina-text-subtle">{p.itensNaoInclusos.join('; ')}</span> : <span className="text-combina-text-muted">Nada informado</span>)],
+    ['Válida até', (p) => {
+      const dias = extras.get(p.id)?.venceEmDias ?? 99;
+      return (
+        <span className="flex flex-col gap-1">
+          {formatarData(p.validaAte, false)}
+          {dias <= 2 ? <span><Selo cor="amarelo">{dias <= 0 ? 'Vence hoje' : dias === 1 ? 'Vence amanhã' : 'Vence em 2 dias'}</Selo></span> : null}
+        </span>
+      );
+    }],
+    ['Distância', (p) => extras.get(p.id)?.distancia ?? <span className="text-combina-text-muted">—</span>],
+    ['Respondeu em', (p) => extras.get(p.id)?.respondeuEm ?? <span className="text-combina-text-muted">—</span>],
+    ['Na data do evento', (p) => p.fornecedor.disponibilidadeNaData],
+    ['Avaliação', (p) => (
+      <div className="flex flex-col gap-1">
+        {p.fornecedor.notaMedia === null ? (
+          <span className="text-combina-text-muted">Sem avaliações ainda</span>
+        ) : (
+          <span><strong className="text-base">★ {nota(p.fornecedor.notaMedia)}</strong> <span className="text-combina-text-muted">({p.fornecedor.totalAvaliacoes})</span></span>
+        )}
+        {ehMelhorNota(p) ? <span><Selo cor="azul">Melhor nota</Selo></span> : null}
+      </div>
+    )],
+    ['Cancelamentos em 90 dias', (p) => (p.fornecedor.cancelamentos90Dias === 0 ? 'Nenhum' : <span className="font-bold text-combina-danger-text">{p.fornecedor.cancelamentos90Dias}</span>)],
+    ['Política de cancelamento', (p) => <span className="text-combina-text-subtle">{p.politicaCancelamento}</span>],
   ];
 
+  // Colunas-cartão: cada célula da coluna é um pedaço do mesmo cartão (fundo, laterais e cantos só no topo e na base).
+  const coluna = (p: PropostaComparada) =>
+    `bg-combina-surface px-4 border-x ${ehMenor(p) || ehMelhorNota(p) ? 'border-combina-primary/35' : 'border-combina-border-base'}`;
+  // Critérios: presos à esquerda no deslize; o fundo cobre os cartões que passam por baixo.
+  const criterio = 'sticky left-0 z-10 w-[104px] min-w-[104px] bg-combina-background pr-3 align-top text-[13px] font-semibold leading-[18px] text-combina-text-muted md:w-40 md:min-w-40';
+
   return (
-    <Pagina titulo={`Comparar propostas: ${evento.nome}`}>
+    <Pagina titulo="Comparar propostas">
       <AbasEvento evento={evento} atual="resumo" />
-      {erro ? (
-        <Vazio icone="alerta" acao={<Link href={`/organizador/eventos/${evento.id}`} className={classeBotao}>Escolher propostas</Link>}>{erro}</Vazio>
-      ) : (
-        <Secao titulo={`${propostas.length} propostas lado a lado`}>
-          <div className="-mx-5 overflow-x-auto px-5">
-            <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left text-sm">
-              <caption className="sr-only">Comparação das propostas recebidas para {evento.nome}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="sticky left-0 z-10 w-36 bg-combina-surface p-3 align-bottom text-xs font-bold uppercase text-combina-text-muted">Item</th>
-                  {propostas.map((p) => (
-                    <th key={p.id} scope="col" className="min-w-48 border-b border-combina-border-base p-3 align-top">
-                      <LogoFornecedor logoUrl={p.fornecedor.fotoUrl} categoria={p.fornecedor.categoria} tamanho="mb-2 size-10" />
-                      <span className="block text-base font-extrabold">{p.fornecedor.nomeComercial}</span>
-                      <span className="block text-xs font-normal text-combina-text-muted">{p.fornecedor.cidade}/{p.fornecedor.uf}</span>
-                      <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${classeLink} inline-flex min-h-11 items-center text-xs`}>Ver loja</Link>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {linhas.map(([rotulo, celula]) => (
-                  <tr key={rotulo}>
-                    <th scope="row" className="sticky left-0 z-10 border-b border-combina-border-light bg-combina-surface p-3 text-xs font-bold text-combina-text-muted">{rotulo}</th>
-                    {propostas.map((p) => <td key={p.id} className="border-b border-combina-border-light p-3 align-top">{celula(p)}</td>)}
-                  </tr>
-                ))}
-                <tr>
-                  <th scope="row" className="sticky left-0 z-10 bg-combina-surface p-3 text-xs font-bold text-combina-text-muted">Decisão</th>
-                  {propostas.map((p) => (
-                    <td key={p.id} className="p-3 align-top">
-                      <div className="flex flex-col gap-2">
-                        <AcaoConfirmada
-                          acao={aceitarProposta.bind(null, p.id)}
-                          rotulo="Aceitar proposta"
-                          confirmacao={`Aceitar a proposta de ${p.fornecedor.nomeComercial} (${dinheiro(p.valorTotal)})? A data fica pré-reservada por 48 horas para você pagar o sinal de ${dinheiro(p.valorSinal)}. Pagamento simulado.`}
-                        />
-                        <Link href={`/organizador/solicitacoes/${p.solicitacaoId}`} className={`${classeLink} inline-flex min-h-11 items-center text-xs`}>Abrir conversa e proposta</Link>
+      <p className="max-w-prose text-[15px] leading-[22px] text-combina-text-subtle">
+        {propostas.length} propostas para <strong className="text-combina-dark">{evento.nome}</strong>. Aceitar uma pré-reserva a data por 48 horas para você pagar o sinal; as outras continuam abertas até vencerem.
+      </p>
+      <p className="text-sm text-combina-text-muted md:hidden" aria-hidden="true">Deslize os cartões para o lado; os critérios ficam fixos.</p>
+
+      <div className="comparador -mx-4 overflow-x-auto overscroll-x-contain px-4 pb-2 md:mx-0 md:px-0" tabIndex={0} role="region" aria-label="Propostas lado a lado">
+        <table className="w-max min-w-full border-separate border-spacing-x-3 border-spacing-y-0 text-left text-sm leading-5 md:w-full md:table-fixed">
+          <caption className="sr-only">Comparação das propostas recebidas para {evento.nome}</caption>
+          <thead>
+            <tr>
+              <td className={criterio} />
+              {propostas.map((p) => {
+                const ex = extras.get(p.id);
+                return (
+                  <th key={p.id} scope="col" className={`comparador-cartao ${coluna(p)} rounded-t-2xl border-t pb-3 pt-4 align-top font-normal`}>
+                    <div className="flex items-start gap-3">
+                      <LogoFornecedor logoUrl={p.fornecedor.fotoUrl} categoria={p.fornecedor.categoria} tamanho="size-12 shrink-0" />
+                      <div className="flex min-w-0 flex-col">
+                        <span className="text-[17px] font-extrabold leading-[22px] text-combina-dark">{p.fornecedor.nomeComercial}</span>
+                        <span className="text-xs text-combina-text-muted">{p.fornecedor.cidade}/{p.fornecedor.uf}</span>
                       </div>
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Secao>
-      )}
-      <Link href={`/organizador/eventos/${evento.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>← Voltar ao evento</Link>
+                    </div>
+                    <div className="mt-3 flex min-h-6 flex-wrap gap-1.5">
+                      {ex?.verificado ? <Selo cor="azul"><Icone nome="escudo" tamanho={12} className="mr-1" aria-hidden="true" />Verificado</Selo> : null}
+                      {ehMenor(p) ? <Selo cor="verde">Menor preço</Selo> : null}
+                      {ehMelhorNota(p) ? <Selo cor="terracota">Melhor nota</Selo> : null}
+                    </div>
+                    <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${classeLink} mt-1 inline-flex min-h-11 items-center text-xs`}>Ver loja</Link>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map(([rotulo, celula]) => (
+              <tr key={rotulo}>
+                <th scope="row" className={`${criterio} border-t border-combina-border-base py-3`}>{rotulo}</th>
+                {propostas.map((p) => (
+                  <td key={p.id} className={`${coluna(p)} align-top`}>
+                    <div className="border-t border-combina-border-light py-3">{celula(p)}</div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <th scope="row" className={`${criterio} border-t border-combina-border-base py-3`}><span className="sr-only">Decisão</span></th>
+              {propostas.map((p) => (
+                <td key={p.id} className={`${coluna(p)} rounded-b-2xl border-b pb-4 align-top`}>
+                  <div className="flex flex-col gap-1 border-t border-combina-border-light pt-4">
+                    <AcaoConfirmada
+                      acao={aceitarProposta.bind(null, p.id)}
+                      rotulo="Aceitar proposta"
+                      confirmacao={`Aceitar a proposta de ${p.fornecedor.nomeComercial} (${dinheiro(p.valorTotal)})? A data fica pré-reservada por 48 horas para você pagar o sinal de ${dinheiro(p.valorSinal)}. Pagamento simulado.`}
+                    />
+                    <Link href={`/organizador/solicitacoes/${p.solicitacaoId}`} className={`${classeLink} inline-flex min-h-11 items-center text-xs`}>Conversar antes de decidir</Link>
+                  </div>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <Link href={`/organizador/eventos/${evento.id}`} className={`${classeLink} inline-flex min-h-11 items-center self-start`}>Voltar ao evento</Link>
     </Pagina>
   );
 }

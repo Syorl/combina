@@ -3,6 +3,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
 import { Conversa } from '@/features/chat/conversa';
+import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
 import { aceitarProposta, cancelarSolicitacao, recusarProposta } from '@/features/solicitacoes/actions';
 import { STATUS_PROPOSTA, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
@@ -41,12 +42,13 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
         {s.propostas.length === 0 ? (
           <Vazio icone="documento">O fornecedor ainda não enviou proposta.</Vazio>
         ) : (
-          <ul className="flex flex-col gap-4">
-            {s.propostas.map((p) => {
+          <ListaAnimada className="flex flex-col gap-4">
+            {/* Em aberto primeiro: ao recusar, a proposta desce para o fim com animação de layout. */}
+            {[...s.propostas].sort((a, b) => Number(b.status === 'ENVIADA') - Number(a.status === 'ENVIADA') || b.criadoEm.localeCompare(a.criadoEm)).map((p, i) => {
               const vencida = new Date(p.validaAte) < agora;
               const aceitavel = p.status === 'ENVIADA' && emAberto && !vencida;
               return (
-                <li key={p.id} className="flex flex-col gap-3 rounded-xl border border-combina-border-base p-3">
+                <ItemAnimado key={p.id} indice={i} className="flex flex-col gap-3 rounded-xl border border-combina-border-base bg-combina-surface p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-lg font-semibold">{formatarBRL(p.valor)}</p>
                     <Selo cor={p.status === 'ENVIADA' ? 'amarelo' : p.status === 'ACEITA' ? 'verde' : 'cinza'}>
@@ -78,10 +80,10 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
                       />
                     </div>
                   ) : null}
-                </li>
+                </ItemAnimado>
               );
             })}
-          </ul>
+          </ListaAnimada>
         )}
       </Secao>
 

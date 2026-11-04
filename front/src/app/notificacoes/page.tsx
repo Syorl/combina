@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Paginacao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
 import { abrirNotificacao, marcarLida, marcarTodasLidas } from '@/features/notificacoes/actions';
 import { formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
@@ -36,9 +37,9 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
       {resposta.dados.length === 0 ? (
         <Vazio icone="sino">{somenteNaoLidas ? 'Nenhuma notificação não lida.' : 'Você ainda não tem notificações.'}</Vazio>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {resposta.dados.map((n) => (
-            <li key={n.id} className={`flex flex-col gap-2 rounded-2xl border p-4 ${n.lidaEm ? 'border-combina-border-base bg-white' : 'border-combina-primary bg-combina-primary-light'}`}>
+        <ListaAnimada className="flex flex-col gap-3">
+          {resposta.dados.map((n, i) => (
+            <ItemAnimado key={n.id} indice={i} className={`flex flex-col gap-2 rounded-2xl border p-4 transition-colors ${n.lidaEm ? 'border-combina-border-base bg-combina-surface' : 'border-combina-primary bg-combina-primary-light'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <form action={abrirNotificacao.bind(null, n.id, n.link)}>
                   <button type="submit" className={`text-left font-medium text-combina-primary-dark underline ${foco}`}>{n.titulo}</button>
@@ -54,9 +55,9 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
                   </form>
                 )}
               </div>
-            </li>
+            </ItemAnimado>
           ))}
-        </ul>
+        </ListaAnimada>
       )}
       <Paginacao base="/notificacoes" pagina={resposta.pagina} totalPaginas={resposta.totalPaginas} params={{ naoLidas: somenteNaoLidas ? '1' : undefined }} />
     </Pagina>

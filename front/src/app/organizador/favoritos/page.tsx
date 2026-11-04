@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Paginacao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
+import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { CATEGORIAS, ehUuid, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
@@ -36,11 +37,11 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
           {eventoId ? 'Nenhum favorito para este evento.' : 'Você ainda não favoritou ninguém. Toque no coração de um fornecedor para guardá-lo aqui.'}
         </Vazio>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ListaAnimada className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {favoritos.dados.map((item, i) => {
             const fo = item.fornecedor;
             return (
-              <li key={item.id} className="anim-entrar flex flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca" style={{ ['--i' as string]: i }}>
+              <ItemAnimado key={item.id} indice={i} className="flex flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
                 <div className="relative flex aspect-[4/3] items-center justify-center bg-combina-primary-light">
                   {fo.fotoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- rota própria já otimizada pela API
@@ -67,10 +68,10 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
                   {item.evento ? <p className="text-xs text-combina-text-muted">Guardado para {item.evento.nome}</p> : null}
                   <Link href={`/organizador/marketplace/${fo.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>Ver loja e pedir orçamento</Link>
                 </div>
-              </li>
+              </ItemAnimado>
             );
           })}
-        </ul>
+        </ListaAnimada>
       )}
       <Paginacao base="/organizador/favoritos" pagina={favoritos.pagina} totalPaginas={favoritos.totalPaginas} params={{ eventoId }} />
     </Pagina>
