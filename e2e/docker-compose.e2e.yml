@@ -1,0 +1,52 @@
+# Stack isolada para os testes de ponta a ponta: nome de projeto, portas, rede e banco próprios,
+# para nunca encostar no compose de desenvolvimento nem na carga de demonstração de ninguém.
+# Variáveis de teste geradas na hora (E2E_JWT_SECRET, E2E_SENHA), sem segredo real.
+name: combina-e2e
+services:
+  database:
+    build: ../database
+    environment:
+      POSTGRES_USER: e2e
+      POSTGRES_PASSWORD: e2e
+      POSTGRES_DB: e2e
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ../api
+    environment:
+      PORT: "4000"
+      DATABASE_URL: postgresql://e2e:e2e@database:5432/e2e
+      JWT_SECRET: ${E2E_JWT_SECRET:?defina E2E_JWT_SECRET}
+      JWT_EXPIRES_IN: 1d
+      FRONT_URL: http://localhost:3300
+      EMAIL_MODO: simulado
+      PAGAMENTO_MODO: simulado
+      GEOCODIFICACAO_ATIVA: "false"
+      # Muitos logins no mesmo IP durante a suíte.
+      THROTTLE_AUTH_LIMITE: "100"
+      TRUST_PROXY: 172.29.78.10
+    ports: ["4300:4000"]
+    depends_on:
+      database:
+        condition: service_healthy
+  front:
+    build: ../front
+    environment:
+      API_URL_INTERNA: http://api:4000
+      SOCKET_URL_PUBLICA: http://localhost:4300
+    networks:
+      default:
+        ipv4_address: 172.29.78.10
+    ports: ["3300:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.78.0/24

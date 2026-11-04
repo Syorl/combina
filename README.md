@@ -1,5 +1,7 @@
 # Plataforma de Eventos — MVP
 
+[![CI](https://github.com/Syorl/combina/actions/workflows/ci.yml/badge.svg)](https://github.com/Syorl/combina/actions/workflows/ci.yml)
+
 Três containers independentes:
 
 | Pasta | Container | Porta | Função |
@@ -28,6 +30,19 @@ para acessar por outro host em HTTP puro, defina `COOKIE_SEGURO=false` no ambien
 
 A API aplica as migrations pendentes ao iniciar (`prisma migrate deploy`) e responde em
 `GET http://localhost:4000/health`.
+
+## Testes de ponta a ponta (Playwright)
+
+Em `e2e/`, contra uma stack **isolada** (`e2e/docker-compose.e2e.yml`: projeto `combina-e2e`, portas 3300/4300, banco em memória e carga de exemplo própria; nunca toca no seu `docker compose` nem nos seus dados).
+
+```
+cd e2e
+npm ci
+npx playwright install chromium   # uma vez
+npm run e2e                        # sobe a stack, carrega a carga, roda a suíte em 1280 e 375 px e derruba tudo
+```
+
+Iterando: `npm run stack:subir` (uma vez), `npm test` (quantas vezes quiser; `npx playwright test fluxo --project=desktop-1280`) e `npm run stack:descer`. Os segredos de teste são gerados em `e2e/.estado/` (fora do git). Com um Chromium já instalado: `E2E_CHROMIUM=/caminho/chrome npm test`. No GitHub, o workflow `.github/workflows/ci.yml` roda API (build, unitários, integração), front (lint, build) e e2e.
 
 ## API (NestJS + Prisma)
 
