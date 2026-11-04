@@ -32,7 +32,7 @@ export function Campo({ rotulo, id, ajuda, ...props }: { rotulo: string; id: str
   );
 }
 
-export function Botao({ children, carregando, motivoDesabilitado, icone }: { children: React.ReactNode; carregando: boolean; /** Explica por que o botão está desabilitado (lido por leitores de tela e mostrado ao passar o mouse). */ motivoDesabilitado?: string; /** Ícone antes do texto; omitido, vem do verbo do rótulo; `false` não mostra. */ icone?: NomeIcone | false }) {
+export function Botao({ children, carregando, sucesso = false, motivoDesabilitado, icone }: { children: React.ReactNode; carregando: boolean; /** Mostra um check por instantes depois de concluir (carregando → sucesso). */ sucesso?: boolean; /** Explica por que o botão está desabilitado (lido por leitores de tela e mostrado ao passar o mouse). */ motivoDesabilitado?: string; /** Ícone antes do texto; omitido, vem do verbo do rótulo; `false` não mostra. */ icone?: NomeIcone | false }) {
   const nomeIcone = icone === false ? null : (icone ?? (typeof children === 'string' ? iconeDoRotulo(children) : null));
   return (
     <button
@@ -44,6 +44,12 @@ export function Botao({ children, carregando, motivoDesabilitado, icone }: { chi
     >
       {/* O texto continua ocupando o espaço (invisível) para o botão não mudar de largura ao carregar. */}
       <span className={`inline-flex items-center gap-2 ${carregando ? 'invisible' : ''}`}>{nomeIcone ? <Icone nome={nomeIcone} tamanho={18} /> : null}{children}</span>
+      {sucesso && !carregando ? (
+        <span role="status" className="anim-salto absolute inset-0 flex items-center justify-center rounded-full bg-combina-success-text">
+          <Icone nome="check" tamanho={20} />
+          <span className="sr-only">Concluído</span>
+        </span>
+      ) : null}
       {carregando ? (
         <span role="status" className="absolute inset-0 flex items-center justify-center">
           <span aria-hidden="true" className="spinner size-5 rounded-full border-[3px] border-white/40 border-t-white" />

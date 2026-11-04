@@ -1,5 +1,6 @@
 'use client';
 
+import { Dica } from '@/components/ui/dica';
 import { Avatar } from '@/components/ui/avatar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
@@ -191,6 +192,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
+      <Dica id="chat" titulo="Converse sem sair do app">As mensagens chegam na hora. Combine detalhes aqui; o pagamento e o contrato continuam protegidos pelo Combina.</Dica>
       <p className="text-sm text-combina-text-muted" role="status">
         {conexao === 'conectado' ? 'Conectado: as mensagens chegam na hora.' : conexao === 'conectando' ? 'Conectando...' : 'Reconectando... você ainda pode enviar mensagens.'}
         {totalNovas > 0 ? <span className="ml-2 font-medium text-combina-primary-dark">{totalNovas} {totalNovas === 1 ? 'mensagem nova' : 'mensagens novas'}</span> : null}

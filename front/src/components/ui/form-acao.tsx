@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useActionState, useEffect, useRef } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { limparRascunho, restaurarRascunho, salvarRascunho } from '@/lib/rascunho';
 import type { EstadoForm } from '@/types/auth';
 import { Alerta, Botao } from './campos';
@@ -28,13 +28,17 @@ export function FormAcao({ acao, enviar, children, icone, rascunho = true }: Pro
   const folha = useFolha();
   const caminho = usePathname();
   const form = useRef<HTMLFormElement>(null);
+  const [ok, setOk] = useState(false);
   const chave = rascunho === false ? null : `${caminho}|${enviar}|${typeof rascunho === 'string' ? rascunho : ''}`;
   // Sucesso aparece como toast (some sozinho) e fecha o popup, se o formulário estiver num; o erro fica na tela.
   useEffect(() => {
     if (!estado.mensagem) return;
     toast(estado.mensagem);
+    setOk(true); // eslint-disable-line react-hooks/set-state-in-effect -- marca o sucesso de uma ação já concluída
+    const fim = setTimeout(() => setOk(false), 1200);
     if (chave) limparRascunho(chave);
     folha?.fechar();
+    return () => clearTimeout(fim);
   }, [estado]); // eslint-disable-line react-hooks/exhaustive-deps -- reage só a um novo resultado da ação
   // Ao abrir, devolve o que ficou digitado numa visita anterior.
   useEffect(() => {
@@ -53,7 +57,7 @@ export function FormAcao({ acao, enviar, children, icone, rascunho = true }: Pro
       <Alerta erro={estado.erro} />
       {children(estado)}
       <div>
-        <Botao carregando={pendente} icone={icone}>{enviar}</Botao>
+        <Botao carregando={pendente} sucesso={ok} icone={icone}>{enviar}</Botao>
       </div>
     </form>
   );

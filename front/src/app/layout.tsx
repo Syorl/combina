@@ -5,6 +5,7 @@ import { ViewTransition } from 'react';
 import { InstalarApp } from '@/components/pwa/instalar-app';
 import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
+import { Movimento } from '@/components/ui/movimento';
 import { Toaster } from '@/components/ui/toasts';
 import { lerTema } from '@/lib/tema';
 import '../styles/globals.css';
@@ -41,8 +42,10 @@ export default async function RootLayout({ children, modal }: { children: React.
     <html lang="pt-BR" data-tema={tema} className={jakarta.variable}>
       <body className="font-sans antialiased">
         {/* Transição de página: fade + leve deslize (CSS em globals.css); elementos com `name` fazem o morph entre telas. */}
-        <ViewTransition default="auto">{children}</ViewTransition>
-        {modal}
+        <Movimento>
+          <ViewTransition default="auto">{children}</ViewTransition>
+          {modal}
+        </Movimento>
         <FaixaSemConexao />
         <RegistrarServiceWorker />
         <InstalarApp />

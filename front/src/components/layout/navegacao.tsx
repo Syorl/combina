@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { m } from 'motion/react';
+import { useId } from 'react';
+import { MOLA } from '@/components/ui/movimento';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
 
 export interface ItemNavegacao {
@@ -18,6 +21,7 @@ function ativo(caminho: string, href: string): boolean {
 /** Navegação principal do computador (links em pílula, como no design). */
 export function NavegacaoDesktop({ itens }: { itens: ItemNavegacao[] }) {
   const caminho = usePathname();
+  const grupo = useId();
   return (
     <nav aria-label="Navegação principal" className="hidden flex-1 flex-wrap gap-1 md:flex">
       {itens.map((item) => {
@@ -27,9 +31,10 @@ export function NavegacaoDesktop({ itens }: { itens: ItemNavegacao[] }) {
             key={item.href}
             href={item.href}
             aria-current={atual ? 'page' : undefined}
-            className={`rounded-xl px-3.5 py-3 text-sm transition-colors ${atual ? 'bg-combina-primary-light font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-primary-hover'}`}
+            className={`relative rounded-xl px-3.5 py-3 text-sm transition-colors ${atual ? 'font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-primary-hover'}`}
           >
-            {item.rotulo}
+            {atual ? <m.span layoutId={`aba-${grupo}`} transition={MOLA} aria-hidden="true" className="absolute inset-0 -z-0 rounded-xl bg-combina-primary-light" /> : null}
+            <span className="relative">{item.rotulo}</span>
           </Link>
         );
       })}
@@ -40,6 +45,7 @@ export function NavegacaoDesktop({ itens }: { itens: ItemNavegacao[] }) {
 /** Barra inferior do celular (até 5 itens com ícone e rótulo). */
 export function BarraInferior({ itens }: { itens: ItemNavegacao[] }) {
   const caminho = usePathname();
+  const grupo = useId();
   return (
     <nav
       aria-label="Navegação principal"
@@ -53,8 +59,9 @@ export function BarraInferior({ itens }: { itens: ItemNavegacao[] }) {
             key={item.href}
             href={item.href}
             aria-current={atual ? 'page' : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-center ${itens.length > 5 ? 'text-[10px] leading-tight' : 'text-[11px]'} ${atual ? 'font-bold text-combina-primary' : 'font-semibold text-combina-text-muted'}`}
+            className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-center ${itens.length > 5 ? 'text-[9.5px] leading-tight tracking-tight' : 'text-[11px]'} ${atual ? 'font-bold text-combina-primary' : 'font-semibold text-combina-text-muted'}`}
           >
+            {atual ? <m.span layoutId={`aba-${grupo}`} transition={MOLA} aria-hidden="true" className="absolute inset-x-2 -top-2 h-1 rounded-full bg-combina-primary" /> : null}
             <Icone nome={item.icone} tamanho={22} />
             <span>{item.rotulo}</span>
           </Link>
