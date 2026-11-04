@@ -212,6 +212,9 @@ model Usuario {
   conversasLeitura        ConversaLeitura[]
   sessoes                 SessaoUsuario[]
   trocasEmail             TrocaEmail[]
+  codigoIndicacao         String?                  @unique @map("codigo_indicacao") @db.VarChar(20)
+  indicacoesFeitas        Indicacao[]              @relation("IndicacoesFeitas")
+  indicacaoRecebida       Indicacao?               @relation("IndicacaoRecebida")
 
   @@map("usuarios")
 }
@@ -348,6 +351,7 @@ model PerfilFornecedor {
   respostasMudancaData RespostaMudancaDataFornecedor[]
   verificacao          VerificacaoFornecedor?
   visualizacoesDiarias VisualizacaoFornecedorDiaria[]
+  visitasLoja          VisitaLoja[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -1020,3 +1024,33 @@ model TrocaEmail {
   @@index([usuarioId])
   @@map("trocas_email")
 }
+
+model VisitaLoja {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  dia                DateTime @db.Date
+  total              Int      @default(0)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@unique([perfilFornecedorId, dia])
+  @@index([perfilFornecedorId, dia])
+  @@map("visitas_loja")
+}
+
+model Indicacao {
+  id                 String    @id @default(uuid()) @db.Uuid
+  indicadorId        String    @map("indicador_id") @db.Uuid
+  indicadoId         String    @unique @map("indicado_id") @db.Uuid
+  codigoUsado        String    @map("codigo_usado") @db.VarChar(20)
+  creditoConcedido   Boolean   @default(false) @map("credito_concedido")
+  creditoConcedidoEm DateTime? @map("credito_concedido_em") @db.Timestamptz(3)
+  criadoEm           DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  indicador Usuario @relation("IndicacoesFeitas", fields: [indicadorId], references: [id], onDelete: Cascade)
+  indicado  Usuario @relation("IndicacaoRecebida", fields: [indicadoId], references: [id], onDelete: Cascade)
+
+  @@index([indicadorId])
+  @@map("indicacoes")
+}
+
