@@ -1,4 +1,6 @@
 import { Carrossel } from '@/components/ui/carrossel';
+import { Contador } from '@/components/ui/contador';
+import { ProximoPasso, type Passo } from '@/components/layout/proximo-passo';
 import Link from 'next/link';
 import { ViewTransition } from 'react';
 import { Cabecalho, MENUS, Pagina } from '@/components/layout/pagina';
@@ -88,12 +90,13 @@ export default async function Painel() {
 }
 
 async function InicioOrganizador() {
-  const [convites, daEquipe, eventos, creditos, contratacoes] = await Promise.all([
+  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas] = await Promise.all([
     chamarApi<ConvitePendente[]>('/convites'),
     chamarApi<EventoDaEquipe[]>('/eventos/equipe'),
     chamarApi<PaginaApi<Evento>>('/eventos', { query: { porPagina: 3 } }),
     chamarApi<MeusCreditos>('/contratacoes/meus-creditos'),
     chamarApi<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 20 } }),
+    chamarApi<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { porPagina: 20 } }),
   ]);
   const saldoCredito = creditos.ok ? creditos.dados?.saldoDisponivel : undefined;
   const aguardandoSinal = (contratacoes.ok ? (contratacoes.dados?.dados ?? []) : []).filter(
@@ -103,19 +106,28 @@ async function InicioOrganizador() {
   const pertoDeVoce = local ? await chamarApi<PaginaApi<FornecedorPublico>>('/fornecedores', { query: { municipioId: local.codigo, porPagina: 8 } }) : null;
   const perto = pertoDeVoce?.ok ? (pertoDeVoce.dados?.dados ?? []) : [];
   const principal = (eventos.ok ? (eventos.dados?.dados ?? []) : []).filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date()).sort((a, b) => a.data.localeCompare(b.data))[0];
+  const respondidas = (enviadas.ok ? (enviadas.dados?.dados ?? []) : []).filter((x) => x.status === 'RESPONDIDA');
+  const totalPedidos = enviadas.ok ? (enviadas.dados?.total ?? 0) : 0;
+  const passos: Passo[] = [];
+  if (aguardandoSinal[0]) passos.push({ href: `/organizador/contratacoes/${aguardandoSinal[0].id}`, titulo: 'Pague o sinal', detalhe: `${aguardandoSinal[0].evento.nome} com ${aguardandoSinal[0].perfilFornecedor.nomeComercial}: a data fica reservada por pouco tempo.`, icone: 'carteira' });
+  if (respondidas[0]) passos.push({ href: `/organizador/solicitacoes/${respondidas[0].id}`, titulo: respondidas.length === 1 ? 'Responda 1 proposta' : `Responda ${respondidas.length} propostas`, detalhe: 'Compare, aceite ou peça ajustes para fechar com o fornecedor.', icone: 'documento' });
+  if (!principal) passos.push({ href: '/organizador/eventos/novo', titulo: 'Crie o seu evento', detalhe: 'Data, local e orçamento em poucas etapas.', icone: 'calendario' });
+  else if (totalPedidos === 0) passos.push({ href: '/organizador/marketplace', titulo: 'Peça orçamentos', detalhe: `Encontre fornecedores para ${principal.nome} e peça propostas.`, icone: 'busca' });
+  if (passos.length === 0 && principal) passos.push({ href: `/organizador/eventos/${principal.id}`, titulo: 'Veja a jornada do evento', detalhe: `Tarefas, orçamento e cronograma de ${principal.nome}.`, icone: 'calendario' });
   const listaConvites = convites.ok ? (convites.dados ?? []) : [];
   const listaEquipe = daEquipe.ok ? (daEquipe.dados ?? []) : [];
   const listaEventos = eventos.ok ? (eventos.dados?.dados ?? []) : [];
 
   return (
     <>
+      <ProximoPasso passos={passos} />
       {principal ? (
         <ViewTransition name={`evento-${principal.id}`} share="morph" default="none">
           <Link href={`/organizador/eventos/${principal.id}`} className="comprime flex flex-col gap-1 rounded-3xl bg-combina-dark p-6 text-white shadow-marca transition-shadow hover:shadow-dropdown">
             <span className="text-xs font-bold uppercase tracking-wide text-white/70">Seu próximo evento</span>
             <span className="text-2xl font-extrabold tracking-[-0.4px]">{principal.nome}</span>
             <span className="text-4xl font-extrabold leading-10 tracking-[-0.8px] text-combina-primary-light">
-              {diasAte(principal.data) === 0 ? 'É hoje!' : diasAte(principal.data) === 1 ? 'Falta 1 dia' : `Faltam ${diasAte(principal.data)} dias`}
+              {diasAte(principal.data) === 0 ? 'É hoje!' : diasAte(principal.data) === 1 ? 'Falta 1 dia' : <>Faltam <Contador valor={diasAte(principal.data)} /> dias</>}
             </span>
             <span className="text-sm text-white/70">{formatarData(principal.data)} · {principal.cidade}/{principal.uf}. Toque para ver a jornada.</span>
           </Link>

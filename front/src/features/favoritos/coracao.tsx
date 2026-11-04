@@ -1,5 +1,6 @@
 'use client';
 
+import { m, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { vibrar } from '@/lib/vibrar';
 import { alternarFavorito } from './actions';
@@ -11,6 +12,7 @@ import { alternarFavorito } from './actions';
 export function CoracaoFavorito({ fornecedorId, nome, inicial, sobreFoto = false }: { fornecedorId: string; nome: string; inicial: boolean; sobreFoto?: boolean }) {
   const [ativo, setAtivo] = useState(inicial);
   const [pulso, setPulso] = useState(0);
+  const reduzido = useReducedMotion();
   const [erro, setErro] = useState<string | null>(null);
 
   async function alternar() {
@@ -37,11 +39,11 @@ export function CoracaoFavorito({ fornecedorId, nome, inicial, sobreFoto = false
         aria-label={ativo ? `Remover ${nome} dos favoritos` : `Favoritar ${nome}`}
         className={`flex size-11 items-center justify-center rounded-full transition-colors ${sobreFoto ? 'bg-white/95 shadow-card' : 'bg-combina-background'} ${ativo ? 'text-combina-primary' : 'text-combina-dark'}`}
       >
-        <span key={pulso} className={pulso > 0 ? 'anim-pulso inline-flex' : 'inline-flex'}>
+        <m.span key={pulso} className="inline-flex" initial={pulso > 0 && !reduzido ? { scale: 0.6 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 14 }}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill={ativo ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
           </svg>
-        </span>
+        </m.span>
       </button>
       <span role="status" aria-live="polite" className="sr-only">{erro ?? (ativo ? 'Adicionado aos favoritos' : '')}</span>
     </>

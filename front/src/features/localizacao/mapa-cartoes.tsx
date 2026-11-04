@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { Dica } from '@/components/ui/dica';
 import { Carrossel } from '@/components/ui/carrossel';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { vibrar } from '@/lib/vibrar';
@@ -34,6 +35,8 @@ export function MapaComCartoes({ pontos, cartoes, descricao }: { pontos: PontoMa
     itens.current[i]?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
 
   return (
+    <div className="flex flex-col gap-3">
+      <Dica id="mapa" titulo="Toque num marcador">O cartão do fornecedor daquela cidade aparece embaixo. Deslize os cartões para ver os outros.</Dica>
     <div className="relative h-[calc(100dvh-14rem)] min-h-[420px] md:h-[620px]">
       <MapaCarregavel
         pontos={pontos}
@@ -87,6 +90,7 @@ export function MapaComCartoes({ pontos, cartoes, descricao }: { pontos: PontoMa
           </li>
         ))}
       </Carrossel>
+    </div>
     </div>
   );
 }

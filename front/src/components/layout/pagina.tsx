@@ -10,6 +10,7 @@ import { SeletorLocal } from './seletor-local';
 import { MenuConta } from './menu-conta';
 import { BuscaGlobal } from '@/features/busca/busca-global';
 import { Trilha } from './trilha';
+import { PuxarParaAtualizar } from './puxar-atualizar';
 import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
 
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
@@ -18,6 +19,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/organizador/eventos', rotulo: 'Meus eventos', icone: 'calendario' },
     { href: '/organizador/marketplace', rotulo: 'Fornecedores', icone: 'busca' },
     { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'estrela' },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
     { href: '/organizador/contratacoes', rotulo: 'Contratações', icone: 'documento' },
   ],
   FORNECEDOR: [
@@ -25,6 +27,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
     { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
@@ -87,6 +90,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
         </div>
       </header>
       <BarraInferior itens={itens} />
+      <PuxarParaAtualizar />
     </>
   );
 }

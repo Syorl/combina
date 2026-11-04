@@ -6,6 +6,7 @@ import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { Icone } from '@/components/ui/icones';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
+import { Dica } from '@/components/ui/dica';
 import { CATEGORIAS, rotuloDistancia } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
 import { buscar } from '@/lib/servidor';
@@ -96,6 +97,8 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
       </form>
       </FolhaNoCelular>
       </Recolhivel>
+
+      <Dica id="busca" titulo="Ache quem atende a sua cidade">Escolha a cidade no topo e use os filtros. Troque para o mapa para ver onde cada fornecedor está.</Dica>
 
       <nav aria-label="Modo de exibição" className="flex gap-2">
         {(['lista', 'mapa'] as const).map((v) => (
