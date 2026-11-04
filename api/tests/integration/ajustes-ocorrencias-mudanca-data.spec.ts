@@ -104,6 +104,7 @@ describe('Ajustes Ocorrências e Mudança de Data (Integração HTTP - f6-15)', 
         email: emailOrg1,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenOrg1 = resOrg1.body.accessToken;
     usuarioOrg1Id = resOrg1.body.usuario.id;
@@ -117,6 +118,7 @@ describe('Ajustes Ocorrências e Mudança de Data (Integração HTTP - f6-15)', 
         email: emailOrg2,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenOrg2 = resOrg2.body.accessToken;
     usuarioOrg2Id = resOrg2.body.usuario.id;
@@ -130,6 +132,7 @@ describe('Ajustes Ocorrências e Mudança de Data (Integração HTTP - f6-15)', 
         email: emailForn1,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.FORNECEDOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenForn1 = resForn1.body.accessToken;
     usuarioForn1Id = resForn1.body.usuario.id;
@@ -157,6 +160,7 @@ describe('Ajustes Ocorrências e Mudança de Data (Integração HTTP - f6-15)', 
         email: emailForn2,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.FORNECEDOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenForn2 = resForn2.body.accessToken;
     usuarioForn2Id = resForn2.body.usuario.id;

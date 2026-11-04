@@ -48,7 +48,9 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
   beforeEach(() => mail.enviar.mockClear());
 
   const cadastrar = async (nome: string, email: string, perfil: 'ORGANIZADOR' | 'FORNECEDOR') => {
-    const r = await http().post('/auth/cadastro').send({ nome, email, senha: SENHA, perfil }).expect(201);
+    const r = await http().post('/auth/cadastro').send({ nome, email, senha: SENHA, perfil,
+        aceiteTermosVersao: '1.0',
+      }).expect(201);
     return { token: r.body.accessToken as string, id: r.body.usuario.id as string, email };
   };
 
@@ -165,7 +167,9 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
 
     it('falha ao gravar auditoria não derruba a ação do usuário', async () => {
       const erro = jest.spyOn(prisma.registroAuditoria, 'create').mockRejectedValueOnce(new Error('banco indisponível'));
-      await http().post('/auth/cadastro').send({ nome: 'Ana', email: 'ana@teste.com', senha: SENHA, perfil: 'ORGANIZADOR' }).expect(201);
+      await http().post('/auth/cadastro').send({ nome: 'Ana', email: 'ana@teste.com', senha: SENHA, perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
+      }).expect(201);
       expect(erro).toHaveBeenCalled();
       erro.mockRestore();
       expect(await prisma.usuario.count()).toBe(1);
@@ -317,7 +321,9 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
 
     it('envia o link de recuperação pelo transporte SMTP', async () => {
       sendMail.mockResolvedValue({ messageId: 'x' });
-      await request(appSmtp.getHttpServer()).post('/auth/cadastro').send({ nome: 'Ana', email: 'ana@teste.com', senha: SENHA, perfil: 'ORGANIZADOR' }).expect(201);
+      await request(appSmtp.getHttpServer()).post('/auth/cadastro').send({ nome: 'Ana', email: 'ana@teste.com', senha: SENHA, perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
+      }).expect(201);
       await request(appSmtp.getHttpServer()).post('/auth/recuperar-senha').send({ email: 'ana@teste.com' }).expect(202);
       expect(sendMail).toHaveBeenCalledTimes(1);
       expect(sendMail.mock.calls[0][0]).toMatchObject({ from: variaveis.SMTP_REMETENTE, to: 'ana@teste.com', subject: 'Recuperação de senha' });
@@ -326,7 +332,9 @@ describe('Auditoria e reforços de autenticação (Integração HTTP)', () => {
 
     it('falha no SMTP não vaza: a resposta continua 202, igual à de e-mail inexistente', async () => {
       sendMail.mockRejectedValue(new Error('535 credenciais SMTP secretas inválidas'));
-      await request(appSmtp.getHttpServer()).post('/auth/cadastro').send({ nome: 'Ana', email: 'ana@teste.com', senha: SENHA, perfil: 'ORGANIZADOR' }).expect(201);
+      await request(appSmtp.getHttpServer()).post('/auth/cadastro').send({ nome: 'Ana', email: 'ana@teste.com', senha: SENHA, perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
+      }).expect(201);
       const existe = await request(appSmtp.getHttpServer()).post('/auth/recuperar-senha').send({ email: 'ana@teste.com' }).expect(202);
       const inexistente = await request(appSmtp.getHttpServer()).post('/auth/recuperar-senha').send({ email: 'ninguem@teste.com' }).expect(202);
       expect(existe.body).toEqual(inexistente.body);

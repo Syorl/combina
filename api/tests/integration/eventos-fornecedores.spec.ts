@@ -60,7 +60,8 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
       email: 'organizador.a@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrganizadorA = resOrgA.body.accessToken;
 
     // 2. Criar Organizador B
@@ -69,7 +70,8 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
       email: 'organizador.b@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrganizadorB = resOrgB.body.accessToken;
 
     // 3. Criar Fornecedor
@@ -78,7 +80,8 @@ describe('Eventos, Fornecedores e Serviços (Integração HTTP)', () => {
       email: 'fornecedor.f@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenFornecedor = resForn.body.accessToken;
 
     // 4. Criar Admin diretamente no banco e fazer login para obter o JWT

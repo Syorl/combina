@@ -128,6 +128,7 @@ describe('Localidades e Carga de Exemplo (Integração HTTP)', () => {
         email: 'forn.lauro30@teste.com',
         senha: 'SenhaSegura123!',
         perfil: 'FORNECEDOR',
+        aceiteTermosVersao: '1.0',
       });
       const tokenA = resUserA.body.accessToken;
 
@@ -165,6 +166,7 @@ describe('Localidades e Carga de Exemplo (Integração HTTP)', () => {
         email: 'forn.lauro15@teste.com',
         senha: 'SenhaSegura123!',
         perfil: 'FORNECEDOR',
+        aceiteTermosVersao: '1.0',
       });
       const tokenB = resUserB.body.accessToken;
 
@@ -202,6 +204,7 @@ describe('Localidades e Carga de Exemplo (Integração HTTP)', () => {
         email: 'forn.salvador@teste.com',
         senha: 'SenhaSegura123!',
         perfil: 'FORNECEDOR',
+        aceiteTermosVersao: '1.0',
       });
       const tokenC = resUserC.body.accessToken;
 

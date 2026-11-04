@@ -92,7 +92,8 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       email: 'juliana.org@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrg = resOrg.body.accessToken;
     usuarioOrgId = resOrg.body.usuario.id;
 
@@ -102,7 +103,8 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       email: 'carlos.outro@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgOutro = resOrgOutro.body.accessToken;
     usuarioOrgOutroId = resOrgOutro.body.usuario.id;
 
@@ -112,7 +114,8 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       email: 'forn1.som@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn1 = resForn1.body.accessToken;
     usuarioForn1Id = resForn1.body.usuario.id;
 
@@ -137,7 +140,8 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       email: 'forn2.dj@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn2 = resForn2.body.accessToken;
     usuarioForn2Id = resForn2.body.usuario.id;
 
@@ -162,7 +166,8 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       email: 'forn.sub@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenFornSub = resFornSub.body.accessToken;
     usuarioFornSubId = resFornSub.body.usuario.id;
 

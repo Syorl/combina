@@ -94,6 +94,7 @@ describe('Conta, Preferências de Notificação, Silenciamento de Chat e Recibos
         email: emailOrg1,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     usuarioOrg1Id = resCadOrg1.body.usuario.id;
     const resLoginOrg1 = await request(app.getHttpServer())
@@ -110,6 +111,7 @@ describe('Conta, Preferências de Notificação, Silenciamento de Chat e Recibos
         email: emailOrg2,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     usuarioOrg2Id = resCadOrg2.body.usuario.id;
     const resLoginOrg2 = await request(app.getHttpServer())
@@ -126,6 +128,7 @@ describe('Conta, Preferências de Notificação, Silenciamento de Chat e Recibos
         email: emailForn,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.FORNECEDOR,
+        aceiteTermosVersao: '1.0',
       });
     usuarioFornId = resCadForn.body.usuario.id;
     const resLoginForn = await request(app.getHttpServer())
@@ -155,6 +158,7 @@ describe('Conta, Preferências de Notificação, Silenciamento de Chat e Recibos
         email: emailTerceiro,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     usuarioTerceiroId = resCadTerceiro.body.usuario.id;
     const resLoginTerceiro = await request(app.getHttpServer())

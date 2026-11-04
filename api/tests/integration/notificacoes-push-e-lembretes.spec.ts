@@ -104,7 +104,8 @@ describe('Notificações Push (Web Push) e Lembretes (Integração)', () => {
       email: 'org.push@teste.com',
       senha: 'SenhaSegura123!',
       perfil: PerfilUsuario.ORGANIZADOR,
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrg = resOrg.body.accessToken;
     orgUsuarioId = resOrg.body.usuario.id;
 
@@ -114,7 +115,8 @@ describe('Notificações Push (Web Push) e Lembretes (Integração)', () => {
       email: 'forn.push@teste.com',
       senha: 'SenhaSegura123!',
       perfil: PerfilUsuario.FORNECEDOR,
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn = resForn.body.accessToken;
     fornUsuarioId = resForn.body.usuario.id;
 

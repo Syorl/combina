@@ -66,7 +66,8 @@ describe('Avaliações 5 Critérios, Double-Blind, Favoritos e Comparador (Integ
       email: 'mariana.org@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgA = resOrgA.body.accessToken;
     usuarioOrgAId = resOrgA.body.usuario.id;
 
@@ -76,7 +77,8 @@ describe('Avaliações 5 Critérios, Double-Blind, Favoritos e Comparador (Integ
       email: 'bruno.org@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgB = resOrgB.body.accessToken;
     usuarioOrgBId = resOrgB.body.usuario.id;
 
@@ -86,7 +88,8 @@ describe('Avaliações 5 Critérios, Double-Blind, Favoritos e Comparador (Integ
       email: 'fabio.forn@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn = resForn.body.accessToken;
     usuarioFornId = resForn.body.usuario.id;
 
@@ -241,6 +244,7 @@ describe('Avaliações 5 Critérios, Double-Blind, Favoritos e Comparador (Integ
         email: 'gilberto.forn@teste.com',
         senha: 'SenhaSegura123!',
         perfil: 'FORNECEDOR',
+        aceiteTermosVersao: '1.0',
       });
       const perfil2 = await prisma.perfilFornecedor.create({
         data: {

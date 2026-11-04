@@ -50,7 +50,9 @@ describe('Chat (Integração HTTP + WebSocket)', () => {
   });
 
   const cadastrar = async (nome: string, email: string, perfil: 'ORGANIZADOR' | 'FORNECEDOR') => {
-    const r = await request(app.getHttpServer()).post('/auth/cadastro').send({ nome, email, senha: 'SenhaSegura123!', perfil });
+    const r = await request(app.getHttpServer()).post('/auth/cadastro').send({ nome, email, senha: 'SenhaSegura123!', perfil,
+        aceiteTermosVersao: '1.0',
+      });
     return { token: r.body.accessToken as string, id: r.body.usuario.id as string };
   };
 

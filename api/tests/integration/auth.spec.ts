@@ -62,6 +62,7 @@ describe('Autenticação (Integração HTTP)', () => {
           email: 'organizador@evento.com',
           senha: 'SenhaSegura123!',
           perfil: 'ORGANIZADOR',
+          aceiteTermosVersao: '1.0',
         })
         .expect(201);
 
@@ -85,6 +86,7 @@ describe('Autenticação (Integração HTTP)', () => {
           email: 'duplicado@evento.com',
           senha: 'SenhaSegura123!',
           perfil: 'FORNECEDOR',
+          aceiteTermosVersao: '1.0',
         })
         .expect(201);
 
@@ -95,6 +97,7 @@ describe('Autenticação (Integração HTTP)', () => {
           email: 'duplicado@evento.com',
           senha: 'OutraSenha456!',
           perfil: 'ORGANIZADOR',
+          aceiteTermosVersao: '1.0',
         })
         .expect(409);
 
@@ -121,6 +124,7 @@ describe('Autenticação (Integração HTTP)', () => {
           email: 'campoextra@evento.com',
           senha: 'SenhaValida123!',
           perfil: 'ORGANIZADOR',
+          aceiteTermosVersao: '1.0',
           campoInexistente: true,
         })
         .expect(400);
@@ -134,6 +138,7 @@ describe('Autenticação (Integração HTTP)', () => {
         email: 'login@evento.com',
         senha: 'SenhaCorreta123!',
         perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
       });
     });
 
@@ -189,6 +194,7 @@ describe('Autenticação (Integração HTTP)', () => {
         email: 'me@evento.com',
         senha: 'MinhaSenhaSegura123!',
         perfil: 'FORNECEDOR',
+        aceiteTermosVersao: '1.0',
       });
 
       token = cadastro.body.accessToken;
@@ -232,6 +238,7 @@ describe('Autenticação (Integração HTTP)', () => {
         email,
         senha: senhaInicial,
         perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
       });
     });
 
