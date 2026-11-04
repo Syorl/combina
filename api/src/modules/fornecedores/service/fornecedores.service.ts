@@ -172,6 +172,33 @@ export class FornecedoresService {
     return atualizado;
   }
 
+  async verificar(id: string, adminId?: string): Promise<PerfilFornecedor> {
+    const perfil = await this.fornecedores.buscarPorId(id);
+    if (!perfil) {
+      throw new NotFoundException('Perfil de fornecedor não encontrado');
+    }
+
+    const atualizado = await this.fornecedores.marcarVerificado(id, adminId);
+
+    await this.auditoria.registrar({
+      acao: 'ADMIN_FORNECEDOR_VERIFICADO' as any,
+      atorId: adminId,
+      alvoTipo: 'perfil_fornecedor',
+      alvoId: id,
+      detalhes: { verificado: true },
+    });
+
+    await this.notificacoes.notificar({
+      usuarioId: perfil.usuarioId,
+      tipo: TipoNotificacao.VERIFICACAO_APROVADA,
+      titulo: 'Selo Verificado aprovado!',
+      mensagem: 'Parabéns! Sua documentação foi aprovada e seu selo Verificado está ativo.',
+      link: '/painel/verificacao',
+    });
+
+    return atualizado;
+  }
+
   async rejeitar(id: string, motivo: string, adminId?: string): Promise<PerfilFornecedor> {
     if (!motivo || !motivo.trim()) {
       throw new BadRequestException('Motivo da rejeição é obrigatório');
