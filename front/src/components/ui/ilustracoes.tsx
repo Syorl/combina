@@ -2,7 +2,7 @@ import type { Categoria } from '@/types/dominio';
 import { CAMINHOS, type NomeIcone } from './icones';
 
 const TERRACOTA = '#D9381E';
-const GRAFITE = '#16181D';
+const GRAFITE = 'var(--color-combina-dark)';
 
 /**
  * Ilustrações de traço por categoria, no estilo do logo (duas cores da paleta: terracota e grafite).
@@ -94,8 +94,8 @@ export function IlustracaoCategoria({ categoria, className = 'size-16' }: { cate
 export function IlustracaoVazio({ nome, className = 'size-24' }: { nome: NomeIcone; className?: string }) {
   return (
     <svg viewBox="0 0 96 96" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <circle cx="48" cy="50" r="34" fill="#FBE9E5" stroke="none" />
-      <rect x="22" y="24" width="52" height="52" rx="14" fill="#FFFFFF" stroke={GRAFITE} transform="rotate(-6 48 50)" />
+      <circle cx="48" cy="50" r="34" fill="var(--color-combina-primary-light)" stroke="none" />
+      <rect x="22" y="24" width="52" height="52" rx="14" fill="var(--color-combina-surface-2)" stroke={GRAFITE} transform="rotate(-6 48 50)" />
       <g transform="translate(30 32) scale(1.5)" stroke={TERRACOTA} strokeWidth="1.7">
         {CAMINHOS[nome].map((d) => (
           <path key={d} d={d} />

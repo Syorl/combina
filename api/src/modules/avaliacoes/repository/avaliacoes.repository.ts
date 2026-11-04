@@ -22,6 +22,7 @@ export interface AvaliacaoDoFornecedor {
   criadoEm: Date;
   organizador: {
     primeiroNome: string;
+    fotoUrl: string | null;
   };
 }
 
@@ -162,6 +163,7 @@ export class AvaliacoesRepository {
                 organizador: {
                   select: {
                     nome: true,
+                    fotoUrl: true,
                   },
                 },
               },
@@ -188,6 +190,7 @@ export class AvaliacoesRepository {
       criadoEm: r.criadoEm,
       organizador: {
         primeiroNome: r.contratacao.evento.organizador.nome.trim().split(/\s+/)[0],
+        fotoUrl: r.contratacao.evento.organizador.fotoUrl,
       },
     }));
   }

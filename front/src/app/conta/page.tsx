@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { SeletorTema } from '@/components/ui/seletor-tema';
+import { lerTema } from '@/lib/tema';
 import { Pagina } from '@/components/layout/pagina';
 import { Secao } from '@/components/ui/blocos';
 import { salvarPerfilConta } from '@/features/conta/acoes';
@@ -19,10 +22,15 @@ interface Conta {
 }
 
 export default async function Perfil() {
+  const tema = lerTema((await cookies()).get('tema')?.value);
   const c = await buscar<Conta>('/conta');
   const dados = { nome: c.nome, telefone: c.telefone ?? '', bio: c.bio ?? '' };
   return (
     <Pagina titulo="Meu perfil">
+      <Secao titulo="Aparência">
+        <p className="text-sm text-combina-text-muted">Escolha entre claro, escuro ou seguir o seu aparelho. Vale só neste navegador.</p>
+        <SeletorTema inicial={tema} />
+      </Secao>
       <Secao titulo="Foto">
         <FotoPerfil nome={c.nome} fotoUrl={c.fotoUrl} />
       </Secao>

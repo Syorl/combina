@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
+import { Avatar } from '@/components/ui/avatar';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Dados, Secao, Selo, Vazio } from '@/components/ui/blocos';
+import { Secao, Selo, Vazio } from '@/components/ui/blocos';
 import { convidarMembro, removerMembro } from '@/features/equipe/actions';
 import { FormConvite } from '@/features/equipe/formularios';
 import { AbasEvento, contextoEvento } from '@/features/eventos/contexto';
@@ -22,7 +23,7 @@ export default async function Equipe({ params }: { params: Promise<{ id: string 
       </p>
 
       <Secao titulo="Pessoas">
-        <Dados itens={[['Organizador', equipe.dono.nome]]} />
+        <p className="flex items-center gap-2 text-sm"><Avatar nome={equipe.dono.nome} fotoUrl={equipe.dono.fotoUrl} tamanho="size-8" /> <span><span className="font-semibold text-combina-text-muted">Organizador</span> {equipe.dono.nome}</span></p>
         {equipe.membros.length === 0 ? (
           <Vazio icone="usuarios">Nenhum membro ainda. Convide alguém que já tenha conta de organizador.</Vazio>
         ) : (
@@ -30,7 +31,7 @@ export default async function Equipe({ params }: { params: Promise<{ id: string 
             {equipe.membros.map((m) => (
               <li key={m.id} className="flex flex-col gap-2 border-b border-combina-border-light pb-3 last:border-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">{m.nome} <span className="text-sm font-normal text-combina-text-muted">· {m.email}</span></p>
+                  <p className="flex items-center gap-2 font-medium"><Avatar nome={m.nome} fotoUrl={m.fotoUrl} tamanho="size-8" /> <span>{m.nome} <span className="text-sm font-normal text-combina-text-muted">· {m.email}</span></span></p>
                   <Selo cor={m.status === 'ATIVO' ? 'verde' : 'amarelo'}>{m.status === 'ATIVO' ? 'Ativo' : 'Convite pendente'}</Selo>
                 </div>
                 <AcaoConfirmada

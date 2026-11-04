@@ -11,9 +11,9 @@ export const classeBotaoSecundario = `${baseBotao} border-[1.5px] border-combina
 export const classeLink = `font-semibold text-combina-primary-dark underline underline-offset-2 hover:text-combina-primary-hover ${foco}`;
 
 /** Cartão de conteúdo: título e blocos internos. */
-export function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+export function Secao({ titulo, children, id }: { titulo: string; children: React.ReactNode; id?: string }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
+    <section id={id} className="scroll-mt-24 flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
       <h2 className="text-xl font-extrabold tracking-[-0.3px] text-combina-dark">{titulo}</h2>
       {children}
     </section>

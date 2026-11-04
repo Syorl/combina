@@ -1,4 +1,5 @@
 import { Pagina } from '@/components/layout/pagina';
+import { Avatar } from '@/components/ui/avatar';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Paginacao, Secao, Selo, Vazio, classeBotao, lerPagina } from '@/components/ui/blocos';
 import { bloquearUsuario, desbloquearUsuario } from '@/features/admin/actions';
@@ -36,6 +37,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
               <li key={u.id}>
                 <Secao titulo={u.nome}>
                   <div className="flex flex-wrap items-center gap-2">
+                    <Avatar nome={u.nome} fotoUrl={u.fotoUrl} tamanho="size-10" />
                     <Selo>{PERFIS[u.perfil]}</Selo>
                     {bloqueado ? <Selo cor="vermelho">Bloqueado</Selo> : <Selo cor="verde">Ativo</Selo>}
                   </div>

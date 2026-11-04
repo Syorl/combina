@@ -145,8 +145,13 @@ async function InicioOrganizador() {
               {perto.map((f, i) => (
                 <li key={f.id} className="anim-entrar w-60" style={{ ['--i' as string]: i }}>
                   <Link href={`/organizador/marketplace/${f.id}`} className="comprime flex h-full flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
-                    <span className="flex h-28 items-center justify-center bg-combina-primary-light">
-                      <IlustracaoCategoria categoria={f.servicos[0]?.categoria ?? 'OUTROS'} className="size-20" />
+                    <span className="relative flex h-28 items-center justify-center bg-combina-primary-light">
+                      {f.capaUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API
+                        <img src={f.capaUrl} alt="" loading="lazy" width={1920} height={640} className="absolute inset-0 size-full object-cover" />
+                      ) : (
+                        <IlustracaoCategoria categoria={f.servicos[0]?.categoria ?? 'OUTROS'} className="size-20" />
+                      )}
                     </span>
                     <span className="flex flex-col gap-0.5 p-3">
                       <span className="truncate font-extrabold">{f.nomeComercial}</span>

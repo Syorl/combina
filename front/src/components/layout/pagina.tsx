@@ -4,6 +4,8 @@ import { sair } from '@/features/auth/actions';
 import { chamarApi } from '@/lib/api';
 import type { Usuario } from '@/types/auth';
 import { lerLocal } from '@/lib/local';
+import { lerTema } from '@/lib/tema';
+import { cookies } from 'next/headers';
 import { SeletorLocal } from './seletor-local';
 import { MenuConta } from './menu-conta';
 import { BuscaGlobal } from '@/features/busca/busca-global';
@@ -80,7 +82,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
                 </span>
               ) : null}
             </Link>
-            <MenuConta nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} sair={sair} />
+            <MenuConta nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} tema={lerTema((await cookies()).get('tema')?.value)} sair={sair} />
           </div>
         </div>
       </header>

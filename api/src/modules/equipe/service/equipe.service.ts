@@ -79,12 +79,13 @@ export class EquipeService {
     }
     const membros = await this.repo.listarDoEvento(eventoId, !ehDono);
     return {
-      dono: { usuarioId: evento.organizadorId, nome: evento.organizador.nome },
+      dono: { usuarioId: evento.organizadorId, nome: evento.organizador.nome, fotoUrl: evento.organizador.fotoUrl },
       souDono: ehDono,
       membros: membros.map((m) => ({
         id: m.id,
         usuarioId: m.usuario.id,
         nome: m.usuario.nome,
+        fotoUrl: m.usuario.fotoUrl,
         status: m.status,
         convidadoEm: m.convidadoEm,
         ...(ehDono && { email: m.usuario.email }),

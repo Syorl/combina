@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Secao, Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
@@ -69,6 +70,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
                   <th scope="col" className="sticky left-0 z-10 w-36 bg-combina-surface p-3 align-bottom text-xs font-bold uppercase text-combina-text-muted">Item</th>
                   {propostas.map((p) => (
                     <th key={p.id} scope="col" className="min-w-48 border-b border-combina-border-base p-3 align-top">
+                      <LogoFornecedor logoUrl={p.fornecedor.fotoUrl} categoria={p.fornecedor.categoria} tamanho="mb-2 size-10" />
                       <span className="block text-base font-extrabold">{p.fornecedor.nomeComercial}</span>
                       <span className="block text-xs font-normal text-combina-text-muted">{p.fornecedor.cidade}/{p.fornecedor.uf}</span>
                       <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${classeLink} inline-flex min-h-11 items-center text-xs`}>Ver loja</Link>

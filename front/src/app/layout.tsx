@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { cookies } from 'next/headers';
 import { ViewTransition } from 'react';
 import { InstalarApp } from '@/components/pwa/instalar-app';
 import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
 import { Toaster } from '@/components/ui/toasts';
+import { lerTema } from '@/lib/tema';
 import '../styles/globals.css';
 
 // Plus Jakarta Sans (variável, 200–800), servida do próprio site: sem pedido a terceiros e sem rede no build.
@@ -25,11 +27,18 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: '#D9381E', width: 'device-width', initialScale: 1 };
+/** `theme-color` do PWA acompanha o tema escolhido (Sistema muda com o aparelho). */
+export async function generateViewport(): Promise<Viewport> {
+  const tema = lerTema((await cookies()).get('tema')?.value);
+  const themeColor = tema === 'claro' ? '#D9381E' : tema === 'escuro' ? '#0F1115' : [{ media: '(prefers-color-scheme: light)', color: '#D9381E' }, { media: '(prefers-color-scheme: dark)', color: '#0F1115' }];
+  return { themeColor, width: 'device-width', initialScale: 1 };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// O tema vem do cookie `tema`, lido aqui no servidor: a primeira pintura já sai no modo certo, sem piscar.
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const tema = lerTema((await cookies()).get('tema')?.value);
   return (
-    <html lang="pt-BR" className={jakarta.variable}>
+    <html lang="pt-BR" data-tema={tema} className={jakarta.variable}>
       <body className="font-sans antialiased">
         {/* Transição de página: fade + leve deslize (CSS em globals.css); elementos com `name` fazem o morph entre telas. */}
         <ViewTransition default="auto">{children}</ViewTransition>

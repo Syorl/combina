@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Avatar } from '@/components/ui/avatar';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FolhaNoCelular } from '@/components/ui/folha-celular';
@@ -87,7 +88,8 @@ export default async function PaginaFornecedor({
           <ul className="flex flex-col gap-3 border-t border-combina-border-light pt-4">
             {avaliacoes.dados.map((a) => (
               <li key={a.id} className="flex flex-col gap-1 border-b border-combina-border-light pb-3 last:border-0">
-                <p className="text-sm font-semibold">
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <Avatar nome={a.organizador.primeiroNome} fotoUrl={a.organizador.fotoUrl} tamanho="size-7" />
                   <span aria-label={`${formatarNota(a.nota)} de 5`}>★ {formatarNota(a.nota)}</span> · {a.organizador.primeiroNome}
                 </p>
                 <p className="flex flex-wrap gap-x-3 text-xs text-combina-text-muted">

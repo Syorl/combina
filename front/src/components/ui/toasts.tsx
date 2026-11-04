@@ -6,6 +6,7 @@ import { Icone } from './icones';
 type Tipo = 'sucesso' | 'erro' | 'info';
 interface Toast {
   id: number;
+  saindo?: boolean;
   mensagem: string;
   tipo: Tipo;
   acao?: { rotulo: string; aoClicar: () => void };
@@ -25,8 +26,8 @@ export function toast(mensagem: string, opcoes: { tipo?: Tipo; acao?: Toast['aca
 
 const ESTILO: Record<Tipo, string> = {
   sucesso: 'bg-combina-dark text-white',
-  erro: 'bg-combina-danger-text text-white',
-  info: 'bg-combina-info-text text-white',
+  erro: 'bg-[#b42318] text-white',
+  info: 'bg-[#1d4ed8] text-white',
 };
 
 /** Pilha de toasts no rodapé (acima da barra inferior no celular). Um único `<Toaster />` no layout raiz. */
@@ -37,7 +38,10 @@ export function Toaster() {
     const ouvir = (t: Toast) => {
       setItens((a) => [...a.slice(-2), t]);
       const ms = t.acao ? 9000 : t.tipo === 'erro' ? 7000 : 4500;
-      setTimeout(() => setItens((a) => a.filter((x) => x.id !== t.id)), ms);
+      setTimeout(() => {
+        setItens((a) => a.map((x) => (x.id === t.id ? { ...x, saindo: true } : x)));
+        setTimeout(() => setItens((a) => a.filter((x) => x.id !== t.id)), 150);
+      }, ms);
     };
     ouvintes.add(ouvir);
     return () => {
@@ -45,12 +49,16 @@ export function Toaster() {
     };
   }, []);
 
-  const fechar = (id: number) => setItens((a) => a.filter((x) => x.id !== id));
+  // Saída animada: marca como saindo e remove depois de 150 ms.
+  const fechar = (id: number) => {
+    setItens((a) => a.map((x) => (x.id === id ? { ...x, saindo: true } : x)));
+    setTimeout(() => setItens((a) => a.filter((x) => x.id !== id)), 150);
+  };
 
   return (
     <div className="pointer-events-none fixed inset-x-4 bottom-24 z-[70] mx-auto flex max-w-md flex-col gap-2 md:bottom-6">
       {itens.map((t) => (
-        <div key={t.id} role={t.tipo === 'erro' ? 'alert' : 'status'} className={`toast pointer-events-auto flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold shadow-dropdown ${ESTILO[t.tipo]}`}>
+        <div key={t.id} role={t.tipo === 'erro' ? 'alert' : 'status'} data-saindo={t.saindo ? '' : undefined} className={`toast pointer-events-auto flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold shadow-dropdown ${ESTILO[t.tipo]}`}>
           <Icone nome={t.tipo === 'erro' ? 'alerta' : 'check'} tamanho={18} />
           <span className="flex-1">{t.mensagem}</span>
           {t.acao ? (

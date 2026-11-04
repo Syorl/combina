@@ -7,6 +7,7 @@ export interface FavoritoComDetalhes extends Favorito {
     id: string;
     usuarioId: string;
     nomeComercial: string;
+    logoUrl: string | null;
     descricao: string;
     cidade: string;
     uf: string;
@@ -101,6 +102,7 @@ export class FavoritosRepository {
             id: true,
             usuarioId: true,
             nomeComercial: true,
+            logoUrl: true,
             descricao: true,
             cidade: true,
             uf: true,

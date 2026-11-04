@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { ViewTransition } from 'react';
 import { Reputacao, Selo, classeLink } from '@/components/ui/blocos';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
@@ -40,6 +41,9 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
                   </li>
                 ))}
               </ul>
+            ) : f.capaUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada (WebP 1920×640) pela API
+              <img src={f.capaUrl} alt="" loading={indice < 2 ? 'eager' : 'lazy'} width={1920} height={640} className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-combina-primary-light">
                 <IlustracaoCategoria categoria={principal} className="size-24" />
@@ -57,9 +61,12 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
       </div>
 
       <div className="flex flex-col gap-2 p-4">
-        <h3 className="text-lg font-extrabold tracking-[-0.2px]">
-          <Link href={href} className="hover:underline">{f.nomeComercial}</Link>
-        </h3>
+        <div className="flex items-center gap-3">
+          <LogoFornecedor logoUrl={f.logoUrl} categoria={principal} tamanho="size-11" />
+          <h3 className="text-lg font-extrabold tracking-[-0.2px]">
+            <Link href={href} className="hover:underline">{f.nomeComercial}</Link>
+          </h3>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-combina-text-muted">
             {f.bairro ? `${f.bairro} · ` : ''}{f.cidade}/{f.uf}

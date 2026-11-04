@@ -1,4 +1,5 @@
 import { Pagina } from '@/components/layout/pagina';
+import { Avatar } from '@/components/ui/avatar';
 import { AbrirFolha } from '@/components/ui/abrir-folha';
 import { Paginacao, Secao, Vazio, lerPagina } from '@/components/ui/blocos';
 import { responderAvaliacao } from '@/features/avaliacoes/actions';
@@ -33,7 +34,8 @@ export default async function AvaliacoesRecebidas({ searchParams }: { searchPara
           <ul className="flex flex-col gap-4">
             {r.dados.map((a) => (
               <li key={a.id} className="flex flex-col gap-2 rounded-xl border border-combina-border-base p-4">
-                <p className="text-sm font-semibold">
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <Avatar nome={a.organizador.primeiroNome} fotoUrl={a.organizador.fotoUrl} tamanho="size-7" />
                   <span aria-label={`${formatarNota(a.nota)} de 5`}>★ {formatarNota(a.nota)}</span> · {a.organizador.primeiroNome} · {formatarData(a.criadoEm, false)}
                 </p>
                 <p className="flex flex-wrap gap-x-3 text-xs text-combina-text-muted">
