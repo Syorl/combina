@@ -13,10 +13,12 @@ interface RespostaAuth {
 const texto = (dados: FormData, nome: string) => String(dados.get(nome) ?? '');
 
 export async function cadastrar(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
-  const campos = { nome: texto(dados, 'nome'), email: texto(dados, 'email'), perfil: texto(dados, 'perfil') };
+  const campos = { nome: texto(dados, 'nome'), email: texto(dados, 'email'), perfil: texto(dados, 'perfil'), aceite: texto(dados, 'aceite') };
+  // O aceite é conferido aqui (a API ainda não guarda a versão aceita); não vai no corpo, que a API valida campo a campo.
+  if (campos.aceite !== 'on') return { erro: 'Para criar a conta, aceite os Termos de uso e a Política de privacidade.', campos };
   const resposta = await chamarApi<RespostaAuth>('/auth/cadastro', {
     metodo: 'POST',
-    corpo: { ...campos, senha: texto(dados, 'senha') },
+    corpo: { nome: campos.nome, email: campos.email, perfil: campos.perfil, senha: texto(dados, 'senha') },
   });
   if (!resposta.ok || !resposta.dados) {
     return { erro: resposta.status === 409 ? 'Este e-mail já está em uso.' : resposta.erro, campos };

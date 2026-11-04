@@ -24,6 +24,12 @@ export function FormCadastro() {
           <option value="FORNECEDOR">Fornecedor</option>
         </select>
       </div>
+      <div className="flex items-start gap-3">
+        <input id="aceite" name="aceite" type="checkbox" required defaultChecked={estado.campos?.aceite === 'on'} className="mt-0.5 size-6 shrink-0 accent-[var(--color-combina-primary)]" />
+        <label htmlFor="aceite" className="text-sm leading-6">
+          Li e aceito os <Link href="/termos" target="_blank" className={ancora}>Termos de uso</Link> e a <Link href="/privacidade" target="_blank" className={ancora}>Política de privacidade</Link>.
+        </label>
+      </div>
       <Botao carregando={pendente}>Criar conta</Botao>
       <p className="text-sm">Já tem conta? <Link href="/auth/login" className={ancora}>Entrar</Link></p>
     </form>

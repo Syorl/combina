@@ -14,6 +14,8 @@ const ITENS: Array<[string, string, NomeIcone]> = [
   ['/conta/seguranca', 'Segurança', 'chave'],
   ['/conta/seguranca#dispositivos', 'Dispositivos conectados', 'aparelho'],
   ['/suporte', 'Ajuda', 'ajuda'],
+  ['/termos', 'Termos de uso', 'documento'],
+  ['/privacidade', 'Política de privacidade', 'escudo'],
 ];
 
 const linha = 'flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left text-sm font-bold hover:bg-combina-background';

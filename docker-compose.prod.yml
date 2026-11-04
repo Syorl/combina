@@ -45,6 +45,7 @@ services:
       API_URL_INTERNA: http://api:4000
       # Vazio = o navegador conecta no socket na mesma origem (o nginx encaminha /socket.io/ para a API).
       SOCKET_URL_PUBLICA: ""
+      SITE_URL: ${SITE_URL:-${URL_PUBLICA}}
     depends_on:
       api:
         condition: service_healthy
@@ -73,6 +74,10 @@ services:
       SMTP_SENHA: ${SMTP_SENHA:-}
       SMTP_REMETENTE: ${SMTP_REMETENTE:-}
       SMTP_SEGURO: ${SMTP_SEGURO:-}
+      # Notificações push (Web Push). Vazios = push desligado.
+      VAPID_PUBLICA: ${VAPID_PUBLICA:-}
+      VAPID_PRIVADA: ${VAPID_PRIVADA:-}
+      VAPID_ASSUNTO: ${VAPID_ASSUNTO:-}
     volumes:
       - uploads:/app/uploads
     depends_on:

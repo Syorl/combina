@@ -16,7 +16,7 @@ concurrency:
 jobs:
   api:
     name: API (build, unitários e integração)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -50,7 +50,7 @@ jobs:
 
   front:
     name: Front (lint e build)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
@@ -70,7 +70,7 @@ jobs:
 
   e2e:
     name: Ponta a ponta (Playwright + compose)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     needs: [api, front]
     defaults:

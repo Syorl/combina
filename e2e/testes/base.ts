@@ -16,7 +16,7 @@ export const test = base.extend({
     await context.setExtraHTTPHeaders({ 'x-forwarded-for': ip });
     await context.addInitScript(() => {
       try {
-        for (const k of ['combina:tour-v1', 'combina:dica:busca', 'combina:dica:mapa', 'combina:dica:chat']) localStorage.setItem(k, '1');
+        for (const k of ['combina:tour-v1', 'combina:dica:busca', 'combina:dica:mapa', 'combina:dica:chat', 'combina:cookies-v1']) localStorage.setItem(k, '1');
       } catch {
         /* sem armazenamento: a dica só aparece */
       }
@@ -51,7 +51,7 @@ export async function outraPessoa(browser: import('@playwright/test').Browser, i
   const ctx = await browser.newContext({ viewport: info.project.use.viewport ?? undefined, locale: 'pt-BR', extraHTTPHeaders: { 'x-forwarded-for': `10.250.${(contador >> 8) & 255}.${contador & 255}` } });
   await ctx.addInitScript(() => {
     try {
-      for (const k of ['combina:tour-v1', 'combina:dica:busca', 'combina:dica:mapa', 'combina:dica:chat']) localStorage.setItem(k, '1');
+      for (const k of ['combina:tour-v1', 'combina:dica:busca', 'combina:dica:mapa', 'combina:dica:chat', 'combina:cookies-v1']) localStorage.setItem(k, '1');
     } catch {
       /* sem armazenamento */
     }
@@ -66,6 +66,7 @@ export async function criarOrganizador(page: Page, rotulo: string): Promise<stri
   await page.getByLabel('Nome', { exact: true }).fill('Pessoa E2E');
   await page.getByLabel('E-mail').fill(conta);
   await page.getByLabel(/^Senha/).fill(SENHA);
+  await page.getByLabel(/Li e aceito/).check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page).toHaveURL(/\/painel/);
   return conta;

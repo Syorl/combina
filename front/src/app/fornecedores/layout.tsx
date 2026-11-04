@@ -25,6 +25,10 @@ export default function LayoutPublico({ children }: { children: React.ReactNode 
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-combina-text-muted md:px-8">
           <span>Combina: planejamento de eventos, do pedido ao dia da festa.</span>
           <Link href="/auth/cadastro" className="inline-flex min-h-11 items-center font-semibold text-combina-dark underline underline-offset-2">Tenho um negócio de eventos</Link>
+          <nav aria-label="Informações legais" className="flex flex-wrap gap-x-4">
+            <Link href="/termos" className="inline-flex min-h-11 items-center font-semibold text-combina-dark underline underline-offset-2">Termos de uso</Link>
+            <Link href="/privacidade" className="inline-flex min-h-11 items-center font-semibold text-combina-dark underline underline-offset-2">Política de privacidade</Link>
+          </nav>
         </div>
       </footer>
     </div>
