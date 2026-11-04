@@ -17,6 +17,7 @@ export const CAMINHOS = {
   alerta: ['M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4M12 17h.01'],
   lista: ['M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
   mais: ['M12 5v14M5 12h14'],
+  reticencias: ['M12 12h.01', 'M19 12h.01', 'M5 12h.01'],
   seta: ['M5 12h14', 'm12 5 7 7-7 7'],
   setaEsquerda: ['M19 12H5', 'm12 19-7-7 7-7'],
   check: ['M20 6 9 17l-5-5'],

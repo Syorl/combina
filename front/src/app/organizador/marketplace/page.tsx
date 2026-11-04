@@ -7,10 +7,11 @@ import { Icone } from '@/components/ui/icones';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
 import { Dica } from '@/components/ui/dica';
-import { CATEGORIAS, rotuloDistancia } from '@/lib/formatar';
+import { CATEGORIAS, ehUuid, rotuloDistancia } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
 import { buscar } from '@/lib/servidor';
-import type { FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
+import { chamarApi } from '@/lib/api';
+import type { Evento, FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
 
 interface Filtros {
   pagina?: string;
@@ -20,6 +21,8 @@ interface Filtros {
   todas?: string;
   /** `mapa` = mapa com cartões deslizáveis; padrão = lista. */
   vista?: string;
+  /** Evento do organizador: a busca parte da cidade e do bairro dele. */
+  eventoId?: string;
 }
 
 const campo = 'rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
@@ -42,9 +45,13 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
   const pagina = lerPagina(f.pagina);
   const local = await lerLocal();
   const todas = f.todas === '1';
-  const municipioId = todas ? undefined : local?.codigo;
-  const bairroId = todas ? undefined : local?.bairro?.id;
-  const rotuloLocal = local ? `${local.bairro ? `${local.bairro.nome}, ` : ''}${local.rotulo}` : '';
+  // Vindo de um evento ("Buscar fornecedores perto do evento"), o ponto de partida é a cidade/bairro dele; só o dono vê o evento.
+  const doEvento = f.eventoId && ehUuid(f.eventoId) && !todas ? await chamarApi<Evento & { bairroId?: string | null }>(`/eventos/${f.eventoId}`) : null;
+  const ev = doEvento?.ok ? doEvento.dados : null;
+  const eventoId = ev ? f.eventoId : undefined;
+  const municipioId = todas ? undefined : (ev?.municipioId ?? local?.codigo);
+  const bairroId = todas ? undefined : ev ? (ev.bairroId ?? undefined) : local?.bairro?.id;
+  const rotuloLocal = ev ? `${ev.bairro ? `${ev.bairro}, ` : ''}${ev.cidade}, ${ev.uf} (local do evento ${ev.nome})` : local ? `${local.bairro ? `${local.bairro.nome}, ` : ''}${local.rotulo}` : '';
   const vista = f.vista === 'mapa' ? 'mapa' : 'lista';
 
   return (
@@ -52,7 +59,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
       <Recolhivel recolher={vista === 'mapa'}>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-combina-surface p-4 shadow-card">
         <Icone nome="pino" className="text-combina-primary" />
-        {municipioId && local ? (
+        {municipioId && (local || ev) ? (
           <p className="flex-1 text-sm">
             Fornecedores que atendem <strong>{rotuloLocal}</strong>, do mais perto para o mais longe.
           </p>
@@ -79,6 +86,7 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
       <FolhaNoCelular rotulo="Filtros" titulo="Filtrar fornecedores">
       <form method="get" className="grid grid-cols-1 gap-3 rounded-2xl bg-combina-surface p-4 shadow-card sm:grid-cols-2" role="search">
         {vista === 'mapa' ? <input type="hidden" name="vista" value="mapa" /> : null}
+        {eventoId ? <input type="hidden" name="eventoId" value={eventoId} /> : null}
         {todas ? <input type="hidden" name="todas" value="1" /> : null}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="busca" className="text-sm font-semibold">Buscar por nome</label>
@@ -116,14 +124,14 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
       </nav>
 
       <Suspense fallback={<Carregando />} key={`${pagina}-${categoria}-${municipioId}-${bairroId}-${busca}-${vista}`}>
-        <ListaFornecedores pagina={pagina} categoria={categoria} municipioId={municipioId} bairroId={bairroId} busca={busca} todas={todas} vista={vista} />
+        <ListaFornecedores eventoId={eventoId} pagina={pagina} categoria={categoria} municipioId={municipioId} bairroId={bairroId} busca={busca} todas={todas} vista={vista} />
       </Suspense>
     </Pagina>
   );
 }
 
-async function ListaFornecedores(params: { pagina: number; categoria?: string; municipioId?: number; bairroId?: string; busca?: string; todas: boolean; vista: 'lista' | 'mapa' }) {
-  const { pagina, categoria, municipioId, bairroId, busca, todas, vista } = params;
+async function ListaFornecedores(params: { eventoId?: string; pagina: number; categoria?: string; municipioId?: number; bairroId?: string; busca?: string; todas: boolean; vista: 'lista' | 'mapa' }) {
+  const { eventoId, pagina, categoria, municipioId, bairroId, busca, todas, vista } = params;
   const resposta = await buscar<PaginaApi<FornecedorPublico>>('/fornecedores', {
     query: { pagina, porPagina: 10, categoria, municipioId, bairroId, busca },
   });
@@ -187,7 +195,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
         base="/organizador/marketplace"
         pagina={resposta.pagina}
         totalPaginas={resposta.totalPaginas}
-        params={{ categoria, busca, todas: todas ? '1' : undefined, vista: vista === 'mapa' ? 'mapa' : undefined }}
+        params={{ eventoId, categoria, busca, todas: todas ? '1' : undefined, vista: vista === 'mapa' ? 'mapa' : undefined }}
       />
     </>
   );
