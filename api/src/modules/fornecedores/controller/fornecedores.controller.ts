@@ -29,6 +29,7 @@ import { AgendaFornecedorService } from '../service/agenda-fornecedor.service';
 import { FinanceiroFornecedorService } from '../service/financeiro-fornecedor.service';
 import { FornecedoresService } from '../service/fornecedores.service';
 import { MetricasFornecedorService } from '../service/metricas-fornecedor.service';
+import { PacotesFornecedorService } from '../service/pacotes-fornecedor.service';
 import { VerificacaoFornecedorService } from '../service/verificacao-fornecedor.service';
 
 @Controller('fornecedores')
@@ -40,6 +41,7 @@ export class FornecedoresController {
     private readonly financeiro: FinanceiroFornecedorService,
     private readonly metricas: MetricasFornecedorService,
     private readonly verificacao: VerificacaoFornecedorService,
+    private readonly pacotes: PacotesFornecedorService,
   ) {}
 
   @Put('meu-perfil')
@@ -118,7 +120,19 @@ export class FornecedoresController {
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: ConsultaDisponibilidadeDto,
   ) {
-    return this.agenda.verificarDisponibilidade(id, new Date(query.data));
+    if (query.mes) {
+      return this.agenda.obterDisponibilidadePublicaMes(id, query.mes);
+    }
+    if (query.data) {
+      return this.agenda.verificarDisponibilidade(id, new Date(query.data));
+    }
+    const mesAtual = new Date().toISOString().slice(0, 7);
+    return this.agenda.obterDisponibilidadePublicaMes(id, mesAtual);
+  }
+
+  @Get(':id/pacotes')
+  listarPacotesPublicos(@Param('id', ParseUUIDPipe) id: string) {
+    return this.pacotes.listarPublicos(id);
   }
 
   @Post(':id/visualizacoes')

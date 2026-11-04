@@ -12,6 +12,10 @@ export class CriarSolicitacaoDto {
   @IsUUID('4')
   servicoId?: string;
 
+  @IsOptional()
+  @IsUUID('4')
+  pacoteId?: string;
+
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @Length(5, 3000)

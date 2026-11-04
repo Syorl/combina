@@ -127,6 +127,53 @@ export class SolicitacoesService {
       }
     }
 
+    if (dto.pacoteId) {
+      const pacote = await this.prisma.pacote.findUnique({
+        where: { id: dto.pacoteId },
+      });
+      if (!pacote || pacote.perfilFornecedorId !== dto.fornecedorId || !pacote.ativo) {
+        throw new NotFoundException('Pacote não encontrado');
+      }
+    }
+
+    if (evento.data) {
+      const dataEvento = new Date(evento.data);
+      const dataInicioDia = new Date(
+        Date.UTC(
+          dataEvento.getUTCFullYear(),
+          dataEvento.getUTCMonth(),
+          dataEvento.getUTCDate(),
+          0,
+          0,
+          0,
+          0,
+        ),
+      );
+      const dataFimDia = new Date(
+        Date.UTC(
+          dataEvento.getUTCFullYear(),
+          dataEvento.getUTCMonth(),
+          dataEvento.getUTCDate(),
+          23,
+          59,
+          59,
+          999,
+        ),
+      );
+
+      const bloqueio = await this.prisma.bloqueioAgenda.findFirst({
+        where: {
+          perfilFornecedorId: dto.fornecedorId,
+          dataInicio: { lte: dataFimDia },
+          dataFim: { gte: dataInicioDia },
+        },
+      });
+
+      if (bloqueio) {
+        throw new ConflictException('Fornecedor não tem disponibilidade nesta data');
+      }
+    }
+
     const solicitacaoAtiva = await this.solicitacoes.buscarAtiva(dto.eventoId, dto.fornecedorId);
     if (solicitacaoAtiva) {
       throw new ConflictException('Já existe uma solicitação em andamento para este evento e fornecedor');
@@ -136,6 +183,7 @@ export class SolicitacoesService {
       eventoId: dto.eventoId,
       perfilFornecedorId: dto.fornecedorId,
       servicoId: dto.servicoId,
+      pacoteId: dto.pacoteId,
       mensagem: dto.mensagem,
       status: StatusSolicitacao.PENDENTE,
     });

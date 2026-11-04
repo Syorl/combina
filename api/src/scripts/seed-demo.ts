@@ -4,6 +4,7 @@ import {
   CategoriaServico,
   FonteBairro,
   ModoPagamento,
+  OrigemBloqueioAgenda,
   PapelAvaliacao,
   PapelCancelamento,
   PerfilUsuario,
@@ -189,6 +190,14 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         where: { perfilFornecedorId: { in: fornecedorIds } },
       });
 
+      await prisma.bloqueioAgenda.deleteMany({
+        where: { perfilFornecedorId: { in: fornecedorIds } },
+      });
+
+      await prisma.pacote.deleteMany({
+        where: { perfilFornecedorId: { in: fornecedorIds } },
+      });
+
       await prisma.perfilFornecedor.deleteMany({
         where: { usuarioId: { in: demoUserIds } },
       });
@@ -350,6 +359,45 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
           },
         });
       }
+
+      // Adicionar de 1 a 3 pacotes por fornecedor
+      const qtdPacotes = (i % 3) + 1;
+      const titulosPacotes = ['Essencial', 'Intermediário', 'Premium'];
+      for (let p = 0; p < qtdPacotes; p++) {
+        const precoPacote = (p + 1) * 1200 + (i % 10) * 150;
+        await prisma.pacote.create({
+          data: {
+            perfilFornecedorId: perfil.id,
+            nome: `Pacote ${titulosPacotes[p]}`,
+            descricao: `Serviço ${titulosPacotes[p].toLowerCase()} com itens inclusos para festas e recepções.`,
+            precoAPartirDe: precoPacote,
+            convidadosMin: 40,
+            convidadosMax: 150 + p * 100,
+            itensInclusos: ['Equipe especializada', 'Materiais básicos', 'Assessoria no local'],
+            ativo: true,
+            ordem: p,
+          },
+        });
+      }
+
+      // Bloqueio de agenda para alguns fornecedores para testes de disponibilidade e busca
+      if (i % 4 === 0) {
+        const dataBloqueio = new Date();
+        dataBloqueio.setDate(dataBloqueio.getDate() + 14); // Daqui a 14 dias
+        dataBloqueio.setUTCHours(0, 0, 0, 0);
+        const dataFimBloqueio = new Date(dataBloqueio);
+        dataFimBloqueio.setUTCHours(23, 59, 59, 999);
+
+        await prisma.bloqueioAgenda.create({
+          data: {
+            perfilFornecedorId: perfil.id,
+            dataInicio: dataBloqueio,
+            dataFim: dataFimBloqueio,
+            motivo: 'Férias / Agenda fechada para manutenção',
+            origem: OrigemBloqueioAgenda.MANUAL,
+          },
+        });
+      }
     }
 
     // 5. Criação de Eventos, Contratos, Propostas e Avaliações para os 3 Organizadores
@@ -468,6 +516,22 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         tipo: TipoPagamento.PAGAMENTO,
         status: StatusPagamento.PAGO,
         modo: ModoPagamento.SIMULADO,
+      },
+    });
+
+    const inicioEventoPassado = new Date(dataPassadaMarina);
+    inicioEventoPassado.setUTCHours(0, 0, 0, 0);
+    const fimEventoPassado = new Date(dataPassadaMarina);
+    fimEventoPassado.setUTCHours(23, 59, 59, 999);
+
+    await prisma.bloqueioAgenda.create({
+      data: {
+        perfilFornecedorId: fornecedorAprovado1.id,
+        contratacaoId: contratacaoPassada.id,
+        origem: OrigemBloqueioAgenda.CONTRATACAO,
+        dataInicio: inicioEventoPassado,
+        dataFim: fimEventoPassado,
+        motivo: `Contratação #${contratacaoPassada.id.slice(0, 8)}`,
       },
     });
 
