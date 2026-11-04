@@ -33,6 +33,8 @@ export interface FornecedorPublico {
   longitude: number;
   distanciaKm: number | null;
   verificado: boolean;
+  logoUrl: string | null;
+  capaUrl: string | null;
   favorito: boolean;
   cancelamentosPeloFornecedor: number;
   notaMedia: number | null;
@@ -65,6 +67,8 @@ const SELECAO_PUBLICA = {
   raioAtendimentoKm: true,
   municipioId: true,
   verificado: true,
+  logoUrl: true,
+  capaUrl: true,
   municipio: {
     select: {
       latitude: true,
@@ -163,6 +167,8 @@ export class FornecedoresRepository {
         raioAtendimentoKm: f.raioAtendimentoKm,
         municipioId: f.municipioId,
         verificado: f.verificado,
+        logoUrl: f.logoUrl,
+        capaUrl: f.capaUrl,
         latitude: Number(f.municipio.latitude),
         longitude: Number(f.municipio.longitude),
         distanciaKm: null,
@@ -232,6 +238,8 @@ export class FornecedoresRepository {
         raioAtendimentoKm: number;
         municipioId: number;
         verificado: boolean;
+        logoUrl: string | null;
+        capaUrl: string | null;
         latitude: Prisma.Decimal;
         longitude: Prisma.Decimal;
         distanciaKm: number;
@@ -247,6 +255,8 @@ export class FornecedoresRepository {
         pf.raio_atendimento_km AS "raioAtendimentoKm",
         pf.municipio_id AS "municipioId",
         pf.verificado,
+        pf.logo_url AS "logoUrl",
+        pf.capa_url AS "capaUrl",
         m.latitude,
         m.longitude,
         ROUND(
@@ -316,6 +326,8 @@ export class FornecedoresRepository {
         raioAtendimentoKm: l.raioAtendimentoKm,
         municipioId: l.municipioId,
         verificado: l.verificado,
+        logoUrl: l.logoUrl,
+        capaUrl: l.capaUrl,
         latitude: Number(l.latitude),
         longitude: Number(l.longitude),
         distanciaKm: Number(l.distanciaKm),
@@ -564,6 +576,8 @@ export class FornecedoresRepository {
       longitude: Number(fornecedor.municipio.longitude),
       distanciaKm: null,
       verificado: fornecedor.verificado,
+      logoUrl: fornecedor.logoUrl,
+      capaUrl: fornecedor.capaUrl,
       favorito: Boolean(favorito),
       servicos: fornecedor.servicos,
       cancelamentosPeloFornecedor: cancelamentosCount,

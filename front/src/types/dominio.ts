@@ -60,6 +60,9 @@ export interface FornecedorPublico {
   fotos?: FotoPublica[];
   /** Selo Verificado (CNPJ e documentos conferidos pela equipe). */
   verificado?: boolean;
+  /** Logo (quadrada) e capa (1920×640) próprias da loja; sem elas, vale a ilustração da categoria. */
+  logoUrl?: string | null;
+  capaUrl?: string | null;
   /** O organizador logado já favoritou este fornecedor. */
   favorito?: boolean;
 }
@@ -76,6 +79,8 @@ export interface PerfilFornecedor {
   raioAtendimentoKm: number;
   statusAprovacao: StatusAprovacao;
   motivoStatus: string | null;
+  logoUrl?: string | null;
+  capaUrl?: string | null;
 }
 
 export interface Proposta {
@@ -159,7 +164,7 @@ export interface Contratacao {
     endereco: string | null;
     organizador: { nome: string };
   };
-  perfilFornecedor: { id: string; nomeComercial: string; cidade: string; uf: string; telefone: string | null };
+  perfilFornecedor: { id: string; nomeComercial: string; logoUrl?: string | null; cidade: string; uf: string; telefone: string | null };
   proposta: { id: string; solicitacaoId: string; descricao: string; validaAte: string };
   pagamentos: Pagamento[];
 }
@@ -190,7 +195,7 @@ export interface AvaliacaoDoFornecedor {
   resposta: string | null;
   respondidaEm: string | null;
   criadoEm: string;
-  organizador: { primeiroNome: string };
+  organizador: { primeiroNome: string; fotoUrl?: string | null };
 }
 
 export const CRITERIOS = ['qualidade', 'pontualidade', 'comunicacao', 'cumpriuProposta', 'custoBeneficio'] as const;
@@ -282,6 +287,8 @@ export interface PaginaMensagens {
   dados: MensagemChat[];
   proximoCursor: string | null;
   podeEscrever: boolean;
+  /** Nome e foto de quem conversa, para os avatares (fornecedor: logo da loja ou foto da conta). */
+  participantes?: Record<'ORGANIZADOR' | 'FORNECEDOR', { nome: string; fotoUrl: string | null }>;
   /** Se quem pede silenciou os avisos desta conversa (f6-19); ausente em API antiga. */
   silenciada?: boolean;
 }
@@ -334,12 +341,13 @@ export interface MembroEquipe {
   id: string;
   usuarioId: string;
   nome: string;
+  fotoUrl?: string | null;
   status: 'CONVIDADO' | 'ATIVO';
   email?: string;
 }
 
 export interface EquipeEvento {
-  dono: { usuarioId: string; nome: string };
+  dono: { usuarioId: string; nome: string; fotoUrl?: string | null };
   souDono: boolean;
   membros: MembroEquipe[];
 }
@@ -401,6 +409,7 @@ export interface UsuarioAdmin {
   id: string;
   nome: string;
   email: string;
+  fotoUrl?: string | null;
   perfil: 'ORGANIZADOR' | 'FORNECEDOR' | 'ADMIN';
   criadoEm: string;
   bloqueadoEm: string | null;

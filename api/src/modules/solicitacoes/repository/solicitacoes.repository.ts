@@ -18,6 +18,7 @@ const INCLUSAO_COMPLETA = {
     select: {
       id: true,
       nomeComercial: true,
+      logoUrl: true,
       cidade: true,
       uf: true,
     },

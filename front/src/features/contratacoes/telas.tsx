@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { AbrirFolha } from '@/components/ui/abrir-folha';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
@@ -51,7 +52,9 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-combina-border-base bg-white p-4">
-              <div>
+              <div className="flex items-center gap-3">
+                {visao === 'organizador' ? <LogoFornecedor logoUrl={c.perfilFornecedor.logoUrl} tamanho="size-11" /> : null}
+                <div>
                 <Link href={`/${visao}/contratacoes/${c.id}`} className={`${classeLink} font-medium`}>
                   {c.evento.nome} · {visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome}
                 </Link>
@@ -59,6 +62,7 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
                   {formatarData(c.evento.data, false)} · {formatarBRL(c.valor)}
                   {c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm ? ` · sinal até ${formatarData(c.preReservaExpiraEm)}` : ''}
                 </p>
+                </div>
               </div>
               {seloStatus(c)}
             </li>

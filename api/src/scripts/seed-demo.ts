@@ -18,6 +18,7 @@ import {
   TipoPagamento,
 } from '../generated/prisma/client';
 import { gerarHashSenha } from '../shared/utils/senha';
+import { apagarFotosPerfil, apagarMarcas, gerarFotoPerfilDemo, gerarMarcaDemo } from './imagens-demo';
 
 const SUFIXO_EMAIL = '@exemplo.combina.dev';
 
@@ -112,9 +113,10 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
     // 1. Limpeza idempotente dos dados anteriores criados pelo seed:demo
     const usuariosDemo = await prisma.usuario.findMany({
       where: { email: { endsWith: SUFIXO_EMAIL } },
-      select: { id: true },
+      select: { id: true, fotoUrl: true },
     });
     const demoUserIds = usuariosDemo.map((u) => u.id);
+    await apagarFotosPerfil(usuariosDemo.map((u) => u.fotoUrl));
 
     if (demoUserIds.length > 0) {
       console.log(`Limpando ${demoUserIds.length} contas de exemplo anteriores...`);
@@ -127,8 +129,9 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
 
       const fornecedoresDemo = await prisma.perfilFornecedor.findMany({
         where: { usuarioId: { in: demoUserIds } },
-        select: { id: true },
+        select: { id: true, logoUrl: true, capaUrl: true },
       });
+      await apagarMarcas(fornecedoresDemo.flatMap((f) => [f.logoUrl, f.capaUrl]));
       const fornecedorIds = fornecedoresDemo.map((f) => f.id);
 
       await prisma.avaliacao.deleteMany({
@@ -214,6 +217,7 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       data: {
         nome: 'Marina Alves',
         email: `marina.alves${SUFIXO_EMAIL}`,
+        fotoUrl: await gerarFotoPerfilDemo('Marina Alves', 0),
         senhaHash,
         perfil: PerfilUsuario.ORGANIZADOR,
       },
@@ -223,6 +227,7 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       data: {
         nome: 'Carlos Mendonça',
         email: `carlos.mendonca${SUFIXO_EMAIL}`,
+        fotoUrl: await gerarFotoPerfilDemo('Carlos Mendonça', 1),
         senhaHash,
         perfil: PerfilUsuario.ORGANIZADOR,
       },
@@ -277,8 +282,11 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       const raiosPossiveis = [15, 20, 30, 40, 50, 60, 80, 100, 120, 150];
       const raioAtendimentoKm = raiosPossiveis[i % raiosPossiveis.length];
 
+      // Logo e capa de exemplo (geradas localmente); a cada 7º fornecedor fica sem imagem para exercitar o fallback.
+      const marca = i % 7 === 0 ? { logoUrl: null, capaUrl: null } : await gerarMarcaDemo(CATEGORIAS_LISTA[i % CATEGORIAS_LISTA.length], i);
       const perfil = await prisma.perfilFornecedor.create({
         data: {
+          ...marca,
           usuarioId: usuarioFornecedor.id,
           nomeComercial,
           descricao: `Serviços profissionais de ${nomeComercial}. Especialistas em eventos sociais e corporativos de alto padrão com atendimento personalizado.`,

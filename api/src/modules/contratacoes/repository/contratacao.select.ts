@@ -36,7 +36,7 @@ export const SELECT_CONTRATACAO = {
     },
   },
   perfilFornecedor: {
-    select: { id: true, nomeComercial: true, cidade: true, uf: true, telefone: true },
+    select: { id: true, nomeComercial: true, logoUrl: true, cidade: true, uf: true, telefone: true },
   },
   proposta: {
     select: { id: true, solicitacaoId: true, descricao: true, validaAte: true },

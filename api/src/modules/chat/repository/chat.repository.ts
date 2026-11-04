@@ -4,8 +4,8 @@ import { PrismaService } from '../../../shared/prisma/prisma.service';
 
 const SELECT_CONTEXTO = {
   id: true,
-  evento: { select: { nome: true, organizadorId: true, status: true } },
-  perfilFornecedor: { select: { usuarioId: true, nomeComercial: true } },
+  evento: { select: { nome: true, organizadorId: true, status: true, organizador: { select: { nome: true, fotoUrl: true } } } },
+  perfilFornecedor: { select: { usuarioId: true, nomeComercial: true, logoUrl: true, usuario: { select: { fotoUrl: true } } } },
 } as const satisfies Prisma.SolicitacaoSelect;
 
 export type ContextoConversa = Prisma.SolicitacaoGetPayload<{ select: typeof SELECT_CONTEXTO }>;

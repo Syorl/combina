@@ -409,7 +409,7 @@ export class PropostasService {
           id: pf.id,
           usuarioId: pf.usuarioId,
           nomeComercial: pf.nomeComercial,
-          fotoUrl: null,
+          fotoUrl: pf.logoUrl,
           cidade: pf.cidade,
           uf: pf.uf,
           categoria: pf.servicos?.[0]?.categoria ?? null,

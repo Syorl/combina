@@ -9,7 +9,7 @@ const SELECT_EVENTO_EQUIPE = {
   nome: true,
   organizadorId: true,
   status: true,
-  organizador: { select: { nome: true } },
+  organizador: { select: { nome: true, fotoUrl: true } },
 } as const satisfies Prisma.EventoSelect;
 
 export type EventoParaEquipe = Prisma.EventoGetPayload<{ select: typeof SELECT_EVENTO_EQUIPE }>;
@@ -56,7 +56,7 @@ export class EquipeRepository {
   listarDoEvento(eventoId: string, apenasAtivos: boolean) {
     return this.prisma.membroEvento.findMany({
       where: { eventoId, status: { in: apenasAtivos ? [StatusMembro.ATIVO] : OCUPAM_VAGA } },
-      select: { id: true, status: true, convidadoEm: true, respondidoEm: true, usuario: { select: { id: true, nome: true, email: true } } },
+      select: { id: true, status: true, convidadoEm: true, respondidoEm: true, usuario: { select: { id: true, nome: true, email: true, fotoUrl: true } } },
       orderBy: { convidadoEm: 'asc' },
     });
   }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
+import { Icone } from '@/components/ui/icones';
 import { Secao, Selo, Vazio, classeBotaoSecundario } from '@/components/ui/blocos';
 import { FormTrocarEmail } from '@/features/conta/form-email';
 import { encerrarOutrasSessoes, encerrarSessaoConta, trocarEmail } from '@/features/conta/seguranca-actions';
@@ -34,6 +35,15 @@ const ROTULO_ACESSO: Record<string, string> = {
   SESSAO_ENCERRADA: 'Sessão encerrada',
 };
 
+/** “agora”, “há 5 min”, “há 3 h”, “há 2 dias”: a última atividade do aparelho em linguagem corrida. */
+function haQuanto(iso: string): string {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (min < 2) return 'agora';
+  if (min < 60) return `há ${min} min`;
+  if (min < 1440) return `há ${Math.round(min / 60)} h`;
+  return `há ${Math.round(min / 1440)} ${Math.round(min / 1440) === 1 ? 'dia' : 'dias'}`;
+}
+
 export default async function Seguranca() {
   const usuario = await exigirUsuario();
   const [sessoes, acessos] = await Promise.all([buscar<Sessao[]>('/conta/sessoes'), buscar<Acesso[]>('/conta/acessos')]);
@@ -51,16 +61,21 @@ export default async function Seguranca() {
         <FormTrocarEmail acao={trocarEmail} atual={usuario.email} />
       </Secao>
 
-      <Secao titulo={`Sessões ativas (${ativas.length})`}>
+      <Secao id="dispositivos" titulo={`Dispositivos conectados (${ativas.length})`}>
         <p className="text-sm text-combina-text-muted">Aparelhos e navegadores com a sua conta aberta. Se algum não for seu, encerre e troque a senha.</p>
         <ul className="flex flex-col gap-2">
           {ativas.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-combina-background px-4 py-3 text-sm">
-              <span>
-                <strong>{s.dispositivo}</strong> {s.atual ? <Selo cor="verde">este aparelho</Selo> : null}
-                <br />
-                <span className="text-xs text-combina-text-muted">
-                  {s.ipMascarado ? `IP ${s.ipMascarado} · ` : ''}entrou em {formatarData(s.criadoEm)} · última atividade {formatarData(s.ultimaAtividadeEm)}
+            <li key={s.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm ${s.atual ? 'border-[1.5px] border-combina-success-text/40 bg-combina-success-bg' : 'bg-combina-background'}`}>
+              <span className="flex min-w-0 items-center gap-3">
+                <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-combina-surface-2 text-combina-dark">
+                  <Icone nome="aparelho" tamanho={20} />
+                </span>
+                <span className="min-w-0">
+                  <strong>{s.dispositivo}</strong> {s.atual ? <Selo cor="verde">este aparelho</Selo> : null}
+                  <br />
+                  <span className="text-xs text-combina-text-muted">
+                    Última atividade {haQuanto(s.ultimaAtividadeEm)} · {s.ipMascarado ? `IP ${s.ipMascarado} · ` : ''}entrou em {formatarData(s.criadoEm)}
+                  </span>
                 </span>
               </span>
               {s.atual ? null : (

@@ -2,6 +2,7 @@ import { Pagina } from '@/components/layout/pagina';
 import Link from 'next/link';
 import { Secao, Selo, classeBotaoSecundario } from '@/components/ui/blocos';
 import { salvarPerfil } from '@/features/fornecedores/actions';
+import { MarcaLoja } from '@/features/fornecedores/marca-loja';
 import { FormPerfil } from '@/features/fornecedores/formularios';
 import { STATUS_APROVACAO } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
@@ -44,6 +45,12 @@ export default async function MeuPerfil() {
           Você ainda não tem perfil. Preencha os dados abaixo para enviar à aprovação.
         </p>
       )}
+      {perfil ? (
+        <Secao titulo="Logo e capa">
+          <p className="text-sm text-combina-text-muted">Aparecem na busca, na sua loja, nas propostas e nas conversas.</p>
+          <MarcaLoja logoUrl={perfil.logoUrl} capaUrl={perfil.capaUrl} />
+        </Secao>
+      ) : null}
       {perfil ? (
         <Secao titulo="Portfólio">
           <p className="text-sm text-combina-text-muted">Fotos dos seus trabalhos, com descrição, aparecem na sua loja.</p>

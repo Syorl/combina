@@ -10,6 +10,7 @@ const SELECT_USUARIO_ADMIN = {
   id: true,
   nome: true,
   email: true,
+  fotoUrl: true,
   perfil: true,
   criadoEm: true,
   bloqueadoEm: true,

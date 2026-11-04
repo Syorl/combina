@@ -198,7 +198,7 @@ export class FavoritosService {
           bairro: pf.bairro,
           disponivelHoje: pf.disponivelHoje,
           statusAprovacao: pf.statusAprovacao,
-          fotoUrl: null,
+          fotoUrl: pf.logoUrl,
           notaMedia,
           totalAvaliacoes,
           categoria,

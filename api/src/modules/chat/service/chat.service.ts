@@ -31,6 +31,11 @@ export interface PaginaMensagens {
   /** Id da mensagem mais antiga desta página, se houver mais antigas; senão null. */
   proximoCursor: string | null;
   podeEscrever: boolean;
+  /** Quem conversa (nome e foto, para os avatares): o fornecedor usa a logo da loja e, sem ela, a foto da conta. */
+  participantes: {
+    ORGANIZADOR: { nome: string; fotoUrl: string | null };
+    FORNECEDOR: { nome: string; fotoUrl: string | null };
+  };
 }
 
 export interface AcessoConversa {
@@ -88,6 +93,13 @@ export class ChatService {
       dados: pagina.map((m) => this.projetar(m, acesso.contexto)),
       proximoCursor: haMais ? pagina[0].id : null,
       podeEscrever: acesso.podeEscrever,
+      participantes: {
+        ORGANIZADOR: { nome: acesso.contexto.evento.organizador.nome, fotoUrl: acesso.contexto.evento.organizador.fotoUrl },
+        FORNECEDOR: {
+          nome: acesso.contexto.perfilFornecedor.nomeComercial,
+          fotoUrl: acesso.contexto.perfilFornecedor.logoUrl ?? acesso.contexto.perfilFornecedor.usuario.fotoUrl,
+        },
+      },
     };
   }
 

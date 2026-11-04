@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar } from '@/components/ui/avatar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { Vazio } from '@/components/ui/blocos';
@@ -224,8 +225,11 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
         ) : (
           mensagens.map((m) => {
             const minha = m.autor === papel;
+            const quem = inicial.participantes?.[m.autor];
             return (
-              <div key={m.id} className={`flex max-w-[85%] flex-col gap-1 rounded-2xl px-3 py-2 ${minha ? 'self-end bg-combina-primary-light' : 'self-start bg-white border border-combina-border-base'}`}>
+              <div key={m.id} className={`flex max-w-[92%] items-end gap-2 ${minha ? 'flex-row-reverse self-end' : 'self-start'}`}>
+              {quem ? <Avatar nome={quem.nome} fotoUrl={quem.fotoUrl} tamanho="size-8" /> : null}
+              <div className={`flex min-w-0 flex-col gap-1 rounded-2xl px-3 py-2 ${minha ? 'bg-combina-primary-light' : 'bg-white border border-combina-border-base'}`}>
                 <p className="text-xs font-medium text-combina-text-muted">
                   {minha ? 'Você' : ROTULO[m.autor]} · {hora(m.criadoEm)}
                   {!minha && novas.has(m.id) ? <span className="ml-2 rounded-full bg-combina-primary px-2 py-0.5 text-white">Nova</span> : null}
@@ -237,6 +241,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
                 )}
                 {!minha && m.texto !== null && !m.ocultada ? <BotaoDenunciar alvo="MENSAGEM" alvoId={m.id} rotulo="Denunciar mensagem" /> : null}
                 {minha ? <p className="text-right text-xs text-combina-text-muted">{m.lidaEm ? 'Lida' : 'Enviada'}</p> : null}
+              </div>
               </div>
             );
           })

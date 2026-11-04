@@ -5,18 +5,21 @@ import { useState } from 'react';
 import { Avatar } from '@/components/ui/avatar';
 import { Folha } from '@/components/ui/folha';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
+import { SeletorTema } from '@/components/ui/seletor-tema';
+import type { Tema } from '@/lib/tema';
 
 const ITENS: Array<[string, string, NomeIcone]> = [
   ['/conta', 'Meu perfil', 'usuario'],
   ['/conta/notificacoes', 'Configurações e notificações', 'engrenagem'],
   ['/conta/seguranca', 'Segurança', 'chave'],
+  ['/conta/seguranca#dispositivos', 'Dispositivos conectados', 'aparelho'],
   ['/suporte', 'Ajuda', 'ajuda'],
 ];
 
 const linha = 'flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left text-sm font-bold hover:bg-combina-background';
 
 /** Menu da conta em popup a partir do avatar: perfil, configurações, ajuda, instalar o app e sair. */
-export function MenuConta({ nome, email, fotoUrl, sair }: { nome: string; email: string; fotoUrl?: string | null; sair: () => Promise<void> }) {
+export function MenuConta({ nome, email, fotoUrl, tema, sair }: { nome: string; email: string; fotoUrl?: string | null; tema: Tema; sair: () => Promise<void> }) {
   const [aberto, setAberto] = useState(false);
   return (
     <>
@@ -31,6 +34,7 @@ export function MenuConta({ nome, email, fotoUrl, sair }: { nome: string; email:
             <p className="truncate text-sm text-combina-text-muted">{email}</p>
           </div>
         </div>
+        <SeletorTema inicial={tema} />
         <nav aria-label="Conta" className="flex flex-col gap-1">
           {ITENS.map(([href, rotulo, icone]) => (
             <Link key={href} href={href} onClick={() => setAberto(false)} className={linha}>

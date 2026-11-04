@@ -1,4 +1,5 @@
 import { ViewTransition } from 'react';
+import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { Reputacao } from '@/components/ui/blocos';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { SeloExcelencia } from '@/features/avaliacoes/indicadores';
@@ -12,12 +13,16 @@ import type { FornecedorPublico } from '@/types/dominio';
  */
 export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor: FornecedorPublico; selo?: boolean; favorito?: boolean }) {
   const foto = f.fotos?.[0];
+  const temImagem = Boolean(f.capaUrl || foto);
   const categoria = f.servicos[0]?.categoria ?? 'OUTROS';
   return (
     <section aria-label={`Capa de ${f.nomeComercial}`} className="-mx-4 md:mx-0">
       <ViewTransition name={`loja-${f.id}`} share="morph" default="none">
         <div className="relative h-[52dvh] max-h-[520px] min-h-72 w-full overflow-hidden bg-combina-border-light md:rounded-3xl">
-          {foto ? (
+          {f.capaUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada (WebP 1920×640) pela API
+            <img src={f.capaUrl} alt="" width={1920} height={640} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+          ) : foto ? (
             // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API; dimensões reservadas
             <img src={foto.url} alt={foto.descricaoAlt} width={foto.largura} height={foto.altura} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
@@ -31,9 +36,12 @@ export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor
             </div>
           ) : null}
           {/* Escurecimento só na base: o topo da foto fica limpo. */}
-          <div aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-3/5 ${foto ? 'bg-gradient-to-t from-combina-dark/85 via-combina-dark/40 to-transparent' : ''}`} />
-          <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5 md:p-8 ${foto ? 'text-white' : 'text-combina-dark'}`}>
-            <p aria-hidden="true" className="text-3xl font-extrabold leading-9 tracking-[-0.6px] md:text-4xl">{f.nomeComercial}</p>
+          <div aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-3/5 ${temImagem ? 'bg-gradient-to-t from-combina-dark/85 via-combina-dark/40 to-transparent' : ''}`} />
+          <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5 md:p-8 ${temImagem ? 'text-white' : 'text-combina-dark'}`}>
+            <div className="flex items-center gap-3">
+              <LogoFornecedor logoUrl={f.logoUrl} categoria={categoria} tamanho="size-14 md:size-16" />
+              <p aria-hidden="true" className="text-3xl font-extrabold leading-9 tracking-[-0.6px] md:text-4xl">{f.nomeComercial}</p>
+            </div>
             <p className="text-sm font-semibold">
               {f.bairro ? `${f.bairro} · ` : ''}{f.cidade}/{f.uf}
               {f.servicos.length > 0 ? ` · ${[...new Set(f.servicos.map((s) => CATEGORIAS[s.categoria]))].join(', ')}` : ''}
@@ -44,7 +52,7 @@ export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor
                 {selo ? <SeloExcelencia /> : null}
               </div>
             ) : null}
-            <div className={foto ? '[&_*]:!text-white' : ''}>
+            <div className={temImagem ? '[&_*]:!text-white' : ''}>
               <Reputacao notaMedia={f.notaMedia} totalAvaliacoes={f.totalAvaliacoes} cancelamentos={f.cancelamentosPeloFornecedor} />
             </div>
           </div>
