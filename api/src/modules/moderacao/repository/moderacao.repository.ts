@@ -8,10 +8,38 @@ import {
   StatusDenuncia,
   StatusEvento,
   StatusOcorrencia,
+  StatusPagamento,
   type Denuncia,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { FiltroDenunciasAdminDto } from '../dto/filtro-denuncias-admin.dto';
+
+export interface PontoSerieAdmin {
+  data: string;
+  usuariosNovos: number;
+  pedidos: number;
+  contratacoes: number;
+}
+
+export interface MetricasAdminResultado {
+  periodo: string;
+  periodoDias: number;
+  usuariosNovos: number;
+  fornecedores: {
+    ativos: number;
+    pendentes: number;
+  };
+  fornecedoresAtivos: number;
+  fornecedoresPendentes: number;
+  pedidos: number;
+  contratacoes: number;
+  valorEmCustodia: string;
+  ocorrenciasAbertas: number;
+  denunciasPendentes: number;
+  topCategorias: Array<{ categoria: string; total: number }>;
+  topCidades: Array<{ cidade: string; uf: string; total: number }>;
+  series: PontoSerieAdmin[];
+}
 
 export interface ResumoAdmin {
   usuariosPorPerfil: Record<PerfilUsuario, number>;
@@ -241,6 +269,200 @@ export class ModeracaoRepository {
       contratacoesAtivas,
       denunciasAbertas,
       ocorrenciasAbertas,
+    };
+  }
+
+  async obterMetricas(periodoParam: string | number = '30d'): Promise<MetricasAdminResultado> {
+    let dias = 30;
+    let agrupamento: 'dia' | 'mes' = 'dia';
+    let rotuloPeriodo = '30d';
+
+    if (typeof periodoParam === 'number') {
+      dias = periodoParam;
+      rotuloPeriodo = `${dias}d`;
+      if (dias >= 360) {
+        agrupamento = 'mes';
+        rotuloPeriodo = '12m';
+      }
+    } else if (typeof periodoParam === 'string') {
+      const normalizado = periodoParam.trim().toLowerCase();
+      if (normalizado === '90d') {
+        dias = 90;
+        rotuloPeriodo = '90d';
+        agrupamento = 'dia';
+      } else if (normalizado === '12m' || normalizado === '365d') {
+        dias = 365;
+        rotuloPeriodo = '12m';
+        agrupamento = 'mes';
+      } else if (/^\d+$/.test(normalizado)) {
+        dias = Number(normalizado);
+        rotuloPeriodo = `${dias}d`;
+        if (dias >= 360) {
+          agrupamento = 'mes';
+          rotuloPeriodo = '12m';
+        }
+      } else {
+        dias = 30;
+        rotuloPeriodo = '30d';
+        agrupamento = 'dia';
+      }
+    }
+
+    const dataInicio = new Date(Date.now() - dias * 24 * 60 * 60 * 1000);
+
+    const [
+      usuariosNovos,
+      usuariosLista,
+      fornecedoresAtivos,
+      fornecedoresPendentes,
+      pedidosCount,
+      pedidosLista,
+      contratacoesCount,
+      contratacoesLista,
+      aggCustodia,
+      ocorrenciasAbertas,
+      denunciasPendentes,
+      solicitacoesCategorias,
+      cidadesFornecedores,
+    ] = await Promise.all([
+      this.prisma.usuario.count({ where: { criadoEm: { gte: dataInicio } } }),
+      this.prisma.usuario.findMany({
+        where: { criadoEm: { gte: dataInicio } },
+        select: { criadoEm: true },
+      }),
+      this.prisma.perfilFornecedor.count({
+        where: { statusAprovacao: StatusAprovacaoFornecedor.APROVADO },
+      }),
+      this.prisma.perfilFornecedor.count({
+        where: { statusAprovacao: StatusAprovacaoFornecedor.PENDENTE },
+      }),
+      this.prisma.solicitacao.count({ where: { criadoEm: { gte: dataInicio } } }),
+      this.prisma.solicitacao.findMany({
+        where: { criadoEm: { gte: dataInicio } },
+        select: { criadoEm: true },
+      }),
+      this.prisma.contratacao.count({ where: { criadoEm: { gte: dataInicio } } }),
+      this.prisma.contratacao.findMany({
+        where: { criadoEm: { gte: dataInicio } },
+        select: { criadoEm: true },
+      }),
+      this.prisma.pagamento.aggregate({
+        where: { status: StatusPagamento.EM_CUSTODIA },
+        _sum: { valor: true },
+      }),
+      this.prisma.ocorrencia.count({
+        where: { status: { in: [StatusOcorrencia.ABERTA, StatusOcorrencia.EM_ANALISE] } },
+      }),
+      this.prisma.denuncia.count({
+        where: { status: StatusDenuncia.ABERTA },
+      }),
+      this.prisma.solicitacao.findMany({
+        where: { criadoEm: { gte: dataInicio }, servicoId: { not: null } },
+        select: { servico: { select: { categoria: true } } },
+      }),
+      this.prisma.perfilFornecedor.groupBy({
+        by: ['cidade', 'uf'],
+        _count: { _all: true },
+        orderBy: { _count: { cidade: 'desc' } },
+        take: 5,
+      }),
+    ]);
+
+    const valorEmCustodia = (aggCustodia._sum.valor ?? new Prisma.Decimal(0)).toFixed(2);
+
+    // Top Categorias
+    const contagemCategorias: Record<string, number> = {};
+    for (const s of solicitacoesCategorias) {
+      if (s.servico?.categoria) {
+        contagemCategorias[s.servico.categoria] = (contagemCategorias[s.servico.categoria] || 0) + 1;
+      }
+    }
+    if (Object.keys(contagemCategorias).length === 0) {
+      const todosServicos = await this.prisma.servico.findMany({
+        select: { categoria: true },
+      });
+      for (const s of todosServicos) {
+        contagemCategorias[s.categoria] = (contagemCategorias[s.categoria] || 0) + 1;
+      }
+    }
+    const topCategorias = Object.entries(contagemCategorias)
+      .map(([categoria, total]) => ({ categoria, total }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 5);
+
+    // Top Cidades
+    const topCidades = cidadesFornecedores.map((c) => ({
+      cidade: c.cidade,
+      uf: c.uf,
+      total: c._count._all,
+    }));
+
+    // Séries
+    const formatarChave = (d: Date): string => {
+      const ano = d.getUTCFullYear();
+      const mes = String(d.getUTCMonth() + 1).padStart(2, '0');
+      if (agrupamento === 'mes') {
+        return `${ano}-${mes}`;
+      }
+      const dia = String(d.getUTCDate()).padStart(2, '0');
+      return `${ano}-${mes}-${dia}`;
+    };
+
+    const mapaSeries = new Map<
+      string,
+      {
+        data: string;
+        usuariosNovos: number;
+        pedidos: number;
+        contratacoes: number;
+      }
+    >();
+
+    const obterOuCriarPonto = (chave: string) => {
+      let ponto = mapaSeries.get(chave);
+      if (!ponto) {
+        ponto = {
+          data: chave,
+          usuariosNovos: 0,
+          pedidos: 0,
+          contratacoes: 0,
+        };
+        mapaSeries.set(chave, ponto);
+      }
+      return ponto;
+    };
+
+    for (const u of usuariosLista) {
+      obterOuCriarPonto(formatarChave(u.criadoEm)).usuariosNovos += 1;
+    }
+    for (const s of pedidosLista) {
+      obterOuCriarPonto(formatarChave(s.criadoEm)).pedidos += 1;
+    }
+    for (const c of contratacoesLista) {
+      obterOuCriarPonto(formatarChave(c.criadoEm)).contratacoes += 1;
+    }
+
+    const series = Array.from(mapaSeries.values())
+      .sort((a, b) => a.data.localeCompare(b.data));
+
+    return {
+      periodo: rotuloPeriodo,
+      periodoDias: dias,
+      usuariosNovos,
+      fornecedores: {
+        ativos: fornecedoresAtivos,
+        pendentes: fornecedoresPendentes,
+      },
+      fornecedoresAtivos,
+      fornecedoresPendentes,
+      pedidos: pedidosCount,
+      contratacoes: contratacoesCount,
+      valorEmCustodia,
+      ocorrenciasAbertas,
+      denunciasPendentes,
+      topCategorias,
+      topCidades,
+      series,
     };
   }
 }

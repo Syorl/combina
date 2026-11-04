@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsIn, IsString, Length, MaxLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Length, MaxLength } from 'class-validator';
 
 /** ADMIN não pode ser escolhido no cadastro público. */
 export const PERFIS_CADASTRO = ['ORGANIZADOR', 'FORNECEDOR'] as const;
@@ -22,4 +22,10 @@ export class CadastroDto {
 
   @IsIn(PERFIS_CADASTRO)
   perfil: PerfilCadastro;
+
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @IsOptional()
+  @IsString()
+  @Length(3, 20)
+  codigoIndicacao?: string;
 }

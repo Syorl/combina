@@ -15,12 +15,14 @@ import {
 import { PerfilUsuario, SituacaoRespostaMudancaData, type PerfilFornecedor } from '../../../generated/prisma/client';
 import type { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
+import { JwtOpcionalGuard } from '../../../shared/guards/jwt-opcional.guard';
 import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { ConsultaDisponibilidadeDto } from '../dto/consulta-disponibilidade.dto';
 import { FiltroExtratoFinanceiroDto } from '../dto/extrato-financeiro.dto';
 import { FiltroMarketplaceDto } from '../dto/filtro-marketplace.dto';
+import { FiltroMetricasFornecedorDto } from '../dto/filtro-metricas-fornecedor.dto';
 import { SolicitarVerificacaoDto } from '../dto/solicitar-verificacao.dto';
 import { ResponderMudancaDataDto } from '../../eventos/dto/responder-mudanca-data.dto';
 import { MudancaDataService } from '../../eventos/service/mudanca-data.service';
@@ -76,14 +78,25 @@ export class FornecedoresController {
     return this.financeiro.listarExtrato(req.usuario.id, filtro);
   }
 
+  @Get('me/metricas')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.FORNECEDOR)
+  obterMinhasMetricas(
+    @Req() req: RequestAutenticada,
+    @Query() query: FiltroMetricasFornecedorDto,
+  ) {
+    const periodo = query.periodo || query.dias || '30d';
+    return this.metricas.obterMetricas(req.usuario.id, periodo);
+  }
+
   @Get('metricas')
   @UseGuards(JwtAuthGuard, PerfisGuard)
   @Perfis(PerfilUsuario.FORNECEDOR)
   obterMetricas(
     @Req() req: RequestAutenticada,
-    @Query('dias') dias?: string,
+    @Query() query: FiltroMetricasFornecedorDto,
   ) {
-    const periodo = dias ? Number(dias) : 90;
+    const periodo = query.periodo || query.dias || '30d';
     return this.metricas.obterMetricas(req.usuario.id, periodo);
   }
 
@@ -121,14 +134,34 @@ export class FornecedoresController {
     return this.agenda.verificarDisponibilidade(id, new Date(query.data));
   }
 
+  @Post(':id/visitas')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtOpcionalGuard)
+  registrarVisitas(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.metricas.registrarVisita(id, req.usuario?.id);
+  }
+
+  @Post(':id/visita')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtOpcionalGuard)
+  registrarVisita(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.metricas.registrarVisita(id, req.usuario?.id);
+  }
+
   @Post(':id/visualizacoes')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtOpcionalGuard)
   registrarVisualizacao(
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.metricas.registrarVisualizacao(id, req.usuario?.id);
+    return this.metricas.registrarVisita(id, req.usuario?.id);
   }
 
   @Get('pedidos-mudanca-data')

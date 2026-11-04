@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
+import { JwtOpcionalGuard } from '../../shared/guards/jwt-opcional.guard';
 import { PerfisGuard } from '../../shared/guards/perfis.guard';
 import { AuditoriaModule } from '../auditoria/auditoria.module';
 import { EventosModule } from '../eventos/eventos.module';
@@ -34,6 +35,7 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     VerificacaoFornecedorService,
     PerfisGuard,
     JwtAuthGuard,
+    JwtOpcionalGuard,
   ],
   exports: [
     FornecedoresService,

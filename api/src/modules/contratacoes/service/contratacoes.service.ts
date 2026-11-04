@@ -20,6 +20,7 @@ import {
 import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
+import { IndicacaoService } from '../../conta/service/indicacao.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { gerarNumeroReciboCMB } from '../../propostas/utils/sinal.util';
 import type { PagarSaldoDto } from '../dto/pagar-saldo.dto';
@@ -36,6 +37,7 @@ export class ContratacoesService {
     private readonly fornecedores: FornecedoresRepository,
     private readonly prisma: PrismaService,
     private readonly notificacoes: NotificacoesService,
+    private readonly indicacao: IndicacaoService,
   ) {}
 
   async listar(
@@ -330,6 +332,9 @@ export class ContratacoesService {
         },
         tx,
       );
+
+      // Concede créditos de indicação na primeira contratação
+      await this.indicacao.processarCreditoPrimeiraContratacao(contratacaoId, tx);
 
       return tx.contratacao.findUniqueOrThrow({
         where: { id: contratacaoId },
