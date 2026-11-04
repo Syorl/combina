@@ -16,6 +16,7 @@ import {
   TIPOS_CRITICOS_EMAIL,
   TIPOS_SEGURANCA_OBRIGATORIOS,
 } from '../../conta/service/conta.service';
+import { PushService } from './push.service';
 
 export interface CriarNotificacaoParams {
   usuarioId: string;
@@ -37,6 +38,7 @@ export class NotificacoesService {
     private readonly notificacoesRepo: NotificacoesRepository,
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
+    private readonly pushService?: PushService,
   ) {}
 
   async notificar(
@@ -48,10 +50,12 @@ export class NotificacoesService {
 
     let deveEnviarPlataforma = true;
     let deveEnviarEmail = false;
+    let deveEnviarPush = true;
 
     if (ehSeguranca) {
       deveEnviarPlataforma = true;
       deveEnviarEmail = true;
+      deveEnviarPush = true;
     } else {
       const preferencia = await prismaClient.preferenciaNotificacao.findUnique({
         where: {
@@ -65,9 +69,11 @@ export class NotificacoesService {
       if (preferencia) {
         deveEnviarPlataforma = preferencia.plataforma;
         deveEnviarEmail = preferencia.email;
+        deveEnviarPush = preferencia.push;
       } else {
         deveEnviarPlataforma = true;
         deveEnviarEmail = TIPOS_CRITICOS_EMAIL.has(params.tipo);
+        deveEnviarPush = true;
       }
     }
 
@@ -102,6 +108,21 @@ export class NotificacoesService {
       } catch (erro) {
         this.logger.error(
           `Falha ao enviar e-mail de notificação para usuarioId=${params.usuarioId}: ${erro}`,
+        );
+      }
+    }
+
+    if (deveEnviarPush && this.pushService) {
+      try {
+        await this.pushService.enviarParaUsuario(params.usuarioId, {
+          titulo: params.titulo,
+          mensagem: params.mensagem,
+          link: params.link,
+          tipo: params.tipo,
+        });
+      } catch (erro) {
+        this.logger.error(
+          `Falha ao enviar push de notificação para usuarioId=${params.usuarioId}: ${erro}`,
         );
       }
     }
