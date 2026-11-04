@@ -673,3 +673,61 @@ export interface OcorrenciaResumo extends Omit<Ocorrencia, 'contratacao'> {
   valorCongelado: Decimal;
   contratacao: { id: string; evento: { id: string; nome: string; data: string }; perfilFornecedor: { id: string; nomeComercial: string } };
 }
+
+/** Ponto da série de `GET /fornecedores/me/metricas` (dia `AAAA-MM-DD` ou mês `AAAA-MM`; só vêm buckets com movimento). */
+export interface PontoSerieFornecedor {
+  data: string;
+  visitas: number;
+  pedidos: number;
+  propostasAceitas: number;
+  faturamento: Decimal;
+}
+
+/** `GET /fornecedores/me/metricas?periodo=30d|90d|12m` (ou `?dias=N`). `taxaResposta` em %, tempo em minutos. */
+export interface MetricasPainel {
+  periodo: string;
+  periodoDias: number;
+  visitas: number;
+  pedidosRecebidos: number;
+  taxaResposta: number;
+  tempoMedioRespostaMinutos: number;
+  propostasAceitas: number;
+  faturamento: Decimal;
+  notaMedia: number | null;
+  series: PontoSerieFornecedor[];
+  totalContratacoes: number;
+  cancelamentosPeloFornecedor: number;
+  conversaoContratacao: number;
+  seloExcelencia: boolean;
+}
+
+/** Bloqueio de `GET /fornecedores/me/agenda`: os de origem CONTRATACAO só saem cancelando a contratação. */
+export interface BloqueioAgendaFornecedor {
+  id: string;
+  dataInicio: string;
+  dataFim: string;
+  motivo: string | null;
+  origem: 'MANUAL' | 'CONTRATACAO';
+  contratacaoId: string | null;
+}
+
+/** Pacote do fornecedor (`/fornecedores/me/pacotes`, público em `/fornecedores/:id/pacotes`, só ativos). */
+export interface Pacote {
+  id: string;
+  nome: string;
+  descricao: string;
+  precoAPartirDe: Decimal;
+  convidadosMin: number | null;
+  convidadosMax: number | null;
+  itensInclusos: string[];
+  ativo: boolean;
+  ordem: number;
+}
+
+/** `GET /fornecedores/:id/disponibilidade?mes=AAAA-MM` (público, sem motivos). */
+export interface DisponibilidadeMes {
+  mes: string;
+  diasLivres: string[];
+  diasOcupados: string[];
+  dias: Array<{ data: string; disponivel: boolean }>;
+}
