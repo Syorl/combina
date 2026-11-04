@@ -66,6 +66,25 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     aba (`GET /conversas/nao-lidas`). Terceiros e membros de equipe sem acesso ao chat recebem 404. Emissão em tempo
     real via WebSocket de `conversa:atualizada` (solicitacaoId, prévia, naoLidas) ao enviar nova mensagem.
 
+## Decisões da Fase 7 (04/11/2026)
+
+22. **Agenda do fornecedor e disponibilidade pública:**
+    - Bloqueios manuais e automáticos na tabela `bloqueios_agenda` (`perfilFornecedorId`, `dataInicio`, `dataFim`, `motivo`, `origem` `MANUAL` | `CONTRATACAO`, `contratacaoId`).
+    - Granularidade por dia inteiro (00:00:00 às 23:59:59.999 UTC).
+    - Contratação com sinal pago (`StatusContratacao.ATIVA`) bloqueia o dia automaticamente (`origem: CONTRATACAO`). Se cancelada, o bloqueio correspondente é removido na mesma transação.
+    - Endpoints privados do fornecedor em `/fornecedores/me/agenda` (`GET` lista com motivo, `POST` cria manual, `DELETE` remove bloqueio manual — bloqueios de contratação são protegidos contra remoção manual e IDOR devolve 404).
+    - Disponibilidade pública em `GET /fornecedores/:id/disponibilidade?mes=YYYY-MM` (retorna `{ mes, totalDias, diasLivres, diasOcupados, dias }`) e `GET /fornecedores/:id/disponibilidade?data=YYYY-MM-DD` (`{ disponivel: boolean }`). Privacidade estrita: o público nunca vê motivos nem dados do cliente/contratação.
+    - Busca no marketplace (`GET /fornecedores?data=YYYY-MM-DD`) esconde fornecedores ocupados na data informada.
+    - Criação de solicitação (`POST /solicitacoes`) para fornecedor ocupado na data do evento é rejeitada com 409 Conflict ("Fornecedor não tem disponibilidade nesta data").
+
+23. **Pacotes de serviços:**
+    - Tabela `pacotes` vinculada ao perfil do fornecedor (`perfilFornecedorId`, `nome`, `descricao`, `precoAPartirDe` Decimal, `convidadosMin`, `convidadosMax`, `itensInclusos` array texto, `ativo` boolean, `ordem` int).
+    - CRUD do próprio fornecedor em `/fornecedores/me/pacotes` (`GET`, `POST`, `GET :id`, `PUT :id`, `DELETE :id`), com limite máximo de 10 pacotes por fornecedor, validação de preços e convidados, e proteção contra IDOR (404).
+    - Listagem pública na vitrine do fornecedor (`GET /fornecedores/:id/pacotes`) exibindo apenas pacotes ativos ordenados por ordem e preço.
+    - Vitrine pública (`GET /fornecedores/:id`) e cards do marketplace (`GET /fornecedores`) exibem `precoAPartirDe` com base no menor pacote ativo do fornecedor.
+    - Marketplace aceita filtro `precoMax` (menor pacote ativo <= precoMax).
+    - Solicitação (`POST /solicitacoes`) pode referenciar opcionalmente `pacoteId`, validando existência, titularidade do fornecedor e status ativo (404 se inválido).
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação
