@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
 
+// SITE_URL é lido em tempo de execução (no build do Docker ele ainda não existe).
+export const dynamic = 'force-dynamic';
+
 /** Só o que é público entra no índice; áreas logadas, BFF e API ficam de fora. */
 export default function robots(): MetadataRoute.Robots {
   return {

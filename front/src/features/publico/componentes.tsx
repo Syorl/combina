@@ -155,7 +155,7 @@ export function LinkCategoria({ href, atual, children }: { href: string; atual: 
     <Link
       href={href}
       aria-current={atual ? 'page' : undefined}
-      className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors ${atual ? 'border-combina-dark bg-combina-dark text-combina-surface' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`}
+      className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors ${atual ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`}
     >
       {children}
     </Link>

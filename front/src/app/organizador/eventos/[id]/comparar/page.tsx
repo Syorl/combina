@@ -126,7 +126,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
     ['Valor total', (p) => (
       <div className="flex flex-col gap-1">
         <strong className="text-[22px] font-extrabold leading-7 tracking-[-0.3px]">{dinheiro(p.valorTotal)}</strong>
-        {ehMenor(p) ? <Selo cor="verde">Menor preço</Selo> : destacaPreco ? <span className="text-xs text-combina-text-muted">+ {dinheiro(p.valorTotal - menor)} que a mais barata</span> : null}
+        {ehMenor(p) ? <span><Selo cor="verde">Menor preço</Selo></span> : destacaPreco ? <span className="text-xs text-combina-text-muted">+ {dinheiro(p.valorTotal - menor)} que a mais barata</span> : null}
       </div>
     )],
     ['Sinal para reservar', (p) => <><strong>{dinheiro(p.valorSinal)}</strong> <span className="text-combina-text-muted">({p.percentualSinal}%)</span></>],
@@ -152,7 +152,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
         ) : (
           <span><strong className="text-base">★ {nota(p.fornecedor.notaMedia)}</strong> <span className="text-combina-text-muted">({p.fornecedor.totalAvaliacoes})</span></span>
         )}
-        {ehMelhorNota(p) ? <span><Selo cor="azul">Melhor nota</Selo></span> : null}
+        {ehMelhorNota(p) ? <span><Selo cor="terracota">Melhor nota</Selo></span> : null}
       </div>
     )],
     ['Cancelamentos em 90 dias', (p) => (p.fornecedor.cancelamentos90Dias === 0 ? 'Nenhum' : <span className="font-bold text-combina-danger-text">{p.fornecedor.cancelamentos90Dias}</span>)],
@@ -162,8 +162,8 @@ export default async function Comparar({ params, searchParams }: { params: Promi
   // Colunas-cartão: cada célula da coluna é um pedaço do mesmo cartão (fundo, laterais e cantos só no topo e na base).
   const coluna = (p: PropostaComparada) =>
     `bg-combina-surface px-4 border-x ${ehMenor(p) || ehMelhorNota(p) ? 'border-combina-primary/35' : 'border-combina-border-base'}`;
-  // Critérios: presos à esquerda no deslize; o fundo cobre os cartões que passam por baixo.
-  const criterio = 'sticky left-0 z-10 w-[104px] min-w-[104px] bg-combina-background pr-3 align-top text-[13px] font-semibold leading-[18px] text-combina-text-muted md:w-40 md:min-w-40';
+  // Critérios: presos à esquerda no deslize; o fundo (e a sombra sólida, que tapa a margem de 16 px e o vão de 12 px) cobre os cartões que passam por baixo.
+  const criterio = 'sticky left-0 z-10 shadow-[-16px_0_0_var(--color-combina-background),12px_0_0_var(--color-combina-background)] w-[104px] min-w-[104px] bg-combina-background pr-3 align-top text-[13px] font-semibold leading-[18px] text-combina-text-muted md:w-40 md:min-w-40';
 
   return (
     <Pagina titulo="Comparar propostas">

@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 import { caminhoCidade, caminhoLoja, slugDaCategoria, todosFornecedores } from '@/features/publico/dados';
 import { SITE_URL } from '@/lib/site';
 
-// Refeito no máximo uma vez por hora.
-export const revalidate = 3600;
+// Gerado a cada pedido (lê SITE_URL em tempo de execução); as chamadas à API ficam em cache por 10 min (REVALIDAR_S).
+export const dynamic = 'force-dynamic';
 
 /**
  * Páginas públicas: início, cada loja e cada vitrine cidade/categoria que tenha ao menos um fornecedor
