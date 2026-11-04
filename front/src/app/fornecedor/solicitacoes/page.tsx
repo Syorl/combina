@@ -11,7 +11,7 @@ export default async function SolicitacoesRecebidas({ searchParams }: { searchPa
   return (
     <Pagina titulo="Solicitações recebidas">
       {resposta.dados.length === 0 ? (
-        <Vazio>Nenhuma solicitação recebida ainda. Perfis aprovados e com serviços cadastrados aparecem no marketplace.</Vazio>
+        <Vazio icone="documento">Nenhuma solicitação recebida ainda. Perfis aprovados e com serviços cadastrados aparecem no marketplace.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((s) => (

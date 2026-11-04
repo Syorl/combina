@@ -12,7 +12,7 @@ export default async function MeusServicos() {
   return (
     <Pagina titulo="Meus serviços" acoes={<Link href="/fornecedor/servicos/novo" className={classeBotao}>Novo serviço</Link>}>
       {servicos.length === 0 ? (
-        <Vazio>Você ainda não cadastrou serviços. Cadastre ao menos um para receber solicitações.</Vazio>
+        <Vazio icone="caixa">Você ainda não cadastrou serviços. Cadastre ao menos um para receber solicitações.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {servicos.map((s) => (

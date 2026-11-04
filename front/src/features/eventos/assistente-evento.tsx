@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { Alerta, Campo } from '@/components/ui/campos';
+import { CampoMoeda } from '@/components/ui/campos-mascarados';
 import { AreaTexto, Seletor } from '@/components/ui/form-acao';
 import { CampoCidade } from '@/features/localizacao/campo-cidade';
 import { CATEGORIAS, TIPOS_EVENTO, formatarBRL, lerValorBRL, paraInputData } from '@/lib/formatar';
@@ -198,7 +199,7 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
         {etapa === 4 ? (
           <>
             <Campo rotulo="Convidados (estimativa)" id="convidados" type="number" inputMode="numeric" min={1} value={v.convidados} onChange={(e) => set('convidados', e.target.value)} />
-            <Campo rotulo="Orçamento total em R$ (opcional)" id="orcamento" inputMode="decimal" value={v.orcamento} onChange={(e) => set('orcamento', e.target.value)} ajuda="Ex.: 15.000,00. Você acompanha quanto já contratou e pagou na página do evento." />
+            <CampoMoeda rotulo="Orçamento total em R$ (opcional)" id="orcamento" value={v.orcamento} onChange={(e) => set('orcamento', e.target.value)} ajuda="Ex.: 15.000,00. Você acompanha quanto já contratou e pagou na página do evento." />
           </>
         ) : null}
 

@@ -15,6 +15,19 @@ export function BuscaGlobal() {
   const [buscando, setBuscando] = useState(false);
   const pedido = useRef(0);
 
+  // Atalho “/”: abre a busca de qualquer tela, menos enquanto a pessoa digita num campo.
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const alvo = e.target instanceof HTMLElement ? e.target : null;
+      if (alvo && (alvo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName))) return;
+      e.preventDefault();
+      setAberta(true);
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, []);
+
   useEffect(() => {
     const t = termo.trim();
     if (t.length < 2) return;
@@ -34,12 +47,12 @@ export function BuscaGlobal() {
 
   return (
     <>
-      <button type="button" onClick={() => setAberta(true)} aria-label="Buscar" aria-haspopup="dialog" className="flex size-11 items-center justify-center rounded-full hover:bg-combina-background">
+      <button type="button" onClick={() => setAberta(true)} aria-label="Buscar" aria-keyshortcuts="/" title="Buscar (tecla /)" aria-haspopup="dialog" className="flex size-11 items-center justify-center rounded-full hover:bg-combina-background">
         <Icone nome="busca" />
       </button>
       <Folha aberta={aberta} aoFechar={() => setAberta(false)} titulo="Buscar no Combina">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="busca-global" className="text-sm font-semibold">O que você procura?</label>
+          <label htmlFor="busca-global" className="text-sm font-semibold">O que você procura? <span className="font-normal text-combina-text-muted">Dica: aperte / em qualquer tela.</span></label>
           <input id="busca-global" type="search" autoFocus autoComplete="off" placeholder="Fornecedor, evento ou contratação" value={termo} onChange={(e) => setTermo(e.target.value)} className={classeCampo} />
         </div>
         <div role="status" aria-live="polite" className="sr-only">{buscando ? 'Buscando' : termo.trim().length >= 2 ? `${visiveis.length} resultados` : ''}</div>

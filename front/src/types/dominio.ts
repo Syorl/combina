@@ -282,6 +282,8 @@ export interface PaginaMensagens {
   dados: MensagemChat[];
   proximoCursor: string | null;
   podeEscrever: boolean;
+  /** Se quem pede silenciou os avisos desta conversa (f6-19); ausente em API antiga. */
+  silenciada?: boolean;
 }
 
 export type StatusTarefa = 'PENDENTE' | 'EM_ANDAMENTO' | 'CONCLUIDA';

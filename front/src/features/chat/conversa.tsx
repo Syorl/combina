@@ -11,11 +11,11 @@ export async function Conversa({ solicitacaoId, papel }: { solicitacaoId: string
   const resposta = await chamarApi<PaginaMensagens>(`/solicitacoes/${id}/mensagens`);
   return (
     <Secao titulo="Conversa">
-      <SilenciarConversa solicitacaoId={id} />
+      <SilenciarConversa solicitacaoId={id} silenciadaInicial={resposta.ok ? (resposta.dados?.silenciada ?? false) : false} />
       {resposta.ok && resposta.dados ? (
         <PainelConversa solicitacaoId={id} papel={papel} inicial={resposta.dados} />
       ) : (
-        <Vazio>Não foi possível carregar a conversa agora. Atualize a página para tentar de novo.</Vazio>
+        <Vazio icone="mensagem">Não foi possível carregar a conversa agora. Atualize a página para tentar de novo.</Vazio>
       )}
     </Secao>
   );

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AbrirFolha } from '@/components/ui/abrir-folha';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Secao, Selo, classeLink } from '@/components/ui/blocos';
 import { responderMudancaData } from '@/features/mudanca-data/actions';
@@ -32,7 +33,11 @@ export default async function PedidoMudancaDataPagina({ params }: { params: Prom
 
       {aberto ? (
         <Secao titulo="Sua resposta">
-          <FormRespostaData acao={responderMudancaData.bind(null, id)} />
+          <div>
+            <AbrirFolha rotulo="Responder ao pedido" icone="calendario" variante="primario">
+              <FormRespostaData acao={responderMudancaData.bind(null, id)} />
+            </AbrirFolha>
+          </div>
         </Secao>
       ) : (
         <Secao titulo="Sua resposta">

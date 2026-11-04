@@ -23,7 +23,7 @@ export default async function Cronograma({ params }: { params: Promise<{ id: str
       <BotaoSairDaEquipe evento={evento} />
       <Secao titulo="Programação">
         {itens.length === 0 ? (
-          <Vazio>Nenhum item no cronograma. As contratações ativas aparecem aqui automaticamente.</Vazio>
+          <Vazio icone="lista">Nenhum item no cronograma. As contratações ativas aparecem aqui automaticamente.</Vazio>
         ) : (
           <ol className="flex flex-col gap-3">
             {itens.map((i) => {

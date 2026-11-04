@@ -1,5 +1,6 @@
 'use client';
 
+import { Icone } from '@/components/ui/icones';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/avatar';
@@ -47,12 +48,12 @@ export function FotoPerfil({ nome, fotoUrl }: { nome: string; fotoUrl: string | 
       <Avatar nome={nome} fotoUrl={fotoUrl} tamanho="size-20" />
       <div className="flex flex-wrap gap-2">
         <input ref={campo} id="foto-perfil" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && void enviar(e.target.files[0])} />
-        <button type="button" onClick={() => campo.current?.click()} disabled={enviando} className="min-h-12 rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60">
-          {enviando ? 'Enviando...' : fotoUrl ? 'Trocar foto' : 'Adicionar foto'}
+        <button type="button" onClick={() => campo.current?.click()} disabled={enviando} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60">
+          {enviando ? 'Enviando...' : <><Icone nome="camera" tamanho={16} /> {fotoUrl ? 'Trocar foto' : 'Adicionar foto'}</>}
         </button>
         {fotoUrl ? (
-          <button type="button" onClick={() => void remover()} className="min-h-12 rounded-full border-[1.5px] border-combina-border-focus bg-white px-5 font-bold">
-            Remover
+          <button type="button" onClick={() => void remover()} className="inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white px-5 font-bold">
+            <Icone nome="lixeira" tamanho={16} /> Remover
           </button>
         ) : null}
         <p className="basis-full text-xs text-combina-text-muted">JPG, PNG ou WebP, até 2 MB. Recortamos em quadrado e removemos dados escondidos da foto (como a localização).</p>

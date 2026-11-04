@@ -50,7 +50,7 @@ export default async function Denuncias({ searchParams }: { searchParams: Promis
       </form>
 
       {resposta.dados.length === 0 ? (
-        <Vazio>Nenhuma denúncia com esses filtros.</Vazio>
+        <Vazio icone="alerta">Nenhuma denúncia com esses filtros.</Vazio>
       ) : (
         <ul className="flex flex-col gap-4">
           {resposta.dados.map((d) => {

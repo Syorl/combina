@@ -1,5 +1,6 @@
 'use client';
 
+import { Icone } from '@/components/ui/icones';
 import { useState } from 'react';
 import { Campo } from '@/components/ui/campos';
 import { FormAcao } from '@/components/ui/form-acao';
@@ -11,8 +12,8 @@ export function ExcluirConta({ acao }: { acao: (estado: EstadoForm, dados: FormD
   const [aberta, setAberta] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setAberta(true)} className="min-h-12 self-start rounded-xl border border-combina-danger-text/40 px-5 font-bold text-combina-danger-text hover:bg-combina-danger-bg">
-        Excluir minha conta
+      <button type="button" onClick={() => setAberta(true)} className="inline-flex min-h-12 items-center gap-2 self-start rounded-xl border border-combina-danger-text/40 px-5 font-bold text-combina-danger-text hover:bg-combina-danger-bg">
+        <Icone nome="lixeira" tamanho={16} /> Excluir minha conta
       </button>
       <Folha aberta={aberta} aoFechar={() => setAberta(false)} titulo="Excluir minha conta">
         <div className="flex flex-col gap-3 text-sm">

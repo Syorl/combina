@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Icone } from '@/components/ui/icones';
 import { Pagina } from '@/components/layout/pagina';
 import { Secao, classeLink } from '@/components/ui/blocos';
 import { excluirConta } from '@/features/conta/actions';
@@ -13,8 +14,8 @@ export default function Privacidade() {
         <p className="text-sm">Baixe uma cópia dos seus dados no Combina (cadastro, eventos, contratações, avaliações, ocorrências e favoritos) em um arquivo JSON.</p>
         {/* POST para o BFF: o servidor chama a API com o token e devolve o arquivo para baixar. */}
         <form method="post" action="/bff/exportar-dados">
-          <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">
-            Baixar meus dados (JSON)
+          <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">
+            <Icone nome="download" tamanho={16} /> Baixar meus dados (JSON)
           </button>
         </form>
       </Secao>

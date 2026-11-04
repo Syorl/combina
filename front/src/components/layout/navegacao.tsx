@@ -53,7 +53,7 @@ export function BarraInferior({ itens }: { itens: ItemNavegacao[] }) {
             key={item.href}
             href={item.href}
             aria-current={atual ? 'page' : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-[11px] ${atual ? 'font-bold text-combina-primary' : 'font-semibold text-combina-text-muted'}`}
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-center ${itens.length > 5 ? 'text-[10px] leading-tight' : 'text-[11px]'} ${atual ? 'font-bold text-combina-primary' : 'font-semibold text-combina-text-muted'}`}
           >
             <Icone nome={item.icone} tamanho={22} />
             <span>{item.rotulo}</span>

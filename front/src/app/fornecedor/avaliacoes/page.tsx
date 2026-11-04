@@ -1,4 +1,5 @@
 import { Pagina } from '@/components/layout/pagina';
+import { AbrirFolha } from '@/components/ui/abrir-folha';
 import { Paginacao, Secao, Vazio, lerPagina } from '@/components/ui/blocos';
 import { responderAvaliacao } from '@/features/avaliacoes/actions';
 import { FormResposta } from '@/features/avaliacoes/form-resposta';
@@ -42,7 +43,11 @@ export default async function AvaliacoesRecebidas({ searchParams }: { searchPara
                 {a.resposta ? (
                   <p className="rounded-lg bg-combina-background px-3 py-2 text-sm"><strong>Sua resposta:</strong> {a.resposta}</p>
                 ) : (
-                  <FormResposta acao={responderAvaliacao.bind(null, a.id)} />
+                  <div>
+                    <AbrirFolha rotulo="Responder" titulo="Responder avaliação" icone="mensagem">
+                      <FormResposta acao={responderAvaliacao.bind(null, a.id)} chave={a.id} />
+                    </AbrirFolha>
+                  </div>
                 )}
               </li>
             ))}

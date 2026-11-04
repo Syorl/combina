@@ -24,7 +24,7 @@ export default async function Equipe({ params }: { params: Promise<{ id: string 
       <Secao titulo="Pessoas">
         <Dados itens={[['Organizador', equipe.dono.nome]]} />
         {equipe.membros.length === 0 ? (
-          <Vazio>Nenhum membro ainda. Convide alguém que já tenha conta de organizador.</Vazio>
+          <Vazio icone="usuarios">Nenhum membro ainda. Convide alguém que já tenha conta de organizador.</Vazio>
         ) : (
           <ul className="flex flex-col gap-3">
             {equipe.membros.map((m) => (

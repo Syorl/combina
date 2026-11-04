@@ -4,6 +4,7 @@ import { Cabecalho, MENUS, Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
+import { ContinuarDeOndeParou } from '@/components/layout/continuar';
 import { BoasVindas } from '@/components/layout/boas-vindas';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { diasAte } from '@/features/eventos/jornada';
@@ -43,6 +44,8 @@ export default async function Painel() {
         {usuario.perfil === 'ORGANIZADOR' ? <InicioOrganizador /> : null}
         {usuario.perfil === 'FORNECEDOR' ? <InicioFornecedor /> : null}
         {usuario.perfil === 'ADMIN' ? <InicioAdmin /> : null}
+
+        {usuario.perfil !== 'ADMIN' ? <ContinuarDeOndeParou /> : null}
 
         <Secao titulo="Atalhos">
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

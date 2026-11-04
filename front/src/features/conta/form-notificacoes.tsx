@@ -1,5 +1,6 @@
 'use client';
 
+import { Icone } from '@/components/ui/icones';
 import { useState, useTransition } from 'react';
 import { toast } from '@/components/ui/toasts';
 import { salvarPreferencias, type PreferenciaNotificacao } from './acoes';
@@ -103,7 +104,7 @@ export function FormNotificacoes({ inicial }: { inicial: PreferenciaNotificacao[
       ))}
       <div className="sticky bottom-24 flex justify-end md:bottom-4">
         <button type="button" onClick={salvar} disabled={!mudou || pendente} title={!mudou ? 'Mude alguma preferência para salvar' : undefined} className="relative min-h-12 rounded-full bg-combina-primary px-7 font-bold text-white shadow-marca hover:bg-combina-primary-hover disabled:opacity-60">
-          {pendente ? 'Salvando...' : 'Salvar preferências'}
+          {pendente ? 'Salvando...' : <span className="inline-flex items-center gap-2"><Icone nome="check" tamanho={16} /> Salvar preferências</span>}
         </button>
       </div>
     </div>

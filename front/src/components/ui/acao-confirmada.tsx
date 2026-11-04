@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react';
 import type { EstadoForm } from '@/types/auth';
-import { Alerta } from './campos';
+import { Alerta, iconeDoRotulo } from './campos';
+import { Icone, type NomeIcone } from './icones';
 import { Folha } from './folha';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
@@ -16,9 +17,13 @@ interface Props {
   perigo?: boolean;
   /** Campo de texto opcional/obrigatório exibido junto da confirmação (ex.: motivo). */
   campoMotivo?: { nome: string; rotulo: string; obrigatorio?: boolean };
+  /** Ícone do botão; se omitido, vem do verbo do rótulo. */
+  icone?: NomeIcone | false;
 }
 
-export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo }: Props) {
+export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo, icone }: Props) {
+  const nomeIcone = icone === false ? null : (icone ?? iconeDoRotulo(rotulo));
+  const miolo = <>{nomeIcone ? <Icone nome={nomeIcone} tamanho={16} /> : null}{rotulo}</>;
   const [estado, executar, pendente] = useActionState(acao, {});
   const [aberto, setAberto] = useState(false);
   // Fecha a folha quando a ação termina sem erro (com erro ela fica aberta mostrando a mensagem).
@@ -36,8 +41,8 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
     return (
       <form action={executar} className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="submit" disabled={pendente} className={`rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
-          {pendente ? 'Aguarde...' : rotulo}
+        <button type="submit" disabled={pendente} className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
+          {pendente ? 'Aguarde...' : miolo}
         </button>
       </form>
     );
@@ -47,8 +52,8 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo 
     <>
       <div className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="button" onClick={() => setAberto(true)} className={`rounded-xl px-5 py-2 font-bold ${cor} ${foco}`}>
-          {rotulo}
+        <button type="button" onClick={() => setAberto(true)} className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 font-bold ${cor} ${foco}`}>
+          {miolo}
         </button>
       </div>
       {/* Folha no celular, diálogo centrado no computador; foco preso, Esc e arrastar para baixo fecham. */}

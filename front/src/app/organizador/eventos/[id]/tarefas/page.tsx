@@ -34,7 +34,7 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
 
       <Secao titulo={`Checklist (${feitas} de ${tarefas.length} concluídas)`}>
         {tarefas.length === 0 ? (
-          <Vazio>Nenhuma tarefa ainda. Adicione a primeira abaixo.</Vazio>
+          <Vazio icone="check">Nenhuma tarefa ainda. Adicione a primeira abaixo.</Vazio>
         ) : (
           <ul className="flex flex-col gap-3">
             {tarefas.map((t) => (

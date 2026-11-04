@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
+import { Vazio } from '@/components/ui/blocos';
 import type { MensagemChat, PaginaMensagens } from '@/types/dominio';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { carregarMensagens, enviarMensagemHttp, marcarLidasHttp, obterTicketChat } from './actions';
@@ -219,7 +220,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
         className={`flex max-h-96 flex-col gap-2 overflow-y-auto rounded-xl border border-combina-border-base bg-combina-background p-3 ${foco}`}
       >
         {mensagens.length === 0 ? (
-          <p className="text-sm text-combina-text-muted">Nenhuma mensagem ainda. Comece a conversa abaixo.</p>
+          <Vazio icone="mensagem">Nenhuma mensagem ainda. Comece a conversa abaixo.</Vazio>
         ) : (
           mensagens.map((m) => {
             const minha = m.autor === papel;

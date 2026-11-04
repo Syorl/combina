@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AbrirFolha } from '@/components/ui/abrir-folha';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Secao, Selo, classeLink } from '@/components/ui/blocos';
 import { responderOcorrencia } from '@/features/ocorrencias/actions';
@@ -46,7 +47,11 @@ export default async function PaginaOcorrencia({ params }: { params: Promise<{ i
       {podeResponder ? (
         <Secao titulo="Responder">
           <p className="text-sm text-combina-text-muted">Conte a sua versão. A equipe do Combina lê as duas e decide.</p>
-          <FormRespostaOcorrencia acao={responderOcorrencia.bind(null, o.id)} />
+          <div>
+            <AbrirFolha rotulo="Responder ocorrência" icone="mensagem" variante="primario">
+              <FormRespostaOcorrencia acao={responderOcorrencia.bind(null, o.id)} />
+            </AbrirFolha>
+          </div>
         </Secao>
       ) : null}
 

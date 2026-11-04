@@ -26,7 +26,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
       </form>
 
       {resposta.dados.length === 0 ? (
-        <Vazio>Nenhum usuário encontrado.</Vazio>
+        <Vazio icone="usuarios">Nenhum usuário encontrado.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((u) => {

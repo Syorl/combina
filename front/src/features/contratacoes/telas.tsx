@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AbrirFolha } from '@/components/ui/abrir-folha';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Celebracao } from '@/components/ui/celebracao';
@@ -41,7 +42,7 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
   return (
     <Pagina titulo="Contratações">
       {resposta.dados.length === 0 ? (
-        <Vazio>
+        <Vazio icone="documento">
           {visao === 'organizador'
             ? 'Nenhuma contratação ainda. Quando você aceitar uma proposta, ela aparece aqui.'
             : 'Nenhuma contratação ainda. Quando um organizador aceitar sua proposta, ela aparece aqui.'}
@@ -239,7 +240,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
         ) : null}
         {c.repassadoEm ? <p className="text-sm">Repasse feito em {formatarData(c.repassadoEm)}.</p> : null}
         {c.pagamentos.length === 0 ? (
-          <Vazio>Nenhum pagamento registrado.</Vazio>
+          <Vazio icone="carteira">Nenhum pagamento registrado.</Vazio>
         ) : (
           <ul className="flex flex-col gap-2">
             {c.pagamentos.map((p) => (
@@ -252,7 +253,11 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
       {podeAbrirOcorrencia ? (
         <Secao titulo="Algo deu errado no evento?">
           <p className="text-sm text-combina-text-muted">Você tem até 7 dias depois do evento para abrir uma ocorrência. Enquanto ela estiver aberta, o repasse ao fornecedor fica congelado.</p>
-          <FormOcorrencia acao={abrirOcorrencia.bind(null, visao, id)} />
+          <div>
+            <AbrirFolha rotulo="Abrir ocorrência" icone="alerta">
+              <FormOcorrencia acao={abrirOcorrencia.bind(null, visao, id)} />
+            </AbrirFolha>
+          </div>
         </Secao>
       ) : null}
 
@@ -271,7 +276,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
       {ativa || c.avaliacoes.length > 0 ? (
         <Secao titulo="Avaliações">
           {c.avaliacoes.length === 0 ? (
-            <Vazio>
+            <Vazio icone="estrela">
               {eventoPassou ? 'Ainda não há avaliações para esta contratação.' : 'As avaliações ficam disponíveis depois da data do evento.'}
             </Vazio>
           ) : (
@@ -297,10 +302,14 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
           {podeAvaliar ? (
             <div className="flex flex-col gap-2 border-t border-combina-border-light pt-3">
               <h3 className="font-medium">Sua avaliação</h3>
-              <FormAvaliacao
-                acao={avaliarContratacao.bind(null, visao, id)}
-                aviso="Sua avaliação fica oculta até a outra parte avaliar ou por 14 dias, o que vier primeiro: assim ninguém é influenciado pela nota do outro."
-              />
+              <div>
+                <AbrirFolha rotulo="Avaliar" titulo="Sua avaliação" icone="estrela" variante="primario">
+                  <FormAvaliacao
+                    acao={avaliarContratacao.bind(null, visao, id)}
+                    aviso="Sua avaliação fica oculta até a outra parte avaliar ou por 14 dias, o que vier primeiro: assim ninguém é influenciado pela nota do outro."
+                  />
+                </AbrirFolha>
+              </div>
             </div>
           ) : null}
         </Secao>

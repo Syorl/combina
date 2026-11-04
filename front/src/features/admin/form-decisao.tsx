@@ -1,5 +1,6 @@
 'use client';
 
+import { Icone } from '@/components/ui/icones';
 import { useActionState, useState } from 'react';
 import { Alerta } from '@/components/ui/campos';
 import type { EstadoForm } from '@/types/auth';
@@ -65,8 +66,8 @@ export function FormDecisao({ denunciaId, alvo }: { denunciaId: string; alvo: 'P
         </div>
       ) : (
         <div>
-          <button type="button" disabled={!valido} onClick={() => setConfirmando(true)} className={`rounded-xl bg-combina-primary px-5 py-2 text-sm font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
-            Decidir
+          <button type="button" disabled={!valido} onClick={() => setConfirmando(true)} className={`inline-flex items-center gap-2 rounded-xl bg-combina-primary px-5 py-2 text-sm font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
+            <Icone nome="check" tamanho={16} /> Decidir
           </button>
         </div>
       )}

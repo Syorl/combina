@@ -64,7 +64,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
 
       <Secao titulo="Solicitações enviadas">
         {solicitacoes.dados.length === 0 ? (
-          <Vazio>
+          <Vazio icone="documento">
             Nenhuma solicitação neste evento. <Link href="/organizador/marketplace" className={classeLink}>Buscar fornecedores</Link>.
           </Vazio>
         ) : (
@@ -102,7 +102,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
 
       <Secao titulo="Contratações">
         {doEvento.length === 0 ? (
-          <Vazio>Nenhum fornecedor contratado para este evento ainda.</Vazio>
+          <Vazio icone="loja">Nenhum fornecedor contratado para este evento ainda.</Vazio>
         ) : (
           <ul className="flex flex-col gap-2">
             {doEvento.map((c) => (

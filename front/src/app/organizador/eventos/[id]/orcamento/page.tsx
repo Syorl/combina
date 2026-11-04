@@ -112,7 +112,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
 
       <Secao titulo="Gastos manuais">
         {gastos.length === 0 ? (
-          <Vazio>Nenhum gasto lançado fora da plataforma.</Vazio>
+          <Vazio icone="carteira">Nenhum gasto lançado fora da plataforma.</Vazio>
         ) : (
           <ul className="flex flex-col gap-3">
             {gastos.map((g) => (

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Campo } from '@/components/ui/campos';
+import { CampoMoeda, CampoTelefone } from '@/components/ui/campos-mascarados';
 import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
 import { CampoCidade } from '@/features/localizacao/campo-cidade';
 import { CATEGORIAS, calcularSinal, formatarBRL, lerValorBRL } from '@/lib/formatar';
@@ -53,7 +54,7 @@ export function FormPerfil({
                 ajuda="De 1 a 500 km a partir da cidade-base."
               />
             </div>
-            <Campo rotulo="Telefone (opcional)" id="telefone" type="tel" minLength={8} maxLength={20} autoComplete="tel" defaultValue={v.telefone} />
+            <CampoTelefone rotulo="Telefone (opcional)" id="telefone" defaultValue={v.telefone} />
           </>
         );
       }}
@@ -81,7 +82,7 @@ export function FormServico({
             <Seletor id="categoria" rotulo="Categoria" required opcoes={Object.entries(CATEGORIAS)} defaultValue={v.categoria ?? 'BUFFET'} />
             <Campo rotulo="Título" id="titulo" required minLength={2} maxLength={120} defaultValue={v.titulo} />
             <AreaTexto rotulo="Descrição" id="descricao" required maxLength={3000} defaultValue={v.descricao} />
-            <Campo rotulo="Preço base em R$ (opcional, ex.: 1.234,56)" id="precoBase" inputMode="decimal" defaultValue={v.precoBase} />
+            <CampoMoeda rotulo="Preço base em R$ (opcional)" id="precoBase" defaultValue={v.precoBase} />
             {mostrarAtivo ? (
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="ativo" defaultChecked={inicial?.ativo} className="size-4" />
@@ -112,7 +113,7 @@ function CamposProposta({ campos }: { campos?: Record<string, string> }) {
   const previa = total && Number(total) > 0 && Number.isInteger(pct) && pct >= 30 && pct <= 50 ? calcularSinal(total, pct) : null;
   return (
     <>
-      <Campo rotulo="Valor total em R$ (ex.: 1.234,56)" id="valor" required inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} />
+      <CampoMoeda rotulo="Valor total em R$" id="valor" required value={valor} onChange={(e) => setValor(e.target.value)} />
       <Campo
         rotulo="Sinal (% do valor)"
         id="percentualSinal"

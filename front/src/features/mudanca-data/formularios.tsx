@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Campo } from '@/components/ui/campos';
+import { CampoMoeda } from '@/components/ui/campos-mascarados';
 import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
 import { SITUACAO_MUDANCA_DATA } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
@@ -71,7 +72,7 @@ export function FormRespostaData({ acao }: { acao: Acao }) {
             ))}
           </fieldset>
           {situacao === 'DISPONIVEL_COM_CUSTO' ? (
-            <Campo rotulo="Custo extra em R$ (ex.: 250,00)" id="custoAdicional" inputMode="decimal" required defaultValue={estado.campos?.custoAdicional} />
+            <CampoMoeda rotulo="Custo extra em R$" id="custoAdicional" required defaultValue={estado.campos?.custoAdicional} />
           ) : null}
           <AreaTexto id="observacao" rotulo="Observação (opcional)" maxLength={1000} rows={3} defaultValue={estado.campos?.observacao} />
         </>

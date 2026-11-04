@@ -67,7 +67,7 @@ export default async function PaginaFornecedor({
 
       <Secao titulo="Serviços">
         {fornecedor.servicos.length === 0 ? (
-          <Vazio>Este fornecedor ainda não cadastrou serviços.</Vazio>
+          <Vazio icone="caixa">Este fornecedor ainda não cadastrou serviços.</Vazio>
         ) : (
           <ul className="flex flex-col gap-3">
             {fornecedor.servicos.map((s) => (
@@ -106,7 +106,7 @@ export default async function PaginaFornecedor({
 
       <Secao titulo="Solicitar orçamento">
         {ativos.length === 0 ? (
-          <Vazio>
+          <Vazio icone="calendario">
             Você precisa de um evento ativo e com data futura para solicitar orçamento.{' '}
             <Link href="/organizador/eventos/novo" className={classeLink}>Criar evento</Link>.
           </Vazio>
