@@ -220,6 +220,9 @@ model Usuario {
   sessoes                 SessaoUsuario[]
   trocasEmail             TrocaEmail[]
   inscricoesPush          InscricaoPush[]
+  codigoIndicacao         String?                  @unique @map("codigo_indicacao") @db.VarChar(20)
+  indicacoesFeitas        Indicacao[]              @relation("IndicacoesFeitas")
+  indicacaoRecebida       Indicacao?               @relation("IndicacaoRecebida")
 
   @@map("usuarios")
 }
@@ -333,16 +336,16 @@ model PerfilFornecedor {
   raioAtendimentoKm Int                       @default(30) @map("raio_atendimento_km")
   bairroId          String?                   @map("bairro_id") @db.Uuid
   telefone          String?                   @db.VarChar(20)
-  capacidadePorDia     Int                             @default(1) @map("capacidade_por_dia")
-  disponivelHoje       Boolean                         @default(true) @map("disponivel_hoje")
-  verificado           Boolean                         @default(false)
-  statusAprovacao      StatusAprovacaoFornecedor       @default(PENDENTE) @map("status_aprovacao")
-  motivoStatus         String?                         @map("motivo_status") @db.Text
-  aprovadoEm           DateTime?                       @map("aprovado_em") @db.Timestamptz(3)
-  criadoEm             DateTime                        @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm         DateTime                        @updatedAt @map("atualizado_em") @db.Timestamptz(3)
-  logoUrl             String?                         @map("logo_url") @db.VarChar(120)
-  capaUrl             String?                         @map("capa_url") @db.VarChar(120)
+  capacidadePorDia  Int                       @default(1) @map("capacidade_por_dia")
+  disponivelHoje    Boolean                   @default(true) @map("disponivel_hoje")
+  verificado        Boolean                   @default(false)
+  statusAprovacao   StatusAprovacaoFornecedor @default(PENDENTE) @map("status_aprovacao")
+  motivoStatus      String?                   @map("motivo_status") @db.Text
+  aprovadoEm        DateTime?                 @map("aprovado_em") @db.Timestamptz(3)
+  criadoEm          DateTime                  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm      DateTime                  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  logoUrl           String?                   @map("logo_url") @db.VarChar(120)
+  capaUrl           String?                   @map("capa_url") @db.VarChar(120)
 
   usuario              Usuario                         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   municipio            Municipio                       @relation(fields: [municipioId], references: [codigoIbge])
@@ -357,6 +360,7 @@ model PerfilFornecedor {
   respostasMudancaData RespostaMudancaDataFornecedor[]
   verificacao          VerificacaoFornecedor?
   visualizacoesDiarias VisualizacaoFornecedorDiaria[]
+  visitasLoja          VisitaLoja[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -394,10 +398,10 @@ model Solicitacao {
   criadoEm           DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  evento           Evento           @relation(fields: [eventoId], references: [id], onDelete: Cascade)
-  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
-  servico          Servico?         @relation(fields: [servicoId], references: [id], onDelete: SetNull)
-  pacote           Pacote?          @relation(fields: [pacoteId], references: [id], onDelete: SetNull)
+  evento               Evento               @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  perfilFornecedor     PerfilFornecedor     @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  servico              Servico?             @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+  pacote               Pacote?              @relation(fields: [pacoteId], references: [id], onDelete: SetNull)
   propostas            Proposta[]
   mensagens            Mensagem[]
   conversasSilenciadas ConversaSilenciada[]
@@ -453,16 +457,16 @@ model Contratacao {
   criadoEm           DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  proposta          Proposta             @relation(fields: [propostaId], references: [id], onDelete: Restrict)
-  evento            Evento               @relation(fields: [eventoId], references: [id], onDelete: Restrict)
-  perfilFornecedor  PerfilFornecedor     @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
-  pagamentos        Pagamento[]
-  avaliacoes        Avaliacao[]
-  creditosGerados   CreditoOrganizador[] @relation("CreditoOrigem")
-  creditosUtilizados CreditoOrganizador[] @relation("CreditoUso")
-  respostasMudanca  RespostaMudancaDataFornecedor[]
-  ocorrencias       Ocorrencia[]
-  bloqueiosAgenda   BloqueioAgenda[]
+  proposta           Proposta                        @relation(fields: [propostaId], references: [id], onDelete: Restrict)
+  evento             Evento                          @relation(fields: [eventoId], references: [id], onDelete: Restrict)
+  perfilFornecedor   PerfilFornecedor                @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
+  pagamentos         Pagamento[]
+  avaliacoes         Avaliacao[]
+  creditosGerados    CreditoOrganizador[]            @relation("CreditoOrigem")
+  creditosUtilizados CreditoOrganizador[]            @relation("CreditoUso")
+  respostasMudanca   RespostaMudancaDataFornecedor[]
+  ocorrencias        Ocorrencia[]
+  bloqueiosAgenda    BloqueioAgenda[]
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
@@ -799,18 +803,18 @@ model BloqueioAgenda {
 }
 
 model Pacote {
-  id                 String           @id @default(uuid()) @db.Uuid
-  perfilFornecedorId String           @map("perfil_fornecedor_id") @db.Uuid
-  nome               String           @db.VarChar(100)
-  descricao          String           @db.Text
-  precoAPartirDe     Decimal          @map("preco_a_partir_de") @db.Decimal(12, 2)
-  convidadosMin      Int?             @map("convidados_min")
-  convidadosMax      Int?             @map("convidados_max")
-  itensInclusos      String[]         @default([]) @map("itens_inclusos")
-  ativo              Boolean          @default(true)
-  ordem              Int              @default(0)
-  criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm       DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  nome               String   @db.VarChar(100)
+  descricao          String   @db.Text
+  precoAPartirDe     Decimal  @map("preco_a_partir_de") @db.Decimal(12, 2)
+  convidadosMin      Int?     @map("convidados_min")
+  convidadosMax      Int?     @map("convidados_max")
+  itensInclusos      String[] @default([]) @map("itens_inclusos")
+  ativo              Boolean  @default(true)
+  ordem              Int      @default(0)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   solicitacoes     Solicitacao[]
@@ -820,15 +824,15 @@ model Pacote {
 }
 
 model CreditoOrganizador {
-  id                  String       @id @default(uuid()) @db.Uuid
-  organizadorId       String       @map("organizador_id") @db.Uuid
-  contratacaoOrigemId String?      @map("contratacao_origem_id") @db.Uuid
-  contratacaoUsoId    String?      @map("contratacao_uso_id") @db.Uuid
-  valor               Decimal      @db.Decimal(12, 2)
-  saldo               Decimal      @db.Decimal(12, 2)
-  expiraEm            DateTime     @map("expira_em") @db.Timestamptz(3)
-  usadoEm             DateTime?    @map("usado_em") @db.Timestamptz(3)
-  criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  id                  String    @id @default(uuid()) @db.Uuid
+  organizadorId       String    @map("organizador_id") @db.Uuid
+  contratacaoOrigemId String?   @map("contratacao_origem_id") @db.Uuid
+  contratacaoUsoId    String?   @map("contratacao_uso_id") @db.Uuid
+  valor               Decimal   @db.Decimal(12, 2)
+  saldo               Decimal   @db.Decimal(12, 2)
+  expiraEm            DateTime  @map("expira_em") @db.Timestamptz(3)
+  usadoEm             DateTime? @map("usado_em") @db.Timestamptz(3)
+  criadoEm            DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   organizador       Usuario      @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
   contratacaoOrigem Contratacao? @relation("CreditoOrigem", fields: [contratacaoOrigemId], references: [id], onDelete: SetNull)
@@ -839,11 +843,11 @@ model CreditoOrganizador {
 }
 
 model Favorito {
-  id                 String           @id @default(uuid()) @db.Uuid
-  organizadorId      String           @map("organizador_id") @db.Uuid
-  perfilFornecedorId String           @map("perfil_fornecedor_id") @db.Uuid
-  eventoId           String?          @map("evento_id") @db.Uuid
-  criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
+  id                 String   @id @default(uuid()) @db.Uuid
+  organizadorId      String   @map("organizador_id") @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  eventoId           String?  @map("evento_id") @db.Uuid
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   organizador      Usuario          @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
@@ -1023,19 +1027,17 @@ model ConversaLeitura {
   @@map("conversas_leitura")
 }
 
-
-
 /// Sessão de login (um aparelho/navegador). O JWT carrega só o id (`sid`); o token nunca é guardado. Revogar = encerrar.
 model SessaoUsuario {
-  id                  String    @id @default(uuid()) @db.Uuid
-  usuarioId           String    @map("usuario_id") @db.Uuid
+  id                String    @id @default(uuid()) @db.Uuid
+  usuarioId         String    @map("usuario_id") @db.Uuid
   /// Navegador/sistema resumido (ex.: "Edge no Windows"), nunca o User-Agent inteiro.
-  dispositivo         String    @db.VarChar(80)
+  dispositivo       String    @db.VarChar(80)
   /// IP com os últimos blocos escondidos (ex.: 189.12.*.*).
-  ipMascarado         String?   @map("ip_mascarado") @db.VarChar(45)
-  criadoEm            DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
-  ultimaAtividadeEm   DateTime  @default(now()) @map("ultima_atividade_em") @db.Timestamptz(3)
-  revogadaEm          DateTime? @map("revogada_em") @db.Timestamptz(3)
+  ipMascarado       String?   @map("ip_mascarado") @db.VarChar(45)
+  criadoEm          DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  ultimaAtividadeEm DateTime  @default(now()) @map("ultima_atividade_em") @db.Timestamptz(3)
+  revogadaEm        DateTime? @map("revogada_em") @db.Timestamptz(3)
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
@@ -1081,4 +1083,33 @@ model LembreteEnviado {
   criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   @@map("lembretes_enviados")
+}
+
+model VisitaLoja {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  dia                DateTime @db.Date
+  total              Int      @default(0)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@unique([perfilFornecedorId, dia])
+  @@index([perfilFornecedorId, dia])
+  @@map("visitas_loja")
+}
+
+model Indicacao {
+  id                 String    @id @default(uuid()) @db.Uuid
+  indicadorId        String    @map("indicador_id") @db.Uuid
+  indicadoId         String    @unique @map("indicado_id") @db.Uuid
+  codigoUsado        String    @map("codigo_usado") @db.VarChar(20)
+  creditoConcedido   Boolean   @default(false) @map("credito_concedido")
+  creditoConcedidoEm DateTime? @map("credito_concedido_em") @db.Timestamptz(3)
+  criadoEm           DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  indicador Usuario @relation("IndicacoesFeitas", fields: [indicadorId], references: [id], onDelete: Cascade)
+  indicado  Usuario @relation("IndicacaoRecebida", fields: [indicadoId], references: [id], onDelete: Cascade)
+
+  @@index([indicadorId])
+  @@map("indicacoes")
 }

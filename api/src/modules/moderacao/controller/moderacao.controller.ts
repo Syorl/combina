@@ -22,9 +22,10 @@ import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { DecidirDenunciaDto } from '../dto/decidir-denuncia.dto';
 import { FiltroDenunciasAdminDto } from '../dto/filtro-denuncias-admin.dto';
 import { FiltroFilaAdminDto } from '../dto/filtro-fila-admin.dto';
+import { FiltroMetricasAdminDto } from '../dto/filtro-metricas-admin.dto';
 import { DecidirVerificacaoDto } from '../../fornecedores/dto/decidir-verificacao.dto';
 import { VerificacaoFornecedorService } from '../../fornecedores/service/verificacao-fornecedor.service';
-import { ResumoAdmin } from '../repository/moderacao.repository';
+import { MetricasAdminResultado, ResumoAdmin } from '../repository/moderacao.repository';
 import {
   ItemDenunciaAdmin,
   ModeracaoService,
@@ -92,5 +93,11 @@ export class ModeracaoController {
   @Get('resumo')
   obterResumo(): Promise<ResumoAdmin> {
     return this.moderacaoService.obterResumo();
+  }
+
+  @Get('metricas')
+  obterMetricas(@Query() filtro: FiltroMetricasAdminDto): Promise<MetricasAdminResultado> {
+    const periodo = filtro.periodo || filtro.dias || '30d';
+    return this.moderacaoService.obterMetricas(periodo);
   }
 }

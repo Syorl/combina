@@ -25,6 +25,7 @@ import {
   TipoFilaAdmin,
 } from '../dto/filtro-fila-admin.dto';
 import {
+  MetricasAdminResultado,
   ModeracaoRepository,
   ResumoAdmin,
 } from '../repository/moderacao.repository';
@@ -215,6 +216,10 @@ export class ModeracaoService {
 
   obterResumo(): Promise<ResumoAdmin> {
     return this.repo.obterResumoGeral();
+  }
+
+  obterMetricas(periodo?: string | number): Promise<MetricasAdminResultado> {
+    return this.repo.obterMetricas(periodo);
   }
 
   async obterFilaUnificada(filtros: FiltroFilaAdminDto) {

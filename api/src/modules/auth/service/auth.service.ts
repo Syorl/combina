@@ -60,6 +60,20 @@ export class AuthService {
     if (await this.usuarios.buscarPorEmail(dto.email)) {
       throw new ConflictException('E-mail já cadastrado');
     }
+    let indicadorId: string | null = null;
+    if (dto.codigoIndicacao) {
+      const indicador = await this.prisma.usuario.findUnique({
+        where: { codigoIndicacao: dto.codigoIndicacao },
+        select: { id: true, email: true },
+      });
+      if (!indicador) {
+        throw new BadRequestException('Código de indicação inválido');
+      }
+      if (indicador.email === dto.email) {
+        throw new BadRequestException('Autoindicação não é permitida');
+      }
+      indicadorId = indicador.id;
+    }
     try {
       const usuario = await this.usuarios.criar({
         nome: dto.nome,
@@ -67,6 +81,16 @@ export class AuthService {
         senhaHash: await gerarHashSenha(dto.senha),
         perfil: dto.perfil,
       });
+      if (indicadorId) {
+        await this.prisma.indicacao.create({
+          data: {
+            indicadorId,
+            indicadoId: usuario.id,
+            codigoUsado: dto.codigoIndicacao!,
+            creditoConcedido: false,
+          },
+        });
+      }
       await this.auditoria.registrar({
         acao: 'CADASTRO',
         atorId: usuario.id,

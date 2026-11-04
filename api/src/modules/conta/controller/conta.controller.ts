@@ -32,6 +32,7 @@ import { ExcluirContaDto } from '../dto/excluir-conta.dto';
 import { FiltroRecibosDto } from '../dto/filtro-recibos.dto';
 import { ContaService } from '../service/conta.service';
 import { FotoPerfilService, TAMANHO_MAXIMO_FOTO_PERFIL } from '../service/foto-perfil.service';
+import { IndicacaoService } from '../service/indicacao.service';
 
 @Controller('conta')
 @UseGuards(JwtAuthGuard)
@@ -39,6 +40,7 @@ export class ContaController {
   constructor(
     private readonly contaService: ContaService,
     private readonly fotoPerfil: FotoPerfilService,
+    private readonly indicacaoService: IndicacaoService,
   ) {}
 
   @Get()
@@ -116,6 +118,11 @@ export class ContaController {
   @Perfis(PerfilUsuario.ORGANIZADOR)
   obterCreditos(@Req() req: RequestAutenticada) {
     return this.contaService.obterCreditos(req.usuario.id);
+  }
+
+  @Get('indicacao')
+  obterIndicacao(@Req() req: RequestAutenticada) {
+    return this.indicacaoService.obterIndicacao(req.usuario.id);
   }
 
   @Post('exportar-dados')
