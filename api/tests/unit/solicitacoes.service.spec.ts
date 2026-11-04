@@ -16,6 +16,7 @@ import { FornecedoresRepository } from '../../src/modules/fornecedores/repositor
 import { ServicosRepository } from '../../src/modules/servicos/repository/servicos.repository';
 import { AvaliacoesRepository } from '../../src/modules/avaliacoes/repository/avaliacoes.repository';
 import { NotificacoesService } from '../../src/modules/notificacoes/service/notificacoes.service';
+import { PrismaService } from '../../src/shared/prisma/prisma.service';
 import {
   SolicitacoesRepository,
   type SolicitacaoComRelacoes,
@@ -30,6 +31,7 @@ describe('SolicitacoesService', () => {
   let servicosRepo: jest.Mocked<ServicosRepository>;
   let avaliacoesRepo: jest.Mocked<AvaliacoesRepository>;
   let notificacoesService: jest.Mocked<NotificacoesService>;
+  let prismaService: any;
 
   const organizadorId = 'organizador-uuid-1';
   const fornecedorUsuarioId = 'fornecedor-user-uuid-1';
@@ -135,6 +137,14 @@ describe('SolicitacoesService', () => {
       notificar: jest.fn().mockResolvedValue({ id: 'notif-1' }),
     } as unknown as jest.Mocked<NotificacoesService>;
 
+    prismaService = {
+      conversaSilenciada: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        upsert: jest.fn().mockResolvedValue({}),
+        deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+    };
+
     service = new SolicitacoesService(
       solicitacoesRepo,
       eventosRepo,
@@ -142,6 +152,7 @@ describe('SolicitacoesService', () => {
       servicosRepo,
       avaliacoesRepo,
       notificacoesService,
+      prismaService,
     );
   });
 
@@ -236,15 +247,110 @@ describe('SolicitacoesService', () => {
       const res = await service.buscarPorId(fornecedorUsuarioId, solicitacaoBase.id);
 
       expect(res).toBeDefined();
+      expect(res.silenciada).toBe(false);
       expect(res.evento).toHaveProperty('organizador');
       expect((res.evento as any).organizador.nome).toBe('Carlos Organizador');
       expect((res.evento as any).organizador).not.toHaveProperty('email');
+    });
+
+    it('deve retornar silenciada: true quando a conversa estiver silenciada para o usuário', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
+      prismaService.conversaSilenciada.findUnique.mockResolvedValue({ id: 'silenciado-uuid-1' });
+
+      const res = await service.buscarPorId(organizadorId, solicitacaoBase.id);
+
+      expect(res).toBeDefined();
+      expect(res.silenciada).toBe(true);
     });
 
     it('deve lançar 404 para terceiros', async () => {
       solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
 
       await expect(service.buscarPorId('usuario-terceiro', solicitacaoBase.id)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('obterEstadoSilenciada', () => {
+    it('deve retornar silenciada: false se a conversa não foi silenciada', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
+      prismaService.conversaSilenciada.findUnique.mockResolvedValue(null);
+
+      const res = await service.obterEstadoSilenciada(organizadorId, solicitacaoBase.id);
+
+      expect(res).toEqual({ silenciada: false });
+    });
+
+    it('deve retornar silenciada: true se a conversa foi silenciada', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
+      prismaService.conversaSilenciada.findUnique.mockResolvedValue({ id: 'silenciado-uuid-1' });
+
+      const res = await service.obterEstadoSilenciada(organizadorId, solicitacaoBase.id);
+
+      expect(res).toEqual({ silenciada: true });
+    });
+
+    it('deve lançar 404 para terceiros', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
+
+      await expect(
+        service.obterEstadoSilenciada('usuario-terceiro', solicitacaoBase.id),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('deve lançar 404 se a solicitação não existir', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(null);
+
+      await expect(
+        service.obterEstadoSilenciada(organizadorId, 'inexistente'),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('silenciar e desilenciar', () => {
+    it('deve silenciar a conversa com sucesso para o organizador', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
+
+      const res = await service.silenciar(organizadorId, solicitacaoBase.id);
+
+      expect(res).toEqual({ silenciada: true });
+      expect(prismaService.conversaSilenciada.upsert).toHaveBeenCalledWith({
+        where: {
+          usuarioId_solicitacaoId: {
+            usuarioId: organizadorId,
+            solicitacaoId: solicitacaoBase.id,
+          },
+        },
+        create: {
+          usuarioId: organizadorId,
+          solicitacaoId: solicitacaoBase.id,
+        },
+        update: {},
+      });
+    });
+
+    it('deve desilenciar a conversa com sucesso para o organizador', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
+
+      const res = await service.desilenciar(organizadorId, solicitacaoBase.id);
+
+      expect(res).toEqual({ silenciada: false });
+      expect(prismaService.conversaSilenciada.deleteMany).toHaveBeenCalledWith({
+        where: {
+          usuarioId: organizadorId,
+          solicitacaoId: solicitacaoBase.id,
+        },
+      });
+    });
+
+    it('deve lançar 404 para terceiros ao silenciar ou desilenciar', async () => {
+      solicitacoesRepo.buscarPorIdCompleta.mockResolvedValue(solicitacaoComRelacoes);
+
+      await expect(service.silenciar('usuario-terceiro', solicitacaoBase.id)).rejects.toThrow(
+        NotFoundException,
+      );
+      await expect(service.desilenciar('usuario-terceiro', solicitacaoBase.id)).rejects.toThrow(
         NotFoundException,
       );
     });

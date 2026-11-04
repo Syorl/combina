@@ -31,6 +31,7 @@ export interface PaginaMensagens {
   /** Id da mensagem mais antiga desta página, se houver mais antigas; senão null. */
   proximoCursor: string | null;
   podeEscrever: boolean;
+  silenciada: boolean;
   /** Quem conversa (nome e foto, para os avatares): o fornecedor usa a logo da loja e, sem ela, a foto da conta. */
   participantes: {
     ORGANIZADOR: { nome: string; fotoUrl: string | null };
@@ -89,10 +90,23 @@ export class ChatService {
     const registros = await this.repo.listarAntesDe(solicitacaoId, antes, tamanho + 1);
     const haMais = registros.length > tamanho;
     const pagina = registros.slice(0, tamanho).reverse();
+
+    const conversaSilenciada = this.prisma
+      ? await this.prisma.conversaSilenciada.findUnique({
+          where: {
+            usuarioId_solicitacaoId: {
+              usuarioId,
+              solicitacaoId,
+            },
+          },
+        })
+      : null;
+
     return {
       dados: pagina.map((m) => this.projetar(m, acesso.contexto)),
       proximoCursor: haMais ? pagina[0].id : null,
       podeEscrever: acesso.podeEscrever,
+      silenciada: Boolean(conversaSilenciada),
       participantes: {
         ORGANIZADOR: { nome: acesso.contexto.evento.organizador.nome, fotoUrl: acesso.contexto.evento.organizador.fotoUrl },
         FORNECEDOR: {
