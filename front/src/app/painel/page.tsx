@@ -1,3 +1,4 @@
+import { Carrossel } from '@/components/ui/carrossel';
 import Link from 'next/link';
 import { ViewTransition } from 'react';
 import { Cabecalho, MENUS, Pagina } from '@/components/layout/pagina';
@@ -11,7 +12,7 @@ import { diasAte } from '@/features/eventos/jornada';
 import { lerLocal } from '@/lib/local';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { chamarApi } from '@/lib/api';
-import { CATEGORIAS, STATUS_APROVACAO, STATUS_SOLICITACAO, formatarBRL, formatarData, mesAtual } from '@/lib/formatar';
+import { CATEGORIAS, STATUS_APROVACAO, STATUS_SOLICITACAO, formatarBRL, formatarData, mesAtual, rotuloDistancia } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
 import type {
   AgendaMes,
@@ -123,7 +124,7 @@ async function InicioOrganizador() {
 
       <section aria-label="Categorias" className="flex flex-col gap-3">
         <h2 className="text-xl font-extrabold tracking-[-0.3px]">O que você precisa?</h2>
-        <ul className="carrossel -mx-4 px-4 pb-2 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0 lg:grid-cols-9">
+        <Carrossel rotulo="Categorias" classe="-mx-4 md:mx-0" classeLista="px-4 pb-2 md:grid md:grid-cols-5 md:overflow-visible md:px-0 lg:grid-cols-9">
           {(Object.entries(CATEGORIAS) as Array<[keyof typeof CATEGORIAS, string]>).map(([chave, rotulo], i) => (
             <li key={chave} className="anim-entrar w-24 md:w-auto" style={{ ['--i' as string]: i }}>
               <Link href={`/organizador/marketplace?categoria=${chave}`} className="comprime flex min-h-11 flex-col items-center gap-1 rounded-2xl bg-combina-surface p-3 text-center text-xs font-bold shadow-card transition-shadow hover:shadow-marca">
@@ -132,7 +133,7 @@ async function InicioOrganizador() {
               </Link>
             </li>
           ))}
-        </ul>
+        </Carrossel>
       </section>
 
       {local ? (
@@ -141,7 +142,7 @@ async function InicioOrganizador() {
           {perto.length === 0 ? (
             <Vazio icone="busca">Ainda não há fornecedores atendendo {local.rotulo}.</Vazio>
           ) : (
-            <ul className="carrossel -mx-4 px-4 pb-2 md:mx-0 md:px-0">
+            <Carrossel rotulo={`Fornecedores perto de você em ${local.rotulo}`} classe="-mx-4 md:mx-0" classeLista="px-4 pb-2 md:px-0">
               {perto.map((f, i) => (
                 <li key={f.id} className="anim-entrar w-60" style={{ ['--i' as string]: i }}>
                   <Link href={`/organizador/marketplace/${f.id}`} className="comprime flex h-full flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
@@ -157,13 +158,13 @@ async function InicioOrganizador() {
                       <span className="truncate font-extrabold">{f.nomeComercial}</span>
                       <span className="text-xs text-combina-text-muted">
                         {f.notaMedia === null || f.notaMedia === undefined ? 'Novo' : `★ ${f.notaMedia.toFixed(1).replace('.', ',')}`}
-                        {f.distanciaKm !== null && f.distanciaKm !== undefined ? ` · a ${f.distanciaKm < 10 ? f.distanciaKm.toFixed(1).replace('.', ',') : Math.round(f.distanciaKm)} km` : ''}
+                        {f.distanciaKm !== null && f.distanciaKm !== undefined ? ` · ${rotuloDistancia(f.distanciaKm)}` : ''}
                       </span>
                     </span>
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Carrossel>
           )}
         </section>
       ) : (

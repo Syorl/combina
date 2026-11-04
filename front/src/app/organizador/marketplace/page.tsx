@@ -6,7 +6,7 @@ import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { Icone } from '@/components/ui/icones';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
-import { CATEGORIAS } from '@/lib/formatar';
+import { CATEGORIAS, rotuloDistancia } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
 import { buscar } from '@/lib/servidor';
 import type { FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
@@ -22,8 +22,6 @@ interface Filtros {
 }
 
 const campo = 'rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
-
-const km = (v: number) => `${v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)} km`;
 
 /** No modo mapa, cidade e filtros ficam recolhidos para o mapa aparecer logo; na lista ficam abertos como sempre. */
 function Recolhivel({ recolher, children }: { recolher: boolean; children: React.ReactNode }) {
@@ -162,7 +160,7 @@ async function ListaFornecedores(params: { pagina: number; categoria?: string; m
               nome: x.nomeComercial,
               local: `${x.bairro ? `${x.bairro} · ` : ''}${x.cidade}/${x.uf}`,
               nota: x.notaMedia === null || x.notaMedia === undefined ? 'Novo' : `★ ${x.notaMedia.toFixed(1).replace('.', ',')}`,
-              distancia: x.distanciaKm !== null && x.distanciaKm !== undefined ? `a ${km(x.distanciaKm)}` : null,
+              distancia: x.distanciaKm !== null && x.distanciaKm !== undefined ? rotuloDistancia(x.distanciaKm) : null,
               href: `/organizador/marketplace/${x.id}`,
               foto: x.fotos?.[0] ? { url: x.fotos[0].urlMiniatura, alt: x.fotos[0].descricaoAlt } : null,
               categoria: x.servicos[0]?.categoria ?? 'OUTROS',

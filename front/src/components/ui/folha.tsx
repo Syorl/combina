@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useId, useRef } from 'react';
+import { Icone } from './icones';
 
 /** Dá a quem está dentro de uma folha o jeito de fechá-la (ex.: formulário que terminou com sucesso). */
 const FolhaContexto = createContext<{ fechar: () => void } | null>(null);
@@ -53,6 +54,7 @@ export function Folha({ aberta, aoFechar, titulo, children }: Props) {
       ref={dialogo}
       className="folha"
       aria-labelledby={idTitulo}
+      aria-modal="true"
       onCancel={(e) => {
         e.preventDefault();
         aoFechar();
@@ -84,7 +86,12 @@ export function Folha({ aberta, aoFechar, titulo, children }: Props) {
         <span className="h-1.5 w-10 rounded-full bg-combina-border-focus" />
       </div>
       <div className="flex flex-col gap-4 px-5 pb-6 pt-2 md:pt-6">
-        <h2 id={idTitulo} className="text-xl font-extrabold tracking-[-0.3px]">{titulo}</h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id={idTitulo} className="text-xl font-extrabold tracking-[-0.3px]">{titulo}</h2>
+          <button type="button" onClick={aoFechar} aria-label="Fechar" className="sem-pilula -mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-combina-background/70 text-combina-text-muted hover:text-combina-dark">
+            <Icone nome="fechar" tamanho={18} />
+          </button>
+        </div>
         {aberta ? <FolhaContexto.Provider value={{ fechar: aoFechar }}>{children}</FolhaContexto.Provider> : null}
       </div>
     </dialog>

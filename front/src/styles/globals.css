@@ -198,7 +198,7 @@ dialog.folha {
   overflow: auto;
 }
 dialog.folha[open] { animation: folha-sobe var(--mov-300) var(--ease-saida); }
-dialog.folha::backdrop { background: rgba(8, 9, 12, 0.6); animation: fade-entra var(--mov-200) var(--ease-saida) both; }
+dialog.folha::backdrop { background: var(--vidro-cortina); animation: fade-entra var(--mov-200) var(--ease-saida) both; }
 /* Saída: o componente marca data-saindo, espera --mov-150 e só então fecha (Esc continua imediato: o estado já mudou). */
 dialog.folha[data-saindo] { animation: folha-desce var(--mov-150) var(--ease-entrada) both; }
 dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--ease-entrada) both; }
@@ -220,6 +220,8 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
   .carrossel { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .carrossel::-webkit-scrollbar { display: none; }
   .carrossel > * { scroll-snap-align: start; flex: none; }
+  .carrossel { overscroll-behavior-x: contain; }
+  .carrossel[data-arrastando] { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
 }
 
 /* Reduced motion: nada de deslocamento, escala ou confete; mudanças de estado viram fade de até 150 ms (ou instantâneas).
@@ -259,4 +261,65 @@ a, summary, [role='tab'], input, textarea, select { transition: color var(--mov-
   .toast { animation: fade-entra var(--mov-100) linear both; }
   .toast[data-saindo] { animation: fade-sai var(--mov-100) linear both; }
   a, summary, [role='tab'], input, textarea, select { transition: none; }
+}
+
+/* ===== Material de vidro (estilo Apple) =====
+   Três espessuras. Sem suporte a backdrop-filter, ou com "reduzir transparência", ficam opacas (fundo sólido do tema).
+   O blur só vale para poucas camadas (popup, menus, barras, toasts): nunca em listas nem cartões repetidos,
+   e o valor do blur nunca é animado — só opacity/transform entram e saem. */
+:root {
+  --vidro-fino: light-dark(rgba(255, 255, 255, 0.62), rgba(34, 38, 46, 0.58));
+  --vidro-regular: light-dark(rgba(255, 255, 255, 0.78), rgba(24, 27, 33, 0.74));
+  --vidro-espesso: light-dark(rgba(255, 255, 255, 0.9), rgba(22, 25, 31, 0.88));
+  --vidro-cortina: light-dark(rgba(22, 24, 29, 0.28), rgba(0, 0, 0, 0.5));
+  /* Reflexo: borda interna clara de 1 px no topo e fio claro em volta. */
+  --vidro-borda: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.14));
+  --vidro-contorno: light-dark(rgba(22, 24, 29, 0.1), rgba(255, 255, 255, 0.1));
+  --vidro-sombra: 0 1px 0 var(--vidro-borda) inset, 0 0 0 1px var(--vidro-contorno), 0 2px 6px rgba(22, 24, 29, 0.06), 0 18px 48px -8px light-dark(rgba(22, 24, 29, 0.28), rgba(0, 0, 0, 0.7));
+  --vidro-sombra-barra: 0 1px 0 var(--vidro-borda) inset, 0 1px 0 var(--vidro-contorno);
+}
+.vidro-fino, .vidro-regular, .vidro-espesso { background: var(--color-combina-surface); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .vidro-fino { background: var(--vidro-fino); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+  .vidro-regular { background: var(--vidro-regular); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
+  .vidro-espesso { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
+  dialog.folha { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
+  dialog.folha::backdrop { -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15); }
+}
+dialog.folha { box-shadow: var(--vidro-sombra); }
+.vidro-barra { box-shadow: var(--vidro-sombra-barra); }
+.vidro-pop { border-radius: 1rem; box-shadow: var(--vidro-sombra); }
+/* Alto contraste: bordas mais firmes no vidro. */
+@media (prefers-contrast: more) {
+  :root { --vidro-contorno: light-dark(rgba(22, 24, 29, 0.6), rgba(255, 255, 255, 0.6)); }
+}
+/* Com popup aberto, o fundo não rola (o <dialog> modal já deixa o resto inerte). */
+html:has(dialog:modal) { overflow: hidden; }
+
+/* Toasts: vidro escuro (ou colorido) com texto branco; opaco quando não há transparência. */
+.toast { box-shadow: var(--vidro-sombra); }
+.toast[data-tipo='sucesso'] { background: rgb(22, 24, 29); }
+.toast[data-tipo='erro'] { background: rgb(180, 35, 24); }
+.toast[data-tipo='info'] { background: rgb(29, 78, 216); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .toast { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+  .toast[data-tipo='sucesso'] { background: rgba(22, 24, 29, 0.78); }
+  .toast[data-tipo='erro'] { background: rgba(180, 35, 24, 0.84); }
+  .toast[data-tipo='info'] { background: rgba(29, 78, 216, 0.84); }
+}
+
+/* Galeria ampliada: mesmo cortina com blur. */
+dialog.galeria::backdrop { background: var(--vidro-cortina); }
+@supports (backdrop-filter: blur(1px)) {
+  dialog.galeria::backdrop { backdrop-filter: blur(10px) saturate(1.15); }
+}
+
+/* Reduzir transparência: volta tudo para superfícies opacas, sem blur (vem depois do vidro para vencer). */
+@media (prefers-reduced-transparency: reduce) {
+  .vidro-fino, .vidro-regular, .vidro-espesso, dialog.folha { background: var(--color-combina-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog.folha::backdrop, dialog.galeria::backdrop, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .toast[data-tipo='sucesso'] { background: rgb(22, 24, 29); }
+  .toast[data-tipo='erro'] { background: rgb(180, 35, 24); }
+  .toast[data-tipo='info'] { background: rgb(29, 78, 216); }
+  dialog.folha::backdrop { background: rgba(8, 9, 12, 0.6); }
 }

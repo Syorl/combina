@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { FotoPublica } from '@/types/dominio';
+import { Carrossel } from '@/components/ui/carrossel';
 import { Icone } from '@/components/ui/icones';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
@@ -37,7 +38,7 @@ export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
 
   return (
     <>
-      <ul className="carrossel -mx-4 px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-2 md:overflow-visible md:px-0 lg:grid-cols-4" aria-label="Fotos do portfólio">
+      <Carrossel rotulo="Fotos do portfólio" classe="-mx-4 md:mx-0" classeLista="px-4 md:grid md:grid-cols-3 md:gap-2 md:overflow-visible md:px-0 lg:grid-cols-4">
         {fotos.map((f, i) => (
           <li key={f.id} className="w-[78%] sm:w-[46%] md:w-auto">
             <button type="button" onClick={(e) => abrir(i, e)} aria-label={`Ampliar foto: ${f.descricaoAlt}`} className={`block w-full overflow-hidden rounded-2xl bg-combina-border-light ${foco}`}>
@@ -46,7 +47,7 @@ export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
             </button>
           </li>
         ))}
-      </ul>
+      </Carrossel>
 
       <dialog
         ref={dialogo}
@@ -63,7 +64,7 @@ export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
           if (e.key === 'ArrowRight') ir(1);
           if (e.key === 'ArrowLeft') ir(-1);
         }}
-        className="m-auto max-h-[92vh] w-[min(96vw,1100px)] rounded-3xl bg-combina-dark p-0 text-white backdrop:bg-combina-dark/70"
+        className="galeria m-auto max-h-[92vh] w-[min(96vw,1100px)] rounded-3xl bg-combina-dark p-0 text-white"
       >
         {foto ? (
           <figure className="relative flex flex-col">

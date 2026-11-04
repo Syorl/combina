@@ -111,7 +111,7 @@ export function CampoCidade({ nome, rotulo, inicial, obrigatorio, ajuda, aoEscol
         role="listbox"
         aria-label={`Cidades para ${rotulo}`}
         hidden={!mostrar || opcoesVisiveis.length === 0}
-        className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-auto rounded-xl border border-combina-border-base bg-white p-1 shadow-dropdown"
+        className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-auto vidro-espesso vidro-pop border border-combina-border-base p-1"
       >
         {opcoesVisiveis.map((c, i) => (
           <li
