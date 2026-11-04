@@ -105,6 +105,19 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
       sua primeira contratação ativa (sinal pago), tanto o indicador quanto o indicado recebem créditos de indicação
       (padrão R$ 50, validade de 12 meses), concedidos uma única vez por indicado.
 
+24. **Aceite dos termos de uso e estatísticas públicas:**
+    - **Aceite dos termos de uso:**
+      - Cadastro (`CadastroDto`) exige o campo `aceiteTermosVersao` (string curta obrigatória, ex: `"1.0"`); recusa cadastros sem aceite com HTTP 400.
+      - A API persiste `aceiteTermosVersao` e `aceiteTermosEm` no registro do usuário.
+      - Constante `VERSAO_TERMOS_ATUAL` (definida como `'1.0'`).
+      - Consulta de perfil (`GET /conta`) devolve `aceiteTermosVersao`, `aceiteTermosEm` e o sinalizador booleano `precisaAceitarTermos` (`true` caso o usuário tenha aceitado uma versão antiga ou ausente).
+      - Endpoint autenticado `POST /conta/aceitar-termos` (com DTO opcional `versao?: string`) atualiza o registro com a nova versão aceita e zera a flag `precisaAceitarTermos`.
+    - **Estatísticas públicas da plataforma (`GET /publico/estatisticas`):**
+      - Endpoint público sem autenticação / sem login.
+      - Protegido por rate limiting / throttle de 30 requisições por minuto (`@Throttle({ default: { limit: 30, ttl: 60_000 } })`).
+      - Cache em memória com TTL de 10 minutos (600.000 ms).
+      - Retorna estritamente dados agregados da plataforma, sem expor dados individuais (`fornecedoresAprovados`, `cidadesAtendidas`, `categorias` e `eventosRealizados` via contratações ativas).
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação
