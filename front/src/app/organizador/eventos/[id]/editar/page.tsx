@@ -21,6 +21,7 @@ export default async function EditarEvento({ params }: { params: Promise<{ id: s
           data: paraInputDataHora(evento.data),
           municipioId: String(evento.municipioId),
           cidadeRotulo: `${evento.cidade}, ${evento.uf}`,
+          bairro: evento.bairro ?? undefined,
           endereco: evento.endereco ?? '',
           convidadosEstimados: evento.convidadosEstimados?.toString() ?? '',
         }}

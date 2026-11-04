@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { Alerta, Campo } from '@/components/ui/campos';
 import { CampoMoeda } from '@/components/ui/campos-mascarados';
 import { AreaTexto, Seletor } from '@/components/ui/form-acao';
-import { CampoCidade } from '@/features/localizacao/campo-cidade';
+import { CampoLocal } from '@/features/localizacao/campo-local';
 import { CATEGORIAS, TIPOS_EVENTO, formatarBRL, lerValorBRL, paraInputData } from '@/lib/formatar';
 import type { EventoRascunho } from '@/types/dominio';
 import { descartarRascunho, publicarRascunho, salvarEtapa } from './rascunho-actions';
@@ -184,14 +184,11 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
 
         {etapa === 3 ? (
           <>
-            <CampoCidade
-              nome="municipioId"
-              rotulo="Cidade"
-              obrigatorio
-              inicial={v.municipioId ? { codigo: v.municipioId, rotulo: v.cidadeRotulo } : null}
-              aoEscolher={(c) => setV((a) => ({ ...a, municipioId: c.codigoIbge, cidadeRotulo: `${c.nome}, ${c.uf}` }))}
+            <CampoLocal
+              rotuloCidade="Cidade"
+              inicial={v.municipioId ? { codigo: v.municipioId, rotulo: v.cidadeRotulo, bairro: v.bairro } : null}
+              aoMudar={(x) => setV((a) => ({ ...a, municipioId: x.municipioId ?? a.municipioId, cidadeRotulo: x.cidadeRotulo || a.cidadeRotulo, bairro: x.bairro }))}
             />
-            <Campo rotulo="Bairro (opcional)" id="bairro" maxLength={80} value={v.bairro} onChange={(e) => set('bairro', e.target.value)} />
             <Campo rotulo="Endereço (opcional)" id="endereco" maxLength={255} value={v.endereco} onChange={(e) => set('endereco', e.target.value)} ajuda="Só os fornecedores contratados veem o endereço, depois do sinal." />
           </>
         ) : null}

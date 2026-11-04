@@ -22,6 +22,7 @@ export interface Evento {
   descricao: string | null;
   data: string;
   cidade: string;
+  bairro?: string | null;
   uf: string;
   endereco: string | null;
   municipioId: number;

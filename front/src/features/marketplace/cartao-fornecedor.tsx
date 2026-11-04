@@ -68,7 +68,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-combina-text-muted">
-            {f.bairro ? `${f.bairro} · ` : ''}{f.cidade}/{f.uf}
+            {f.bairro ? `${f.bairro}, ` : ''}{f.cidade}/{f.uf}
           </span>
           <Selo>atende até {f.raioAtendimentoKm} km</Selo>
         </div>
