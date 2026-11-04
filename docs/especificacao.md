@@ -94,6 +94,14 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     - Marketplace aceita filtro `precoMax` (menor pacote ativo <= precoMax).
     - Solicitação (`POST /solicitacoes`) pode referenciar opcionalmente `pacoteId`, validando existência, titularidade do fornecedor e status ativo (404 se inválido).
 
+24. **API Pública para Vitrines (SEO) e Comparador de Propostas:**
+    - Rotas públicas sem autenticação sob `/publico`, com rate limit mais restrito (30 req/min por IP via `@Throttle`):
+      - `GET /publico/fornecedores?municipioId=&categoria=&bairroId=&pagina=&porPagina=`: vitrine pública contendo apenas fornecedores aprovados e não bloqueados. Campos públicos expostos: `id`, `nomeComercial`, `categoria`, `cidade`, `uf`, `bairro`, `notaMedia`, `totalAvaliacoes`, `verificado`, `precoAPartirDe`, `servicos`, `fotos`. Campos privados estritamente ausentes: sem `favorito`, sem dono (`usuarioId`), sem contato (`telefone`/`email`), sem coordenadas exatas (`latitude`, `longitude`, `distanciaKm`). Paginação validada com limite máximo (até 50 por página).
+      - `GET /publico/fornecedores/:id`: loja pública sanitizada. Fornecedores inexistentes, pendentes, rejeitados, suspensos ou com usuário bloqueado respondem 404.
+      - `GET /publico/fornecedores/:id/avaliacoes`: avaliações públicas do fornecedor aprovado. Apenas avaliações publicadas de organizadores (`revelada: true` e `ocultadaEm: null`). Nome do autor abreviado (ex.: "Carlos S.") evitando vazamento do sobrenome completo. Fornecedor não aprovado responde 404.
+      - `GET /publico/vitrines`: lista combinações distintas `(uf, cidade, categoria, bairro)` que possuem pelo menos 1 fornecedor aprovado com serviços ativos, com `totalFornecedores`, para geração do sitemap e navegação SEO.
+    - **Comparador:** cálculo de `respondeuEmMinutos` (`proposta.criadoEm − solicitacao.criadoEm` em minutos) em `GET /eventos/:id/propostas/comparar` e `GET /solicitacoes/:id/propostas`.
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação

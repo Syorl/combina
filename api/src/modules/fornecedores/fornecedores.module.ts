@@ -10,6 +10,7 @@ import { AdminFornecedoresController } from './controller/admin-fornecedores.con
 import { AgendaFornecedorController } from './controller/agenda-fornecedor.controller';
 import { FornecedoresController } from './controller/fornecedores.controller';
 import { MeFornecedorController } from './controller/me-fornecedor.controller';
+import { PublicoController } from './controller/publico.controller';
 import { FornecedoresRepository } from './repository/fornecedores.repository';
 import { AgendaFornecedorService } from './service/agenda-fornecedor.service';
 import { FinanceiroFornecedorService } from './service/financeiro-fornecedor.service';
@@ -31,6 +32,7 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     AgendaFornecedorController,
     AdminFornecedoresController,
     FornecedoresController,
+    PublicoController,
   ],
   providers: [
     FornecedoresService,
