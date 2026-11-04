@@ -7,6 +7,8 @@ Este repositório é desenvolvido por agentes orquestrados no Orca (detalhes em 
   - **Sonnet (Claude Code)**: as áreas do Claude (segurança, front-end, Docker).
   - **OpusDesign (Claude Code, Opus)**: design e experiência do front — telas novas, sistema visual, animações e
     refinamento de UX em `front/`. Trabalha em tarefas separadas das do Sonnet (nunca as mesmas telas ao mesmo tempo).
+  - **Argon (Antigravity, Gemini 4 Argon)**: ajuda o Sonnet no front (`front/`, service worker), em telas que não
+    estejam com o Sonnet nem com o OpusDesign. Não mexe em auth, guards, Docker nem compose.
 
 **Idioma: tudo em português do Brasil** — respostas no terminal, raciocínio exibido, relatórios, commits,
 comentários e documentação. Só nomes técnicos (bibliotecas, comandos, APIs) ficam no original.

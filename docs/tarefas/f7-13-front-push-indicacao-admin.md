@@ -1,10 +1,10 @@
 # Tarefa f7-13 — Front: notificações push, indicação e painel do admin
 
-Executor: Sonnet
+Executor: Argon
 
-Branch: `tarefa/f7-13-front-push-indicacao-admin` (a partir da `main`, depois da f7-10)
+Branch: `tarefa/f7-13-front-push-indicacao-admin` (a partir da `main`)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f7-13-front-push-indicacao-admin-relatorio.md`.
-O OpusDesign está no lado do fornecedor (métricas, agenda, pacotes, onboarding): não mexa nessas telas.
+O OpusDesign está no lado do fornecedor (métricas, agenda, pacotes, onboarding) e o Sonnet no popup de Entrar/Criar conta (`app/auth`, `@modal/(.)auth`, `features/auth`): não mexa nessas telas. No cadastro, só acrescente a leitura de `?indicacao=` depois que a f7-10 estiver na `main` (`git merge main`); até lá, deixe registrado no relatório.
 Leia os relatórios f7-02 e f7-03.
 
 1. **Push**: no service worker atual, tratar `push` (mostrar notificação com ícone do Combina) e `notificationclick`
