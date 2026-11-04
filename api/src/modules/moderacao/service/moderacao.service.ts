@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   AlvoDenuncia,
@@ -11,12 +12,14 @@ import {
   StatusDenuncia,
   StatusOcorrencia,
   StatusVerificacao,
+  TipoNotificacao,
   type Denuncia,
 } from '../../../generated/prisma/client';
 import { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { FornecedoresService } from '../../fornecedores/service/fornecedores.service';
+import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { AcaoModeracao, DecidirDenunciaDto } from '../dto/decidir-denuncia.dto';
 import { FiltroDenunciasAdminDto } from '../dto/filtro-denuncias-admin.dto';
 import {
@@ -52,6 +55,7 @@ export class ModeracaoService {
     private readonly fornecedoresService: FornecedoresService,
     private readonly auditoria: AuditoriaService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly notificacoes?: NotificacoesService,
   ) {}
 
   async listarDenuncias(
@@ -169,6 +173,41 @@ export class ModeracaoService {
       }));
     }
 
+    if (dto.acao === AcaoModeracao.MANTER) {
+      return this.concluir(denuncia, this.repo.executarDecisaoTransacional({
+        denunciaId,
+        alvo: denuncia.alvo,
+        alvoId: denuncia.alvoId,
+        novoStatus: StatusDenuncia.ARQUIVADA,
+        decisao: dto.decisao,
+        decididaPorId: adminId,
+        ocultarAlvo: false,
+      }));
+    }
+
+    if (dto.acao === AcaoModeracao.ADVERTIR) {
+      const autorId = await this.obterAutorDoAlvo(denuncia.alvo, denuncia.alvoId);
+      if (autorId && this.notificacoes) {
+        await this.notificacoes.notificar({
+          usuarioId: autorId,
+          tipo: TipoNotificacao.MODERACAO_ADVERTENCIA,
+          titulo: 'Advertência de moderação',
+          mensagem: `Seu conteúdo recebeu uma advertência da moderação: ${dto.decisao}`,
+          link: '/notificacoes',
+        });
+      }
+
+      return this.concluir(denuncia, this.repo.executarDecisaoTransacional({
+        denunciaId,
+        alvo: denuncia.alvo,
+        alvoId: denuncia.alvoId,
+        novoStatus: StatusDenuncia.PROCEDENTE,
+        decisao: dto.decisao,
+        decididaPorId: adminId,
+        ocultarAlvo: false,
+      }));
+    }
+
     if (dto.acao === AcaoModeracao.ARQUIVAR) {
       return this.concluir(denuncia, this.repo.executarDecisaoTransacional({
         denunciaId,
@@ -189,6 +228,45 @@ export class ModeracaoService {
     execucao: Promise<Denuncia>,
   ): Promise<{ resultado: Denuncia; alvo: AlvoDenuncia; alvoId: string }> {
     return { resultado: await execucao, alvo: denuncia.alvo, alvoId: denuncia.alvoId };
+  }
+
+  private async obterAutorDoAlvo(alvo: AlvoDenuncia, alvoId: string): Promise<string | null> {
+    if (alvo === AlvoDenuncia.MENSAGEM) {
+      const msg = await this.prisma.mensagem?.findUnique({
+        where: { id: alvoId },
+        select: { autorId: true },
+      });
+      return msg?.autorId ?? null;
+    }
+
+    if (alvo === AlvoDenuncia.AVALIACAO) {
+      const aval = await this.prisma.avaliacao?.findUnique({
+        where: { id: alvoId },
+        include: {
+          contratacao: {
+            select: {
+              perfilFornecedor: { select: { usuarioId: true } },
+              evento: { select: { organizadorId: true } },
+            },
+          },
+        },
+      });
+      if (!aval) return null;
+      if (aval.autor === 'ORGANIZADOR') {
+        return aval.contratacao?.evento?.organizadorId ?? null;
+      }
+      return aval.contratacao?.perfilFornecedor?.usuarioId ?? null;
+    }
+
+    if (alvo === AlvoDenuncia.PERFIL_FORNECEDOR) {
+      const perfil = await this.prisma.perfilFornecedor?.findUnique({
+        where: { id: alvoId },
+        select: { usuarioId: true },
+      });
+      return perfil?.usuarioId ?? null;
+    }
+
+    return null;
   }
 
   async restaurarAvaliacao(id: string, adminId?: string): Promise<{ id: string }> {

@@ -3,6 +3,8 @@ import { IsEnum, IsString, Length } from 'class-validator';
 
 export enum AcaoModeracao {
   OCULTAR = 'OCULTAR',
+  MANTER = 'MANTER',
+  ADVERTIR = 'ADVERTIR',
   SUSPENDER_FORNECEDOR = 'SUSPENDER_FORNECEDOR',
   ARQUIVAR = 'ARQUIVAR',
 }
