@@ -33,6 +33,23 @@ export class FornecedoresService {
     const municipio = await this.localidades.buscarPorCodigo(dto.municipioId);
     const existente = await this.fornecedores.buscarPorUsuarioId(usuarioId);
 
+    let bairroId: string | null | undefined = undefined;
+    if (dto.bairroId !== undefined) {
+      if (dto.bairroId) {
+        const b = await this.localidades.buscarBairroPorId(dto.bairroId);
+        bairroId = b.id;
+      } else {
+        bairroId = null;
+      }
+    } else if (dto.bairro !== undefined) {
+      if (dto.bairro && dto.bairro.trim().length > 0) {
+        const b = await this.localidades.obterOuCriarBairro(municipio.codigoIbge, dto.bairro);
+        bairroId = b.id;
+      } else {
+        bairroId = null;
+      }
+    }
+
     if (!existente) {
       return this.fornecedores.criar({
         usuarioId,
@@ -42,7 +59,7 @@ export class FornecedoresService {
         cidade: municipio.nome,
         uf: municipio.uf,
         raioAtendimentoKm: dto.raioAtendimentoKm ?? 30,
-        bairro: dto.bairro,
+        bairroId: bairroId ?? null,
         telefone: dto.telefone,
         capacidadePorDia: dto.capacidadePorDia ?? 1,
         disponivelHoje: dto.disponivelHoje ?? true,
@@ -66,7 +83,7 @@ export class FornecedoresService {
       cidade: municipio.nome,
       uf: municipio.uf,
       raioAtendimentoKm: dto.raioAtendimentoKm ?? existente.raioAtendimentoKm,
-      bairro: dto.bairro !== undefined ? dto.bairro : existente.bairro,
+      ...(bairroId !== undefined && { bairroId }),
       telefone: dto.telefone,
       capacidadePorDia: dto.capacidadePorDia ?? existente.capacidadePorDia,
       disponivelHoje: dto.disponivelHoje !== undefined ? dto.disponivelHoje : existente.disponivelHoje,

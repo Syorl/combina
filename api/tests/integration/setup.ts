@@ -21,6 +21,7 @@ if (!nomeBanco.toLowerCase().includes('test')) {
 
 process.env.DATABASE_URL = urlBancoTeste;
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'segredo-de-teste-para-jwt-com-minimo-de-32-caracteres';
+process.env.GEOCODIFICACAO_ATIVA = 'false';
 
 let prismaClient: PrismaClient | null = null;
 

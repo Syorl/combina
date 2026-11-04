@@ -48,7 +48,15 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     define cidade-base e raio de atendimento, organizador usa GPS (cidade mais próxima) ou digita a cidade; mapa com
     Leaflet/OpenStreetMap (a mesma base do folium). Endereço exato nunca é público.
 18. **Carga de exemplo** só em desenvolvimento: ~100 fornecedores fictícios em Salvador, São Paulo, Rio, BH e Recife.
-19. **Repositório** privado `combina` no GitHub.
+19. **Localização até o bairro (CEP + coordenadas do bairro)**: preenchimento sob demanda (cache) na tabela `bairros`
+    vinculada ao município com unicidade `(municipioId, nomeBusca)`. Consulta CEP (`GET /localidades/cep/:cep`) via ViaCEP
+    com timeout de 3s e validação de 8 dígitos, retornando cidade, bairro e logradouro (o logradouro nunca é gravado).
+    Geocodificação de bairro via Nominatim (timeout 5s, fila de no máximo 1 req/s, `User-Agent` do Combina), com fallback
+    para centro da cidade (`fonte = 'CIDADE'`) reprocessado periodicamente. Autocomplete (`GET /localidades/bairros`) e
+    criação concorrente segura (`POST /localidades/bairros`). `GET /localidades/proxima` retorna o bairro conhecido mais
+    próximo até 3 km sem salvar coordenadas do GPS. Fornecedor usa `bairroId` (raio parte do bairro dele) e evento aceita
+    `bairroId` opcional. Distância calculada a partir do bairro ou cidade; público só vê o centro do bairro e a cidade.
+20. **Repositório** privado `combina` no GitHub.
 
 ## Fluxo do MVP
 

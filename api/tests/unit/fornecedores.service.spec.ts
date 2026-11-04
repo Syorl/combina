@@ -35,7 +35,7 @@ describe('FornecedoresService', () => {
     uf: 'SP',
     municipioId: 3550308,
     raioAtendimentoKm: 30,
-    bairro: 'Jardins',
+    bairroId: 'bairro-1',
     telefone: '11999999999',
     capacidadePorDia: 1,
     disponivelHoje: true,
@@ -74,6 +74,16 @@ describe('FornecedoresService', () => {
         latitude: -23.5505,
         longitude: -46.6333,
         capital: true,
+      }),
+      obterOuCriarBairro: jest.fn().mockResolvedValue({
+        id: 'bairro-1',
+        nome: 'Jardins',
+        municipioId: 3550308,
+      }),
+      buscarBairroPorId: jest.fn().mockResolvedValue({
+        id: 'bairro-1',
+        nome: 'Jardins',
+        municipioId: 3550308,
       }),
     } as unknown as jest.Mocked<LocalidadesService>;
 

@@ -49,6 +49,16 @@ export class EventosService {
       uf = municipio.uf;
     }
 
+    let bairroNome = dto.bairro;
+    if (dto.bairroId && !bairroNome) {
+      try {
+        const b = await this.localidades.buscarBairroPorId(dto.bairroId);
+        bairroNome = b.nome;
+      } catch {
+        // Ignora caso não encontre
+      }
+    }
+
     return this.eventos.criar({
       organizadorId,
       nome: dto.nome,
@@ -61,7 +71,8 @@ export class EventosService {
       municipioId,
       cidade,
       uf,
-      bairro: dto.bairro,
+      bairro: bairroNome,
+      bairroId: dto.bairroId,
       endereco: dto.endereco,
       convidadosEstimados: dto.convidadosEstimados,
       orcamentoTotal: dto.orcamentoTotal !== undefined ? new Prisma.Decimal(dto.orcamentoTotal) : null,
@@ -111,6 +122,7 @@ export class EventosService {
         ...(dto.cidade !== undefined && !municipioInfo && { cidade: dto.cidade }),
         ...(dto.uf !== undefined && !municipioInfo && { uf: dto.uf }),
         ...(dto.bairro !== undefined && { bairro: dto.bairro }),
+        ...(dto.bairroId !== undefined && { bairroId: dto.bairroId }),
         ...(dto.endereco !== undefined && { endereco: dto.endereco }),
         ...(dto.convidadosEstimados !== undefined && { convidadosEstimados: dto.convidadosEstimados }),
         ...(dto.orcamentoTotal !== undefined && {
@@ -135,6 +147,7 @@ export class EventosService {
       cidade: municipioInfo ? municipioInfo.nome : dto.cidade ?? null,
       uf: municipioInfo ? municipioInfo.uf : dto.uf ?? null,
       bairro: dto.bairro,
+      bairroId: dto.bairroId,
       endereco: dto.endereco,
       convidadosEstimados: dto.convidadosEstimados,
       orcamentoTotal: dto.orcamentoTotal !== undefined ? new Prisma.Decimal(dto.orcamentoTotal) : null,
