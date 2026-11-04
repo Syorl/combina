@@ -12,17 +12,18 @@ export async function criarSolicitacao(_: EstadoForm, dados: FormData): Promise<
     eventoId: texto(dados, 'eventoId'),
     fornecedorId: texto(dados, 'fornecedorId'),
     servicoId: texto(dados, 'servicoId'),
+    pacoteId: texto(dados, 'pacoteId'),
     mensagem: texto(dados, 'mensagem'),
   };
   if (!ehUuid(campos.eventoId)) return { erro: 'Escolha um dos seus eventos.', campos };
-  if (!ehUuid(campos.fornecedorId) || (campos.servicoId && !ehUuid(campos.servicoId))) {
-    return { erro: 'Fornecedor ou serviço inválido.', campos };
+  if (!ehUuid(campos.fornecedorId) || (campos.servicoId && !ehUuid(campos.servicoId)) || (campos.pacoteId && !ehUuid(campos.pacoteId))) {
+    return { erro: 'Fornecedor, serviço ou pacote inválido.', campos };
   }
-  const r = await enviar(
-    '/solicitacoes',
-    { metodo: 'POST', corpo: { ...campos, servicoId: textoOuUndefined(dados, 'servicoId') } },
-    'Já existe uma solicitação em andamento deste evento para este fornecedor.',
-  );
+  // Sem mensagem fixa para 409: a API distingue "já existe pedido" de "fornecedor sem disponibilidade nesta data".
+  const r = await enviar('/solicitacoes', {
+    metodo: 'POST',
+    corpo: { ...campos, servicoId: textoOuUndefined(dados, 'servicoId'), pacoteId: textoOuUndefined(dados, 'pacoteId') },
+  });
   if (!r.ok) return { ...r.estado, campos };
   revalidatePath('/organizador/eventos');
   redirect(`/organizador/solicitacoes/${(r.dados as { id: string }).id}`);

@@ -1,7 +1,7 @@
 import 'server-only';
 import { API_URL } from '@/lib/config';
 import { CATEGORIAS } from '@/lib/formatar';
-import type { Categoria, FornecedorPublico, Pagina } from '@/types/dominio';
+import type { Categoria, DisponibilidadeMes, FornecedorPublico, Pacote, Pagina } from '@/types/dominio';
 
 /**
  * Dados das páginas públicas (SEO). Diferente de `chamarApi`: nunca manda o cookie de sessão nem lê cabeçalhos
@@ -86,6 +86,15 @@ export async function listarFornecedores(filtro: { municipioId: number; categori
 export async function buscarLoja(id: string): Promise<{ restrito: boolean; status: number; loja: FornecedorPublico | null }> {
   const r = await buscarPublica<FornecedorPublico>(`/fornecedores/${id}`);
   return { restrito: r.status === 401 || r.status === 403, status: r.status, loja: r.dados };
+}
+
+/** Pacotes ativos e disponibilidade do mês: rotas públicas da API (f7-01), sem motivo de bloqueio. */
+export async function buscarPacotes(id: string): Promise<Pacote[]> {
+  return (await buscarPublica<Pacote[]>(`/fornecedores/${id}/pacotes`)).dados ?? [];
+}
+
+export async function buscarDisponibilidade(id: string, mes: string): Promise<DisponibilidadeMes | null> {
+  return (await buscarPublica<DisponibilidadeMes>(`/fornecedores/${id}/disponibilidade`, { mes })).dados;
 }
 
 /** Varredura para o sitemap: só lê enquanto a rota responde, com teto de páginas. */
