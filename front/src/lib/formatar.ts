@@ -232,3 +232,10 @@ export function formatarMinutos(m: number): string {
   const r = Math.round(m % 60);
   return r ? `${h} h ${r} min` : `${h} h`;
 }
+
+/** Distância para o cartão: "Na sua cidade" (0 km, mesma cidade), "No seu bairro" (menos de 1 km) ou "a 4,2 km". */
+export function rotuloDistancia(km: number): string {
+  if (km <= 0) return 'Na sua cidade';
+  if (km < 1) return 'No seu bairro';
+  return `a ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km`;
+}

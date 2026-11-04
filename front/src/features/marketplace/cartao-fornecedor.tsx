@@ -4,10 +4,9 @@ import { ViewTransition } from 'react';
 import { Reputacao, Selo, classeLink } from '@/components/ui/blocos';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
-import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
+import { Carrossel } from '@/components/ui/carrossel';
+import { CATEGORIAS, formatarBRL, rotuloDistancia } from '@/lib/formatar';
 import type { FornecedorPublico, FotoPublica } from '@/types/dominio';
-
-const km = (v: number) => `${v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)} km`;
 
 /**
  * Cartão da busca: foto grande (4:3) com nota e distância sobre a imagem, carrossel de até 3 fotos (scroll-snap)
@@ -17,7 +16,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
   const href = `/organizador/marketplace/${f.id}`;
   const principal = f.servicos[0]?.categoria ?? 'OUTROS';
   const nota = f.notaMedia === null || f.notaMedia === undefined ? 'Novo' : `★ ${f.notaMedia.toFixed(1).replace('.', ',')}`;
-  const aDistancia = f.distanciaKm !== null && f.distanciaKm !== undefined ? `a ${km(f.distanciaKm)}` : null;
+  const aDistancia = f.distanciaKm !== null && f.distanciaKm !== undefined ? rotuloDistancia(f.distanciaKm) : null;
   const imagens = fotos.slice(0, 3);
 
   return (
@@ -26,7 +25,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
         <ViewTransition name={`loja-${f.id}`} share="morph" default="none">
           <div className="aspect-[4/3] w-full overflow-hidden bg-combina-border-light">
             {imagens.length > 0 ? (
-              <ul className="carrossel h-full w-full gap-0" aria-label={`Fotos de ${f.nomeComercial}`}>
+              <Carrossel rotulo={`Fotos de ${f.nomeComercial}`} classe="h-full w-full" classeLista="h-full w-full gap-0" degrade={false} compacto>
                 {imagens.map((foto, i) => (
                   <li key={foto.id} className="h-full w-full">
                     {/* eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada (webp) pela API; dimensões reservadas */}
@@ -40,7 +39,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
                     />
                   </li>
                 ))}
-              </ul>
+              </Carrossel>
             ) : f.capaUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada (WebP 1920×640) pela API
               <img src={f.capaUrl} alt="" loading={indice < 2 ? 'eager' : 'lazy'} width={1920} height={640} className="h-full w-full object-cover" />

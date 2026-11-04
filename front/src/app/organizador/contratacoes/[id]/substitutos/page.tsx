@@ -4,13 +4,13 @@ import { Secao, Vazio, classeBotaoSecundario, classeLink } from '@/components/ui
 import { pedirSubstitutos } from '@/features/contratacoes/actions';
 import { FormSubstitutos, type OpcaoSubstituto } from '@/features/contratacoes/form-substitutos';
 import { chamarApi } from '@/lib/api';
-import { formatarBRL, formatarData } from '@/lib/formatar';
+import { formatarBRL, formatarData, rotuloDistancia } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { Contratacao, FornecedorPublico, Substituto } from '@/types/dominio';
 
 export const metadata = { title: 'Substitutos' };
 
-const km = (v: number | null) => (v === null ? 'distância não informada' : v === 0 ? 'na sua cidade' : `a ${v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)} km`);
+const km = (v: number | null) => (v === null ? 'distância não informada' : rotuloDistancia(v));
 
 /** Depois que o fornecedor cancelou: quem atende a mesma data, na mesma categoria e dentro do raio, com preço comparado ao contrato. */
 export default async function Substitutos({ params }: { params: Promise<{ id: string }> }) {

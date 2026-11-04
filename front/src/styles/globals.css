@@ -220,6 +220,8 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
   .carrossel { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .carrossel::-webkit-scrollbar { display: none; }
   .carrossel > * { scroll-snap-align: start; flex: none; }
+  .carrossel { overscroll-behavior-x: contain; }
+  .carrossel[data-arrastando] { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
 }
 
 /* Reduced motion: nada de deslocamento, escala ou confete; mudanças de estado viram fade de até 150 ms (ou instantâneas).
@@ -278,13 +280,11 @@ a, summary, [role='tab'], input, textarea, select { transition: color var(--mov-
 }
 .vidro-fino, .vidro-regular, .vidro-espesso { background: var(--color-combina-surface); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  @media (prefers-reduced-transparency: no-preference) {
-    .vidro-fino { background: var(--vidro-fino); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
-    .vidro-regular { background: var(--vidro-regular); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
-    .vidro-espesso { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
-    dialog.folha { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
-    dialog.folha::backdrop { -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15); }
-  }
+  .vidro-fino { background: var(--vidro-fino); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+  .vidro-regular { background: var(--vidro-regular); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
+  .vidro-espesso { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
+  dialog.folha { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
+  dialog.folha::backdrop { -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15); }
 }
 dialog.folha { box-shadow: var(--vidro-sombra); }
 .vidro-barra { box-shadow: var(--vidro-sombra-barra); }
@@ -302,18 +302,24 @@ html:has(dialog:modal) { overflow: hidden; }
 .toast[data-tipo='erro'] { background: rgb(180, 35, 24); }
 .toast[data-tipo='info'] { background: rgb(29, 78, 216); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  @media (prefers-reduced-transparency: no-preference) {
-    .toast { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
-    .toast[data-tipo='sucesso'] { background: rgba(22, 24, 29, 0.78); }
-    .toast[data-tipo='erro'] { background: rgba(180, 35, 24, 0.84); }
-    .toast[data-tipo='info'] { background: rgba(29, 78, 216, 0.84); }
-  }
+  .toast { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
+  .toast[data-tipo='sucesso'] { background: rgba(22, 24, 29, 0.78); }
+  .toast[data-tipo='erro'] { background: rgba(180, 35, 24, 0.84); }
+  .toast[data-tipo='info'] { background: rgba(29, 78, 216, 0.84); }
 }
 
 /* Galeria ampliada: mesmo cortina com blur. */
 dialog.galeria::backdrop { background: var(--vidro-cortina); }
 @supports (backdrop-filter: blur(1px)) {
-  @media (prefers-reduced-transparency: no-preference) {
-    dialog.galeria::backdrop { backdrop-filter: blur(10px) saturate(1.15); }
-  }
+  dialog.galeria::backdrop { backdrop-filter: blur(10px) saturate(1.15); }
+}
+
+/* Reduzir transparência: volta tudo para superfícies opacas, sem blur (vem depois do vidro para vencer). */
+@media (prefers-reduced-transparency: reduce) {
+  .vidro-fino, .vidro-regular, .vidro-espesso, dialog.folha { background: var(--color-combina-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  dialog.folha::backdrop, dialog.galeria::backdrop, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .toast[data-tipo='sucesso'] { background: rgb(22, 24, 29); }
+  .toast[data-tipo='erro'] { background: rgb(180, 35, 24); }
+  .toast[data-tipo='info'] { background: rgb(29, 78, 216); }
+  dialog.folha::backdrop { background: rgba(8, 9, 12, 0.6); }
 }

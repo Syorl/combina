@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { Carrossel } from '@/components/ui/carrossel';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { vibrar } from '@/lib/vibrar';
 import type { Categoria } from '@/types/dominio';
@@ -48,7 +49,7 @@ export function MapaComCartoes({ pontos, cartoes, descricao }: { pontos: PontoMa
           }
         }}
       />
-      <ul aria-label="Fornecedores no mapa" className="carrossel absolute inset-x-0 bottom-0 z-[500] gap-3 p-3 pb-4">
+      <Carrossel rotulo="Fornecedores no mapa" classe="absolute inset-x-0 bottom-0 z-[500]" classeLista="gap-3 p-3 pb-4" degrade={false}>
         {cartoes.map((c, i) => (
           <li
             key={c.id}
@@ -85,7 +86,7 @@ export function MapaComCartoes({ pontos, cartoes, descricao }: { pontos: PontoMa
             </Link>
           </li>
         ))}
-      </ul>
+      </Carrossel>
     </div>
   );
 }
