@@ -1,0 +1,129 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Secao, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
+import { CapaLoja } from '@/features/marketplace/capa-loja';
+import { GaleriaPortfolio } from '@/features/portfolio/galeria';
+import { JsonLd, SemVitrine, TrilhaPublica, categoriasDe, negocioLocal, precoMinimo, trilhaJsonLd } from '@/features/publico/componentes';
+import { buscarLoja, caminhoCidade, caminhoLoja, slugDaCategoria } from '@/features/publico/dados';
+import { CATEGORIAS, ehUuid, formatarBRL } from '@/lib/formatar';
+import type { FornecedorPublico } from '@/types/dominio';
+
+type Props = { params: Promise<{ id: string }> };
+
+async function carregar(idBruto: string) {
+  if (!ehUuid(idBruto)) notFound();
+  const r = await buscarLoja(idBruto);
+  if (r.status === 404 || r.status === 400) notFound();
+  return r;
+}
+
+function descricaoCurta(f: FornecedorPublico): string {
+  const cats = categoriasDe(f).map((c) => CATEGORIAS[c].toLowerCase()).join(', ');
+  const nota = f.notaMedia !== null && f.totalAvaliacoes > 0 ? ` Nota ${f.notaMedia.toFixed(1).replace('.', ',')} em ${f.totalAvaliacoes} ${f.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}.` : '';
+  const texto = `${f.nomeComercial}${cats ? `: ${cats}` : ''} para eventos em ${f.cidade} (${f.uf}) e até ${f.raioAtendimentoKm} km.${nota} ${f.descricao}`;
+  return texto.length > 160 ? `${texto.slice(0, 157).trimEnd()}...` : texto;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const { loja } = await carregar(id);
+  if (!loja) return { title: 'Loja do fornecedor', robots: { index: false, follow: true } };
+  const imagem = loja.capaUrl ?? loja.logoUrl ?? loja.fotos?.[0]?.url;
+  const descricao = descricaoCurta(loja);
+  return {
+    title: `${loja.nomeComercial} em ${loja.cidade} - ${loja.uf}`,
+    description: descricao,
+    alternates: { canonical: caminhoLoja(loja.id) },
+    openGraph: {
+      type: 'website',
+      locale: 'pt_BR',
+      siteName: 'Combina',
+      title: loja.nomeComercial,
+      description: descricao,
+      url: caminhoLoja(loja.id),
+      ...(imagem ? { images: [{ url: imagem, alt: `Capa de ${loja.nomeComercial}` }] } : {}),
+    },
+  };
+}
+
+/** Loja pública: o que o fornecedor faz, onde atende, preços-base, portfólio e nota. Para pedir proposta, cria conta. */
+export default async function LojaPublica({ params }: Props) {
+  const { id } = await params;
+  const { loja: f, restrito } = await carregar(id);
+
+  if (!f) {
+    return (
+      <>
+        <h1 className="text-[30px] font-extrabold leading-9 tracking-[-0.6px]">Loja do fornecedor</h1>
+        <SemVitrine restrito={restrito} local="a sua cidade" />
+      </>
+    );
+  }
+
+  const categorias = categoriasDe(f);
+  const cidade = caminhoCidade(f.uf, f.cidade);
+  const trilha: Array<[string, string]> = [['Combina', '/'], [`${f.cidade} - ${f.uf}`, cidade]];
+  if (categorias[0]) trilha.push([CATEGORIAS[categorias[0]], `${cidade}/${slugDaCategoria(categorias[0])}`]);
+  trilha.push([f.nomeComercial, caminhoLoja(f.id)]);
+  const preco = precoMinimo(f);
+
+  return (
+    <>
+      <JsonLd dados={{ '@context': 'https://schema.org', ...negocioLocal(f) }} />
+      <JsonLd dados={trilhaJsonLd(trilha)} />
+      <TrilhaPublica itens={trilha} />
+      <h1 className="sr-only">{f.nomeComercial}</h1>
+      <CapaLoja fornecedor={f} />
+
+      <div className="grid gap-5 lg:grid-cols-[1fr_340px] lg:items-start">
+        <div className="flex flex-col gap-5">
+          <Secao titulo="Sobre">
+            <p className="max-w-prose text-[15px] leading-[22px] text-combina-text-subtle">{f.descricao}</p>
+            <p className="text-sm text-combina-text-muted">
+              Atende {f.cidade} e cidades a até {f.raioAtendimentoKm} km{f.bairro ? `, a partir de ${f.bairro}` : ''}.
+            </p>
+          </Secao>
+
+          {f.fotos && f.fotos.length > 0 ? (
+            <Secao titulo="Portfólio">
+              <GaleriaPortfolio fotos={f.fotos} />
+            </Secao>
+          ) : null}
+
+          <Secao titulo="Serviços e preços">
+            {f.servicos.length === 0 ? (
+              <p className="text-sm text-combina-text-muted">Os serviços aparecem aqui assim que o fornecedor cadastrar.</p>
+            ) : (
+              <ul className="flex flex-col">
+                {f.servicos.map((s) => (
+                  <li key={s.id} className="flex flex-col gap-1 border-b border-combina-border-light py-3 first:pt-0 last:border-0 last:pb-0">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <h3 className="font-bold">{s.titulo}</h3>
+                      <span className="text-sm font-bold">{s.precoBase ? `a partir de ${formatarBRL(s.precoBase)}` : 'sob consulta'}</span>
+                    </div>
+                    <p className="text-xs font-semibold text-combina-text-muted">{CATEGORIAS[s.categoria]}</p>
+                    <p className="text-sm text-combina-text-subtle">{s.descricao}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Secao>
+        </div>
+
+        <aside aria-label="Pedir proposta" className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card lg:sticky lg:top-6">
+          <p className="text-lg font-extrabold tracking-[-0.2px]">Quer uma proposta de {f.nomeComercial}?</p>
+          <p className="text-sm text-combina-text-subtle">
+            Crie sua conta, cadastre o evento e peça a proposta. Você compara valores, sinal e o que está incluso antes de decidir.
+            {preco ? <> Preços a partir de <strong className="text-combina-dark">{preco}</strong>.</> : null}
+          </p>
+          <Link href="/auth/cadastro" className={classeBotao}>Criar conta e pedir proposta</Link>
+          <Link href="/auth/login" className={classeBotaoSecundario}>Já tenho conta</Link>
+          <p className="border-t border-combina-border-light pt-3 text-sm">
+            <Link href={cidade} className="font-semibold text-combina-primary-dark underline underline-offset-2">Outros fornecedores em {f.cidade}</Link>
+          </p>
+        </aside>
+      </div>
+    </>
+  );
+}
