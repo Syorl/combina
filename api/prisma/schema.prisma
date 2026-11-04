@@ -148,6 +148,11 @@ enum TipoOcorrencia {
   OUTRO
 }
 
+enum FonteBairro {
+  NOMINATIM
+  CIDADE
+}
+
 enum StatusOcorrencia {
   ABERTA
   EM_ANALISE
@@ -234,11 +239,32 @@ model Municipio {
   capital    Boolean @default(false)
   nomeBusca  String  @map("nome_busca") @db.VarChar(120)
 
+  bairros      Bairro[]
   eventos      Evento[]
   fornecedores PerfilFornecedor[]
 
   @@index([nomeBusca])
   @@map("municipios")
+}
+
+model Bairro {
+  id          String      @id @default(uuid()) @db.Uuid
+  municipioId Int         @map("municipio_id")
+  nome        String      @db.VarChar(120)
+  nomeBusca   String      @map("nome_busca") @db.VarChar(120)
+  latitude    Decimal     @db.Decimal(9, 6)
+  longitude   Decimal     @db.Decimal(9, 6)
+  fonte       FonteBairro @default(NOMINATIM)
+  criadoEm    DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  municipio    Municipio          @relation(fields: [municipioId], references: [codigoIbge])
+  fornecedores PerfilFornecedor[]
+  eventos      Evento[]
+
+  @@unique([municipioId, nomeBusca])
+  @@index([municipioId])
+  @@index([nomeBusca])
+  @@map("bairros")
 }
 
 model Evento {
@@ -255,6 +281,7 @@ model Evento {
   cidade              String?      @db.VarChar(100)
   uf                  String?      @db.Char(2)
   bairro              String?      @db.VarChar(80)
+  bairroId            String?      @map("bairro_id") @db.Uuid
   endereco            String?      @db.VarChar(255)
   convidadosEstimados Int?         @map("convidados_estimados")
   orcamentoTotal      Decimal?     @map("orcamento_total") @db.Decimal(12, 2)
@@ -267,6 +294,7 @@ model Evento {
 
   organizador Usuario    @relation(fields: [organizadorId], references: [id], onDelete: Cascade)
   municipio   Municipio? @relation(fields: [municipioId], references: [codigoIbge])
+  bairroRef   Bairro?    @relation(fields: [bairroId], references: [id])
 
   solicitacoes        Solicitacao[]
   contratacoes        Contratacao[]
@@ -280,6 +308,7 @@ model Evento {
 
   @@index([organizadorId])
   @@index([municipioId])
+  @@index([bairroId])
   @@index([status])
   @@map("eventos")
 }
@@ -293,7 +322,7 @@ model PerfilFornecedor {
   cidade            String                    @db.VarChar(100)
   uf                String                    @db.Char(2)
   raioAtendimentoKm Int                       @default(30) @map("raio_atendimento_km")
-  bairro            String?                   @db.VarChar(80)
+  bairroId          String?                   @map("bairro_id") @db.Uuid
   telefone          String?                   @db.VarChar(20)
   capacidadePorDia     Int                             @default(1) @map("capacidade_por_dia")
   disponivelHoje       Boolean                         @default(true) @map("disponivel_hoje")
@@ -308,6 +337,7 @@ model PerfilFornecedor {
 
   usuario              Usuario                         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   municipio            Municipio                       @relation(fields: [municipioId], references: [codigoIbge])
+  bairro               Bairro?                         @relation(fields: [bairroId], references: [id])
   servicos             Servico[]
   solicitacoes         Solicitacao[]
   contratacoes         Contratacao[]
@@ -320,6 +350,7 @@ model PerfilFornecedor {
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
+  @@index([bairroId])
   @@map("perfis_fornecedor")
 }
 
