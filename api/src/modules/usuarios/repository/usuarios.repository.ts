@@ -7,6 +7,8 @@ export interface NovoUsuario {
   email: string;
   senhaHash: string;
   perfil: PerfilUsuario;
+  aceiteTermosVersao?: string;
+  aceiteTermosEm?: Date;
 }
 
 @Injectable()

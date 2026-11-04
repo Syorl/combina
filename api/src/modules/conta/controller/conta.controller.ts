@@ -23,6 +23,7 @@ import { PerfilUsuario } from '../../../generated/prisma/client';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
+import { AceitarTermosDto } from '../dto/aceitar-termos.dto';
 import { AtualizarPerfilDto } from '../dto/atualizar-perfil.dto';
 import {
   AtualizarPreferenciasNotificacaoDto,
@@ -46,6 +47,12 @@ export class ContaController {
   @Get()
   obterPerfil(@Req() req: RequestAutenticada) {
     return this.contaService.obterPerfil(req.usuario.id);
+  }
+
+  @Post('aceitar-termos')
+  @HttpCode(HttpStatus.OK)
+  aceitarTermos(@Req() req: RequestAutenticada, @Body() dto?: AceitarTermosDto) {
+    return this.contaService.aceitarTermos(req.usuario.id, dto?.versao);
   }
 
   /** Foto de perfil (multipart, campo `arquivo`, até 2 MB): reprocessada, sem EXIF, recortada em quadrado. */

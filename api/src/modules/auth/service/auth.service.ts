@@ -57,6 +57,9 @@ export class AuthService {
   ) {}
 
   async cadastrar(dto: CadastroDto, contexto?: ContextoLogin): Promise<Sessao> {
+    if (!dto.aceiteTermosVersao || typeof dto.aceiteTermosVersao !== 'string' || dto.aceiteTermosVersao.trim() === '') {
+      throw new BadRequestException('Aceite dos termos é obrigatório');
+    }
     if (await this.usuarios.buscarPorEmail(dto.email)) {
       throw new ConflictException('E-mail já cadastrado');
     }
@@ -80,6 +83,8 @@ export class AuthService {
         email: dto.email,
         senhaHash: await gerarHashSenha(dto.senha),
         perfil: dto.perfil,
+        aceiteTermosVersao: dto.aceiteTermosVersao.trim(),
+        aceiteTermosEm: new Date(),
       });
       if (indicadorId) {
         await this.prisma.indicacao.create({
