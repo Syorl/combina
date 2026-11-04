@@ -43,7 +43,7 @@ export function BarraInferior({ itens }: { itens: ItemNavegacao[] }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-30 grid border-t border-combina-border-base bg-combina-surface px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
+      className="vidro-regular vidro-barra fixed inset-x-0 bottom-0 z-30 grid border-t border-combina-border-base px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
       style={{ gridTemplateColumns: `repeat(${itens.length}, minmax(0, 1fr))` }}
     >
       {itens.map((item) => {

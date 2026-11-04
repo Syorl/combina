@@ -63,7 +63,7 @@ export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
           if (e.key === 'ArrowRight') ir(1);
           if (e.key === 'ArrowLeft') ir(-1);
         }}
-        className="m-auto max-h-[92vh] w-[min(96vw,1100px)] rounded-3xl bg-combina-dark p-0 text-white backdrop:bg-combina-dark/70"
+        className="galeria m-auto max-h-[92vh] w-[min(96vw,1100px)] rounded-3xl bg-combina-dark p-0 text-white"
       >
         {foto ? (
           <figure className="relative flex flex-col">

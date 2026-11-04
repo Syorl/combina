@@ -24,11 +24,6 @@ export function toast(mensagem: string, opcoes: { tipo?: Tipo; acao?: Toast['aca
   ouvintes.forEach((o) => o(t));
 }
 
-const ESTILO: Record<Tipo, string> = {
-  sucesso: 'bg-combina-dark text-white',
-  erro: 'bg-[#b42318] text-white',
-  info: 'bg-[#1d4ed8] text-white',
-};
 
 /** Pilha de toasts no rodapé (acima da barra inferior no celular). Um único `<Toaster />` no layout raiz. */
 export function Toaster() {
@@ -58,7 +53,7 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed inset-x-4 bottom-24 z-[70] mx-auto flex max-w-md flex-col gap-2 md:bottom-6">
       {itens.map((t) => (
-        <div key={t.id} role={t.tipo === 'erro' ? 'alert' : 'status'} data-saindo={t.saindo ? '' : undefined} className={`toast pointer-events-auto flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold shadow-dropdown ${ESTILO[t.tipo]}`}>
+        <div key={t.id} role={t.tipo === 'erro' ? 'alert' : 'status'} data-tipo={t.tipo} data-saindo={t.saindo ? '' : undefined} className="toast pointer-events-auto flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold text-white">
           <Icone nome={t.tipo === 'erro' ? 'alerta' : 'check'} tamanho={18} />
           <span className="flex-1">{t.mensagem}</span>
           {t.acao ? (

@@ -35,13 +35,14 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 // O tema vem do cookie `tema`, lido aqui no servidor: a primeira pintura já sai no modo certo, sem piscar.
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   const tema = lerTema((await cookies()).get('tema')?.value);
   return (
     <html lang="pt-BR" data-tema={tema} className={jakarta.variable}>
       <body className="font-sans antialiased">
         {/* Transição de página: fade + leve deslize (CSS em globals.css); elementos com `name` fazem o morph entre telas. */}
         <ViewTransition default="auto">{children}</ViewTransition>
+        {modal}
         <FaixaSemConexao />
         <RegistrarServiceWorker />
         <InstalarApp />

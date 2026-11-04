@@ -57,7 +57,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
   const local = usuario.perfil === 'ORGANIZADOR' ? await lerLocal() : null;
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-combina-border-base bg-combina-surface">
+      <header className="vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
         <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-5 md:px-8">
           <Link href="/painel" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
             <Logo textoSoDesktop />
