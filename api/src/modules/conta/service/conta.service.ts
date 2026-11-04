@@ -9,6 +9,7 @@ import {
   TipoNotificacao,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
+import { mascararIp } from '../../../shared/utils/dispositivo';
 import { verificarSenha } from '../../../shared/utils/senha';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { AtualizarPerfilDto } from '../dto/atualizar-perfil.dto';
@@ -482,5 +483,54 @@ export class ContaService {
       sucesso: true,
       mensagem: 'Conta excluída e dados pessoais anonimizados com sucesso.',
     };
+  }
+
+  /** Sessões do próprio usuário (as 20 mais recentes), marcando a atual. Nada de token: só aparelho, IP mascarado e datas. */
+  async listarSessoes(usuarioId: string, sessaoAtualId?: string) {
+    const sessoes = await this.prisma.sessaoUsuario.findMany({
+      where: { usuarioId },
+      orderBy: { ultimaAtividadeEm: 'desc' },
+      take: 20,
+      select: { id: true, dispositivo: true, ipMascarado: true, criadoEm: true, ultimaAtividadeEm: true, revogadaEm: true },
+    });
+    return sessoes.map((s) => ({ ...s, atual: s.id === sessaoAtualId, ativa: !s.revogadaEm }));
+  }
+
+  /** Encerra uma sessão do próprio usuário. Sessão de outra pessoa ou inexistente = 404 (não revela que existe). */
+  async encerrarSessao(usuarioId: string, sessaoId: string): Promise<void> {
+    const sessao = await this.prisma.sessaoUsuario.findFirst({ where: { id: sessaoId, usuarioId } });
+    if (!sessao) {
+      throw new NotFoundException('Sessão não encontrada');
+    }
+    if (!sessao.revogadaEm) {
+      await this.prisma.sessaoUsuario.update({ where: { id: sessaoId }, data: { revogadaEm: new Date() } });
+      await this.auditoria.registrar({ acao: AcaoAuditoria.SESSAO_ENCERRADA, atorId: usuarioId, alvoTipo: 'sessao', alvoId: sessaoId });
+    }
+  }
+
+  /** Encerra todas as sessões abertas, menos a atual. */
+  async encerrarOutrasSessoes(usuarioId: string, sessaoAtualId?: string): Promise<{ encerradas: number }> {
+    const r = await this.prisma.sessaoUsuario.updateMany({
+      where: { usuarioId, revogadaEm: null, ...(sessaoAtualId ? { id: { not: sessaoAtualId } } : {}) },
+      data: { revogadaEm: new Date() },
+    });
+    if (r.count > 0) {
+      await this.auditoria.registrar({ acao: AcaoAuditoria.SESSAO_ENCERRADA, atorId: usuarioId, alvoTipo: 'sessao', detalhes: { quantidade: r.count } });
+    }
+    return { encerradas: r.count };
+  }
+
+  /** Histórico de acessos do próprio usuário (entradas, tentativas que falharam, trocas de senha e e-mail), a partir da auditoria. */
+  async listarAcessos(usuarioId: string) {
+    const registros = await this.prisma.registroAuditoria.findMany({
+      where: {
+        atorId: usuarioId,
+        acao: { in: [AcaoAuditoria.LOGIN_OK, AcaoAuditoria.LOGIN_FALHA, AcaoAuditoria.SENHA_ALTERADA, AcaoAuditoria.EMAIL_ALTERADO, AcaoAuditoria.SESSAO_ENCERRADA] },
+      },
+      orderBy: { criadoEm: 'desc' },
+      take: 20,
+      select: { id: true, acao: true, ip: true, criadoEm: true },
+    });
+    return registros.map((r) => ({ id: r.id, acao: r.acao, criadoEm: r.criadoEm, ipMascarado: mascararIp(r.ip ?? undefined) }));
   }
 }

@@ -529,7 +529,8 @@ export interface Ocorrencia {
   historico?: Array<{ id: string; titulo: string; descricao: string; criadoEm: string }>;
 }
 
-export interface OcorrenciaDaFila extends Omit<Ocorrencia, 'contratacao' | 'historico'> {
+export interface OcorrenciaDaFila extends Omit<Ocorrencia, 'contratacao'> {
+  valorCongelado?: Decimal;
   contratacao: { id: string; valor: Decimal; evento: { id: string; nome: string; data: string }; perfilFornecedor: { id: string; nomeComercial: string } };
   autor: { id: string; nome: string; email: string };
 }
@@ -636,4 +637,27 @@ export interface EventoRascunho {
   necessidades: string[] | null;
   etapaAtual: number;
   publicado: boolean;
+}
+
+export interface PedidoMudancaData {
+  id: string;
+  situacao: SituacaoMudancaData;
+  custoAdicional: Decimal;
+  observacao: string | null;
+  respondidoEm: string | null;
+  criadoEm: string;
+  solicitacaoMudanca: {
+    id: string;
+    status: 'PENDENTE' | 'CONFIRMADA' | 'CANCELADA' | 'EXPIRADA';
+    dataAtual: string;
+    novaDataProposta: string;
+    prazoRespostaEm: string;
+    evento: { id: string; nome: string; data: string; organizador: { id: string; nome: string } };
+  };
+  contratacao: { id: string; valor: Decimal; status: StatusContratacao };
+}
+
+export interface OcorrenciaResumo extends Omit<Ocorrencia, 'contratacao'> {
+  valorCongelado: Decimal;
+  contratacao: { id: string; evento: { id: string; nome: string; data: string }; perfilFornecedor: { id: string; nomeComercial: string } };
 }

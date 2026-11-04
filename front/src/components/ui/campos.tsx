@@ -4,7 +4,7 @@ import { Logo } from './icones';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
-export const classeCampo = `w-full rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base text-combina-dark placeholder:text-combina-text-muted ${foco}`;
+export const classeCampo = `w-full rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base text-combina-dark placeholder:text-combina-text-muted ${foco}`;
 
 export function Campo({ rotulo, id, ajuda, ...props }: { rotulo: string; id: string; ajuda?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
@@ -22,14 +22,23 @@ export function Campo({ rotulo, id, ajuda, ...props }: { rotulo: string; id: str
   );
 }
 
-export function Botao({ children, carregando }: { children: React.ReactNode; carregando: boolean }) {
+export function Botao({ children, carregando, motivoDesabilitado }: { children: React.ReactNode; carregando: boolean; /** Explica por que o botão está desabilitado (lido por leitores de tela e mostrado ao passar o mouse). */ motivoDesabilitado?: string }) {
   return (
     <button
       type="submit"
-      disabled={carregando}
-      className={`inline-flex min-h-12 items-center justify-center rounded-xl bg-combina-primary px-6 font-bold text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
+      disabled={carregando || Boolean(motivoDesabilitado)}
+      aria-busy={carregando}
+      title={motivoDesabilitado}
+      className={`relative inline-flex min-h-12 items-center justify-center rounded-full bg-combina-primary px-7 font-bold text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
     >
-      {carregando ? 'Aguarde...' : children}
+      {/* O texto continua ocupando o espaço (invisível) para o botão não mudar de largura ao carregar. */}
+      <span className={carregando ? 'invisible' : ''}>{children}</span>
+      {carregando ? (
+        <span role="status" className="absolute inset-0 flex items-center justify-center">
+          <span aria-hidden="true" className="spinner size-5 rounded-full border-[3px] border-white/40 border-t-white" />
+          <span className="sr-only">Aguarde</span>
+        </span>
+      ) : null}
     </button>
   );
 }

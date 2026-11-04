@@ -3,7 +3,7 @@ import { Icone, type NomeIcone } from './icones';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
-const baseBotao = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-center font-bold transition-colors ${foco}`;
+const baseBotao = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-2 text-center font-bold transition-colors ${foco}`;
 export const classeBotao = `${baseBotao} bg-combina-primary text-white hover:bg-combina-primary-hover`;
 export const classeBotaoEscuro = `${baseBotao} bg-combina-dark text-white hover:bg-combina-dark-surface`;
 export const classeBotaoSecundario = `${baseBotao} border-[1.5px] border-combina-border-focus bg-white text-combina-dark hover:bg-combina-background`;

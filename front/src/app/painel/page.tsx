@@ -4,6 +4,7 @@ import { Cabecalho, MENUS, Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
+import { BoasVindas } from '@/components/layout/boas-vindas';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { diasAte } from '@/features/eventos/jornada';
 import { lerLocal } from '@/lib/local';
@@ -16,7 +17,7 @@ import type {
   ConvitePendente,
   FornecedorPublico,
   Contratacao,
-  Notificacao,
+  PedidoMudancaData,
   MeusCreditos,
   Evento,
   EventoDaEquipe,
@@ -37,6 +38,7 @@ export default async function Painel() {
   return (
     <>
       <Cabecalho usuario={usuario} />
+      <BoasVindas perfil={usuario.perfil} nome={usuario.nome} />
       <Pagina titulo={`Olá, ${primeiroNome}`}>
         {usuario.perfil === 'ORGANIZADOR' ? <InicioOrganizador /> : null}
         {usuario.perfil === 'FORNECEDOR' ? <InicioFornecedor /> : null}
@@ -52,6 +54,14 @@ export default async function Painel() {
                 </Link>
               </li>
             ))}
+            {usuario.perfil !== 'ADMIN' ? (
+              <li>
+                <Link href="/ocorrencias" className="flex min-h-12 items-center gap-3 rounded-xl bg-combina-background px-4 py-3 text-sm font-bold text-combina-dark transition-colors hover:bg-combina-primary-light hover:text-combina-primary-dark">
+                  <Icone nome="escudo" tamanho={18} />
+                  Minhas ocorrências
+                </Link>
+              </li>
+            ) : null}
             {usuario.perfil !== 'ADMIN' ? (
               <li>
                 <Link href="/denuncias" className="flex min-h-12 items-center gap-3 rounded-xl bg-combina-background px-4 py-3 text-sm font-bold text-combina-dark transition-colors hover:bg-combina-primary-light hover:text-combina-primary-dark">
@@ -245,8 +255,8 @@ async function InicioFornecedor() {
     chamarApi<AgendaMes>('/fornecedores/agenda', { query: { mes: mesAtual() } }),
   ]);
   const agenda = agendaResp.ok ? agendaResp.dados : null;
-  const avisos = await chamarApi<PaginaApi<Notificacao>>('/notificacoes', { query: { porPagina: 30 } });
-  const pedidosData = (avisos.ok ? (avisos.dados?.dados ?? []) : []).filter((n) => n.tipo === 'MUDANCA_DATA_SOLICITADA' && !n.lidaEm).slice(0, 5);
+  const pedidosResp = await chamarApi<PedidoMudancaData[]>('/fornecedores/pedidos-mudanca-data', { query: { situacao: 'PENDENTE' } });
+  const pedidosData = (pedidosResp.ok ? (pedidosResp.dados ?? []) : []).filter((p) => p.solicitacaoMudanca.status === 'PENDENTE').slice(0, 5);
   const preReservas = agenda?.contratacoes.filter((c) => c.status === 'PRE_RESERVADA').length ?? 0;
   const meuPerfil = perfil.ok ? perfil.dados : null;
   const lista = pedidos.ok ? (pedidos.dados?.dados ?? []) : [];
@@ -277,9 +287,12 @@ async function InicioFornecedor() {
         <section aria-label="Pedidos de mudança de data" className="flex flex-col gap-3 rounded-2xl bg-combina-warning-bg p-5">
           <h2 className="text-xl font-extrabold tracking-[-0.3px]">Pedidos de mudança de data ({pedidosData.length})</h2>
           <ul className="flex flex-col gap-2">
-            {pedidosData.map((n) => (
-              <li key={n.id}>
-                <Link href={n.link} className="flex min-h-12 items-center rounded-xl bg-white px-4 py-3 text-sm font-bold hover:bg-combina-primary-light">{n.mensagem}</Link>
+            {pedidosData.map((p) => (
+              <li key={p.id}>
+                <Link href={`/fornecedor/pedidos-mudanca-data/${p.id}`} className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold hover:bg-combina-primary-light">
+                  <span>{p.solicitacaoMudanca.evento.nome}: nova data {formatarData(p.solicitacaoMudanca.novaDataProposta, false)}</span>
+                  <span className="text-xs font-semibold text-combina-text-muted">responder até {formatarData(p.solicitacaoMudanca.prazoRespostaEm)}</span>
+                </Link>
               </li>
             ))}
           </ul>

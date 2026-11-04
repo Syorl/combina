@@ -6,6 +6,8 @@ import { PrismaService } from '../prisma/prisma.service';
 export interface UsuarioAutenticado {
   id: string;
   perfil: string;
+  /** Sessão (aparelho) deste token; ausente em tokens antigos, emitidos antes das sessões. */
+  sessaoId?: string;
 }
 
 export interface RequestAutenticada extends Request {
@@ -17,7 +19,11 @@ interface PayloadJwt {
   perfil: string;
   /** Versão da sessão no momento do login; tokens antigos (sem `v`) valem como versão 0. */
   v?: number;
+  /** Id da sessão de login (revogável pelo usuário). */
+  sid?: string;
 }
+
+const ATUALIZA_ATIVIDADE_APOS_MS = 60_000;
 
 const NAO_AUTENTICADO = 'Token de acesso inválido ou expirado';
 
@@ -50,7 +56,20 @@ export class JwtAuthGuard implements CanActivate {
     if (!usuario || usuario.bloqueadoEm || usuario.versaoSessao !== (payload.v ?? 0)) {
       throw new UnauthorizedException(NAO_AUTENTICADO);
     }
-    request.usuario = { id: usuario.id, perfil: usuario.perfil };
+    // Sessão encerrada pelo próprio usuário (ou de outro usuário, com token forjado) = token recusado.
+    if (payload.sid) {
+      const sessao = await this.prisma.sessaoUsuario.findUnique({
+        where: { id: payload.sid },
+        select: { usuarioId: true, revogadaEm: true, ultimaAtividadeEm: true },
+      });
+      if (!sessao || sessao.usuarioId !== usuario.id || sessao.revogadaEm) {
+        throw new UnauthorizedException(NAO_AUTENTICADO);
+      }
+      if (Date.now() - sessao.ultimaAtividadeEm.getTime() > ATUALIZA_ATIVIDADE_APOS_MS) {
+        await this.prisma.sessaoUsuario.update({ where: { id: payload.sid }, data: { ultimaAtividadeEm: new Date() } });
+      }
+    }
+    request.usuario = { id: usuario.id, perfil: usuario.perfil, sessaoId: payload.sid };
     return true;
   }
 }

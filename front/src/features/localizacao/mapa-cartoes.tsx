@@ -64,7 +64,7 @@ export function MapaComCartoes({ pontos, cartoes, descricao }: { pontos: PontoMa
                 setAtivo(i);
                 vibrar(10);
               }}
-              className="flex items-center gap-3 p-3 text-left"
+              className="sem-pilula flex items-center gap-3 p-3 text-left"
             >
               <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-combina-primary-light">
                 {c.foto ? (

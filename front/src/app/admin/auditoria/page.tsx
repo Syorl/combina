@@ -4,7 +4,7 @@ import { ACOES_AUDITORIA, ehUuid, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Pagina as PaginaApi, RegistroAuditoria } from '@/types/dominio';
 
-const campo = 'rounded-lg border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
+const campo = 'rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export default async function Auditoria({

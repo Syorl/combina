@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import type { EstadoForm } from '@/types/auth';
 import { lerValorBRL } from '@/lib/formatar';
 import { enviar, exigirUsuario, exigirUuid, texto, textoOuUndefined } from '@/lib/servidor';
@@ -31,7 +32,7 @@ export async function confirmarMudancaData(eventoId: string, _: EstadoForm, dado
   });
   if (!r.ok) return r.estado;
   revalidatePath(`/organizador/eventos/${eventoId}`, 'layout');
-  return { mensagem: 'Data alterada.' };
+  redirect(`/organizador/eventos/${eventoId}?dataAlterada=1`);
 }
 
 export async function responderMudancaData(respostaId: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {

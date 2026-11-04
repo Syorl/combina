@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
+import { Celebracao } from '@/components/ui/celebracao';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { cancelarEvento } from '@/features/eventos/actions';
@@ -10,8 +11,9 @@ import { buscar, exigirUuid } from '@/lib/servidor';
 import { chamarApi } from '@/lib/api';
 import type { Contratacao, DashboardEvento, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
 
-export default async function DetalheEvento({ params }: { params: Promise<{ id: string }> }) {
+export default async function DetalheEvento({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ dataAlterada?: string }> }) {
   const id = exigirUuid((await params).id);
+  const dataAlterada = (await searchParams).dataAlterada === '1';
   const [evento, solicitacoes, contratacoes, tarefas] = await Promise.all([
     buscar<Evento>(`/eventos/${id}`),
     buscar<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { eventoId: id, porPagina: 50 } }),
@@ -36,6 +38,7 @@ export default async function DetalheEvento({ params }: { params: Promise<{ id: 
       ) : undefined}
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
+      {dataAlterada ? <Celebracao titulo="Data alterada!" texto="Os fornecedores foram avisados da nova data." /> : null}
 
       {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} dash={dash} /> : null}
 
