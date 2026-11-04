@@ -10,6 +10,7 @@ import {
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import type { Subscription } from 'rxjs';
+import { ConversasService } from '../../conversas/service/conversas.service';
 import { ChatService, type MensagemPublica } from '../service/chat.service';
 import { PresencaService, salaDaConversa } from '../service/presenca.service';
 import { TicketsService, type UsuarioSocket } from '../service/tickets.service';
@@ -45,13 +46,41 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
     private readonly chat: ChatService,
     private readonly tickets: TicketsService,
     private readonly presenca: PresencaService,
+    private readonly conversasService: ConversasService,
   ) {}
 
   onModuleInit(): void {
     this.assinaturas = [
-      this.chat.novasMensagens$.subscribe((m: MensagemPublica) =>
-        this.server?.to(salaDaConversa(m.solicitacaoId)).emit('mensagem:nova', m),
-      ),
+      this.chat.novasMensagens$.subscribe(async (m: MensagemPublica) => {
+        this.server?.to(salaDaConversa(m.solicitacaoId)).emit('mensagem:nova', m);
+        try {
+          const dados = await this.conversasService.obterDadosAtualizacao(
+            m.solicitacaoId,
+            m.autor,
+            m.texto,
+            m.ocultada,
+          );
+          if (dados) {
+            this.server?.to(salaDaConversa(m.solicitacaoId)).emit('conversa:atualizada', {
+              solicitacaoId: m.solicitacaoId,
+              previa: dados.previa,
+              naoLidas: dados.naoLidasDestinatario,
+            });
+            this.server?.to(`usuario:${dados.destinatarioId}`).emit('conversa:atualizada', {
+              solicitacaoId: m.solicitacaoId,
+              previa: dados.previa,
+              naoLidas: dados.naoLidasDestinatario,
+            });
+            this.server?.to(`usuario:${dados.autorId}`).emit('conversa:atualizada', {
+              solicitacaoId: m.solicitacaoId,
+              previa: dados.previa,
+              naoLidas: 0,
+            });
+          }
+        } catch (erro) {
+          this.logger.warn(`Falha ao emitir conversa:atualizada: ${erro instanceof Error ? erro.message : 'erro'}`);
+        }
+      }),
       this.chat.leituras$.subscribe((l) => this.server?.to(salaDaConversa(l.solicitacaoId)).emit('mensagem:lidas', l)),
     ];
   }
@@ -67,6 +96,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
         const usuario = typeof ticket === 'string' ? await this.tickets.consumir(ticket) : null;
         if (!usuario) return next(new Error('Não autorizado'));
         socket.data = { usuario, salas: new Set<string>() } satisfies DadosSocket;
+        void socket.join(`usuario:${usuario.id}`);
         next();
       } catch (erro) {
         this.logger.warn(`Falha ao autenticar socket: ${erro instanceof Error ? erro.message : 'erro'}`);

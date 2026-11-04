@@ -57,6 +57,14 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     próximo até 3 km sem salvar coordenadas do GPS. Fornecedor usa `bairroId` (raio parte do bairro dele) e evento aceita
     `bairroId` opcional. Distância calculada a partir do bairro ou cidade; público só vê o centro do bairro e a cidade.
 20. **Repositório** privado `combina` no GitHub.
+21. **Caixa de conversas (aba 'Conversas'):** listagem agregada de conversas do usuário (`GET /conversas`),
+    ordenadas pela última mensagem com paginação por cursor (sem N+1). Cada item traz `solicitacaoId`, outra parte
+    (nome e foto/logo), evento (nome e data), status da solicitação, última mensagem (prévia protegida contra vazamento
+    de mensagens ocultas, autor, data), `naoLidas`, `silenciada` e `arquivada`. Filtros por busca textual e tipo
+    (`todas`, `nao-lidas`, `arquivadas`). Leitura e arquivamento controlados por usuário na tabela `conversas_leitura`
+    (`POST /conversas/:id/lida`, `POST/DELETE /conversas/:id/arquivar`), além do total de não lidas para o selo da
+    aba (`GET /conversas/nao-lidas`). Terceiros e membros de equipe sem acesso ao chat recebem 404. Emissão em tempo
+    real via WebSocket de `conversa:atualizada` (solicitacaoId, prévia, naoLidas) ao enviar nova mensagem.
 
 ## Fluxo do MVP
 

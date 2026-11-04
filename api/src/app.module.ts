@@ -9,6 +9,7 @@ import { AgendaModule } from './modules/agenda/agenda.module';
 import { AuditoriaModule } from './modules/auditoria/auditoria.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { ConversasModule } from './modules/conversas/conversas.module';
 import { DenunciasModule } from './modules/denuncias/denuncias.module';
 import { ContaModule } from './modules/conta/conta.module';
 import { AvaliacoesModule } from './modules/avaliacoes/avaliacoes.module';
@@ -57,6 +58,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     AvaliacoesModule,
     OcorrenciasModule,
     NotificacoesModule,
+    ConversasModule,
     ChatModule,
     OrcamentoModule,
     TarefasModule,
