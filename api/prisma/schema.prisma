@@ -123,6 +123,8 @@ enum TipoNotificacao {
   OCORRENCIA_DECIDIDA
   VERIFICACAO_APROVADA
   VERIFICACAO_REJEITADA
+  LEMBRETE_EVENTO
+  LEMBRETE_AVALIACAO
 }
 
 enum StatusMudancaData {
@@ -212,6 +214,7 @@ model Usuario {
   conversasLeitura        ConversaLeitura[]
   sessoes                 SessaoUsuario[]
   trocasEmail             TrocaEmail[]
+  inscricoesPush          InscricaoPush[]
 
   @@map("usuarios")
 }
@@ -943,6 +946,7 @@ model PreferenciaNotificacao {
   tipo         TipoNotificacao
   plataforma   Boolean         @default(true)
   email        Boolean         @default(false)
+  push         Boolean         @default(true)
   criadoEm     DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm DateTime        @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
@@ -1019,4 +1023,27 @@ model TrocaEmail {
 
   @@index([usuarioId])
   @@map("trocas_email")
+}
+
+model InscricaoPush {
+  id        String   @id @default(uuid()) @db.Uuid
+  usuarioId String   @map("usuario_id") @db.Uuid
+  endpoint  String   @unique @db.Text
+  p256dh    String   @db.Text
+  auth      String   @db.Text
+  userAgent String?  @map("user_agent") @db.VarChar(120)
+  criadoEm  DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("inscricoes_push")
+}
+
+model LembreteEnviado {
+  id       String   @id @default(uuid()) @db.Uuid
+  chave    String   @unique @db.VarChar(120)
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  @@map("lembretes_enviados")
 }
