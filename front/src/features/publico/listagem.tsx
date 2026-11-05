@@ -74,7 +74,7 @@ export async function metadadosListagem(r: Recorte, paginaBruta?: string): Promi
 
 export async function Listagem({ recorte: r, paginaBruta }: { recorte: Recorte; paginaBruta?: string }) {
   const pagina = lerPagina(paginaBruta);
-  const { restrito, pagina: dados } = await listarFornecedores({ municipioId: r.cidade.codigoIbge, categoria: r.categoria ?? undefined, bairroId: r.bairro?.id, pagina });
+  const { falhou, pagina: dados } = await listarFornecedores({ municipioId: r.cidade.codigoIbge, categoria: r.categoria ?? undefined, bairroId: r.bairro?.id, pagina });
   const fornecedores = dados?.dados ?? [];
   const total = dados?.total ?? 0;
   const caminho = caminhoDe(r, r.categoria);
@@ -128,7 +128,7 @@ export async function Listagem({ recorte: r, paginaBruta }: { recorte: Recorte; 
           {fornecedores.map((f, i) => <CartaoPublico key={f.id} fornecedor={f} indice={i} />)}
         </ul>
       ) : (
-        <SemVitrine restrito={restrito} local={local(r)} />
+        <SemVitrine falhou={falhou} local={local(r)} />
       )}
       {dados ? <Paginacao base={caminho} pagina={dados.pagina} totalPaginas={dados.totalPaginas} /> : null}
 
