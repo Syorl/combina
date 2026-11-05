@@ -2,17 +2,15 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { Pagina } from '@/components/layout/pagina';
 import { Carregando, Paginacao, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
-import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { Icone } from '@/components/ui/icones';
-import { Selecao } from '@/components/ui/selecao';
+import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
-import { Dica } from '@/components/ui/dica';
 import { CATEGORIAS, ehUuid, rotuloDistancia } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
 import { buscar } from '@/lib/servidor';
 import { chamarApi } from '@/lib/api';
-import type { Evento, FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
+import type { Categoria, Evento, FornecedorPublico, Pagina as PaginaApi } from '@/types/dominio';
 
 interface Filtros {
   pagina?: string;
@@ -26,22 +24,19 @@ interface Filtros {
   eventoId?: string;
 }
 
-const campo = 'rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
-
-/** No modo mapa, cidade e filtros ficam recolhidos para o mapa aparecer logo; na lista ficam abertos como sempre. */
-function Recolhivel({ recolher, children }: { recolher: boolean; children: React.ReactNode }) {
-  if (!recolher) return <>{children}</>;
-  return (
-    <details className="flex flex-col gap-4">
-      <summary className="flex min-h-12 cursor-pointer items-center rounded-2xl bg-combina-surface px-4 text-sm font-bold shadow-card">Cidade e filtros</summary>
-      <div className="mt-4 flex flex-col gap-4">{children}</div>
-    </details>
-  );
+/** Monta a URL da busca mantendo os filtros atuais e trocando só o que mudou. */
+function urlBusca(atual: Record<string, string | undefined>, troca: Record<string, string | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries({ ...atual, ...troca })) if (v) q.set(k, v);
+  const qs = q.toString();
+  return `/organizador/marketplace${qs ? `?${qs}` : ''}`;
 }
+
+const chip = 'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-[1.5px] pl-1.5 pr-4 text-sm font-bold transition-colors';
 
 export default async function Marketplace({ searchParams }: { searchParams: Promise<Filtros> }) {
   const f = await searchParams;
-  const categoria = f.categoria && f.categoria in CATEGORIAS ? f.categoria : undefined;
+  const categoria = f.categoria && f.categoria in CATEGORIAS ? (f.categoria as Categoria) : undefined;
   const busca = f.busca?.slice(0, 120);
   const pagina = lerPagina(f.pagina);
   const local = await lerLocal();
@@ -52,76 +47,81 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
   const eventoId = ev ? f.eventoId : undefined;
   const municipioId = todas ? undefined : (ev?.municipioId ?? local?.codigo);
   const bairroId = todas ? undefined : ev ? (ev.bairroId ?? undefined) : local?.bairro?.id;
-  const rotuloLocal = ev ? `${ev.bairro ? `${ev.bairro}, ` : ''}${ev.cidade}, ${ev.uf} (local do evento ${ev.nome})` : local ? `${local.bairro ? `${local.bairro.nome}, ` : ''}${local.rotulo}` : '';
+  const rotuloLocal = ev ? `${ev.bairro ? `${ev.bairro}, ` : ''}${ev.cidade}, ${ev.uf}` : local ? `${local.bairro ? `${local.bairro.nome}, ` : ''}${local.rotulo}` : '';
   const vista = f.vista === 'mapa' ? 'mapa' : 'lista';
+  const atuais = { eventoId, categoria, busca, todas: todas ? '1' : undefined, vista: vista === 'mapa' ? 'mapa' : undefined };
+
+  const descricao = municipioId && (local || ev)
+    ? <>Quem atende <strong className="font-bold text-combina-dark">{rotuloLocal}</strong>{ev ? <>, o local de {ev.nome}</> : null}, do mais perto para o mais longe.</>
+    : local
+      ? 'Mostrando fornecedores de todas as cidades.'
+      : 'Escolha a sua cidade para ver quem atende o seu evento, do mais perto para o mais longe.';
 
   return (
-    <Pagina titulo="Fornecedores">
-      <Recolhivel recolher={vista === 'mapa'}>
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-combina-surface p-4 shadow-card">
-        <Icone nome="pino" className="text-combina-primary" />
-        {municipioId && (local || ev) ? (
-          <p className="flex-1 text-sm">
-            Fornecedores que atendem <strong>{rotuloLocal}</strong>, do mais perto para o mais longe.
-          </p>
-        ) : (
-          <p className="flex-1 text-sm">
-            {local ? 'Mostrando fornecedores de todas as cidades.' : 'Escolha a sua cidade para ver quem atende o seu evento, do mais perto para o mais longe.'}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
+    <Pagina
+      titulo="Fornecedores"
+      descricao={descricao}
+      acoes={
+        <>
           <Link href="/localizacao?voltar=/organizador/marketplace" className={`${classeBotaoSecundario} min-h-11 text-sm`}>
-            {local ? 'Mudar local' : 'Escolher cidade'}
+            <Icone nome="pino" tamanho={16} /> {local ? 'Mudar local' : 'Escolher cidade'}
           </Link>
-          {local && !todas ? (
-            <Link href={`/organizador/marketplace?todas=1${categoria ? `&categoria=${categoria}` : ''}${busca ? `&busca=${encodeURIComponent(busca)}` : ''}`} className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>
-              Ver todas as cidades
-            </Link>
-          ) : null}
-          {local && todas ? (
-            <Link href="/organizador/marketplace" className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>Voltar para {rotuloLocal}</Link>
-          ) : null}
-        </div>
+          <nav aria-label="Modo de exibição" className="flex rounded-full bg-combina-surface p-1 shadow-card">
+            {(['lista', 'mapa'] as const).map((v) => (
+              <Link
+                key={v}
+                href={urlBusca(atuais, { vista: v === 'mapa' ? 'mapa' : undefined, pagina: undefined })}
+                aria-current={vista === v ? 'page' : undefined}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm font-bold transition-colors ${vista === v ? 'bg-combina-dark text-white' : 'text-combina-text-subtle hover:text-combina-dark'}`}
+              >
+                <Icone nome={v === 'lista' ? 'lista' : 'pino'} tamanho={15} /> {v === 'lista' ? 'Lista' : 'Mapa'}
+              </Link>
+            ))}
+          </nav>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <form method="get" role="search" className="flex items-center gap-2 rounded-full bg-combina-surface p-1.5 pl-4 shadow-card focus-within:ring-2 focus-within:ring-combina-primary">
+          {vista === 'mapa' ? <input type="hidden" name="vista" value="mapa" /> : null}
+          {eventoId ? <input type="hidden" name="eventoId" value={eventoId} /> : null}
+          {todas ? <input type="hidden" name="todas" value="1" /> : null}
+          {categoria ? <input type="hidden" name="categoria" value={categoria} /> : null}
+          <Icone nome="busca" tamanho={18} className="shrink-0 text-combina-text-muted" />
+          <label htmlFor="busca" className="sr-only">Buscar fornecedor pelo nome</label>
+          <input id="busca" name="busca" defaultValue={busca} maxLength={120} placeholder="Buscar pelo nome do fornecedor" className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-combina-dark outline-none placeholder:text-combina-text-muted" />
+          <button type="submit" className={`${classeBotao} min-h-11 shrink-0 px-5 text-sm`}>Buscar</button>
+        </form>
+
+        <nav aria-label="Categorias" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <ul className="flex gap-2 pb-1 md:flex-wrap">
+            <li>
+              <Link href={urlBusca(atuais, { categoria: undefined, pagina: undefined })} aria-current={!categoria ? 'page' : undefined} className={`${chip} pl-4 ${!categoria ? 'border-combina-dark bg-combina-dark text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`}>
+                Todas
+              </Link>
+            </li>
+            {(Object.entries(CATEGORIAS) as Array<[Categoria, string]>).map(([chave, nome]) => (
+              <li key={chave}>
+                <Link href={urlBusca(atuais, { categoria: chave, pagina: undefined })} aria-current={categoria === chave ? 'page' : undefined} className={`${chip} ${categoria === chave ? 'border-combina-dark bg-combina-dark text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`}>
+                  <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-combina-primary-light p-1"><IlustracaoCategoria categoria={chave} className="size-full" /></span>
+                  {nome}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {local && !todas ? (
+          <p className="text-sm text-combina-text-muted">
+            <Link href={urlBusca({ categoria, busca, vista: atuais.vista }, { todas: '1' })} className={`${classeLink} inline-flex min-h-11 items-center`}>Ver de todas as cidades</Link>
+          </p>
+        ) : null}
+        {local && todas ? (
+          <p className="text-sm text-combina-text-muted">
+            <Link href={urlBusca({ categoria, busca, vista: atuais.vista }, {})} className={`${classeLink} inline-flex min-h-11 items-center`}>Voltar para {rotuloLocal}</Link>
+          </p>
+        ) : null}
       </div>
-
-      <FolhaNoCelular rotulo="Filtros" titulo="Filtrar fornecedores">
-      <form method="get" className="grid grid-cols-1 gap-3 rounded-2xl bg-combina-surface p-4 shadow-card sm:grid-cols-2" role="search">
-        {vista === 'mapa' ? <input type="hidden" name="vista" value="mapa" /> : null}
-        {eventoId ? <input type="hidden" name="eventoId" value={eventoId} /> : null}
-        {todas ? <input type="hidden" name="todas" value="1" /> : null}
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="busca" className="text-sm font-semibold">Buscar por nome</label>
-          <input id="busca" name="busca" defaultValue={busca} maxLength={120} className={campo} />
-        </div>
-        <Selecao
-          id="categoria"
-          name="categoria"
-          rotulo="Categoria"
-          vazio="Todas"
-          opcoes={Object.entries(CATEGORIAS)}
-          defaultValue={categoria ?? ''}
-        />
-        <div className="sm:col-span-2">
-          <button type="submit" className={classeBotao}>Filtrar</button>
-        </div>
-      </form>
-      </FolhaNoCelular>
-      </Recolhivel>
-
-      <Dica id="busca" titulo="Ache quem atende a sua cidade">Escolha a cidade no topo e use os filtros. Troque para o mapa para ver onde cada fornecedor está.</Dica>
-
-      <nav aria-label="Modo de exibição" className="flex gap-2">
-        {(['lista', 'mapa'] as const).map((v) => (
-          <Link
-            key={v}
-            href={`/organizador/marketplace?${new URLSearchParams({ ...(v === 'mapa' ? { vista: 'mapa' } : {}), ...(todas ? { todas: '1' } : {}), ...(categoria ? { categoria } : {}), ...(busca ? { busca } : {}) }).toString()}`}
-            aria-current={vista === v ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold ${vista === v ? 'border-combina-dark bg-combina-dark text-white' : 'border-combina-border-focus bg-white'}`}
-          >
-            {v === 'lista' ? 'Lista' : 'Mapa'}
-          </Link>
-        ))}
-      </nav>
 
       <Suspense fallback={<Carregando />} key={`${pagina}-${categoria}-${municipioId}-${bairroId}-${busca}-${vista}`}>
         <ListaFornecedores eventoId={eventoId} pagina={pagina} categoria={categoria} municipioId={municipioId} bairroId={bairroId} busca={busca} todas={todas} vista={vista} />
@@ -157,12 +157,16 @@ async function ListaFornecedores(params: { eventoId?: string; pagina: number; ca
         <Vazio
           icone="busca"
           acao={
-            municipioId ? (
-              <Link href="/organizador/marketplace?todas=1" className={classeBotaoSecundario}>Ver todas as cidades</Link>
-            ) : undefined
+            <div className="flex flex-wrap justify-center gap-2">
+              {busca ? <Link href={urlBusca({ eventoId, categoria, todas: todas ? '1' : undefined }, {})} className={classeBotaoSecundario}>Limpar a busca</Link> : null}
+              {categoria ? <Link href={urlBusca({ eventoId, busca, todas: todas ? '1' : undefined }, {})} className={classeBotaoSecundario}>Todas as categorias</Link> : null}
+              {municipioId ? <Link href={urlBusca({ categoria, busca }, { todas: '1' })} className={classeBotao}>Ver de todas as cidades</Link> : null}
+            </div>
           }
         >
+          {busca ? <>Ninguém com &quot;{busca}&quot; no nome{municipioId ? ' atende essa região' : ''}. </> : null}
           {municipioId ? (bairroId ? 'Nenhum fornecedor atende esse bairro com esses filtros.' : 'Nenhum fornecedor atende essa cidade com esses filtros.') : 'Nenhum fornecedor encontrado com esses filtros.'}
+          {' '}Tente afrouxar um filtro:
         </Vazio>
       ) : (
         vista === 'mapa' ? (
@@ -183,7 +187,10 @@ async function ListaFornecedores(params: { eventoId?: string; pagina: number; ca
           />
         ) : (
         <>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <p className="text-sm font-semibold text-combina-text-muted" aria-live="polite">
+            {resposta.total} {resposta.total === 1 ? 'fornecedor encontrado' : 'fornecedores encontrados'}
+          </p>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {resposta.dados.map((fornecedor, i) => (
               <CartaoFornecedor key={fornecedor.id} fornecedor={fornecedor} fotos={fornecedor.fotos ?? []} indice={i} favorito={fornecedor.favorito ?? false} />
             ))}
