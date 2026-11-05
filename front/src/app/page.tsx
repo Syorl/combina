@@ -4,7 +4,9 @@ import { Icone, Logo, type NomeIcone } from '@/components/ui/icones';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { classeBotao, classeBotaoEscuro, classeBotaoSecundario } from '@/components/ui/blocos';
 import { CenaCasamento, CenaCorporativo, CenaFesta } from '@/features/inicio/cenas';
-import { Encontro } from '@/features/inicio/encontro';
+import { MaoComCelular } from '@/features/inicio/mao-celular';
+import { NumerosVivos, type Estatisticas } from '@/features/inicio/numeros-vivos';
+import { API_URL } from '@/lib/config';
 import { Historia } from '@/features/inicio/historia';
 import { CATEGORIAS } from '@/lib/formatar';
 import { obterUsuario } from '@/lib/sessao';
@@ -25,8 +27,21 @@ const GARANTIAS: Array<[NomeIcone, string, string]> = [
 
 const tituloSecao = 'text-[28px] font-extrabold leading-9 tracking-[-0.6px] md:text-[40px] md:leading-[46px] md:tracking-[-1px]';
 
+/** Números da plataforma (rota pública, cache de 10 min). Sem resposta ou com a base vazia, a seção não aparece. */
+async function estatisticas(): Promise<Estatisticas | null> {
+  try {
+    const r = await fetch(`${API_URL}/publico/estatisticas`, { next: { revalidate: 600 } });
+    if (!r.ok) return null;
+    const e = (await r.json()) as Estatisticas;
+    return e.fornecedoresAprovados > 0 ? e : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function BoasVindas() {
   if (await obterUsuario()) redirect('/painel');
+  const numeros = await estatisticas();
   return (
     <div className="min-h-screen overflow-x-clip bg-combina-background">
       <header className="vidro-regular sticky top-0 z-30 border-b border-combina-border-base">
@@ -65,9 +80,15 @@ export default async function BoasVindas() {
             </div>
           </div>
           <div className="order-1 md:order-2">
-            <Encontro />
+            <MaoComCelular />
           </div>
         </section>
+
+        {numeros ? (
+          <section aria-label="O Combina em números" className="mx-auto max-w-[1200px] px-4 py-10 md:px-8 md:py-14">
+            <NumerosVivos e={numeros} />
+          </section>
+        ) : null}
 
         <section aria-labelledby="tipos" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
           <h2 id="tipos" className={tituloSecao}>Que festa é a sua?</h2>

@@ -70,3 +70,43 @@
 @keyframes historia-tela-primeira { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-16px); } }
 @keyframes historia-tela-ultima { 0% { opacity: 0; transform: translateY(16px); } 20%, 100% { opacity: 1; transform: none; } }
 @keyframes historia-foco { 0%, 100% { opacity: 0; transform: scale(0.8); } 20%, 80% { opacity: 1; transform: none; } }
+
+/* ===== Herói "na palma da mão" (f7-15) =====
+   A caixa inclina com o ponteiro e a rolagem (--rx/--ry/--sy/--sr, definidos no JS) e flutua de leve.
+   As telas trocam com opacidade + deslocamento curto; a pele e a manga mudam de cor junto (outra pessoa). */
+.mao-palco { position: relative; perspective: 1100px; }
+/* O antebraço some de leve na base (a caixa não tem chão). */
+.mao-inclina { -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 99%); mask-image: linear-gradient(to bottom, #000 88%, transparent 99%); }
+.mao-inclina { transform: translateY(var(--sy, 0)) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) rotate(calc(-3deg + var(--sr, 0deg)));
+  transform-style: preserve-3d; transition: transform 500ms var(--ease-saida); will-change: transform; }
+.mao-camada path, .mao-camada rect { transition: fill 600ms var(--ease-saida), stroke 600ms var(--ease-saida); }
+.mao-celular-corpo { container-type: inline-size; }
+.mao-tela { font-size: 6.6cqw; color: var(--color-combina-dark); }
+.mao-tela-cena { opacity: 0; transform: translateX(14%); transition: opacity 420ms var(--ease-saida), transform 520ms var(--ease-saida); }
+.mao-tela-cena[data-estado='ativa'] { opacity: 1; transform: none; }
+.mao-tela-cena[data-estado='saindo'] { opacity: 0; transform: translateX(-14%); }
+.mao-legenda-texto { animation: fade-entra var(--mov-300) var(--ease-saida) both; }
+/* Na tela "Combinou." os círculos do logo se encontram a cada volta. */
+.tela-combinou circle { transform-box: view-box; }
+.mao-tela-cena[data-estado='ativa'] .tela-combinou-disco { animation: encontro-disco 800ms var(--ease-saida) 150ms backwards; }
+.mao-tela-cena[data-estado='ativa'] .tela-combinou-anel { animation: encontro-anel 800ms var(--ease-saida) 150ms backwards; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mao-inclina { animation: mao-flutua 6s ease-in-out infinite; }
+}
+/* A flutuação usa `translate` (propriedade própria), para não brigar com o `transform` da inclinação. */
+@keyframes mao-flutua { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mao-inclina { transform: rotate(-3deg); transition: none; }
+  .mao-tela-cena, .mao-camada path, .mao-camada rect { transition: none; }
+  .mao-legenda-texto, .mao-tela-cena[data-estado='ativa'] .tela-combinou-disco, .mao-tela-cena[data-estado='ativa'] .tela-combinou-anel { animation: none; }
+}
+
+/* ===== Números vivos: o número leva um traço de marca-texto por baixo ===== */
+.numero-vivo { --marca-texto: color-mix(in srgb, var(--color-combina-primary) 26%, transparent);
+  white-space: nowrap; padding: 0 0.08em; border-radius: 0.08em;
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 90%, transparent 90%); }
+/* Pontos das telas: o ativo se alarga só com transform (scaleX), sem mexer no layout. */
+.mao-ponto { transition: transform var(--mov-200) var(--ease-saida), background-color var(--mov-200) var(--ease-saida); }
+@media (prefers-reduced-motion: reduce) { .mao-ponto { transition: none; } }

@@ -10,7 +10,8 @@ import { Dados, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/c
 import { FORMAS_PAGAMENTO, SETE_DIAS_MS, STATUS_CONTRATACAO, formatarBRL, formatarData, metadeDecimal, somarDecimais } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { Contratacao, MeusCreditos, Pagamento, Pagina as PaginaApi } from '@/types/dominio';
+import type { Contratacao, ContratoDigital, MeusCreditos, Pagamento, Pagina as PaginaApi } from '@/types/dominio';
+import { ResumoContrato } from './contrato';
 import { Conversa } from '@/features/chat/conversa';
 import { avaliarContratacao, cancelarContratacao, pagarSaldo, pagarSinal } from './actions';
 import { ContagemRegressiva } from './contagem';
@@ -124,6 +125,8 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
   // Crédito do organizador (só é pedido onde há sinal a pagar).
   const creditos = visao === 'organizador' && preReservada ? await chamarApi<MeusCreditos>('/contratacoes/meus-creditos') : null;
   const credito = creditos?.ok ? creditos.dados?.saldoDisponivel : undefined;
+  // Contrato (f7-04): se a rota falhar, a página segue sem o cartão.
+  const contrato = c.status === 'EXPIRADA' ? null : await chamarApi<ContratoDigital>(`/contratacoes/${id}/contrato`);
   const reembolsos = c.pagamentos.filter((p) => p.tipo === 'REEMBOLSO');
   const valorEmCustodia = emCustodia(c);
   // Recompensa discreta logo depois do pagamento do sinal e da avaliação (janela de 2 minutos).
@@ -138,6 +141,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
         <Celebracao titulo="Contratação confirmada!" texto={`Sinal pago: a data está garantida com ${c.perfilFornecedor.nomeComercial}.`} />
       ) : null}
       {avaliacaoRecente ? <Celebracao titulo="Obrigado pela sua avaliação!" texto="Ela ajuda outras pessoas a escolher bem." /> : null}
+      {contrato?.ok && contrato.dados ? <ResumoContrato contrato={contrato.dados} visao={visao} id={id} /> : null}
       <Secao titulo="Resumo">
         <Dados
           itens={[

@@ -5,10 +5,19 @@ import { Dados, Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
 import { Conversa } from '@/features/chat/conversa';
 import { ConvitePush } from '@/features/conta/convite-push';
 import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
+import { DesenhoSelo } from '@/components/ui/selos-confianca';
 import { aceitarProposta, cancelarSolicitacao, recusarProposta } from '@/features/solicitacoes/actions';
 import { STATUS_PROPOSTA, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { Solicitacao } from '@/types/dominio';
+
+/** "40 min", "3 h", "2 dias": tempo entre o pedido e a proposta. */
+function rotuloResposta(ms: number): string {
+  const min = Math.max(1, Math.round(ms / 60_000));
+  if (min < 60) return `${min} min`;
+  const h = Math.round(min / 60);
+  return h < 48 ? `${h} h` : `${Math.round(h / 24)} dias`;
+}
 
 export default async function DetalheSolicitacao({ params }: { params: Promise<{ id: string }> }) {
   const id = exigirUuid((await params).id);
@@ -63,10 +72,22 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
                     <div><dt className="text-combina-text-muted">Saldo</dt><dd className="font-bold">{formatarBRL(p.saldoRestante)}</dd></div>
                     <div><dt className="text-combina-text-muted">Total</dt><dd className="font-bold">{formatarBRL(p.valor)}</dd></div>
                   </dl>
-                  <p className="text-sm text-combina-text-muted">
-                    Válida até {formatarData(p.validaAte, false)}
-                    {vencida && p.status === 'ENVIADA' ? ' (vencida)' : ''}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-combina-text-muted">
+                    <span>
+                      Válida até {formatarData(p.validaAte, false)}
+                      {vencida && p.status === 'ENVIADA' ? ' (vencida)' : ''}
+                    </span>
+                    {(() => {
+                      const ms = new Date(p.criadoEm).getTime() - new Date(s.criadoEm).getTime();
+                      const rapida = ms < 2 * 3_600_000;
+                      return (
+                        <span className={`inline-flex items-center gap-1.5 ${rapida ? 'font-semibold text-combina-success-text' : ''}`}>
+                          <DesenhoSelo tipo="rapido" tamanho={14} />
+                          Respondeu em {rotuloResposta(ms)}
+                        </span>
+                      );
+                    })()}
+                  </div>
                   {aceitavel ? (
                     <div className="flex flex-col gap-2">
                       <AcaoConfirmada

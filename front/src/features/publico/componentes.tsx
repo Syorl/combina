@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { Selo, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
-import { Icone } from '@/components/ui/icones';
+import { SeloConfianca } from '@/components/ui/selos-confianca';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
 import { SITE_URL } from '@/lib/site';
-import type { Categoria, FornecedorPublico } from '@/types/dominio';
-import { caminhoLoja } from './dados';
+import type { Categoria } from '@/types/dominio';
+import { caminhoLoja, type FornecedorVitrine } from './dados';
 
 /**
  * JSON-LD para o Google. Nomes e descrições vêm dos fornecedores (texto livre): `<` vira `<`
@@ -20,20 +20,26 @@ export const urlAbsoluta = (caminho: string) => `${SITE_URL}${caminho}`;
 
 export const textoNota = (n: number) => n.toFixed(1).replace('.', ',');
 
-/** Faixa de preço a partir do menor preço-base dos serviços ("A partir de R$ 1.200,00"). */
-export function precoMinimo(f: FornecedorPublico): string | null {
-  const precos = f.servicos.map((s) => (s.precoBase ? Number(s.precoBase) : NaN)).filter((n) => Number.isFinite(n));
-  return precos.length ? formatarBRL(Math.min(...precos).toFixed(2)) : null;
+/** Menor preço entre pacotes ativos (`precoAPartirDe`) e preços-base dos serviços. */
+function menorPreco(f: FornecedorVitrine): number | null {
+  const precos = [f.precoAPartirDe ?? NaN, ...f.servicos.map((s) => (s.precoBase ? Number(s.precoBase) : NaN))].filter((n) => Number.isFinite(n) && n > 0);
+  return precos.length ? Math.min(...precos) : null;
 }
 
-export function categoriasDe(f: FornecedorPublico): Categoria[] {
+/** "R$ 1.200,00" ou `null`. */
+export function precoMinimo(f: FornecedorVitrine): string | null {
+  const n = menorPreco(f);
+  return n === null ? null : formatarBRL(n.toFixed(2));
+}
+
+export function categoriasDe(f: FornecedorVitrine): Categoria[] {
   return [...new Set(f.servicos.map((s) => s.categoria))];
 }
 
 /** `LocalBusiness` do schema.org; a nota só entra com avaliações (o Google rejeita `ratingCount` 0). */
-export function negocioLocal(f: FornecedorPublico) {
+export function negocioLocal(f: FornecedorVitrine) {
   const imagem = f.capaUrl ?? f.logoUrl ?? f.fotos?.[0]?.url;
-  const precos = f.servicos.map((s) => (s.precoBase ? Number(s.precoBase) : NaN)).filter((n) => Number.isFinite(n));
+  const preco = menorPreco(f);
   return {
     '@type': 'LocalBusiness',
     '@id': urlAbsoluta(caminhoLoja(f.id)),
@@ -43,12 +49,9 @@ export function negocioLocal(f: FornecedorPublico) {
     ...(imagem ? { image: imagem.startsWith('http') ? imagem : urlAbsoluta(imagem) } : {}),
     ...(f.logoUrl ? { logo: urlAbsoluta(f.logoUrl) } : {}),
     address: { '@type': 'PostalAddress', addressLocality: f.cidade, addressRegion: f.uf, addressCountry: 'BR' },
-    areaServed: {
-      '@type': 'GeoCircle',
-      geoMidpoint: { '@type': 'GeoCoordinates', latitude: f.latitude, longitude: f.longitude },
-      geoRadius: f.raioAtendimentoKm * 1000,
-    },
-    ...(precos.length ? { priceRange: `A partir de R$ ${Math.min(...precos).toFixed(0)}` } : {}),
+    // A rota pública não expõe coordenadas: a área atendida vai pela cidade.
+    areaServed: { '@type': 'City', name: `${f.cidade} - ${f.uf}` },
+    ...(preco !== null ? { priceRange: `A partir de R$ ${preco.toFixed(0)}` } : {}),
     ...(f.notaMedia !== null && f.totalAvaliacoes > 0
       ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(f.notaMedia.toFixed(1)), ratingCount: f.totalAvaliacoes, bestRating: 5, worstRating: 1 } }
       : {}),
@@ -84,7 +87,7 @@ export function TrilhaPublica({ itens }: { itens: Array<[string, string]> }) {
 }
 
 /** Cartão da vitrine pública: sem favorito nem ações de conta, tudo leva à loja pública. */
-export function CartaoPublico({ fornecedor: f, indice }: { fornecedor: FornecedorPublico; indice: number }) {
+export function CartaoPublico({ fornecedor: f, indice }: { fornecedor: FornecedorVitrine; indice: number }) {
   const categorias = categoriasDe(f);
   const principal = categorias[0] ?? 'OUTROS';
   const preco = precoMinimo(f);
@@ -100,8 +103,8 @@ export function CartaoPublico({ fornecedor: f, indice }: { fornecedor: Fornecedo
           </div>
         )}
         {f.verificado ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-combina-surface px-2.5 py-1 text-xs font-extrabold text-combina-info-text shadow-card">
-            <Icone nome="escudo" tamanho={12} aria-hidden="true" /> Verificado
+          <span className="absolute left-3 top-3">
+            <SeloConfianca tipo="verificado" sobreFoto />
           </span>
         ) : null}
       </div>
@@ -133,13 +136,13 @@ export function CartaoPublico({ fornecedor: f, indice }: { fornecedor: Fornecedo
   );
 }
 
-/** Quando a vitrine não tem o que mostrar: convite para entrar (rota ainda restrita) ou para ver outra categoria. */
-export function SemVitrine({ restrito, local }: { restrito: boolean; local: string }) {
+/** Quando a vitrine não tem o que mostrar: a API não respondeu, ou ainda não há fornecedor aprovado no recorte. */
+export function SemVitrine({ falhou, local }: { falhou: boolean; local: string }) {
   return (
     <div className="flex flex-col items-start gap-4 rounded-3xl border-[1.5px] border-dashed border-combina-border-focus bg-combina-surface p-6 md:p-8">
       <p className="max-w-prose text-[15px] leading-[22px] text-combina-text-subtle">
-        {restrito
-          ? `Entre no Combina para ver os fornecedores que atendem ${local}, comparar notas e pedir propostas.`
+        {falhou
+          ? `Não foi possível carregar os fornecedores de ${local} agora. Tente de novo em alguns minutos, ou entre no Combina para buscar com filtros.`
           : `Ainda não há fornecedores aprovados aqui. Veja outras categorias de ${local} ou cadastre o seu negócio.`}
       </p>
       <div className="flex flex-wrap gap-3">

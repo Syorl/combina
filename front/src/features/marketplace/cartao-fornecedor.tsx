@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { ViewTransition } from 'react';
 import { Reputacao, Selo, classeLink } from '@/components/ui/blocos';
+import { SelosConfianca } from '@/components/ui/selos-confianca';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { Carrossel } from '@/components/ui/carrossel';
@@ -72,6 +73,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
           </span>
           <Selo>atende até {f.raioAtendimentoKm} km</Selo>
         </div>
+        <SelosConfianca verificado={f.verificado} respondeRapido={f.respondeRapido} />
         <Reputacao notaMedia={f.notaMedia} totalAvaliacoes={f.totalAvaliacoes} cancelamentos={f.cancelamentosPeloFornecedor} />
         <p className="line-clamp-2 text-sm">{f.descricao}</p>
         {f.servicos.length > 0 ? (

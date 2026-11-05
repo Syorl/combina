@@ -61,6 +61,8 @@ export interface FornecedorPublico {
   fotos?: FotoPublica[];
   /** Selo Verificado (CNPJ e documentos conferidos pela equipe). */
   verificado?: boolean;
+  /** Selo "Responde rápido": mediana da primeira resposta abaixo de 2 h nos últimos 30 dias (calculado pela API). */
+  respondeRapido?: boolean;
   /** Logo (quadrada) e capa (1920×640) próprias da loja; sem elas, vale a ilustração da categoria. */
   logoUrl?: string | null;
   capaUrl?: string | null;
@@ -168,6 +170,20 @@ export interface Contratacao {
   perfilFornecedor: { id: string; nomeComercial: string; logoUrl?: string | null; cidade: string; uf: string; telefone: string | null };
   proposta: { id: string; solicitacaoId: string; descricao: string; validaAte: string };
   pagamentos: Pagamento[];
+}
+
+/** Contrato da contratação (f7-04): termos canônicos, hash SHA-256 e o aceite eletrônico de cada parte. */
+export interface ContratoDigital {
+  id: string;
+  contratacaoId: string;
+  numero: string;
+  hashSha256: string;
+  termos: string;
+  aceiteOrganizadorEm: string | null;
+  aceiteFornecedorEm: string | null;
+  criadoEm: string;
+  /** A parte que está vendo já aceitou. */
+  meuAceite: boolean;
 }
 
 export interface Avaliacao {

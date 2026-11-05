@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { chamarApi } from '@/lib/api';
 import type { EstadoForm } from '@/types/auth';
 import { enviar, exigirUsuario, exigirUuid, texto, textoOuUndefined } from '@/lib/servidor';
+import { cnpjValido } from '@/lib/mascaras';
 
 /** Pedido do selo Verificado (dados da empresa; a API exige 3+ fotos de portfólio com descrição). */
 export async function solicitarVerificacao(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
@@ -15,6 +16,7 @@ export async function solicitarVerificacao(_: EstadoForm, dados: FormData): Prom
     comprovanteEnderecoDescricao: texto(dados, 'comprovanteEnderecoDescricao'),
   };
   if (campos.cnpj.replace(/\D/g, '').length !== 14) return { erro: 'Informe o CNPJ com 14 números.', campos };
+  if (!cnpjValido(campos.cnpj)) return { erro: 'Esse CNPJ não existe: confira os números.', campos };
   if (campos.razaoSocial.length < 3) return { erro: 'Informe a razão social.', campos };
   if (campos.telefoneVerificado.length < 8) return { erro: 'Informe um telefone válido.', campos };
   if (!campos.comprovanteEnderecoDescricao) return { erro: 'Descreva o comprovante de endereço.', campos };

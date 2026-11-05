@@ -6,13 +6,13 @@ import { Icone } from '@/components/ui/icones';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { JsonLd, SemVitrine, TrilhaPublica, categoriasDe, negocioLocal, precoMinimo, trilhaJsonLd } from '@/features/publico/componentes';
-import { buscarDisponibilidade, buscarLoja, buscarPacotes, caminhoCidade, caminhoLoja, slugDaCategoria } from '@/features/publico/dados';
+import { buscarDisponibilidade, buscarLoja, buscarPacotes, caminhoCidade, caminhoLoja, listarAvaliacoes, slugDaCategoria, type FornecedorVitrine } from '@/features/publico/dados';
+import { ComentariosPublicos } from '@/features/publico/comentarios';
 import { CalendarioDisponibilidade } from '@/features/disponibilidade/calendario-disponibilidade';
 import { VitrinePacotes } from '@/features/pacotes/vitrine-pacotes';
 import { CATEGORIAS, ehUuid, formatarBRL, mesAtual } from '@/lib/formatar';
-import type { FornecedorPublico } from '@/types/dominio';
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ mes?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ mes?: string; avaliacoes?: string }> };
 
 async function carregar(idBruto: string) {
   if (!ehUuid(idBruto)) notFound();
@@ -21,7 +21,7 @@ async function carregar(idBruto: string) {
   return r;
 }
 
-function descricaoCurta(f: FornecedorPublico): string {
+function descricaoCurta(f: FornecedorVitrine): string {
   const cats = categoriasDe(f).map((c) => CATEGORIAS[c].toLowerCase()).join(', ');
   const nota = f.notaMedia !== null && f.totalAvaliacoes > 0 ? ` Nota ${f.notaMedia.toFixed(1).replace('.', ',')} em ${f.totalAvaliacoes} ${f.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'}.` : '';
   const texto = `${f.nomeComercial}${cats ? `: ${cats}` : ''} para eventos em ${f.cidade} (${f.uf}) e até ${f.raioAtendimentoKm} km.${nota} ${f.descricao}`;
@@ -53,18 +53,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Loja pública: o que o fornecedor faz, onde atende, preços-base, portfólio e nota. Para pedir proposta, cria conta. */
 export default async function LojaPublica({ params, searchParams }: Props) {
   const { id } = await params;
-  const { loja: f, restrito } = await carregar(id);
+  const { loja: f } = await carregar(id);
   const hojeMes = mesAtual();
-  const pedido = (await searchParams).mes;
+  const busca = await searchParams;
+  const pedido = busca.mes;
   const mes = pedido && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= hojeMes ? pedido : hojeMes;
-  const [pacotes, disp] = f ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes)]) : [[], null];
+  const paginaAvaliacoes = Math.min(50, Math.max(1, Number.parseInt(busca.avaliacoes ?? '1', 10) || 1));
+  const [pacotes, disp, avaliacoes] = f
+    ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes), f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null])
+    : [[], null, null];
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 
   if (!f) {
     return (
       <>
         <h1 className="text-[30px] font-extrabold leading-9 tracking-[-0.6px]">Loja do fornecedor</h1>
-        <SemVitrine restrito={restrito} local="a sua cidade" />
+        <SemVitrine falhou local="a sua cidade" />
       </>
     );
   }
@@ -102,6 +106,12 @@ export default async function LojaPublica({ params, searchParams }: Props) {
           {pacotes.length > 0 ? (
             <Secao titulo="Pacotes">
               <VitrinePacotes pacotes={pacotes} hrefPedido={() => '/auth/cadastro'} rotuloPedido="Criar conta e pedir este pacote" />
+            </Secao>
+          ) : null}
+
+          {avaliacoes && avaliacoes.dados.length > 0 ? (
+            <Secao titulo="O que dizem os organizadores" id="avaliacoes">
+              <ComentariosPublicos fornecedor={f} pagina={avaliacoes} hrefPagina={(n) => `${caminhoLoja(f.id)}?avaliacoes=${n}#avaliacoes`} />
             </Secao>
           ) : null}
 

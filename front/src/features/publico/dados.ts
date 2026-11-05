@@ -4,6 +4,36 @@ import { CATEGORIAS } from '@/lib/formatar';
 import type { Categoria, DisponibilidadeMes, FornecedorPublico, Pacote, Pagina } from '@/types/dominio';
 
 /**
+ * Fornecedor como as rotas `/publico/*` devolvem (f7-08): sem favorito, contato, dono nem coordenadas.
+ * `precoAPartirDe` é o menor preço entre os pacotes ativos.
+ */
+export type FornecedorVitrine = Omit<FornecedorPublico, 'latitude' | 'longitude' | 'distanciaKm' | 'favorito'> & {
+  categoria?: Categoria | null;
+  precoAPartirDe?: number | null;
+};
+
+/** Avaliação revelada e não ocultada pela moderação; o autor vem abreviado pela API ("Carlos S."). */
+export interface AvaliacaoPublica {
+  id: string;
+  nota: number | string;
+  comentario: string | null;
+  resposta: string | null;
+  respondidaEm: string | null;
+  criadoEm: string;
+  autorNome: string;
+  organizador: { primeiroNome: string; nomeAbreviado: string; fotoUrl: string | null };
+}
+
+/** Recorte com fornecedores (uf, cidade, categoria e bairro), base do sitemap. */
+export interface VitrinePublica {
+  uf: string;
+  cidade: string;
+  categoria: string;
+  bairro: string | null;
+  totalFornecedores: number;
+}
+
+/**
  * Dados das páginas públicas (SEO). Diferente de `chamarApi`: nunca manda o cookie de sessão nem lê cabeçalhos
  * do pedido, então a mesma página serve a qualquer visitante e pode ficar em cache (ISR) por alguns minutos.
  */
@@ -77,15 +107,19 @@ export async function resolverBairro(municipioId: number, slug: string): Promise
   return r.dados?.find((b) => paraSlug(b.nome) === slug) ?? null;
 }
 
-/** Fornecedores aprovados que atendem o município. `restrito` = a API ainda exige login para esta rota. */
-export async function listarFornecedores(filtro: { municipioId: number; categoria?: Categoria; bairroId?: string; pagina?: number }): Promise<{ restrito: boolean; pagina: Pagina<FornecedorPublico> | null }> {
-  const r = await buscarPublica<Pagina<FornecedorPublico>>('/fornecedores', { ...filtro, porPagina: 24 });
-  return { restrito: r.status === 401 || r.status === 403, pagina: r.dados };
+/** Fornecedores aprovados que atendem o município (rota pública, sem login). */
+export async function listarFornecedores(filtro: { municipioId: number; categoria?: Categoria; bairroId?: string; pagina?: number }): Promise<{ falhou: boolean; pagina: Pagina<FornecedorVitrine> | null }> {
+  const r = await buscarPublica<Pagina<FornecedorVitrine>>('/publico/fornecedores', { ...filtro, porPagina: 24 });
+  return { falhou: !r.ok, pagina: r.dados };
 }
 
-export async function buscarLoja(id: string): Promise<{ restrito: boolean; status: number; loja: FornecedorPublico | null }> {
-  const r = await buscarPublica<FornecedorPublico>(`/fornecedores/${id}`);
-  return { restrito: r.status === 401 || r.status === 403, status: r.status, loja: r.dados };
+export async function buscarLoja(id: string): Promise<{ status: number; loja: FornecedorVitrine | null }> {
+  const r = await buscarPublica<FornecedorVitrine>(`/publico/fornecedores/${id}`);
+  return { status: r.status, loja: r.dados };
+}
+
+export async function listarAvaliacoes(id: string, pagina = 1): Promise<Pagina<AvaliacaoPublica> | null> {
+  return (await buscarPublica<Pagina<AvaliacaoPublica>>(`/publico/fornecedores/${id}/avaliacoes`, { pagina, porPagina: 6 })).dados;
 }
 
 /** Pacotes ativos e disponibilidade do mês: rotas públicas da API (f7-01), sem motivo de bloqueio. */
@@ -97,11 +131,16 @@ export async function buscarDisponibilidade(id: string, mes: string): Promise<Di
   return (await buscarPublica<DisponibilidadeMes>(`/fornecedores/${id}/disponibilidade`, { mes })).dados;
 }
 
-/** Varredura para o sitemap: só lê enquanto a rota responde, com teto de páginas. */
-export async function todosFornecedores(maxPaginas = 20): Promise<FornecedorPublico[]> {
-  const todos: FornecedorPublico[] = [];
+/** Recortes com fornecedores, para o sitemap. */
+export async function listarVitrines(): Promise<VitrinePublica[]> {
+  return (await buscarPublica<VitrinePublica[]>('/publico/vitrines')).dados ?? [];
+}
+
+/** Lojas para o sitemap: lê enquanto a rota responde, com teto de páginas (a rota pública limita 30 pedidos/min). */
+export async function todosFornecedores(maxPaginas = 10): Promise<FornecedorVitrine[]> {
+  const todos: FornecedorVitrine[] = [];
   for (let pagina = 1; pagina <= maxPaginas; pagina++) {
-    const r = await buscarPublica<Pagina<FornecedorPublico>>('/fornecedores', { pagina, porPagina: 50 });
+    const r = await buscarPublica<Pagina<FornecedorVitrine>>('/publico/fornecedores', { pagina, porPagina: 50 });
     if (!r.dados) break;
     todos.push(...r.dados.dados);
     if (pagina >= r.dados.totalPaginas) break;

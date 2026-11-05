@@ -4,6 +4,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
+import { SelosConfianca } from '@/components/ui/selos-confianca';
 import { AbasEvento, contextoEvento } from '@/features/eventos/contexto';
 import { aceitarProposta } from '@/features/solicitacoes/actions';
 import { chamarApi } from '@/lib/api';
@@ -34,6 +35,7 @@ function rotuloTempo(ms: number): string {
 
 interface Extra {
   verificado: boolean;
+  respondeRapido: boolean;
   distancia: string | null;
   respondeuEm: string | null;
   venceEmDias: number;
@@ -62,6 +64,7 @@ async function complementos(eventoId: string, propostas: PropostaComparada[]): P
     }
     mapa.set(p.id, {
       verificado: Boolean(f?.verificado),
+      respondeRapido: Boolean(f?.respondeRapido),
       distancia,
       venceEmDias: Math.ceil((new Date(p.validaAte).getTime() - agora) / 86_400_000),
       respondeuEm: s && enviada ? rotuloTempo(new Date(enviada.criadoEm).getTime() - new Date(s.criadoEm).getTime()) : null,
@@ -191,7 +194,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
                       </div>
                     </div>
                     <div className="mt-3 flex min-h-6 flex-wrap gap-1.5">
-                      {ex?.verificado ? <Selo cor="azul"><Icone nome="escudo" tamanho={12} className="mr-1" aria-hidden="true" />Verificado</Selo> : null}
+                      <SelosConfianca verificado={ex?.verificado} respondeRapido={ex?.respondeRapido} />
                       {ehMenor(p) ? <Selo cor="verde">Menor preço</Selo> : null}
                       {ehMelhorNota(p) ? <Selo cor="terracota">Melhor nota</Selo> : null}
                     </div>

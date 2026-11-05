@@ -4,6 +4,7 @@ import { Reputacao } from '@/components/ui/blocos';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { SeloExcelencia } from '@/features/avaliacoes/indicadores';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
+import { SelosConfianca } from '@/components/ui/selos-confianca';
 import { CATEGORIAS } from '@/lib/formatar';
 import type { FornecedorPublico } from '@/types/dominio';
 
@@ -11,7 +12,10 @@ import type { FornecedorPublico } from '@/types/dominio';
  * Capa da loja em primeiro plano: primeira foto do portfólio com degradê escuro só na base (para o texto),
  * nome e nota sobrepostos. Sem foto, a ilustração da categoria. É o destino do morph vindo do cartão da busca.
  */
-export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor: FornecedorPublico; selo?: boolean; favorito?: boolean }) {
+/** A capa serve à loja logada e à pública (que não traz coordenadas nem favorito). */
+type FornecedorDaCapa = Omit<FornecedorPublico, 'latitude' | 'longitude' | 'distanciaKm'>;
+
+export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor: FornecedorDaCapa; selo?: boolean; favorito?: boolean }) {
   const foto = f.fotos?.[0];
   const temImagem = Boolean(f.capaUrl || foto);
   const categoria = f.servicos[0]?.categoria ?? 'OUTROS';
@@ -46,9 +50,9 @@ export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor
               {f.bairro ? `${f.bairro} · ` : ''}{f.cidade}/{f.uf}
               {f.servicos.length > 0 ? ` · ${[...new Set(f.servicos.map((s) => CATEGORIAS[s.categoria]))].join(', ')}` : ''}
             </p>
-            {selo || f.verificado ? (
+            {selo || f.verificado || f.respondeRapido ? (
               <div className="flex flex-wrap gap-2">
-                {f.verificado ? <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-info-bg px-3 py-1 text-xs font-extrabold text-combina-info-text">Verificado</span> : null}
+                <SelosConfianca verificado={f.verificado} respondeRapido={f.respondeRapido} sobreFoto={temImagem} />
                 {selo ? <SeloExcelencia /> : null}
               </div>
             ) : null}
