@@ -104,26 +104,29 @@ export function CampoHora({
   const idDialogo = `relogio-${idGerado}`;
   const reduz = useReducedMotion();
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputOcultoRef = useRef<HTMLInputElement>(null);
+  const painelRef = useRef<HTMLDivElement>(null);
+
   const controlado = value !== undefined;
   const [valorInterno, setValorInterno] = useState<string>(defaultValue);
   const valorAtual = controlado ? (value ?? '') : valorInterno;
 
+  const [focado, setFocado] = useState(false);
   const [textoInput, setTextoInput] = useState<string>(() => valorAtual);
   const [ultimoValor, setUltimoValor] = useState<string>(valorAtual);
   if (valorAtual !== ultimoValor) {
     setUltimoValor(valorAtual);
-    setTextoInput(valorAtual);
+    if (!focado) {
+      setTextoInput(valorAtual);
+    }
   }
 
   const [aberto, setAberto] = useState(false);
   const [ehMobile, setEhMobile] = useState(false);
   const [abrirAcima, setAbrirAcima] = useState(false);
   const [emDialogo, setEmDialogo] = useState(false);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const inputOcultoRef = useRef<HTMLInputElement>(null);
-  const painelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -138,7 +141,10 @@ export function CampoHora({
     const el = inputOcultoRef.current;
     if (!el) return;
     const aoRestaurar = () => {
+      if (document.activeElement === inputRef.current) return;
+      if (inputRef.current && inputRef.current.value.trim() !== '') return;
       const novo = el.value;
+      if (!novo) return;
       setValorInterno(novo);
       setTextoInput(novo);
       onChange?.(novo);
@@ -387,7 +393,11 @@ export function CampoHora({
           aria-label={ariaLabel}
           aria-describedby={descritores}
           onChange={aoDigitar}
-          onBlur={aoSairDoInput}
+          onFocus={() => setFocado(true)}
+          onBlur={() => {
+            setFocado(false);
+            aoSairDoInput();
+          }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown' && !aberto) {
               e.preventDefault();

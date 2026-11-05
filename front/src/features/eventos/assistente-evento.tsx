@@ -15,6 +15,7 @@ import { descartarRascunho, publicarRascunho, salvarEtapa } from './rascunho-act
 
 const ETAPAS = ['O básico', 'Quando', 'Onde', 'Convidados e orçamento', 'Serviços e revisão'] as const;
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
+const CHAVE_LOCAL = 'combina:assistente:em-andamento';
 
 interface Valores {
   nome: string;
@@ -31,6 +32,38 @@ interface Valores {
   convidados: string;
   orcamento: string;
   necessidades: string[];
+}
+
+function salvarEstadoLocal(valores: Valores, etapaAtual: number, rascunhoId?: string) {
+  try {
+    sessionStorage.setItem(CHAVE_LOCAL, JSON.stringify({ valores, etapa: etapaAtual, id: rascunhoId, em: Date.now() }));
+  } catch {
+    /* sem sessionStorage */
+  }
+}
+
+function lerEstadoLocal(rascunhoId?: string): { valores: Valores; etapa: number; id?: string } | null {
+  try {
+    const bruto = sessionStorage.getItem(CHAVE_LOCAL);
+    if (!bruto) return null;
+    const dados = JSON.parse(bruto) as { valores: Valores; etapa: number; id?: string; em: number };
+    if (Date.now() - dados.em > 24 * 3600 * 1000) {
+      sessionStorage.removeItem(CHAVE_LOCAL);
+      return null;
+    }
+    if (rascunhoId && dados.id && dados.id !== rascunhoId) return null;
+    return dados;
+  } catch {
+    return null;
+  }
+}
+
+function limparEstadoLocal() {
+  try {
+    sessionStorage.removeItem(CHAVE_LOCAL);
+  } catch {
+    /* ignora */
+  }
 }
 
 function deRascunho(r: EventoRascunho | null, cidadeSugerida: { codigo: number; rotulo: string } | null): Valores {
@@ -64,13 +97,45 @@ function isoDaData(v: Valores): string | undefined {
  * voltar de onde parou. Só "Publicar" cria o evento de verdade (a API valida nome e data futura).
  */
 export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: EventoRascunho | null; cidadeSugerida: { codigo: number; rotulo: string } | null }) {
-  const [v, setV] = useState<Valores>(() => deRascunho(rascunho, cidadeSugerida));
-  const [etapa, setEtapa] = useState(() => Math.min(5, Math.max(1, rascunho?.etapaAtual ?? 1)));
+  const [v, setV] = useState<Valores>(() => {
+    const doServidor = deRascunho(rascunho, cidadeSugerida);
+    const local = typeof window !== 'undefined' ? lerEstadoLocal(rascunho?.id) : null;
+    if (!local) return doServidor;
+    // O que a pessoa já digitou localmente nunca é sobrescrito por valores vazios do servidor
+    return {
+      nome: local.valores.nome || doServidor.nome,
+      tipoEvento: local.valores.tipoEvento || doServidor.tipoEvento,
+      descricao: local.valores.descricao || doServidor.descricao,
+      semData: local.valores.semData ?? doServidor.semData,
+      data: local.valores.data || doServidor.data,
+      horarioInicio: local.valores.horarioInicio || doServidor.horarioInicio,
+      horarioFim: local.valores.horarioFim || doServidor.horarioFim,
+      municipioId: local.valores.municipioId ?? doServidor.municipioId,
+      cidadeRotulo: local.valores.cidadeRotulo || doServidor.cidadeRotulo,
+      bairro: local.valores.bairro || doServidor.bairro,
+      endereco: local.valores.endereco || doServidor.endereco,
+      convidados: local.valores.convidados || doServidor.convidados,
+      orcamento: local.valores.orcamento || doServidor.orcamento,
+      necessidades: local.valores.necessidades?.length ? local.valores.necessidades : doServidor.necessidades,
+    };
+  });
+  const [etapa, setEtapa] = useState(() => {
+    const local = typeof window !== 'undefined' ? lerEstadoLocal(rascunho?.id) : null;
+    if (local?.etapa) return Math.min(5, Math.max(1, local.etapa));
+    return Math.min(5, Math.max(1, rascunho?.etapaAtual ?? 1));
+  });
   const [id, setId] = useState<string | undefined>(rascunho?.id);
   const [erro, setErro] = useState<string | null>(null);
   const [salvo, setSalvo] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
-  const set = <K extends keyof Valores>(k: K, valor: Valores[K]) => setV((a) => ({ ...a, [k]: valor }));
+
+  const set = <K extends keyof Valores>(k: K, valor: Valores[K]) => {
+    setV((a) => {
+      const prox = { ...a, [k]: valor };
+      salvarEstadoLocal(prox, etapa, id);
+      return prox;
+    });
+  };
 
   const valorOrcamento = v.orcamento ? lerValorBRL(v.orcamento) : null;
 
@@ -107,12 +172,16 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
     const problema = validar(etapa);
     if (problema) return setErro(problema);
     setErro(null);
+    const proxima = Math.min(5, etapa + 1);
+    const etapaAnterior = etapa;
+    setEtapa(proxima);
+    salvarEstadoLocal(v, proxima, id);
     iniciar(async () => {
-      const r = await salvarEtapa(corpo(Math.min(5, etapa + 1)));
+      const r = await salvarEtapa(corpo(proxima));
       if (!r.ok) return setErro(r.erro);
       setId(r.id);
-      setSalvo(`Etapa ${etapa} salva no rascunho.`);
-      setEtapa((e) => Math.min(5, e + 1));
+      salvarEstadoLocal(v, proxima, r.id);
+      setSalvo(`Etapa ${etapaAnterior} salva no rascunho.`);
     });
   }
 
@@ -121,6 +190,7 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
       const p = validar(n);
       if (p) {
         setEtapa(n);
+        salvarEstadoLocal(v, n, id);
         return setErro(p);
       }
     }
@@ -130,6 +200,7 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
       if (!r.ok) return setErro(r.erro);
       const pub = await publicarRascunho(r.id);
       if (pub && 'erro' in pub) setErro(pub.erro);
+      else limparEstadoLocal();
     });
   }
 
@@ -150,7 +221,7 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
       {rascunho && !salvo ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-combina-info-bg p-3 text-sm text-combina-info-text">
           <span>Rascunho retomado. Você parou na etapa {rascunho.etapaAtual}.</span>
-          <form action={descartarRascunho}>
+          <form action={descartarRascunho} onSubmit={() => limparEstadoLocal()}>
             <button type="submit" className={`min-h-11 font-bold underline ${foco}`}>Descartar e começar de novo</button>
           </form>
         </div>
@@ -237,7 +308,11 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
           type="button"
           onClick={() => {
             setErro(null);
-            setEtapa((e) => Math.max(1, e - 1));
+            setEtapa((e) => {
+              const ant = Math.max(1, e - 1);
+              salvarEstadoLocal(v, ant, id);
+              return ant;
+            });
           }}
           disabled={etapa === 1 || pendente}
           className={`min-h-12 rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 font-bold disabled:opacity-50 ${foco}`}

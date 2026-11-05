@@ -20,12 +20,21 @@ function guardavel(el: Element): el is HTMLInputElement | HTMLTextAreaElement {
 export function salvarRascunho(chave: string, form: HTMLFormElement): void {
   try {
     const valores: Valores = {};
+    let temConteudo = false;
     for (const el of Array.from(form.elements)) {
       if (!guardavel(el)) continue;
       if (el instanceof HTMLInputElement && el.type === 'radio') {
-        if (el.checked) valores[el.name] = el.value;
-      } else valores[el.name] = el.value; // vazio também conta: quem apagou um campo não o vê voltar
+        if (el.checked) {
+          valores[el.name] = el.value;
+          temConteudo = true;
+        }
+      } else {
+        valores[el.name] = el.value;
+        if (el.value.trim() !== '') temConteudo = true;
+      }
     }
+    // Só grava se houve digitação/preenchimento real; formulário vazio não vira rascunho.
+    if (!temConteudo) return;
     localStorage.setItem(PREFIXO + chave, JSON.stringify({ em: Date.now(), valores }));
   } catch {
     /* sem armazenamento: segue sem rascunho */
@@ -53,6 +62,8 @@ export function restaurarRascunho(chave: string, form: HTMLFormElement): boolean
     let restaurou = false;
     for (const el of Array.from(form.elements)) {
       if (!guardavel(el) || !(el.name in valores)) continue;
+      // Nunca sobrescreve campo que a pessoa já está digitando ou que já tem conteúdo
+      if (typeof document !== 'undefined' && document.activeElement === el) continue;
       if (el instanceof HTMLInputElement && el.type === 'radio') {
         if (el.value === valores[el.name] && !el.checked) {
           el.click();
@@ -60,6 +71,9 @@ export function restaurarRascunho(chave: string, form: HTMLFormElement): boolean
         }
         continue;
       }
+      // Se o campo já tem valor digitado pela pessoa, ou se o rascunho tem valor vazio, não sobrescreve
+      if (el.value.trim() !== '') continue;
+      if (!valores[el.name] || valores[el.name].trim() === '') continue;
       if (el.value === valores[el.name]) continue;
       const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
       Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, valores[el.name]);

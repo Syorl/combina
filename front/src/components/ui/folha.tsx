@@ -43,13 +43,7 @@ export function Folha({ aberta, aoFechar, titulo, children }: Props) {
       return;
     }
     if (!d.open) return;
-    // Saída animada (150 ms, ease-in); o estado já mudou, então Esc e cliques não esperam a animação.
-    d.setAttribute('data-saindo', '');
-    const fim = setTimeout(() => {
-      d.removeAttribute('data-saindo');
-      if (d.open) d.close();
-    }, 150);
-    return () => clearTimeout(fim);
+    d.close();
   }, [aberta, y]);
 
   return (
