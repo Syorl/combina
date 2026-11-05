@@ -292,12 +292,22 @@ export interface Notificacao {
   criadoEm: string;
 }
 
+export interface AnexoMensagemChat {
+  id: string;
+  tipo: 'IMAGEM' | 'PDF';
+  nome: string;
+  tamanho: number;
+  largura?: number;
+  altura?: number;
+}
+
 export interface MensagemChat {
   id: string;
   solicitacaoId: string;
   autor: 'ORGANIZADOR' | 'FORNECEDOR';
-  /** `null` quando a moderação ocultou a mensagem. */
+  /** `null` quando a moderação ocultou a mensagem ou quando a mensagem contém apenas anexos. */
   texto: string | null;
+  anexos?: AnexoMensagemChat[];
   ocultada?: boolean;
   criadoEm: string;
   lidaEm: string | null;

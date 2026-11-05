@@ -3,12 +3,17 @@
 import { Icone } from '@/components/ui/icones';
 import { Dica } from '@/components/ui/dica';
 import { Avatar } from '@/components/ui/avatar';
+import { BotaoArquivo } from '@/components/ui/campo-arquivo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { Vazio } from '@/components/ui/blocos';
 import type { MensagemChat, PaginaMensagens } from '@/types/dominio';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { carregarMensagens, enviarMensagemHttp, marcarLidasHttp, obterTicketChat } from './actions';
+import { GradeAnexos } from './grade-anexos';
+import { PreviaEnvio, type ItemAnexoPendente } from './previa-envio';
+import { enviarMensagemComAnexos } from './envio-anexos';
+import { MAX_ANEXOS, validarArquivo } from './util-anexos';
 
 type Papel = MensagemChat['autor'];
 type Conexao = 'conectando' | 'conectado' | 'reconectando';
@@ -46,10 +51,15 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [carregandoAnteriores, setCarregandoAnteriores] = useState(false);
+  const [arquivos, setArquivos] = useState<ItemAnexoPendente[]>([]);
+  const [progressoEnvio, setProgressoEnvio] = useState<number | null>(null);
+  const [arrastando, setArrastando] = useState(false);
+
   const socketRef = useRef<Socket | null>(null);
   const listaRef = useRef<HTMLDivElement>(null);
   const noFimRef = useRef(true);
   const pendenteLeituraRef = useRef(novas.size > 0);
+  const contadorArrasto = useRef(0);
 
   const marcarLidas = useCallback(() => {
     pendenteLeituraRef.current = false;
@@ -146,6 +156,105 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
     if (el && noFimRef.current) el.scrollTop = el.scrollHeight;
   }, [mensagens]);
 
+  // Limpeza de URLs de objetos ao desmontar
+  useEffect(() => {
+    return () => {
+      arquivos.forEach((a) => {
+        if (a.previaUrl) URL.revokeObjectURL(a.previaUrl);
+      });
+    };
+  }, [arquivos]);
+
+  function adicionarArquivos(lista: File[]) {
+    if (lista.length === 0) return;
+    setErro(null);
+
+    const disponiveis = MAX_ANEXOS - arquivos.length;
+    if (disponiveis <= 0) {
+      setErro(`Limite de no máximo ${MAX_ANEXOS} arquivos por mensagem atingido.`);
+      return;
+    }
+
+    if (lista.length > disponiveis) {
+      setErro(`Você pode anexar mais ${disponiveis} ${disponiveis === 1 ? 'arquivo' : 'arquivos'} (limite de ${MAX_ANEXOS}).`);
+    }
+
+    const paraAdicionar = lista.slice(0, disponiveis);
+    const novosItens: ItemAnexoPendente[] = [];
+
+    for (const f of paraAdicionar) {
+      const validacao = validarArquivo(f);
+      if (!validacao.ok) {
+        setErro(validacao.erro);
+        return;
+      }
+      novosItens.push({
+        id: `${f.name}-${f.size}-${Math.random().toString(36).slice(2, 8)}`,
+        arquivo: f,
+        tipo: validacao.tipo,
+        previaUrl: validacao.tipo === 'IMAGEM' ? URL.createObjectURL(f) : undefined,
+      });
+    }
+
+    if (novosItens.length > 0) {
+      setArquivos((atuais) => [...atuais, ...novosItens]);
+    }
+  }
+
+  function aoSelecionarArquivos(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      adicionarArquivos(Array.from(files));
+    }
+    // Reseta o input para permitir selecionar o mesmo arquivo novamente
+    e.target.value = '';
+  }
+
+  function aoRemoverArquivo(id: string) {
+    setArquivos((atuais) => {
+      const item = atuais.find((a) => a.id === id);
+      if (item?.previaUrl) URL.revokeObjectURL(item.previaUrl);
+      return atuais.filter((a) => a.id !== id);
+    });
+  }
+
+  function aoArrastarEntrar(e: React.DragEvent) {
+    e.preventDefault();
+    contadorArrasto.current += 1;
+    if (!podeEscrever || enviando) return;
+    if (e.dataTransfer.types.includes('Files')) {
+      setArrastando(true);
+    }
+  }
+
+  function aoArrastarSobre(e: React.DragEvent) {
+    e.preventDefault();
+    if (!podeEscrever || enviando) return;
+    if (!arrastando && e.dataTransfer.types.includes('Files')) {
+      setArrastando(true);
+    }
+  }
+
+  function aoArrastarSair(e: React.DragEvent) {
+    e.preventDefault();
+    contadorArrasto.current -= 1;
+    if (contadorArrasto.current <= 0) {
+      contadorArrasto.current = 0;
+      setArrastando(false);
+    }
+  }
+
+  function aoSoltarArquivos(e: React.DragEvent) {
+    e.preventDefault();
+    contadorArrasto.current = 0;
+    setArrastando(false);
+    if (!podeEscrever || enviando) return;
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      adicionarArquivos(Array.from(files));
+    }
+  }
+
   async function carregarAnteriores() {
     if (!cursor) return;
     setCarregandoAnteriores(true);
@@ -163,9 +272,39 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     const conteudo = texto.trim();
-    if (!conteudo || enviando) return;
+    if ((!conteudo && arquivos.length === 0) || enviando) return;
+
     setEnviando(true);
     setErro(null);
+
+    // Envio com arquivos anexos via rota BFF (com relatório de progresso)
+    if (arquivos.length > 0) {
+      setProgressoEnvio(0);
+      const resultado = await enviarMensagemComAnexos(
+        solicitacaoId,
+        conteudo,
+        arquivos.map((a) => a.arquivo),
+        (pct) => setProgressoEnvio(pct),
+      );
+      setEnviando(false);
+      setProgressoEnvio(null);
+
+      if (resultado.ok && resultado.mensagem) {
+        const enviada = resultado.mensagem;
+        noFimRef.current = true;
+        setMensagens((atuais) => mesclar(atuais, [enviada]));
+        setTexto('');
+        arquivos.forEach((a) => {
+          if (a.previaUrl) URL.revokeObjectURL(a.previaUrl);
+        });
+        setArquivos([]);
+      } else {
+        setErro(resultado.erro ?? 'Não foi possível enviar a mensagem com anexos.');
+      }
+      return;
+    }
+
+    // Envio exclusivamente de texto via socket (ou HTTP fallback)
     const socket = socketRef.current;
     let resultado: Ack;
     if (socket?.connected) {
@@ -204,7 +343,23 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      onDragEnter={aoArrastarEntrar}
+      onDragOver={aoArrastarSobre}
+      onDragLeave={aoArrastarSair}
+      onDrop={aoSoltarArquivos}
+      className="relative flex flex-col gap-3"
+    >
+      {arrastando && podeEscrever ? (
+        <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-combina-primary bg-combina-surface/90 p-4 text-center backdrop-blur-xs shadow-dropdown">
+          <span className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-combina-primary text-white shadow-card">
+            <Icone nome="clipe" tamanho={24} />
+          </span>
+          <p className="text-base font-extrabold text-combina-dark">Solte até 4 fotos ou PDFs aqui</p>
+          <p className="mt-0.5 text-xs text-combina-text-muted">Fotos até 8 MB e PDFs até 10 MB</p>
+        </div>
+      ) : null}
+
       <Dica id="chat" titulo="Converse sem sair do app">As mensagens chegam na hora. Combine detalhes aqui; o pagamento e o contrato continuam protegidos pelo Combina.</Dica>
       <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-combina-text-muted" role="status">
         <span aria-hidden="true" className={`size-2 rounded-full ${conexao === 'conectado' ? 'bg-combina-success-text' : 'bg-combina-warning-text'}`} />
@@ -248,7 +403,9 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
             const novoDia = !anterior || chaveDia(anterior.criadoEm) !== chaveDia(m.criadoEm);
             const inicioGrupo = novoDia || anterior.autor !== m.autor;
             const fimGrupo = !proxima || proxima.autor !== m.autor || chaveDia(proxima.criadoEm) !== chaveDia(m.criadoEm);
-            const removida = m.texto === null || m.ocultada;
+            const removida = m.texto === null && (!m.anexos || m.anexos.length === 0) ? false : (m.ocultada ?? false);
+            const moderadaOculta = m.ocultada || (m.texto === null && (!m.anexos || m.anexos.length === 0));
+
             return (
               <div key={m.id} className="flex flex-col">
                 {novoDia ? (
@@ -259,12 +416,23 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
                   <div className="flex min-w-0 flex-col gap-1">
                     {inicioGrupo && !minha ? <p className="px-1 text-xs font-bold text-combina-text-muted">{quem?.nome ?? ROTULO[m.autor]}</p> : null}
                     <div
-                      className={`flex min-w-0 flex-col gap-1 px-3.5 py-2 ${minha ? 'rounded-[18px] bg-combina-primary text-white' : 'rounded-[18px] bg-combina-surface text-combina-dark shadow-card'} ${fimGrupo ? (minha ? 'rounded-br-md' : 'rounded-bl-md') : ''}`}
+                      className={`flex min-w-0 flex-col gap-1.5 px-3.5 py-2.5 ${minha ? 'rounded-[18px] bg-combina-primary text-white' : 'rounded-[18px] bg-combina-surface text-combina-dark shadow-card'} ${fimGrupo ? (minha ? 'rounded-br-md' : 'rounded-bl-md') : ''}`}
                     >
-                      {removida ? (
+                      {moderadaOculta ? (
                         <p className={`text-sm italic ${minha ? 'text-white/90' : 'text-combina-text-muted'}`}>Mensagem removida pela moderação.</p>
                       ) : (
-                        <p className="whitespace-pre-wrap break-words text-[15px] leading-[21px]">{m.texto}</p>
+                        <>
+                          {m.anexos && m.anexos.length > 0 ? (
+                            <GradeAnexos
+                              solicitacaoId={solicitacaoId}
+                              anexos={m.anexos}
+                              minha={minha}
+                            />
+                          ) : null}
+                          {m.texto ? (
+                            <p className="whitespace-pre-wrap break-words text-[15px] leading-[21px]">{m.texto}</p>
+                          ) : null}
+                        </>
                       )}
                       <p className={`flex items-center justify-end gap-1 text-[11px] font-semibold ${minha ? 'text-white/90' : 'text-combina-text-muted'}`}>
                         {!minha && novas.has(m.id) ? <span className="mr-auto rounded-full bg-combina-primary px-1.5 py-px text-[10px] text-white">Nova</span> : null}
@@ -292,9 +460,27 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
       </div>
 
       {podeEscrever ? (
-        <form onSubmit={enviar} className="flex flex-col gap-1.5">
+        <form onSubmit={enviar} className="flex flex-col gap-2">
+          <PreviaEnvio
+            itens={arquivos}
+            aoRemover={aoRemoverArquivo}
+            progresso={progressoEnvio}
+            desabilitado={enviando}
+          />
           <label htmlFor={`msg-${solicitacaoId}`} className="sr-only">Nova mensagem</label>
-          <div className="flex items-end gap-2 rounded-[26px] border-[1.5px] border-combina-border-focus bg-combina-surface p-1.5 pl-4 focus-within:border-combina-primary">
+          <div className="flex items-end gap-1.5 rounded-[26px] border-[1.5px] border-combina-border-focus bg-combina-surface p-1.5 pl-2 focus-within:border-combina-primary">
+            <BotaoArquivo
+              id={`anexo-${solicitacaoId}`}
+              variante="fantasma"
+              icone={<Icone nome="clipe" tamanho={20} className="text-combina-text-muted transition-colors hover:text-combina-primary" />}
+              rotulo={<span className="sr-only">Anexar fotos ou PDF (até 4)</span>}
+              title="Anexar fotos ou PDF (até 4)"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              multiple
+              disabled={enviando || arquivos.length >= MAX_ANEXOS}
+              onChange={aoSelecionarArquivos}
+              className="!size-11 !min-h-11 shrink-0 !rounded-full !border-0 !p-0"
+            />
             <textarea
               id={`msg-${solicitacaoId}`}
               value={texto}
@@ -307,20 +493,22 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
               }}
               maxLength={2000}
               rows={1}
-              placeholder="Escreva uma mensagem"
+              placeholder={arquivos.length > 0 ? 'Adicione uma legenda (opcional)...' : 'Escreva uma mensagem'}
               aria-describedby={`dica-${solicitacaoId}`}
               className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-base leading-6 text-combina-dark outline-none [field-sizing:content] placeholder:text-combina-text-muted"
             />
             <button
               type="submit"
-              disabled={enviando || texto.trim().length === 0}
+              disabled={enviando || (texto.trim().length === 0 && arquivos.length === 0)}
               aria-label={enviando ? 'Enviando' : 'Enviar mensagem'}
               className={`flex size-11 shrink-0 items-center justify-center rounded-full bg-combina-primary text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-50 ${foco}`}
             >
               {enviando ? <span className="spinner block size-4 rounded-full border-2 border-white/40 border-t-white" /> : <Icone nome="seta" tamanho={18} />}
             </button>
           </div>
-          <p id={`dica-${solicitacaoId}`} className="px-3 text-xs text-combina-text-muted">Enter envia; Shift+Enter quebra a linha. {texto.length > 1500 ? `${texto.length}/2000` : ''}</p>
+          <p id={`dica-${solicitacaoId}`} className="px-3 text-xs text-combina-text-muted">
+            Enter envia; Shift+Enter quebra a linha. Botão de clipe ou arraste para anexar até 4 arquivos. {texto.length > 1500 ? `${texto.length}/2000` : ''}
+          </p>
           {erro ? <p role="alert" className="rounded-xl border border-combina-danger-text/40 bg-combina-danger-bg px-3 py-2 text-sm text-combina-danger-text">{erro}</p> : null}
         </form>
       ) : (
