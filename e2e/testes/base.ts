@@ -40,7 +40,7 @@ export async function entrar(page: Page, endereco: string, senha = SENHA) {
   await page.getByLabel('E-mail').fill(endereco);
   await page.getByLabel('Senha', { exact: true }).fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).toHaveURL(/\/painel/);
+  await expect(page).toHaveURL(/\/(painel|admin\/atencao)/);
 }
 
 export const celular = (info: { project: { name: string } }) => info.project.name.startsWith('celular');

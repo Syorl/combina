@@ -46,6 +46,7 @@ test.describe('push na conta, convite de indicação e painel de métricas do ad
 
   test('painel do admin exibe métricas, gráficos e alterna o período', async ({ page }) => {
     await entrar(page, email('admin'));
+    await page.goto('/admin/metricas');
 
     await expect(page.getByRole('heading', { name: 'Métricas da plataforma' })).toBeVisible();
     await expect(page.getByText('Valor em custódia')).toBeVisible();

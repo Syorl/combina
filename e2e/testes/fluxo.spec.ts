@@ -1,7 +1,7 @@
 import { abrir, celular, expect, SENHA, test, email, entrar, outraPessoa } from './base';
 import type { Page } from '@playwright/test';
 
-const FORNECEDOR = { conta: 'fornecedor001', loja: 'Espaço Gastronomia', cidade: 'Lauro de Freitas', bairro: 'Buraquinho' };
+const FORNECEDOR = { conta: 'fornecedor001', loja: 'Atelier Buffet & Gastronomia', cidade: 'São Paulo', bairro: 'Jardins' };
 
 async function escolherCidade(page: Page, nome: string) {
   // Mesmo efeito do rascunho (a página atualiza depois de abrir a etapa e pode zerar o campo): repete até a lista aparecer.
@@ -39,8 +39,10 @@ async function criarEvento(page: Page, nome: string) {
     await data.fill(dia);
     await data.press('Tab');
     await expect(data).toHaveValue(dia, { timeout: 1500 });
-  }).toPass({ timeout: 15_000 });
-  await proximaEtapa(page, 3);
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Etapa 3 de 5')).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
+  await page.waitForLoadState('networkidle');
   await escolherCidade(page, FORNECEDOR.cidade);
   await page.getByLabel('Bairro (opcional)').fill(FORNECEDOR.bairro);
   await proximaEtapa(page, 4);
@@ -67,9 +69,9 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     await expect(page.getByRole('heading', { name: guardar.evento })).toBeVisible();
 
     // Busca partindo do evento: cidade e bairro dele
-    await page.getByRole('link', { name: 'Buscar fornecedores perto do evento' }).click();
-    await expect(page.getByText(/Buraquinho, Lauro de Freitas/).first()).toBeVisible();
-    await page.getByRole('link', { name: new RegExp(FORNECEDOR.loja) }).first().click();
+    await page.getByRole('link', { name: 'Buscar fornecedores' }).first().click();
+    await expect(page.getByText(/Jardins, São Paulo/).first()).toBeVisible();
+    await page.getByRole('link', { name: new RegExp(FORNECEDOR.loja.replace('&','\&')) }).first().click();
     await expect(page).toHaveURL(/\/organizador\/marketplace\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { name: FORNECEDOR.loja, level: 1 })).toBeVisible();
 
@@ -77,7 +79,12 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     if (celular(info)) await page.getByRole('button', { name: 'Pedir orçamento' }).click();
     await page.getByRole('combobox', { name: 'Evento', exact: true }).click();
     await page.getByRole('option', { name: new RegExp(guardar.evento) }).click();
-    await page.getByLabel('Mensagem para o fornecedor').fill('Olá! Quero um orçamento de fotografia para o aniversário.');
+    // No celular o formulário da folha pode ser redesenhado logo após abrir e zerar o campo: repete até assentar.
+    const mensagem = page.getByLabel('Mensagem para o fornecedor');
+    await expect(async () => {
+      await mensagem.fill('Olá! Quero um orçamento de fotografia para o aniversário.');
+      await expect(mensagem).toHaveValue(/orçamento/, { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
     await page.getByRole('button', { name: 'Enviar solicitação' }).click();
     await expect(page).toHaveURL(/\/organizador\/solicitacoes\/[0-9a-f-]{36}/);
     guardar.solicitacao = page.url();

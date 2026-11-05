@@ -52,7 +52,9 @@ test.describe('popup de localização e carrosséis', () => {
     await expect.poll(rolagem).toBeGreaterThan(50);
     await expect(page.getByRole('button', { name: /^Anteriores:/ })).toBeVisible();
     await lista.focus();
-    const antes = await rolagem();
+    // Espera a rolagem suave das setas terminar antes de medir (senão `antes` pega o meio da animação).
+    let antes = await rolagem();
+    await expect.poll(async () => { const v = await rolagem(); const parou = v === antes; antes = v; return parou; }, { intervals: [150] }).toBe(true);
     await page.keyboard.press('ArrowLeft');
     await expect.poll(rolagem).toBeLessThan(antes);
   });

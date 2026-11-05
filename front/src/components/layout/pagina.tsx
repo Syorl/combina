@@ -32,15 +32,8 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
-  ADMIN: [
-    { href: '/painel', rotulo: 'Visão geral', icone: 'casa' },
-    { href: '/admin/fila', rotulo: 'Fila', icone: 'lista' },
-    { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja' },
-    { href: '/admin/denuncias', rotulo: 'Denúncias', icone: 'alerta' },
-    { href: '/admin/ocorrencias', rotulo: 'Ocorrências', icone: 'escudo' },
-    { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
-    { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'olho' },
-  ],
+  // O admin tem barra lateral própria (features/admin/navegacao-admin.tsx); o cabeçalho fica só com a marca.
+  ADMIN: [],
 };
 
 const botaoIcone =
@@ -138,10 +131,10 @@ const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
   ],
   ADMIN: [
-    { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/admin/fila', rotulo: 'Fila', icone: 'lista' },
-    { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja' },
-    { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
+    { href: '/admin/atencao', rotulo: 'Atenção', icone: 'alerta' },
+    { href: '/admin/financeiro', rotulo: 'Financeiro', icone: 'carteira' },
+    { href: '/admin/contratacoes', rotulo: 'Contratações', icone: 'documento' },
+    { href: '/admin/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
   ],
 };

@@ -1,12 +1,35 @@
 import { Cabecalho } from '@/components/layout/pagina';
+import { BarraLateralAdmin, MenuAdminCelular, type ItemAdmin } from '@/features/admin/navegacao-admin';
+import type { Atencao } from '@/features/admin/tipos';
+import { chamarApi } from '@/lib/api';
 import { exigirUsuario } from '@/lib/servidor';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const usuario = await exigirUsuario('ADMIN');
+  // Falha nos contadores não derruba a área: a navegação aparece sem números.
+  const r = await chamarApi<Atencao>('/admin/atencao');
+  const c = r.ok ? r.dados?.contadores : undefined;
+  const itens: ItemAdmin[] = [
+    { href: '/admin/atencao', rotulo: 'Atenção', icone: 'alerta', contador: c?.total },
+    { href: '/admin/financeiro', rotulo: 'Financeiro', icone: 'carteira', contador: c?.repassesALiberar },
+    { href: '/admin/contratacoes', rotulo: 'Contratações', icone: 'documento', contador: c?.pagamentosVencidos },
+    { href: '/admin/agenda', rotulo: 'Agenda', icone: 'calendario', contador: c?.eventosComPendencia },
+    { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja', contador: c ? c.fornecedoresAguardando + c.verificacoesPendentes : undefined },
+    { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
+    { href: '/admin/denuncias', rotulo: 'Moderação', icone: 'escudo', contador: c?.denunciasAbertas },
+    { href: '/admin/ocorrencias', rotulo: 'Ocorrências', icone: 'ajuda', contador: c?.ocorrenciasAbertas },
+    { href: '/admin/relatorios', rotulo: 'Relatórios', icone: 'download' },
+    { href: '/admin/metricas', rotulo: 'Métricas', icone: 'grafico' },
+    { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'olho' },
+  ];
   return (
     <>
       <Cabecalho usuario={usuario} />
-      {children}
+      <MenuAdminCelular itens={itens} />
+      <div className="mx-auto flex w-full max-w-[1440px] md:px-4">
+        <BarraLateralAdmin itens={itens} />
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
     </>
   );
 }
