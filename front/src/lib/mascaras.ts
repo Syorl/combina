@@ -23,6 +23,15 @@ export function mascararMoeda(texto: string): string {
   return `${inteiro},${cheio.slice(-2)}`;
 }
 
+/**
+ * Valor que já vem preenchido (da API ou de um rascunho). O decimal da API pode chegar sem casas ("35000" = R$ 35.000),
+ * então só número puro, com ou sem ".dd", é lido como reais; o que já tem vírgula segue a máscara normal.
+ */
+export function mascararMoedaDaApi(texto: string): string {
+  const api = /^(\d+)(?:\.(\d{1,2}))?$/.exec(texto.trim());
+  return api ? mascararMoeda(`${api[1]}.${(api[2] ?? '').padEnd(2, '0')}`) : mascararMoeda(texto);
+}
+
 /** CNPJ com máscara 12.345.678/0001-90 (só números entram). */
 export function mascararCnpj(texto: string): string {
   const d = texto.replace(/\D/g, '').slice(0, 14);
