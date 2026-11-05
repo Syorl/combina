@@ -15,6 +15,7 @@ import {
   StatusSolicitacao,
 } from '../../src/generated/prisma/client';
 import { PrismaService } from '../../src/shared/prisma/prisma.service';
+import { cadastrarUsuario } from './helpers';
 
 describe('API Vitrine Pública e Comparador (Integração)', () => {
   let app: INestApplication;
@@ -86,7 +87,7 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
     bairroCentroId = bairro.id;
 
     // 1. Cadastrar Organizador ("Carlos Silva")
-    const resOrg = await request(app.getHttpServer()).post('/auth/cadastro').send({
+    const resOrg = await cadastrarUsuario(app, {
       nome: 'Carlos Silva',
       email: 'carlos.silva@teste.com',
       senha: 'SenhaSegura123!',
@@ -96,7 +97,7 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
     orgUsuarioId = resOrg.body.usuario.id;
 
     // 2. Cadastrar Fornecedor A (Aprovado, Verificado)
-    const resFornA = await request(app.getHttpServer()).post('/auth/cadastro').send({
+    const resFornA = await cadastrarUsuario(app, {
       nome: 'Dono Fornecedor A',
       email: 'forn.a@teste.com',
       senha: 'SenhaSegura123!',
@@ -147,7 +148,7 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
     });
 
     // 3. Cadastrar Fornecedor B (Pendente)
-    const resFornB = await request(app.getHttpServer()).post('/auth/cadastro').send({
+    const resFornB = await cadastrarUsuario(app, {
       nome: 'Dono Fornecedor B',
       email: 'forn.b@teste.com',
       senha: 'SenhaSegura123!',
@@ -183,7 +184,7 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
     });
 
     // 4. Cadastrar Fornecedor D (Aprovado, mas usuário bloqueado)
-    const resFornD = await request(app.getHttpServer()).post('/auth/cadastro').send({
+    const resFornD = await cadastrarUsuario(app, {
       nome: 'Dono Fornecedor D',
       email: 'forn.d@teste.com',
       senha: 'SenhaSegura123!',
@@ -551,7 +552,7 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
   describe('Comparador e respondeuEmMinutos', () => {
     it('deve calcular respondeuEmMinutos com base em (proposta.criadoEm - solicitacao.criadoEm)', async () => {
       // 1. Criar outro fornecedor aprovado para comparar
-      const resFornE = await request(app.getHttpServer()).post('/auth/cadastro').send({
+      const resFornE = await cadastrarUsuario(app, {
         nome: 'Dono Fornecedor E',
         email: 'forn.e@teste.com',
         senha: 'SenhaSegura123!',
