@@ -16,11 +16,12 @@ function Alternar({ href, aoClicar, children }: { href: string; aoClicar?: () =>
   return <Link href={href} className={`${ancora} inline-flex min-h-11 items-center`}>{children}</Link>;
 }
 
-export function FormCadastro({ voltar = '', irParaEntrar }: { voltar?: string; irParaEntrar?: () => void } = {}) {
+export function FormCadastro({ voltar = '', indicacao = '', irParaEntrar }: { voltar?: string; indicacao?: string; irParaEntrar?: () => void } = {}) {
   const [estado, acao, pendente] = useActionState(cadastrar, vazio);
   return (
     <form action={acao} className="flex flex-col gap-4">
       <input type="hidden" name="voltar" value={voltar} />
+      <input type="hidden" name="indicacao" value={indicacao} />
       <Alerta erro={estado.erro} />
       <Campo rotulo="Nome" id="nome" required minLength={2} maxLength={120} autoComplete="name" autoFocus data-foco-inicial defaultValue={estado.campos?.nome} />
       <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" defaultValue={estado.campos?.email} />

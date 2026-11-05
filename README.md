@@ -104,6 +104,7 @@ orçamento, solicitações, contratações, pagamentos, cancelamento e chat cont
 - **Sessões:** trocar ou redefinir a senha derruba os tokens anteriores (`POST /auth/alterar-senha` devolve uma sessão nova). O admin bloqueia/desbloqueia contas
   (`POST /admin/usuarios/:id/bloquear|desbloquear`, `GET /admin/usuarios`): conta bloqueada não loga (mensagem genérica), perde a sessão e o fornecedor some do marketplace.
 - `THROTTLE_AUTH_LIMITE` (opcional, padrão 5/min) relaxa o limite das rotas de auth em testes; em produção o máximo é 100.
+- **Rate limit (turma na mesma rede):** nas rotas `POST /auth/*` o limite (`THROTTLE_AUTH_LIMITE`, 5/min) vale por **IP + conta** (e-mail normalizado, só o hash fica na memória), com teto por IP de `THROTTLE_AUTH_IP_LIMITE` (60/min); o geral é `THROTTLE_GLOBAL_LIMITE` (100/min por IP). O servidor do front se identifica com `INTERNO_SEGREDO` (cabeçalho `X-Combina-Interno`) e tem o limite das rotas multiplicado por `THROTTLE_INTERNO_FATOR` (50). Valores para apresentação: `docs/deploy.md`.
 
 ### Deploy de produção
 

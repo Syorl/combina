@@ -1,4 +1,4 @@
-import { validarLimiteAuth } from './throttle';
+import { validarLimiteAuth, validarLimitesTurma } from './throttle';
 
 const OBRIGATORIAS = ['DATABASE_URL', 'JWT_SECRET'] as const;
 const OBRIGATORIAS_SMTP = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_REMETENTE'] as const;
@@ -20,6 +20,7 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
 
   validarEmail(config);
   validarLimiteAuth(config);
+  validarLimitesTurma(config);
   return config;
 }
 

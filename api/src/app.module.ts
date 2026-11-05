@@ -2,7 +2,9 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { limiteAuthPorIp, limiteGlobal } from './config/throttle';
+import { ThrottlerTurmaGuard } from './shared/guards/throttler-turma.guard';
 import { validarEnv } from './config/env.validation';
 import { HealthController } from './health.controller';
 import { AgendaModule } from './modules/agenda/agenda.module';
@@ -40,7 +42,10 @@ import { PrismaModule } from './shared/prisma/prisma.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validarEnv }),
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    ThrottlerModule.forRoot([
+      { name: 'default', ttl: 60_000, limit: () => limiteGlobal() },
+      { name: 'auth-ip', ttl: 60_000, limit: () => limiteAuthPorIp(), skipIf: ThrottlerTurmaGuard.pularAuthIp },
+    ]),
     PrismaModule,
     MailModule,
     AuditoriaModule,
@@ -73,7 +78,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     PublicoModule,
   ],
   controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerTurmaGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

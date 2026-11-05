@@ -191,3 +191,25 @@ reiniciam (uma instância só).
 - **Pagamento simulado** (`PAGAMENTO_MODO=simulado`): nenhuma cobrança real.
 - **Banco no mesmo servidor.** Para mais robustez, use um Postgres gerenciado e troque `DATABASE_URL`.
 - Sem CI/CD: a atualização é manual (seção 9).
+
+## Modo apresentação (turma inteira no mesmo Wi-Fi)
+
+Todos os alunos saem pelo **mesmo IP público**, então os limites por IP precisam ser relaxados. Antes de apresentar, no `.env.prod`:
+
+```
+INTERNO_SEGREDO=<openssl rand -hex 24>   # o mesmo valor vai para o front e a API (o compose já repassa)
+THROTTLE_GLOBAL_LIMITE=2000
+THROTTLE_AUTH_IP_LIMITE=600
+NGINX_LIMITE_GERAL=300r/s
+NGINX_BURST_GERAL=600
+NGINX_LIMITE_AUTH=300r/m
+NGINX_BURST_AUTH=300
+NGINX_CONEXOES=400
+```
+
+Depois `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d` (o nginx relê o template ao recriar). Depois da
+apresentação, apague essas linhas para voltar aos padrões (100/min global, 60/min de auth por IP, nginx 30 r/s e 10 r/m).
+
+- **Login/cadastro/recuperar senha:** o limite de 5/min vale por IP **+ e-mail**: colegas não se afetam, quem erra a senha de uma conta continua limitado. O teto por IP (`THROTTLE_AUTH_IP_LIMITE`) contém varredura de e-mails.
+- **Servidor do front:** as páginas públicas são renderizadas no servidor e saem do IP do container do front. Com `INTERNO_SEGREDO` a API reconhece o front e multiplica o limite de cada rota por `THROTTLE_INTERNO_FATOR` (50). O segredo só existe na rede do compose; o nginx **não** repassa esse cabeçalho vindo da internet (ele só encaminha `X-Forwarded-For`/`Host`), então um cliente de fora não consegue usá-lo.
+- O teste de carga (`e2e/carga/`) e as recomendações de RAM/CPU estão em `docs/tarefas/f7-17-turma-100-relatorio.md`.
