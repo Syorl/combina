@@ -14,18 +14,25 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
   const emAberto = s.status === 'PENDENTE' || s.status === 'RESPONDIDA';
 
   return (
-    <Pagina titulo={`Solicitação: ${s.evento.nome}`}>
-      <Secao titulo="Pedido">
+    <Pagina
+      titulo={s.evento.nome}
+      descricao={`Pedido de ${s.evento.organizador?.nome ?? 'um organizador'} para ${formatarData(s.evento.data)}, em ${s.evento.cidade}/${s.evento.uf}${s.evento.convidadosEstimados ? `, ${s.evento.convidadosEstimados} convidados` : ''}.`}
+      acoes={<Selo cor={s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{STATUS_SOLICITACAO[s.status]}</Selo>}
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+      <div className="flex min-w-0 flex-col gap-5 md:gap-6">
+      <Secao titulo="O pedido">
+        <blockquote className="rounded-2xl border-l-4 border-combina-primary bg-combina-background px-4 py-3 text-[15px] leading-[23px] text-combina-text-subtle">
+          {s.mensagem}
+        </blockquote>
         <Dados
           itens={[
-            ['Situação', <Selo key="s" cor="azul">{STATUS_SOLICITACAO[s.status]}</Selo>],
             ['Organizador', s.evento.organizador?.nome ?? '—'],
-            ['Reputação do organizador', <Reputacao key="r" notaMedia={s.evento.organizador?.notaMedia} totalAvaliacoes={s.evento.organizador?.totalAvaliacoes} />],
-            ['Evento', `${s.evento.nome} · ${formatarData(s.evento.data)}`],
+            ['Reputação', <Reputacao key="r" notaMedia={s.evento.organizador?.notaMedia} totalAvaliacoes={s.evento.organizador?.totalAvaliacoes} />],
+            ['Data do evento', formatarData(s.evento.data)],
             ['Local', `${s.evento.cidade}/${s.evento.uf}`],
             ['Convidados', s.evento.convidadosEstimados?.toString() ?? '—'],
             ['Serviço', s.servico?.titulo ?? '—'],
-            ['Mensagem', s.mensagem],
             ...(s.motivoRecusa ? ([['Motivo da recusa', s.motivoRecusa]] as Array<[string, string]>) : []),
           ]}
         />
@@ -39,11 +46,23 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
           />
         ) : null}
       </Secao>
+      <Conversa solicitacaoId={id} papel="FORNECEDOR" />
+      </div>
 
-      <Secao titulo="Minhas propostas">
-        {s.propostas.length === 0 ? (
-          <Vazio icone="documento">Você ainda não enviou proposta.</Vazio>
-        ) : (
+      <div className="flex min-w-0 flex-col gap-5 md:gap-6 lg:sticky lg:top-6">
+      {emAberto ? (
+        <Secao
+          titulo={s.propostas.some((p) => p.status === 'ENVIADA') ? 'Enviar nova proposta' : 'Enviar proposta'}
+          descricao={s.propostas.some((p) => p.status === 'ENVIADA') ? 'Substitui a proposta anterior, que deixa de valer.' : 'Valor, sinal e o que está incluso. O organizador compara lado a lado.'}
+          tom="destaque"
+        >
+          <FormProposta acao={enviarProposta.bind(null, id)} />
+        </Secao>
+      ) : null}
+
+      {s.propostas.length > 0 ? (
+      <Secao titulo="Propostas enviadas">
+        {(
           <ul className="flex flex-col gap-3">
             {s.propostas.map((p) => (
               <li key={p.id} className="flex flex-col gap-1 rounded-xl border border-combina-border-base p-3">
@@ -59,14 +78,13 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
           </ul>
         )}
       </Secao>
-
-      {emAberto ? (
-        <Secao titulo={s.propostas.some((p) => p.status === 'ENVIADA') ? 'Enviar nova proposta (substitui a anterior)' : 'Enviar proposta'}>
-          <FormProposta acao={enviarProposta.bind(null, id)} />
+      ) : !emAberto ? (
+        <Secao titulo="Propostas enviadas">
+          <Vazio icone="documento">Nenhuma proposta foi enviada para este pedido.</Vazio>
         </Secao>
       ) : null}
-
-      <Conversa solicitacaoId={id} papel="FORNECEDOR" />
+      </div>
+      </div>
     </Pagina>
   );
 }
