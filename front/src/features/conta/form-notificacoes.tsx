@@ -1,9 +1,10 @@
 'use client';
 
 import { Icone } from '@/components/ui/icones';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { toast } from '@/components/ui/toasts';
 import { salvarPreferencias, type PreferenciaNotificacao } from './acoes';
+import { consultarEstadoPush, desligarPushNoAparelho, ligarPushNoAparelho } from './push-cliente';
 
 const ROTULOS: Record<string, string> = {
   SOLICITACAO_RECEBIDA: 'Novo pedido de orçamento',
@@ -56,45 +57,127 @@ function Interruptor({ rotulo, marcado, desabilitado, aoMudar }: { rotulo: strin
 }
 
 export function FormNotificacoes({ inicial }: { inicial: PreferenciaNotificacao[] }) {
-  const [prefs, setPrefs] = useState(inicial);
-  const [original, setOriginal] = useState(inicial);
+  const normalizar = (lista: PreferenciaNotificacao[]) =>
+    lista.map((p) => ({ ...p, push: p.push ?? true }));
+  const [prefs, setPrefs] = useState(() => normalizar(inicial));
+  const [original, setOriginal] = useState(() => normalizar(inicial));
   const [pendente, iniciar] = useTransition();
+  const [pushAtivo, setPushAtivo] = useState(false);
+  const [pushCarregando, setPushCarregando] = useState(false);
   const mudou = JSON.stringify(prefs) !== JSON.stringify(original);
   const por = new Map(prefs.map((p) => [p.tipo, p]));
-  const altera = (tipo: string, campo: 'plataforma' | 'email', v: boolean) => setPrefs((a) => a.map((p) => (p.tipo === tipo ? { ...p, [campo]: v } : p)));
+  const altera = (tipo: string, campo: 'plataforma' | 'email' | 'push', v: boolean) =>
+    setPrefs((a) => a.map((p) => (p.tipo === tipo ? { ...p, [campo]: v } : p)));
+
+  useEffect(() => {
+    let cancelado = false;
+    const sincronizar = () => {
+      void consultarEstadoPush().then((estado) => {
+        if (!cancelado) setPushAtivo(estado.inscrito);
+      });
+    };
+    sincronizar();
+    window.addEventListener('combina:push-mudou', sincronizar);
+    return () => {
+      cancelado = true;
+      window.removeEventListener('combina:push-mudou', sincronizar);
+    };
+  }, []);
+
+  async function alternarCanalPush(ativar: boolean) {
+    setPushCarregando(true);
+    try {
+      if (ativar) {
+        const r = await ligarPushNoAparelho();
+        if (r.ok) {
+          setPushAtivo(true);
+          toast('Notificações push ativadas neste aparelho.');
+        } else {
+          setPushAtivo(false);
+          toast(r.erro ?? 'Não foi possível ativar as notificações push.', { tipo: 'erro' });
+        }
+      } else {
+        const r = await desligarPushNoAparelho();
+        if (r.ok) {
+          setPushAtivo(false);
+          toast('Notificações push desativadas neste aparelho.');
+        } else {
+          toast(r.erro ?? 'Não foi possível desativar as notificações push.', { tipo: 'erro' });
+        }
+      }
+    } finally {
+      setPushCarregando(false);
+    }
+  }
 
   function salvar() {
     iniciar(async () => {
-      const r = await salvarPreferencias(prefs.map(({ tipo, plataforma, email }) => ({ tipo, plataforma, email })));
+      const payload = prefs.map(({ tipo, plataforma, email, push }) => ({ tipo, plataforma, email, push: Boolean(push) }));
+      const r = await salvarPreferencias(payload);
       if (r.ok) {
         const anterior = original;
         setOriginal(prefs);
-        toast('Preferências salvas.', { acao: { rotulo: 'Desfazer', aoClicar: () => { setPrefs(anterior); setOriginal(anterior); void salvarPreferencias(anterior.map(({ tipo, plataforma, email }) => ({ tipo, plataforma, email }))); } } });
+        toast('Preferências salvas.', {
+          acao: {
+            rotulo: 'Desfazer',
+            aoClicar: () => {
+              setPrefs(anterior);
+              setOriginal(anterior);
+              void salvarPreferencias(anterior.map(({ tipo, plataforma, email, push }) => ({ tipo, plataforma, email, push: Boolean(push) })));
+            },
+          },
+        });
       } else toast(r.erro ?? 'Não foi possível salvar.', { tipo: 'erro' });
     });
   }
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-combina-border-base bg-combina-background p-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-bold text-combina-dark">Notificações push neste aparelho</span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                pushAtivo ? 'bg-combina-success-bg text-combina-success-text' : 'bg-combina-surface text-combina-text-muted'
+              }`}
+            >
+              {pushAtivo ? 'Ativo neste aparelho' : 'Desativado neste aparelho'}
+            </span>
+          </div>
+          <p className="text-xs text-combina-text-muted">
+            Receba avisos imediatos mesmo com o navegador em segundo plano. A permissão só é solicitada quando você liga este botão.
+          </p>
+        </div>
+        <Interruptor
+          rotulo="Notificações push neste aparelho"
+          marcado={pushAtivo}
+          desabilitado={pushCarregando}
+          aoMudar={(v) => void alternarCanalPush(v)}
+        />
+      </div>
+
       {GRUPOS.map(([titulo, tipos]) => (
         <section key={titulo} aria-label={titulo} className="flex flex-col gap-1">
           <h3 className="text-sm font-extrabold uppercase tracking-wide text-combina-text-muted">{titulo}</h3>
-          <div className="flex items-center justify-end gap-3 pr-1 text-[11px] font-bold uppercase text-combina-text-muted">
+          <div className="flex items-center justify-end gap-2 pr-1 text-[11px] font-bold uppercase text-combina-text-muted sm:gap-3">
             <span className="w-14 text-center">No app</span>
             <span className="w-14 text-center">E-mail</span>
+            <span className="w-14 text-center">Push</span>
           </div>
           <ul>
             {tipos.filter((t) => por.has(t)).map((t) => {
               const p = por.get(t) as PreferenciaNotificacao;
               return (
-                <li key={t} className="flex items-center justify-between gap-3 border-b border-combina-border-light py-1">
-                  <span className="text-sm font-semibold">
+                <li key={t} className="flex items-center justify-between gap-2 border-b border-combina-border-light py-1 sm:gap-3">
+                  <span className="min-w-0 flex-1 text-sm font-semibold">
                     {ROTULOS[t] ?? t}
                     {p.obrigatorio ? <span className="ml-2 text-xs font-normal text-combina-text-muted">(segurança, sempre ativo)</span> : null}
                   </span>
-                  <span className="flex gap-3">
+                  <span className="flex shrink-0 gap-2 sm:gap-3">
                     <Interruptor rotulo={`${ROTULOS[t] ?? t}: avisar no app`} marcado={p.plataforma} desabilitado={p.obrigatorio} aoMudar={(v) => altera(t, 'plataforma', v)} />
                     <Interruptor rotulo={`${ROTULOS[t] ?? t}: avisar por e-mail`} marcado={p.email} desabilitado={p.obrigatorio} aoMudar={(v) => altera(t, 'email', v)} />
+                    <Interruptor rotulo={`${ROTULOS[t] ?? t}: avisar por push`} marcado={Boolean(p.push)} desabilitado={p.obrigatorio} aoMudar={(v) => altera(t, 'push', v)} />
                   </span>
                 </li>
               );

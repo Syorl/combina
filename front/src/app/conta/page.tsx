@@ -8,7 +8,10 @@ import { Secao } from '@/components/ui/blocos';
 import { salvarPerfilConta } from '@/features/conta/acoes';
 import { EditarCampo } from '@/features/conta/editar-campo';
 import { FotoPerfil } from '@/features/conta/foto-perfil';
+import { PainelIndicacaoConta } from '@/features/conta/painel-indicacao';
+import { chamarApi } from '@/lib/api';
 import { buscar, exigirUsuario } from '@/lib/servidor';
+import type { PainelIndicacao } from '@/types/dominio';
 
 export const metadata = { title: 'Meu perfil' };
 
@@ -24,8 +27,12 @@ interface Conta {
 
 export default async function Perfil() {
   const tema = lerTema((await cookies()).get('tema')?.value);
-  const c = await buscar<Conta>('/conta');
-  const usuario = await exigirUsuario();
+  const [c, usuario, resIndicacao] = await Promise.all([
+    buscar<Conta>('/conta'),
+    exigirUsuario(),
+    chamarApi<PainelIndicacao>('/conta/indicacao'),
+  ]);
+  const indicacao = resIndicacao.ok ? resIndicacao.dados : null;
   const atalhos = ATALHOS_CONTA[usuario.perfil];
   const dados = { nome: c.nome, telefone: c.telefone ?? '', bio: c.bio ?? '' };
   return (
@@ -58,6 +65,11 @@ export default async function Perfil() {
           <EditarCampo campo="bio" dados={dados} acao={salvarPerfilConta} />
         </div>
       </Secao>
+      {indicacao ? (
+        <Secao titulo="Convide e ganhe R$ 50">
+          <PainelIndicacaoConta dados={indicacao} />
+        </Secao>
+      ) : null}
     </Pagina>
   );
 }

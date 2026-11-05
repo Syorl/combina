@@ -3,6 +3,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
 import { Conversa } from '@/features/chat/conversa';
+import { ConvitePush } from '@/features/conta/convite-push';
 import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
 import { aceitarProposta, cancelarSolicitacao, recusarProposta } from '@/features/solicitacoes/actions';
 import { STATUS_PROPOSTA, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
@@ -17,6 +18,7 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
 
   return (
     <Pagina titulo={`Solicitação para ${s.perfilFornecedor?.nomeComercial ?? 'fornecedor'}`}>
+      {emAberto ? <ConvitePush /> : null}
       <Secao titulo="Resumo">
         <Dados
           itens={[
