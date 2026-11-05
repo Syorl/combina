@@ -147,10 +147,19 @@ export const STATUS_DENUNCIA = {
 export const ACOES_AUDITORIA = [
   'LOGIN_OK', 'LOGIN_FALHA', 'CADASTRO', 'RECUPERACAO_SOLICITADA', 'RECUPERACAO_CONCLUIDA', 'SENHA_ALTERADA',
   'ADMIN_FORNECEDOR_APROVADO', 'ADMIN_FORNECEDOR_REJEITADO', 'ADMIN_FORNECEDOR_SUSPENSO',
+  'ADMIN_FORNECEDOR_VERIFICADO', 'ADMIN_VERIFICACAO_DECIDIDA', 'ADMIN_OCORRENCIA_DECIDIDA',
   'ADMIN_USUARIO_BLOQUEADO', 'ADMIN_USUARIO_DESBLOQUEADO', 'ADMIN_DENUNCIA_DECIDIDA', 'ADMIN_MODERACAO_RESTAURADA',
-  'PROPOSTA_ACEITA', 'CONTRATACAO_CANCELADA', 'EVENTO_CANCELADO',
+  'PROPOSTA_ACEITA', 'CONTRATO_ACEITO', 'CONTRATACAO_CANCELADA', 'EVENTO_CANCELADO',
   'EQUIPE_CONVITE', 'EQUIPE_ACEITE', 'EQUIPE_RECUSA', 'EQUIPE_REMOCAO', 'EQUIPE_SAIDA',
 ] as const;
+
+/** Formata CNPJ de 14 dígitos como 00.000.000/0000-00. */
+export function formatarCnpj(valor: string | null | undefined): string {
+  if (!valor) return '—';
+  const digitos = valor.replace(/\D/g, '');
+  if (digitos.length !== 14) return valor;
+  return `${digitos.slice(0, 2)}.${digitos.slice(2, 5)}.${digitos.slice(5, 8)}/${digitos.slice(8, 12)}-${digitos.slice(12, 14)}`;
+}
 
 /** Valor em centavos (BigInt) de uma string decimal da API; evita float em qualquer conta. */
 const emCentavos = (valor: string): bigint => {

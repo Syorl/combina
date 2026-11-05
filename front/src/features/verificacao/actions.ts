@@ -37,6 +37,8 @@ export async function decidirVerificacao(id: string, _: EstadoForm, dados: FormD
   const r = await enviar(`/admin/verificacoes/${id}/decidir`, { metodo: 'POST', corpo: { status, motivoRejeicao: motivo } }, 'Este pedido já foi decidido.');
   if (!r.ok) return r.estado;
   revalidatePath('/admin/fila');
+  revalidatePath('/admin/fornecedores');
+  revalidatePath('/painel');
   return { mensagem: status === 'APROVADO' ? 'Selo concedido.' : 'Pedido rejeitado.' };
 }
 
