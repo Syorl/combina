@@ -9,13 +9,19 @@ import {
   Post,
   Query,
   Req,
+  Res,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
+import { TipoAnexoMensagem } from '../../../generated/prisma/client';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { EnviarMensagemDto, FiltroMensagensDto } from '../dto/chat.dto';
 import { ChatService, type MensagemPublica, type PaginaMensagens } from '../service/chat.service';
 import { TicketsService } from '../service/tickets.service';
+import { ChatUploadInterceptor } from './chat-upload.interceptor';
 
 @Controller()
 @UseGuards(JwtAuthGuard)
@@ -35,12 +41,58 @@ export class ChatController {
   }
 
   @Post('solicitacoes/:id/mensagens')
+  @UseInterceptors(ChatUploadInterceptor)
   enviar(
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: EnviarMensagemDto,
+    @UploadedFiles() arquivos?: Express.Multer.File[],
   ): Promise<MensagemPublica> {
-    return this.chat.enviar(req.usuario.id, id, dto.texto);
+    const arquivosRecebidos = arquivos ?? (req.files as Express.Multer.File[] | undefined);
+    return this.chat.enviar(req.usuario.id, id, dto.texto, arquivosRecebidos);
+  }
+
+  @Get('solicitacoes/:id/anexos/:anexoId')
+  async servirAnexo(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('anexoId', ParseUUIDPipe) anexoId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const anexo = await this.chat.obterAnexo(req.usuario.id, id, anexoId, false);
+    res.setHeader('Content-Type', anexo.mimeType);
+    res.setHeader('Content-Length', String(anexo.tamanho));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+
+    if (anexo.tipo === TipoAnexoMensagem.PDF) {
+      res.setHeader('Content-Disposition', `attachment; filename="${anexo.nomeDownload}"`);
+    } else {
+      res.setHeader('Content-Disposition', `inline; filename="${anexo.nomeDownload}"`);
+    }
+
+    anexo.fluxo.on('error', () => res.destroy());
+    anexo.fluxo.pipe(res);
+  }
+
+  @Get('solicitacoes/:id/anexos/:anexoId/miniatura')
+  async servirMiniatura(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('anexoId', ParseUUIDPipe) anexoId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const miniatura = await this.chat.obterAnexo(req.usuario.id, id, anexoId, true);
+    res.setHeader('Content-Type', miniatura.mimeType);
+    res.setHeader('Content-Length', String(miniatura.tamanho));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+
+    miniatura.fluxo.on('error', () => res.destroy());
+    miniatura.fluxo.pipe(res);
   }
 
   @Post('solicitacoes/:id/mensagens/lidas')
