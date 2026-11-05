@@ -3,6 +3,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Pagina } from '@/components/layout/pagina';
 import { Dados, Secao, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FolhaNoCelular } from '@/components/ui/folha-celular';
+import { ConcluirAcao } from '@/features/favoritos/concluir-acao';
 import { RegistrarVisualizacao } from '@/features/verificacao/registrar-visualizacao';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
@@ -23,10 +24,11 @@ export default async function PaginaFornecedor({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ avaliacoes?: string; pacote?: string; mes?: string }>;
+  searchParams: Promise<{ avaliacoes?: string; pacote?: string; mes?: string; acao?: string }>;
 }) {
   const id = exigirUuid((await params).id);
   const sp = await searchParams;
+  const busca = sp;
   const paginaAvaliacoes = lerPagina(sp.avaliacoes);
   const hojeMes = mesAtual();
   const mes = sp.mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes) && sp.mes >= hojeMes ? sp.mes : hojeMes;
@@ -53,6 +55,7 @@ export default async function PaginaFornecedor({
   return (
     <Pagina titulo={fornecedor.nomeComercial} tituloOculto>
       <RegistrarVisualizacao fornecedorId={id} />
+      <ConcluirAcao fornecedorId={id} nome={fornecedor.nomeComercial} acao={busca.acao} jaFavorito={fornecedor.favorito ?? false} />
       <CapaLoja fornecedor={fornecedor} selo={avaliacoes.indicadores.seloExcelencia} favorito={fornecedor.favorito ?? false} />
       <Secao titulo="Sobre">
         <Dados
