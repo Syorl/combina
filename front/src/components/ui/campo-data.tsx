@@ -191,18 +191,51 @@ export function CampoData({
   const idDialogo = `calendario-${idGerado}`;
   const reduz = useReducedMotion();
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputOcultoRef = useRef<HTMLInputElement>(null);
+  const calendarioRef = useRef<HTMLDivElement>(null);
+  const gradeRef = useRef<HTMLDivElement>(null);
+
   const controlado = value !== undefined;
   const [valorInterno, setValorInterno] = useState<string>(() =>
     defaultValue ? defaultValue.slice(0, 10) : '',
   );
   const valorIso = controlado ? (value ? value.slice(0, 10) : '') : valorInterno;
 
-  const [textoInput, setTextoInput] = useState<string>(() => isoParaBr(valorIso));
+  const chaveDataTexto = `combina:data-txt:${idInput}`;
+  const chaveDataFoco = `combina:data-foco:${idInput}`;
+  const chaveDataCursor = `combina:data-cursor:${idInput}`;
+
+  const [focado, setFocado] = useState(false);
+  const [textoInput, setTextoInput] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const salvo = sessionStorage.getItem(chaveDataTexto);
+      if (salvo !== null && salvo !== '') return salvo;
+    }
+    return isoParaBr(valorIso);
+  });
   const [ultimoIso, setUltimoIso] = useState<string>(valorIso);
   if (valorIso !== ultimoIso) {
     setUltimoIso(valorIso);
-    setTextoInput(isoParaBr(valorIso));
+    if (!focado) {
+      setTextoInput(isoParaBr(valorIso));
+    }
   }
+
+  // Preserva foco e posição do cursor caso o componente seja remontado por revalidação do servidor
+  useEffect(() => {
+    try {
+      const estavaFocado = sessionStorage.getItem(chaveDataFoco) === '1';
+      if (estavaFocado && inputRef.current) {
+        inputRef.current.focus();
+        const cursor = Number(sessionStorage.getItem(chaveDataCursor) ?? textoInput.length);
+        inputRef.current.setSelectionRange(cursor, cursor);
+      }
+    } catch {
+      /* ignora */
+    }
+  }, [chaveDataFoco, chaveDataCursor, textoInput.length]);
 
   const [aberto, setAberto] = useState(false);
   const [ehMobile, setEhMobile] = useState(false);
@@ -219,12 +252,6 @@ export function CampoData({
   const [abrirAcima, setAbrirAcima] = useState(false);
   const [emDialogo, setEmDialogo] = useState(false);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const inputOcultoRef = useRef<HTMLInputElement>(null);
-  const calendarioRef = useRef<HTMLDivElement>(null);
-  const gradeRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
     const atualizar = () => setEhMobile(mq.matches);
@@ -238,7 +265,10 @@ export function CampoData({
     const el = inputOcultoRef.current;
     if (!el) return;
     const aoRestaurar = () => {
+      if (document.activeElement === inputRef.current) return;
+      if (inputRef.current && inputRef.current.value.trim() !== '') return;
       const novo = el.value.slice(0, 10);
+      if (!novo) return;
       setValorInterno(novo);
       setTextoInput(isoParaBr(novo));
       onChange?.(novo);
@@ -314,6 +344,15 @@ export function CampoData({
   function aoDigitarInput(e: React.ChangeEvent<HTMLInputElement>) {
     const mascarado = formatarMascaraData(e.target.value);
     setTextoInput(mascarado);
+    try {
+      if (mascarado.trim()) {
+        sessionStorage.setItem(chaveDataTexto, mascarado);
+      } else {
+        sessionStorage.removeItem(chaveDataTexto);
+      }
+    } catch {
+      /* ignora */
+    }
 
     if (mascarado === '') {
       emitirMudanca('', false);
@@ -332,6 +371,13 @@ export function CampoData({
   }
 
   function aoSairDoInput() {
+    try {
+      sessionStorage.removeItem(chaveDataTexto);
+      sessionStorage.removeItem(chaveDataFoco);
+      sessionStorage.removeItem(chaveDataCursor);
+    } catch {
+      /* ignora */
+    }
     if (!textoInput.trim()) {
       if (valorIso) emitirMudanca('');
       return;
@@ -347,6 +393,13 @@ export function CampoData({
   function selecionarDia(p: DataPartes) {
     const iso = partesParaIso(p);
     if (foraDoLimite(iso, min, max)) return;
+    try {
+      sessionStorage.removeItem(chaveDataTexto);
+      sessionStorage.removeItem(chaveDataFoco);
+      sessionStorage.removeItem(chaveDataCursor);
+    } catch {
+      /* ignora */
+    }
     emitirMudanca(iso);
     fecharCalendario(true);
   }
@@ -643,7 +696,30 @@ export function CampoData({
           aria-label={ariaLabel}
           aria-describedby={descritores}
           onChange={aoDigitarInput}
-          onBlur={aoSairDoInput}
+          onFocus={() => {
+            setFocado(true);
+            try {
+              sessionStorage.setItem(chaveDataFoco, '1');
+            } catch {
+              /* ignora */
+            }
+          }}
+          onBlur={() => {
+            setFocado(false);
+            try {
+              sessionStorage.removeItem(chaveDataFoco);
+            } catch {
+              /* ignora */
+            }
+            aoSairDoInput();
+          }}
+          onSelect={(e) => {
+            try {
+              sessionStorage.setItem(chaveDataCursor, String(e.currentTarget.selectionStart ?? 0));
+            } catch {
+              /* ignora */
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown' && !aberto) {
               e.preventDefault();

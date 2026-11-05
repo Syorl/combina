@@ -43,7 +43,10 @@ export async function salvarEtapa(dados: DadosRascunho): Promise<{ ok: true; id:
   if (dados.id && !ehUuid(dados.id)) delete corpo.id;
   const r = await chamarApi<Evento>('/eventos/rascunho', { metodo: 'POST', corpo });
   if (!r.ok || !r.dados) return { ok: false, erro: r.erro ?? 'Não foi possível salvar o rascunho.' };
-  (await cookies()).set(COOKIE, r.dados.id, { path: '/', httpOnly: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 30, secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SEGURO !== 'false' });
+  const cookieAtual = (await cookies()).get(COOKIE)?.value;
+  if (cookieAtual !== r.dados.id) {
+    (await cookies()).set(COOKIE, r.dados.id, { path: '/', httpOnly: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 30, secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SEGURO !== 'false' });
+  }
   return { ok: true, id: r.dados.id };
 }
 

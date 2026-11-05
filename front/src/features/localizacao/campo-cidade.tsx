@@ -23,13 +23,53 @@ const rotuloDe = (c: Cidade) => `${c.nome}, ${c.uf}`;
  */
 export function CampoCidade({ nome, rotulo, inicial, obrigatorio, ajuda, aoEscolher }: Props) {
   const id = useId();
-  const [texto, setTexto] = useState(inicial?.rotulo ?? '');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const chaveTexto = `combina:cidade-txt:${nome}`;
+  const chaveFoco = `combina:cidade-foco:${nome}`;
+  const chaveCursor = `combina:cidade-cursor:${nome}`;
+
+  const [focado, setFocado] = useState(false);
+  const [texto, setTexto] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const emAndamento = sessionStorage.getItem(chaveTexto);
+      if (emAndamento !== null && emAndamento !== '') return emAndamento;
+    }
+    return inicial?.rotulo ?? '';
+  });
   const [codigo, setCodigo] = useState<number | null>(inicial?.codigo ?? null);
+  const [ultimoInicial, setUltimoInicial] = useState(inicial);
   const [opcoes, setOpcoes] = useState<Cidade[]>([]);
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem(chaveFoco) === '1';
+    }
+    return false;
+  });
   const [ativa, setAtiva] = useState(-1);
   const [buscando, setBuscando] = useState(false);
   const pedido = useRef(0);
+
+  if (inicial !== ultimoInicial) {
+    setUltimoInicial(inicial);
+    if (!focado && !texto.trim() && inicial?.rotulo) {
+      setTexto(inicial.rotulo);
+      setCodigo(inicial.codigo);
+    }
+  }
+
+  // Restaura foco e cursor caso uma revalidação da Server Action tenha remontado o componente
+  useEffect(() => {
+    try {
+      const estavaFocado = sessionStorage.getItem(chaveFoco) === '1';
+      if (estavaFocado && inputRef.current) {
+        inputRef.current.focus();
+        const cursor = Number(sessionStorage.getItem(chaveCursor) ?? texto.length);
+        inputRef.current.setSelectionRange(cursor, cursor);
+      }
+    } catch {
+      /* ignora */
+    }
+  }, [chaveFoco, chaveCursor, texto.length]);
 
   useEffect(() => {
     const termo = texto.trim();
@@ -53,6 +93,13 @@ export function CampoCidade({ nome, rotulo, inicial, obrigatorio, ajuda, aoEscol
     setCodigo(c.codigoIbge);
     setAberto(false);
     setOpcoes([]);
+    try {
+      sessionStorage.removeItem(chaveTexto);
+      sessionStorage.removeItem(chaveFoco);
+      sessionStorage.removeItem(chaveCursor);
+    } catch {
+      /* ignora */
+    }
     aoEscolher?.(c);
   };
 
@@ -67,6 +114,7 @@ export function CampoCidade({ nome, rotulo, inicial, obrigatorio, ajuda, aoEscol
       {/* O texto escolhido volta no formulário só para reexibir a cidade se houver erro de validação. */}
       <input type="hidden" name={`${nome}Rotulo`} value={codigo ? texto : ''} />
       <input
+        ref={inputRef}
         id={id}
         type="text"
         role="combobox"
@@ -80,12 +128,45 @@ export function CampoCidade({ nome, rotulo, inicial, obrigatorio, ajuda, aoEscol
         placeholder="Digite o nome da cidade"
         value={texto}
         onChange={(e) => {
-          setTexto(e.target.value);
+          const val = e.target.value;
+          setTexto(val);
           setCodigo(null); // texto livre não vale: precisa escolher da lista
           setAberto(true);
+          try {
+            if (val.trim()) {
+              sessionStorage.setItem(chaveTexto, val);
+            } else {
+              sessionStorage.removeItem(chaveTexto);
+            }
+          } catch {
+            /* ignora */
+          }
         }}
-        onFocus={() => setAberto(true)}
-        onBlur={() => setTimeout(() => setAberto(false), 150)}
+        onFocus={() => {
+          setFocado(true);
+          setAberto(true);
+          try {
+            sessionStorage.setItem(chaveFoco, '1');
+          } catch {
+            /* ignora */
+          }
+        }}
+        onBlur={() => {
+          setFocado(false);
+          try {
+            sessionStorage.removeItem(chaveFoco);
+          } catch {
+            /* ignora */
+          }
+          setTimeout(() => setAberto(false), 150);
+        }}
+        onSelect={(e) => {
+          try {
+            sessionStorage.setItem(chaveCursor, String(e.currentTarget.selectionStart ?? 0));
+          } catch {
+            /* ignora */
+          }
+        }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') {
             e.preventDefault();

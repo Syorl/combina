@@ -217,7 +217,7 @@ export function Selecao({
     }
     if (fecharLista) {
       setAberto(false);
-      botaoRef.current?.focus();
+      if (!ehCelular) botaoRef.current?.focus();
     }
   };
 
@@ -233,7 +233,7 @@ export function Selecao({
 
   const fecharLista = () => {
     setAberto(false);
-    botaoRef.current?.focus();
+    if (!ehCelular) botaoRef.current?.focus();
   };
 
   const buscarPorInicial = (tecla: string) => {

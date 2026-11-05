@@ -17,6 +17,7 @@ interface Props {
 
 export function FormSolicitacao({ fornecedorId, eventos, servicos, pacotes = [], pacoteInicial, indisponiveis = {} }: Props) {
   const [eventoId, setEventoId] = useState<string | null>(null);
+
   return (
     <FormAcao acao={criarSolicitacao} enviar="Enviar solicitação">
       {(estado) => {

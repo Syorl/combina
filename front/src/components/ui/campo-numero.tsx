@@ -64,7 +64,10 @@ export function CampoNumero({
     const el = inputRef.current;
     if (!el) return;
     const aoRestaurar = () => {
+      if (document.activeElement === inputRef.current) return;
+      if (inputRef.current && inputRef.current.value.trim() !== '') return;
       const novo = el.value;
+      if (!novo) return;
       if (!controlado) setValorInterno(novo);
       onChange?.(novo);
     };
