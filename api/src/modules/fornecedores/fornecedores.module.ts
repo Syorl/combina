@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { JwtOpcionalGuard } from '../../shared/guards/jwt-opcional.guard';
 import { PerfisGuard } from '../../shared/guards/perfis.guard';
+import { AdminGestaoModule } from '../admin/admin.module';
 import { AuditoriaModule } from '../auditoria/auditoria.module';
 import { EventosModule } from '../eventos/eventos.module';
 import { LocalidadesModule } from '../localidades/localidades.module';
@@ -27,6 +28,7 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     LocalidadesModule,
     EventosModule,
     AuditoriaModule,
+    forwardRef(() => AdminGestaoModule),
   ],
   controllers: [
     MeFornecedorController,

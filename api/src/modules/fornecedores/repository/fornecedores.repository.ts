@@ -112,11 +112,25 @@ export class FornecedoresRepository {
     });
   }
 
-  buscarPorId(id: string): Promise<PerfilFornecedor | null> {
-    return this.prisma.perfilFornecedor.findUnique({
+  async buscarPorId(id: string): Promise<PerfilFornecedor | null> {
+    const perfil = await this.prisma.perfilFornecedor.findUnique({
       where: { id },
       include: { servicos: true, bairro: true },
     });
+    if (!perfil) return null;
+
+    try {
+      const inativas = await this.prisma.categoriaCatalogo.findMany({
+        where: { ativa: false },
+        select: { categoria: true },
+      });
+      if (inativas.length > 0) {
+        const setInativas = new Set(inativas.map((c) => c.categoria));
+        perfil.servicos = perfil.servicos.filter((s) => !setInativas.has(s.categoria));
+      }
+    } catch {}
+
+    return perfil;
   }
 
   criar(dados: Prisma.PerfilFornecedorUncheckedCreateInput): Promise<PerfilFornecedor> {
@@ -149,7 +163,20 @@ export class FornecedoresRepository {
     return atualizado;
   }
 
-  private montarWhereMarketplace(filtros: FiltrosMarketplace): Prisma.PerfilFornecedorWhereInput {
+  private async montarWhereMarketplace(filtros: FiltrosMarketplace): Promise<Prisma.PerfilFornecedorWhereInput> {
+    let inativas: any[] = [];
+    try {
+      inativas = await this.prisma.categoriaCatalogo.findMany({
+        where: { ativa: false },
+        select: { categoria: true },
+      });
+    } catch {}
+    const listaInativas = inativas.map((c) => c.categoria);
+
+    if (filtros.categoria && listaInativas.includes(filtros.categoria)) {
+      return { id: '00000000-0000-0000-0000-000000000000' };
+    }
+
     let dataInicioDia: Date | undefined;
     let dataFimDia: Date | undefined;
     if (filtros.data) {
@@ -222,7 +249,7 @@ export class FornecedoresRepository {
     }
 
     const fornecedores = await this.prisma.perfilFornecedor.findMany({
-      where: this.montarWhereMarketplace(filtros),
+      where: await this.montarWhereMarketplace(filtros),
       select: SELECAO_PUBLICA,
       orderBy: { nomeComercial: 'asc' },
       skip,
@@ -420,10 +447,20 @@ export class FornecedoresRepository {
 
     const fornecedorIds = linhas.map((l) => l.id);
 
+    let inativas: any[] = [];
+    try {
+      inativas = await this.prisma.categoriaCatalogo.findMany({
+        where: { ativa: false },
+        select: { categoria: true },
+      });
+    } catch {}
+    const listaInativas = inativas.map((c) => c.categoria);
+
     const servicos = await this.prisma.servico.findMany({
       where: {
         perfilFornecedorId: { in: fornecedorIds },
         ativo: true,
+        ...(listaInativas.length > 0 && { categoria: { notIn: listaInativas } }),
       },
       select: {
         id: true,
@@ -678,7 +715,7 @@ export class FornecedoresRepository {
   async contarMarketplace(filtros: FiltrosMarketplace): Promise<number> {
     if (!filtros.bairroId && !filtros.municipioId) {
       return this.prisma.perfilFornecedor.count({
-        where: this.montarWhereMarketplace(filtros),
+        where: await this.montarWhereMarketplace(filtros),
       });
     }
 

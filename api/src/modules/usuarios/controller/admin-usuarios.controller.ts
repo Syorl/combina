@@ -18,16 +18,34 @@ import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { BloquearUsuarioDto, FiltroUsuariosDto } from '../dto/admin-usuarios.dto';
 import { AdminUsuariosService, type UsuarioAdmin } from '../service/admin-usuarios.service';
+import { AdminFichaService } from '../../admin/service/admin-ficha.service';
 
 @Controller('admin/usuarios')
 @UseGuards(JwtAuthGuard, PerfisGuard)
 @Perfis(PerfilUsuario.ADMIN)
 export class AdminUsuariosController {
-  constructor(private readonly usuarios: AdminUsuariosService) {}
+  constructor(
+    private readonly usuarios: AdminUsuariosService,
+    private readonly fichaService: AdminFichaService,
+  ) {}
 
   @Get()
   listar(@Query() filtro: FiltroUsuariosDto): Promise<RespostaPaginada<UsuarioAdmin>> {
     return this.usuarios.listar(filtro);
+  }
+
+  @Get(':id/ficha')
+  obterFicha(@Param('id', ParseUUIDPipe) id: string) {
+    return this.fichaService.obterFichaUsuario(id);
+  }
+
+  @Post(':id/encerrar-sessoes')
+  @HttpCode(HttpStatus.OK)
+  encerrarSessoes(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.fichaService.encerrarSessoesUsuario(id, req.usuario.id);
   }
 
   @Post(':id/bloquear')

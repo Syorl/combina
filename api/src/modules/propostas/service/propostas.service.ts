@@ -23,6 +23,7 @@ import { ContratosService } from '../../contratacoes/service/contratos.service';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
 import { AgendaFornecedorService } from '../../fornecedores/service/agenda-fornecedor.service';
+import { ConfiguracoesPlataformaService } from '../../admin/service/configuracoes-plataforma.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
 import { PropostasRepository } from '../repository/propostas.repository';
@@ -39,6 +40,7 @@ export class PropostasService {
     private readonly auditoria: AuditoriaService,
     private readonly prisma: PrismaService,
     @Optional() private readonly contratosService?: ContratosService,
+    @Optional() private readonly configuracoes?: ConfiguracoesPlataformaService,
   ) {}
 
   async criar(fornecedorUsuarioId: string, solicitacaoId: string, dto: CriarPropostaDto): Promise<Proposta> {
@@ -76,9 +78,16 @@ export class PropostasService {
       );
     }
 
+    const percentualPadrao =
+      dto.percentualSinal !== undefined && dto.percentualSinal !== null
+        ? dto.percentualSinal
+        : this.configuracoes
+        ? await this.configuracoes.obterPercentualSinalPadrao()
+        : 40;
+
     const { percentualSinal, valorSinal, saldoRestante } = calcularSinalESaldo(
       dto.valor,
-      dto.percentualSinal,
+      percentualPadrao,
     );
 
     return this.propostas.executarTransacao(async (tx) => {

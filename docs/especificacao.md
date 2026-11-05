@@ -148,6 +148,32 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
       - Cache em memória com TTL de 10 minutos (600.000 ms).
       - Retorna estritamente dados agregados da plataforma, sem expor dados individuais (`fornecedoresAprovados`, `cidadesAtendidas`, `categorias` e `eventosRealizados` via contratações ativas).
 
+25. **Admin Gestão, Ficha 360, Qualidade, Configurações, Comunicados, Catálogo, LGPD e Saúde:**
+    - **Ficha 360 do Usuário e Fornecedor (`GET /admin/usuarios/:id/ficha`, `GET /admin/fornecedores/:id/ficha`):**
+      - Reúne num único lugar dados cadastrais, eventos, contratações, avaliações dadas e recebidas, denúncias feitas e recebidas, ocorrências, sessões ativas e histórico de auditoria recente.
+      - Ação administrativa para encerrar todas as sessões ativas (`POST /admin/usuarios/:id/encerrar-sessoes`), revogando os registros em `sessoes_usuario`, incrementando `versaoSessao` no banco (invalidando JWTs legados) e registrando o evento de auditoria `ADMIN_SESSOES_ENCERRADAS`.
+    - **Painel de Qualidade dos Fornecedores (`GET /admin/fornecedores/qualidade`):**
+      - Métricas agregadas: nota média, pedidos recebidos e respondidos, taxa e tempo médio de resposta, contratações ativas, cancelamentos (totais e causados pelo fornecedor), ocorrências abertas e tempo de inatividade.
+      - Alertas automáticos no painel: `NOTA_BAIXA` (< 3.5), `CANCELAMENTOS_ALTOS` (>= 2 causados pelo fornecedor), `INATIVO` (>= 30 dias sem atividade) e `OCORRENCIAS` (disputas registradas).
+      - Ordenação dinâmica (`pior_nota`, `mais_cancelamentos`, `mais_ocorrencias`, `mais_inativo`, `menor_taxa_resposta`, `alertas`).
+    - **Configurações da Plataforma (`GET/PUT /admin/configuracoes`):**
+      - Tabela `configuracoes_plataforma` com cache em memória de 30 segundos.
+      - Validação rígida de limites e faixas: percentual de sinal padrão (30% a 50%), prazo de pré-reserva (12h a 168h), vencimento do saldo (1 a 30 dias antes do evento), prazo de repasse (1 a 10 dias úteis), janela de ocorrências (1 a 15 dias), valor de crédito da indicação (R$ 10 a R$ 500) e limite de modo apresentação (100 a 5000 req/min).
+      - Toda alteração gera registro em auditoria (`ADMIN_CONFIGURACAO_ALTERADA`).
+      - Regras de negócio (ex.: criação de propostas sem sinal explícito e concessão de crédito por indicação) leem os valores dinâmicos atualizados.
+    - **Comunicados Administrativos (`POST /admin/comunicados`, `GET /admin/comunicados`, `DELETE /admin/comunicados/:id`):**
+      - Disparo para públicos segmentados: `TODOS`, `FORNECEDORES` ou `ORGANIZADORES`.
+      - Entrega de notificações internas (`COMUNICADO`) e disparos Web Push respeitando rigorosamente as preferências de notificação de cada usuário (`preferencias_notificacao`).
+      - Suporte a agendamento (`agendadoPara` no futuro): o envio é postergado e comunicados agendados podem ser cancelados antes do disparo (`ADMIN_COMUNICADO_CANCELADO`).
+    - **Catálogo e Curadoria da Home (`GET/PUT /admin/catalogo/categorias`, `GET/PUT /admin/catalogo/destaques`):**
+      - Controle de ordem de exibição, ícones e ativação de categorias (`categorias_catalogo`). Categorias inativas são automaticamente omitidas das buscas do marketplace e vitrines públicas.
+      - Seleção e ordenação de fornecedores destacados na página inicial (`destaques_home`), com suporte a período de validade.
+    - **LGPD e Prazos Legais (`GET /admin/lgpd`):**
+      - Registro formal de solicitações de exportação (`POST /conta/exportar-dados`) e de exclusão de conta (`POST /conta/excluir`) na tabela `pedidos_lgpd`.
+      - Prazos legais de atendimento de 15 dias com cálculo em tempo real de dias restantes e status (`PENDENTE`, `CONCLUIDO`, `CANCELADO`).
+    - **Saúde do Sistema (`GET /admin/saude`):**
+      - Diagnóstico operacional completo: banco de dados (com medição de latência em milissegundos), serviço de e-mail (modo simulado/smtp), push VAPID, serviço de geocodificação, histórico de execuções de rotinas em background (`execucoes_rotina`) e buffer com os últimos 50 erros sanitizados (senhas, tokens e emails mascarados).
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação
