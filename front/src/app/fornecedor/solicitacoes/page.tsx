@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
-import { Paginacao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { ItemLista, Paginacao, Selo, Vazio, lerPagina } from '@/components/ui/blocos';
 import { STATUS_SOLICITACAO, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
@@ -9,21 +8,29 @@ export default async function SolicitacoesRecebidas({ searchParams }: { searchPa
   const pagina = lerPagina((await searchParams).pagina);
   const resposta = await buscar<PaginaApi<Solicitacao>>('/solicitacoes/recebidas', { query: { pagina, porPagina: 10 } });
   return (
-    <Pagina titulo="Solicitações recebidas">
+    <Pagina
+      titulo="Pedidos recebidos"
+      descricao={(() => {
+        const pendentes = resposta.dados.filter((s) => s.status === 'PENDENTE').length;
+        return pendentes > 0
+          ? `${pendentes} ${pendentes === 1 ? 'pedido espera' : 'pedidos esperam'} a sua proposta. Responder em menos de 2 horas conta para o selo "Responde rápido".`
+          : 'Os pedidos de orçamento dos organizadores chegam aqui. Responder rápido conta para o selo "Responde rápido".';
+      })()}
+    >
       {resposta.dados.length === 0 ? (
         <Vazio icone="documento">Nenhuma solicitação recebida ainda. Perfis aprovados e com serviços cadastrados aparecem no marketplace.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
-          {resposta.dados.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-combina-border-base bg-white p-4">
-              <div>
-                <Link href={`/fornecedor/solicitacoes/${s.id}`} className={`${classeLink} font-medium`}>{s.evento.nome}</Link>
-                <p className="text-sm text-combina-text-muted">
-                  {s.evento.organizador?.nome} · {formatarData(s.evento.data, false)} · {s.evento.cidade}/{s.evento.uf}
-                </p>
-              </div>
-              <Selo cor={s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{STATUS_SOLICITACAO[s.status]}</Selo>
-            </li>
+          {resposta.dados.map((s, i) => (
+            <ItemLista
+              key={s.id}
+              href={`/fornecedor/solicitacoes/${s.id}`}
+              indice={i}
+              data={s.evento.data}
+              titulo={s.evento.nome}
+              detalhe={`${s.evento.organizador?.nome ?? 'Organizador'}, ${s.evento.cidade}/${s.evento.uf}, pedido em ${formatarData(s.criadoEm, false)}`}
+              status={<Selo cor={s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{STATUS_SOLICITACAO[s.status]}</Selo>}
+            />
           ))}
         </ul>
       )}
