@@ -25,14 +25,40 @@ export interface PreferenciaNotificacao {
   tipo: string;
   plataforma: boolean;
   email: boolean;
+  push: boolean;
   obrigatorio: boolean;
 }
 
 /** Salva as preferências por tipo e canal (tipos de segurança são sempre ativos, a API garante). */
-export async function salvarPreferencias(preferencias: Array<{ tipo: string; plataforma: boolean; email: boolean }>): Promise<{ ok: boolean; erro?: string }> {
+export async function salvarPreferencias(preferencias: Array<{ tipo: string; plataforma: boolean; email: boolean; push: boolean }>): Promise<{ ok: boolean; erro?: string }> {
   await exigirUsuario();
   const r = await chamarApi<unknown>('/conta/preferencias-notificacao', { metodo: 'PUT', corpo: { preferencias } });
   if (!r.ok) return { ok: false, erro: r.erro ?? 'Não foi possível salvar as preferências.' };
+  revalidatePath('/conta/notificacoes');
+  return { ok: true };
+}
+
+/** Obtém a chave pública VAPID configurada na API (ou null se o envio Web Push estiver desligado). */
+export async function obterChavePublicaPush(): Promise<string | null> {
+  await exigirUsuario();
+  const r = await chamarApi<{ chavePublica: string | null }>('/notificacoes/push/chave-publica');
+  return r.ok && r.dados ? r.dados.chavePublica : null;
+}
+
+/** Registra a inscrição de Web Push deste aparelho na API. */
+export async function inscreverPush(dados: { endpoint: string; p256dh: string; auth: string; userAgent?: string }): Promise<{ ok: boolean; erro?: string }> {
+  await exigirUsuario();
+  const r = await chamarApi<unknown>('/notificacoes/push/inscricao', { metodo: 'POST', corpo: dados });
+  if (!r.ok) return { ok: false, erro: r.erro ?? 'Não foi possível ativar as notificações push.' };
+  revalidatePath('/conta/notificacoes');
+  return { ok: true };
+}
+
+/** Remove a inscrição de Web Push deste aparelho (ou todas da conta, se sem endpoint). */
+export async function desinscreverPush(endpoint?: string): Promise<{ ok: boolean; erro?: string }> {
+  await exigirUsuario();
+  const r = await chamarApi<unknown>('/notificacoes/push/inscricao', { metodo: 'DELETE', corpo: endpoint ? { endpoint } : {} });
+  if (!r.ok) return { ok: false, erro: r.erro ?? 'Não foi possível desativar as notificações push.' };
   revalidatePath('/conta/notificacoes');
   return { ok: true };
 }
