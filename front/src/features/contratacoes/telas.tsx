@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { AbrirFolha } from '@/components/ui/abrir-folha';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Celebracao } from '@/components/ui/celebracao';
 import { abrirOcorrencia } from '@/features/ocorrencias/actions';
 import { FormOcorrencia } from '@/features/ocorrencias/formularios';
-import { Dados, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { Dados, ItemLista, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FORMAS_PAGAMENTO, SETE_DIAS_MS, STATUS_CONTRATACAO, formatarBRL, formatarData, metadeDecimal, somarDecimais } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
@@ -42,7 +41,10 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
   const pagina = lerPagina(paginaParam);
   const resposta = await buscar<PaginaApi<Contratacao>>('/contratacoes', { query: { pagina, porPagina: 10 } });
   return (
-    <Pagina titulo="Contratações">
+    <Pagina
+      titulo="Contratações"
+      descricao={visao === 'organizador' ? 'Tudo o que você já contratou: sinal, saldo, contrato e a conversa com cada fornecedor.' : 'Os eventos que já contrataram você: pagamentos, contrato e a conversa com cada organizador.'}
+    >
       {resposta.dados.length === 0 ? (
         <Vazio icone="documento">
           {visao === 'organizador'
@@ -51,22 +53,17 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
         </Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
-          {resposta.dados.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-combina-border-base bg-white p-4">
-              <div className="flex items-center gap-3">
-                {visao === 'organizador' ? <LogoFornecedor logoUrl={c.perfilFornecedor.logoUrl} tamanho="size-11" /> : null}
-                <div>
-                <Link href={`/${visao}/contratacoes/${c.id}`} className={`${classeLink} font-medium`}>
-                  {c.evento.nome} · {visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome}
-                </Link>
-                <p className="text-sm text-combina-text-muted">
-                  {formatarData(c.evento.data, false)} · {formatarBRL(c.valor)}
-                  {c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm ? ` · sinal até ${formatarData(c.preReservaExpiraEm)}` : ''}
-                </p>
-                </div>
-              </div>
-              {seloStatus(c)}
-            </li>
+          {resposta.dados.map((c, i) => (
+            <ItemLista
+              key={c.id}
+              href={`/${visao}/contratacoes/${c.id}`}
+              indice={i}
+              data={c.evento.data}
+              titulo={visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome}
+              detalhe={`${c.evento.nome}${c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm ? `, sinal até ${formatarData(c.preReservaExpiraEm)}` : ''}`}
+              valor={formatarBRL(c.valor)}
+              status={seloStatus(c)}
+            />
           ))}
         </ul>
       )}
