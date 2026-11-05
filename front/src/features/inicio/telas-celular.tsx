@@ -56,7 +56,7 @@ function TelaBusca() {
             <span className="inline-flex items-center gap-[0.25em] rounded-full bg-combina-info-bg px-[0.5em] py-[0.15em] text-combina-info-text [--selo-vazado:var(--color-combina-info-bg)]"><DesenhoSelo tipo="verificado" tamanho={9} />Verificado</span>
             <span className="inline-flex items-center gap-[0.25em] rounded-full bg-combina-success-bg px-[0.5em] py-[0.15em] text-combina-success-text"><DesenhoSelo tipo="rapido" tamanho={9} />Rápido</span>
           </span>
-          <span className="mt-[0.2em] block text-[0.62em] text-combina-text-muted">a partir de <strong className="text-combina-dark">R$ 89</strong> por pessoa</span>
+          <span className="mt-[0.25em] block truncate whitespace-nowrap text-[0.66em] text-combina-text-muted">a partir de <strong className="text-combina-dark">R$ 89</strong> por pessoa</span>
         </span>
       </div>
     </div>
