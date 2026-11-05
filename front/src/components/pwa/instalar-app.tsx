@@ -9,7 +9,10 @@ interface EventoInstalacao extends Event {
 }
 
 const CHAVE = 'combina:instalar-app';
+const CHAVE_MOSTRADO = 'combina:instalar-app-mostrado';
 const SILENCIO_MS = 30 * 24 * 60 * 60 * 1000; // depois de "Agora não", só volta a perguntar em 30 dias
+const INTERVALO_AUTOMATICO_MS = 7 * 24 * 60 * 60 * 1000; // sem resposta, a oferta automática volta no máximo 1x por semana
+const ESPERA_MS = 20_000;
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 // Só a preferência (data da dispensa) fica guardada; nenhum dado de conta.
@@ -28,6 +31,26 @@ const lembrarDispensa = () => {
     /* sem armazenamento: pergunta de novo na próxima visita */
   }
 };
+
+// A oferta automática aparece uma vez e não volta a cada troca de tela, mesmo que a pessoa só a ignore.
+const mostradoRecentemente = () => {
+  try {
+    const t = Number(localStorage.getItem(CHAVE_MOSTRADO));
+    return Number.isFinite(t) && t > 0 && Date.now() - t < INTERVALO_AUTOMATICO_MS;
+  } catch {
+    return true; // sem armazenamento não há como lembrar: melhor não insistir
+  }
+};
+const lembrarMostrado = () => {
+  try {
+    localStorage.setItem(CHAVE_MOSTRADO, String(Date.now()));
+  } catch {
+    /* ignorado */
+  }
+};
+
+// No computador a instalação fica só no menu da conta; a oferta automática é para celular/tablet.
+const telaDeToque = () => window.matchMedia('(pointer: coarse)').matches;
 
 const jaInstalado = () =>
   window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -48,18 +71,22 @@ export function InstalarApp() {
   const [aba, setAba] = useState<'android' | 'iphone'>('android');
 
   useEffect(() => {
-    const bloqueado = jaInstalado() || dispensadoRecentemente();
+    const bloqueado = jaInstalado() || dispensadoRecentemente() || mostradoRecentemente() || !telaDeToque();
     let tempo: ReturnType<typeof setTimeout> | undefined;
-    if (!bloqueado && ehIos()) {
+    const abrirAutomatico = (iphone: boolean) => {
+      clearTimeout(tempo);
       tempo = setTimeout(() => {
-        setAba('iphone');
+        if (mostradoRecentemente()) return; // outra aba já mostrou
+        lembrarMostrado();
+        if (iphone) setAba('iphone');
         setAberto(true);
-      }, 4000);
-    }
+      }, ESPERA_MS);
+    };
+    if (!bloqueado && ehIos()) abrirAutomatico(true);
     const aoOferecer = (e: Event) => {
       e.preventDefault(); // guardamos o evento para abrir só quando a folha aparecer
       setEvento(e as EventoInstalacao);
-      if (!bloqueado) tempo = setTimeout(() => setAberto(true), 4000);
+      if (!bloqueado) abrirAutomatico(false);
     };
     const aoInstalar = () => setAberto(false);
     // Pedido explícito (menu da conta): abre a folha mesmo se a pessoa já tinha dispensado antes.
