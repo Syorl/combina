@@ -38,7 +38,9 @@ describe('Sessões, histórico de acessos e troca de e-mail (Integração)', () 
   const unico = () => `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   async function cadastrar(prefixo: string) {
     const email = `${prefixo}-${unico()}@teste.com`;
-    const r = await request(app.getHttpServer()).post('/auth/cadastro').send({ nome: `Pessoa ${prefixo}`, email, senha: SENHA, perfil: PerfilUsuario.ORGANIZADOR });
+    const r = await request(app.getHttpServer()).post('/auth/cadastro').send({ nome: `Pessoa ${prefixo}`, email, senha: SENHA, perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
+      });
     return { email, id: r.body.usuario.id as string, token: r.body.accessToken as string };
   }
   const login = (email: string, ua: string) => request(app.getHttpServer()).post('/auth/login').set('User-Agent', ua).send({ email, senha: SENHA });

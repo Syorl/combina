@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  CategoriaServico,
+  Prisma,
   StatusAprovacaoFornecedor,
   TipoNotificacao,
   type PerfilFornecedor,
@@ -17,7 +19,14 @@ import { NotificacoesService } from '../../notificacoes/service/notificacoes.ser
 import { AtualizarPerfilFornecedorDto } from '../dto/atualizar-perfil-fornecedor.dto';
 import { FiltroAdminFornecedoresDto } from '../dto/filtro-admin-fornecedores.dto';
 import { FiltroMarketplaceDto } from '../dto/filtro-marketplace.dto';
-import { FornecedoresRepository, type FornecedorPublico } from '../repository/fornecedores.repository';
+import { FiltroPublicoFornecedoresDto } from '../dto/filtro-publico-fornecedores.dto';
+import {
+  FornecedoresRepository,
+  type AvaliacaoPublicaItem,
+  type FotoPortfolioPublica,
+  type FornecedorPublico,
+  type VitrinePublicaItem,
+} from '../repository/fornecedores.repository';
 
 @Injectable()
 export class FornecedoresService {
@@ -172,6 +181,33 @@ export class FornecedoresService {
     return atualizado;
   }
 
+  async verificar(id: string, adminId?: string): Promise<PerfilFornecedor> {
+    const perfil = await this.fornecedores.buscarPorId(id);
+    if (!perfil) {
+      throw new NotFoundException('Perfil de fornecedor não encontrado');
+    }
+
+    const atualizado = await this.fornecedores.marcarVerificado(id, adminId);
+
+    await this.auditoria.registrar({
+      acao: 'ADMIN_FORNECEDOR_VERIFICADO' as any,
+      atorId: adminId,
+      alvoTipo: 'perfil_fornecedor',
+      alvoId: id,
+      detalhes: { verificado: true },
+    });
+
+    await this.notificacoes.notificar({
+      usuarioId: perfil.usuarioId,
+      tipo: TipoNotificacao.VERIFICACAO_APROVADA,
+      titulo: 'Selo Verificado aprovado!',
+      mensagem: 'Parabéns! Sua documentação foi aprovada e seu selo Verificado está ativo.',
+      link: '/painel/verificacao',
+    });
+
+    return atualizado;
+  }
+
   async rejeitar(id: string, motivo: string, adminId?: string): Promise<PerfilFornecedor> {
     if (!motivo || !motivo.trim()) {
       throw new BadRequestException('Motivo da rejeição é obrigatório');
@@ -225,4 +261,115 @@ export class FornecedoresService {
 
     return atualizado;
   }
+
+  async listarVitrinePublica(
+    filtro: FiltroPublicoFornecedoresDto,
+  ): Promise<RespostaPaginada<FornecedorVitrinePublica>> {
+    const pagina = filtro.pagina ?? 1;
+    const porPagina = Math.min(filtro.porPagina ?? 20, 50);
+    const skip = (pagina - 1) * porPagina;
+
+    const [fornecedores, total] = await Promise.all([
+      this.fornecedores.listarMarketplace(filtro, skip, porPagina, undefined),
+      this.fornecedores.contarMarketplace(filtro),
+    ]);
+
+    const dados = fornecedores.map((f) => this.sanitizarParaVitrinePublica(f));
+
+    return {
+      dados,
+      total,
+      pagina,
+      porPagina,
+      totalPaginas: Math.ceil(total / porPagina) || 1,
+    };
+  }
+
+  async buscarLojaPublica(id: string): Promise<FornecedorVitrinePublica> {
+    const fornecedor = await this.buscarPublicoPorId(id, undefined);
+    return this.sanitizarParaVitrinePublica(fornecedor);
+  }
+
+  async listarAvaliacoesPublicas(
+    id: string,
+    paginacao: PaginacaoDto,
+  ): Promise<RespostaPaginada<AvaliacaoPublicaItem>> {
+    const fornecedor = await this.fornecedores.buscarPublicoPorId(id, undefined);
+    if (!fornecedor) {
+      throw new NotFoundException('Fornecedor não encontrado');
+    }
+
+    const pagina = paginacao.pagina ?? 1;
+    const porPagina = Math.min(paginacao.porPagina ?? 10, 50);
+    const skip = (pagina - 1) * porPagina;
+
+    const [dados, total] = await Promise.all([
+      this.fornecedores.listarAvaliacoesPublicas(id, skip, porPagina),
+      this.fornecedores.contarAvaliacoesPublicas(id),
+    ]);
+
+    return {
+      dados,
+      total,
+      pagina,
+      porPagina,
+      totalPaginas: Math.ceil(total / porPagina) || 1,
+    };
+  }
+
+  listarVitrinesPublicas(): Promise<VitrinePublicaItem[]> {
+    return this.fornecedores.listarVitrines();
+  }
+
+  private sanitizarParaVitrinePublica(fornecedor: FornecedorPublico): FornecedorVitrinePublica {
+    return {
+      id: fornecedor.id,
+      nomeComercial: fornecedor.nomeComercial,
+      descricao: fornecedor.descricao,
+      categoria: fornecedor.servicos?.[0]?.categoria ?? null,
+      cidade: fornecedor.cidade,
+      uf: fornecedor.uf,
+      bairro: fornecedor.bairro ?? null,
+      bairroId: fornecedor.bairroId ?? null,
+      raioAtendimentoKm: fornecedor.raioAtendimentoKm,
+      municipioId: fornecedor.municipioId,
+      logoUrl: fornecedor.logoUrl ?? null,
+      capaUrl: fornecedor.capaUrl ?? null,
+      verificado: fornecedor.verificado,
+      cancelamentosPeloFornecedor: fornecedor.cancelamentosPeloFornecedor,
+      notaMedia: fornecedor.notaMedia,
+      totalAvaliacoes: fornecedor.totalAvaliacoes,
+      precoAPartirDe: fornecedor.precoAPartirDe ?? null,
+      servicos: fornecedor.servicos ?? [],
+      ...(fornecedor.fotos ? { fotos: fornecedor.fotos } : {}),
+    };
+  }
+}
+
+export interface FornecedorVitrinePublica {
+  id: string;
+  nomeComercial: string;
+  descricao: string;
+  categoria?: CategoriaServico | null;
+  cidade: string;
+  uf: string;
+  bairro: string | null;
+  bairroId?: string | null;
+  raioAtendimentoKm: number;
+  municipioId: number;
+  logoUrl: string | null;
+  capaUrl: string | null;
+  verificado: boolean;
+  cancelamentosPeloFornecedor: number;
+  notaMedia: number | null;
+  totalAvaliacoes: number;
+  precoAPartirDe?: number | null;
+  servicos: Array<{
+    id: string;
+    categoria: CategoriaServico;
+    titulo: string;
+    descricao: string;
+    precoBase: Prisma.Decimal | null;
+  }>;
+  fotos?: FotoPortfolioPublica[];
 }

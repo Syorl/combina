@@ -116,6 +116,7 @@ describe('Bairros e Localização (Integração HTTP)', () => {
         email: 'org.concorrencia@teste.com',
         senha: 'SenhaSegura123!',
         perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
       });
       const token = resUser.body.accessToken;
 
@@ -214,6 +215,7 @@ describe('Bairros e Localização (Integração HTTP)', () => {
         email: 'forn.pinheiros@teste.com',
         senha: 'SenhaSegura123!',
         perfil: 'FORNECEDOR',
+        aceiteTermosVersao: '1.0',
       });
       const tokenA = resUserA.body.accessToken;
 
@@ -251,6 +253,7 @@ describe('Bairros e Localização (Integração HTTP)', () => {
         email: 'forn.moema@teste.com',
         senha: 'SenhaSegura123!',
         perfil: 'FORNECEDOR',
+        aceiteTermosVersao: '1.0',
       });
       const tokenB = resUserB.body.accessToken;
 

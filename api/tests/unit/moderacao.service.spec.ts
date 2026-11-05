@@ -164,6 +164,62 @@ describe('ModeracaoService (unitário)', () => {
       );
     });
 
+    it('decide como MANTER: fecha denúncias como ARQUIVADA sem ocultar', async () => {
+      repoMock.buscarDenunciaPorId.mockResolvedValue({
+        id: 'denuncia-1',
+        alvo: AlvoDenuncia.AVALIACAO,
+        alvoId: 'av-1',
+        status: StatusDenuncia.ABERTA,
+      });
+      repoMock.executarDecisaoTransacional.mockResolvedValue({
+        id: 'denuncia-1',
+        status: StatusDenuncia.ARQUIVADA,
+      });
+
+      const res = await service.decidirDenuncia(adminId, 'denuncia-1', {
+        acao: AcaoModeracao.MANTER,
+        decisao: 'Avaliação legítima',
+      });
+
+      expect(res.status).toBe(StatusDenuncia.ARQUIVADA);
+      expect(repoMock.executarDecisaoTransacional).toHaveBeenCalledWith(
+        expect.objectContaining({
+          alvo: AlvoDenuncia.AVALIACAO,
+          alvoId: 'av-1',
+          novoStatus: StatusDenuncia.ARQUIVADA,
+          ocultarAlvo: false,
+        }),
+      );
+    });
+
+    it('decide como ADVERTIR: fecha como PROCEDENTE sem ocultar', async () => {
+      repoMock.buscarDenunciaPorId.mockResolvedValue({
+        id: 'denuncia-1',
+        alvo: AlvoDenuncia.MENSAGEM,
+        alvoId: 'msg-1',
+        status: StatusDenuncia.ABERTA,
+      });
+      repoMock.executarDecisaoTransacional.mockResolvedValue({
+        id: 'denuncia-1',
+        status: StatusDenuncia.PROCEDENTE,
+      });
+
+      const res = await service.decidirDenuncia(adminId, 'denuncia-1', {
+        acao: AcaoModeracao.ADVERTIR,
+        decisao: 'Linguagem inapropriada - primeira advertência',
+      });
+
+      expect(res.status).toBe(StatusDenuncia.PROCEDENTE);
+      expect(repoMock.executarDecisaoTransacional).toHaveBeenCalledWith(
+        expect.objectContaining({
+          alvo: AlvoDenuncia.MENSAGEM,
+          alvoId: 'msg-1',
+          novoStatus: StatusDenuncia.PROCEDENTE,
+          ocultarAlvo: false,
+        }),
+      );
+    });
+
     it('decide como ARQUIVAR: fecha denúncias abertas do alvo como ARQUIVADA', async () => {
       repoMock.buscarDenunciaPorId.mockResolvedValue({
         id: 'denuncia-1',

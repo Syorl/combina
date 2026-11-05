@@ -75,7 +75,8 @@ describe('Denúncias e Moderação (Integração HTTP)', () => {
       email: `carlos_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrg = resOrg.body.accessToken;
     usuarioOrgId = resOrg.body.usuario.id;
 
@@ -85,7 +86,8 @@ describe('Denúncias e Moderação (Integração HTTP)', () => {
       email: `terceiro_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgTerceiro = resTerceiro.body.accessToken;
     usuarioOrgTerceiroId = resTerceiro.body.usuario.id;
 
@@ -95,7 +97,8 @@ describe('Denúncias e Moderação (Integração HTTP)', () => {
       email: `forn_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn = resForn.body.accessToken;
     usuarioFornId = resForn.body.usuario.id;
 

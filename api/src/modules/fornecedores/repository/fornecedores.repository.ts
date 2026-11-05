@@ -34,6 +34,7 @@ export interface FornecedorPublico {
   longitude: number;
   distanciaKm: number | null;
   verificado: boolean;
+  respondeRapido?: boolean;
   logoUrl: string | null;
   capaUrl: string | null;
   favorito: boolean;
@@ -127,6 +128,25 @@ export class FornecedoresRepository {
       where: { id },
       data: dados,
     });
+  }
+
+  async marcarVerificado(id: string, adminId?: string): Promise<PerfilFornecedor> {
+    const agora = new Date();
+    const [atualizado] = await this.prisma.$transaction([
+      this.prisma.perfilFornecedor.update({
+        where: { id },
+        data: { verificado: true },
+      }),
+      this.prisma.verificacaoFornecedor.updateMany({
+        where: { perfilFornecedorId: id },
+        data: {
+          status: 'APROVADO',
+          analisadoPorId: adminId ?? null,
+          analisadoEm: agora,
+        },
+      }),
+    ]);
+    return atualizado;
   }
 
   private montarWhereMarketplace(filtros: FiltrosMarketplace): Prisma.PerfilFornecedorWhereInput {
@@ -469,7 +489,9 @@ export class FornecedoresRepository {
 
     const fornecedorIds = fornecedores.map((f) => f.id);
 
-    const [cancelamentos, avaliacoes, fotos, favoritos, menoresPrecos] = await Promise.all([
+    const trintaDiasAtras = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+    const [cancelamentos, avaliacoes, fotos, favoritos, menoresPrecos, solicitacoesRecentes] = await Promise.all([
       this.prisma.contratacao.groupBy({
         by: ['perfilFornecedorId'],
         where: {
@@ -530,7 +552,67 @@ export class FornecedoresRepository {
           precoAPartirDe: true,
         },
       }),
+      this.prisma.solicitacao.findMany({
+        where: {
+          perfilFornecedorId: { in: fornecedorIds },
+          criadoEm: { gte: trintaDiasAtras },
+        },
+        select: {
+          perfilFornecedorId: true,
+          criadoEm: true,
+          perfilFornecedor: { select: { usuarioId: true } },
+          propostas: {
+            orderBy: { criadoEm: 'asc' },
+            take: 1,
+            select: { criadoEm: true },
+          },
+          mensagens: {
+            orderBy: { criadoEm: 'asc' },
+            select: { autorId: true, criadoEm: true },
+          },
+        },
+      }),
     ]);
+
+    const temposPorFornecedor = new Map<string, number[]>();
+    for (const s of solicitacoesRecentes) {
+      const usuarioIdForn = s.perfilFornecedor.usuarioId;
+      const primeiraProposta = s.propostas[0]?.criadoEm;
+      const primeiraMensagem = s.mensagens.find((m) => m.autorId === usuarioIdForn)?.criadoEm;
+
+      let dataResposta: Date | null = null;
+      if (primeiraProposta && primeiraMensagem) {
+        dataResposta = primeiraProposta < primeiraMensagem ? primeiraProposta : primeiraMensagem;
+      } else {
+        dataResposta = primeiraProposta ?? primeiraMensagem ?? null;
+      }
+
+      if (dataResposta) {
+        const deltaMs = dataResposta.getTime() - s.criadoEm.getTime();
+        const lista = temposPorFornecedor.get(s.perfilFornecedorId) ?? [];
+        lista.push(Math.max(0, deltaMs));
+        temposPorFornecedor.set(s.perfilFornecedorId, lista);
+      }
+    }
+
+    const respondeRapidoMap = new Map<string, boolean>();
+    const LIMITE_2_HORAS_MS = 2 * 60 * 60 * 1000;
+
+    for (const id of fornecedorIds) {
+      const tempos = temposPorFornecedor.get(id);
+      if (!tempos || tempos.length === 0) {
+        respondeRapidoMap.set(id, false);
+        continue;
+      }
+      tempos.sort((a, b) => a - b);
+      const meio = Math.floor(tempos.length / 2);
+      const mediana =
+        tempos.length % 2 !== 0
+          ? tempos[meio]
+          : (tempos[meio - 1] + tempos[meio]) / 2;
+
+      respondeRapidoMap.set(id, mediana < LIMITE_2_HORAS_MS);
+    }
 
     const favoritosSet = new Set(favoritos.map((fav) => fav.perfilFornecedorId));
 
@@ -586,6 +668,7 @@ export class FornecedoresRepository {
         notaMedia,
         totalAvaliacoes,
         precoAPartirDe: menoresPrecosMap.get(f.id) ?? null,
+        respondeRapido: respondeRapidoMap.get(f.id) ?? false,
         fotos: fotosDoFornecedor,
         favorito: favoritosSet.has(f.id),
       };
@@ -727,7 +810,7 @@ export class FornecedoresRepository {
       return null;
     }
 
-    const [cancelamentosCount, avaliacoesAgg, favorito, menorPacote] = await Promise.all([
+    const [cancelamentosCount, avaliacoesAgg, favorito, menorPacote, solicitacoesRecentes] = await Promise.all([
       this.prisma.contratacao.count({
         where: {
           perfilFornecedorId: id,
@@ -760,7 +843,55 @@ export class FornecedoresRepository {
         },
         _min: { precoAPartirDe: true },
       }),
+      this.prisma.solicitacao.findMany({
+        where: {
+          perfilFornecedorId: id,
+          criadoEm: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+        },
+        select: {
+          criadoEm: true,
+          perfilFornecedor: { select: { usuarioId: true } },
+          propostas: {
+            orderBy: { criadoEm: 'asc' },
+            take: 1,
+            select: { criadoEm: true },
+          },
+          mensagens: {
+            orderBy: { criadoEm: 'asc' },
+            select: { autorId: true, criadoEm: true },
+          },
+        },
+      }),
     ]);
+
+    const temposRespostaMs: number[] = [];
+    for (const s of solicitacoesRecentes) {
+      const usuarioIdForn = s.perfilFornecedor.usuarioId;
+      const primeiraProposta = s.propostas[0]?.criadoEm;
+      const primeiraMensagem = s.mensagens.find((m) => m.autorId === usuarioIdForn)?.criadoEm;
+
+      let dataResposta: Date | null = null;
+      if (primeiraProposta && primeiraMensagem) {
+        dataResposta = primeiraProposta < primeiraMensagem ? primeiraProposta : primeiraMensagem;
+      } else {
+        dataResposta = primeiraProposta ?? primeiraMensagem ?? null;
+      }
+
+      if (dataResposta) {
+        temposRespostaMs.push(Math.max(0, dataResposta.getTime() - s.criadoEm.getTime()));
+      }
+    }
+
+    let respondeRapido = false;
+    if (temposRespostaMs.length > 0) {
+      temposRespostaMs.sort((a, b) => a - b);
+      const meio = Math.floor(temposRespostaMs.length / 2);
+      const mediana =
+        temposRespostaMs.length % 2 !== 0
+          ? temposRespostaMs[meio]
+          : (temposRespostaMs[meio - 1] + temposRespostaMs[meio]) / 2;
+      respondeRapido = mediana < 2 * 60 * 60 * 1000;
+    }
 
     const totalAvaliacoes = avaliacoesAgg._count.nota;
     const notaMedia =
@@ -786,6 +917,7 @@ export class FornecedoresRepository {
       longitude: Number(fornecedor.bairro?.longitude ?? fornecedor.municipio.longitude),
       distanciaKm: null,
       verificado: fornecedor.verificado,
+      respondeRapido,
       logoUrl: fornecedor.logoUrl,
       capaUrl: fornecedor.capaUrl,
       favorito: Boolean(favorito),
@@ -811,4 +943,151 @@ export class FornecedoresRepository {
       where: { statusAprovacao: status },
     });
   }
+
+  async listarVitrines(): Promise<VitrinePublicaItem[]> {
+    const vitrines = await this.prisma.$queryRaw<Array<{
+      uf: string;
+      cidade: string;
+      categoria: string;
+      bairro: string | null;
+      totalFornecedores: number;
+    }>>(Prisma.sql`
+      SELECT
+        pf.uf,
+        pf.cidade,
+        s.categoria::text AS categoria,
+        b.nome AS bairro,
+        COUNT(DISTINCT pf.id)::INTEGER AS "totalFornecedores"
+      FROM "perfis_fornecedor" pf
+      INNER JOIN "usuarios" u ON pf.usuario_id = u.id
+      INNER JOIN "servicos" s ON s.perfil_fornecedor_id = pf.id AND s.ativo = true
+      LEFT JOIN "bairros" b ON pf.bairro_id = b.id
+      WHERE pf.status_aprovacao = 'APROVADO'
+        AND u.bloqueado_em IS NULL
+      GROUP BY pf.uf, pf.cidade, s.categoria, b.nome
+      ORDER BY pf.uf ASC, pf.cidade ASC, s.categoria ASC, b.nome ASC NULLS FIRST
+    `);
+
+    return vitrines.map((v) => ({
+      uf: v.uf,
+      cidade: v.cidade,
+      categoria: v.categoria,
+      bairro: v.bairro,
+      totalFornecedores: Number(v.totalFornecedores),
+    }));
+  }
+
+  async listarAvaliacoesPublicas(
+    perfilFornecedorId: string,
+    skip: number,
+    take: number,
+  ): Promise<AvaliacaoPublicaItem[]> {
+    const registros = await this.prisma.avaliacao.findMany({
+      where: {
+        contratacao: { perfilFornecedorId },
+        autor: PapelAvaliacao.ORGANIZADOR,
+        revelada: true,
+        ocultadaEm: null,
+      },
+      select: {
+        id: true,
+        nota: true,
+        qualidade: true,
+        pontualidade: true,
+        comunicacao: true,
+        cumpriuProposta: true,
+        custoBeneficio: true,
+        comentario: true,
+        resposta: true,
+        respondidaEm: true,
+        criadoEm: true,
+        contratacao: {
+          select: {
+            evento: {
+              select: {
+                organizador: {
+                  select: {
+                    nome: true,
+                    fotoUrl: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      orderBy: { criadoEm: 'desc' },
+      skip,
+      take,
+    });
+
+    return registros.map((r) => {
+      const nomeCompleto = r.contratacao.evento.organizador.nome;
+      const partes = (nomeCompleto || '').trim().split(/\s+/).filter(Boolean);
+      const primeiroNome = partes[0] || 'Anônimo';
+      const ultimoNome = partes.length > 1 ? partes[partes.length - 1] : '';
+      const nomeAbreviado = ultimoNome
+        ? `${primeiroNome} ${ultimoNome[0].toUpperCase()}.`
+        : primeiroNome;
+
+      return {
+        id: r.id,
+        nota: Number(r.nota),
+        qualidade: r.qualidade,
+        pontualidade: r.pontualidade,
+        comunicacao: r.comunicacao,
+        cumpriuProposta: r.cumpriuProposta,
+        custoBeneficio: r.custoBeneficio,
+        comentario: r.comentario,
+        resposta: r.resposta,
+        respondidaEm: r.respondidaEm,
+        criadoEm: r.criadoEm,
+        autorNome: nomeAbreviado,
+        organizador: {
+          primeiroNome: nomeAbreviado,
+          nomeAbreviado,
+          fotoUrl: r.contratacao.evento.organizador.fotoUrl,
+        },
+      };
+    });
+  }
+
+  async contarAvaliacoesPublicas(perfilFornecedorId: string): Promise<number> {
+    return this.prisma.avaliacao.count({
+      where: {
+        contratacao: { perfilFornecedorId },
+        autor: PapelAvaliacao.ORGANIZADOR,
+        revelada: true,
+        ocultadaEm: null,
+      },
+    });
+  }
+}
+
+export interface VitrinePublicaItem {
+  uf: string;
+  cidade: string;
+  categoria: string;
+  bairro: string | null;
+  totalFornecedores: number;
+}
+
+export interface AvaliacaoPublicaItem {
+  id: string;
+  nota: number;
+  qualidade: number | null;
+  pontualidade: number | null;
+  comunicacao: number | null;
+  cumpriuProposta: number | null;
+  custoBeneficio: number | null;
+  comentario: string | null;
+  resposta: string | null;
+  respondidaEm: Date | null;
+  criadoEm: Date;
+  autorNome: string;
+  organizador: {
+    primeiroNome: string;
+    nomeAbreviado: string;
+    fotoUrl: string | null;
+  };
 }

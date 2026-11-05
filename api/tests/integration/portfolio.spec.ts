@@ -59,7 +59,9 @@ describe('Portfólio do fornecedor e upload seguro (Integração HTTP)', () => {
   beforeEach(async () => {
     rmSync(join(pasta, 'portfolio'), { recursive: true, force: true });
     const cad = async (nome: string, email: string, perfil: 'ORGANIZADOR' | 'FORNECEDOR') =>
-      (await http().post('/auth/cadastro').send({ nome, email, senha: SENHA, perfil }).expect(201)).body.accessToken as string;
+      (await http().post('/auth/cadastro').send({ nome, email, senha: SENHA, perfil,
+        aceiteTermosVersao: '1.0',
+      }).expect(201)).body.accessToken as string;
     tokenForn = await cad('Fornecedor Flor', 'flor@teste.com', 'FORNECEDOR');
     tokenFornB = await cad('Fornecedor Bruno', 'bruno@teste.com', 'FORNECEDOR');
     tokenOrg = await cad('Org Ana', 'ana@teste.com', 'ORGANIZADOR');

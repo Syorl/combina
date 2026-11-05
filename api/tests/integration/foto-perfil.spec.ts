@@ -38,7 +38,9 @@ describe('Foto de perfil (Integração)', () => {
   // As tabelas são limpas antes de cada teste (setup), então a conta é criada a cada um.
   beforeEach(async () => {
     const email = `foto-${Date.now()}-${Math.floor(Math.random() * 1e6)}@teste.com`;
-    const r = await request(app.getHttpServer()).post('/auth/cadastro').send({ nome: 'Pessoa Foto', email, senha: 'Senha@123456', perfil: PerfilUsuario.ORGANIZADOR });
+    const r = await request(app.getHttpServer()).post('/auth/cadastro').send({ nome: 'Pessoa Foto', email, senha: 'Senha@123456', perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
+      });
     token = r.body.accessToken;
     usuarioId = r.body.usuario.id;
   });

@@ -68,7 +68,9 @@ describe('Aba Conversas e API de Conversas (Integração)', () => {
   const cadastrar = async (nome: string, email: string, perfil: 'ORGANIZADOR' | 'FORNECEDOR') => {
     const r = await http()
       .post('/auth/cadastro')
-      .send({ nome, email, senha: 'SenhaSegura123!', perfil });
+      .send({ nome, email, senha: 'SenhaSegura123!', perfil,
+        aceiteTermosVersao: '1.0',
+      });
     return { token: r.body.accessToken as string, id: r.body.usuario.id as string };
   };
 

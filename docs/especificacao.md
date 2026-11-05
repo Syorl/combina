@@ -105,6 +105,49 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
       sua primeira contratação ativa (sinal pago), tanto o indicador quanto o indicado recebem créditos de indicação
       (padrão R$ 50, validade de 12 meses), concedidos uma única vez por indicado.
 
+24. **Contratos eletrônicos e PDF:**
+    - Ao aceitar proposta, o contrato é gerado automaticamente na mesma transação com partes, evento, serviço, valores, sinal, política de cancelamento oficial e hash SHA-256 estável do conteúdo.
+    - O contrato é imutável após a geração/primeiro aceite eletrônico.
+    - Geração de documento PDF em memória via biblioteca `pdfkit` (versão fixada).
+    - Download do PDF em `GET /contratacoes/:id/contrato.pdf` e consulta em `GET /contratacoes/:id/contrato` acessíveis estritamente pelas partes envolvidas (terceiro recebe 404 IDOR).
+    - Aceite eletrônico das duas partes em `POST /contratacoes/:id/contrato/aceitar`, registrando timestamp UTC, endereço IP truncado/anonimizado e User-Agent curto. Aceite único por parte (duplicidade retorna 409 Conflict; terceiro recebe 404 IDOR).
+
+25. **Selo Verificado e Selo Responde Rápido:**
+    - Fornecedor submete CNPJ via `POST /fornecedores/me/verificacao`, validado com algoritmo oficial dos dois dígitos verificadores (rejeita sequências repetidas e dígitos inválidos com 400 Bad Request).
+    - Admin confere e marca fornecedor como verificado via `POST /admin/fornecedores/:id/verificar` (acessível apenas por perfil ADMIN; outros perfis recebem 403 Forbidden). Ação auditada em `RegistroAuditoria` (`ADMIN_FORNECEDOR_VERIFICADO`).
+    - Selo "Responde rápido" calculado dinamicamente: fornecedores cuja mediana de tempo de resposta a solicitações nos últimos 30 dias seja inferior a 2 horas recebem `respondeRapido = true`.
+    - Ambos os selos (`verificado` e `respondeRapido`) são expostos na vitrine pública (`GET /fornecedores/:id`) e nos cards da listagem do marketplace (`GET /fornecedores`).
+
+26. **Moderação no Painel Administrativo:**
+    - Fila de moderação do admin para denúncias de avaliações, mensagens e perfis de fornecedor.
+    - Decisões aplicáveis em `POST /admin/denuncias/:id/decidir`:
+      - `OCULTAR`: fecha a denúncia como `PROCEDENTE` e oculta a avaliação ou mensagem denunciada (`ocultadaEm`).
+      - `MANTER`: fecha a denúncia como `ARQUIVADA` e mantém o conteúdo visível.
+      - `ADVERTIR`: fecha como `PROCEDENTE`, mantém o conteúdo visível e envia notificação oficial de advertência ao autor do conteúdo denunciado (`MODERACAO_ADVERTENCIA`).
+      - `SUSPENDER_FORNECEDOR`: fecha denúncia como `PROCEDENTE` e suspende o perfil do fornecedor.
+      - `ARQUIVAR`: arquiva denúncias improcedentes.
+    - Todas as decisões de moderação são registradas na trilha de auditoria (`ADMIN_DENUNCIA_DECIDIDA`).
+
+24. **API Pública para Vitrines (SEO) e Comparador de Propostas:**
+    - Rotas públicas sem autenticação sob `/publico`, com rate limit mais restrito (30 req/min por IP via `@Throttle`):
+      - `GET /publico/fornecedores?municipioId=&categoria=&bairroId=&pagina=&porPagina=`: vitrine pública contendo apenas fornecedores aprovados e não bloqueados. Campos públicos expostos: `id`, `nomeComercial`, `categoria`, `cidade`, `uf`, `bairro`, `notaMedia`, `totalAvaliacoes`, `verificado`, `precoAPartirDe`, `servicos`, `fotos`. Campos privados estritamente ausentes: sem `favorito`, sem dono (`usuarioId`), sem contato (`telefone`/`email`), sem coordenadas exatas (`latitude`, `longitude`, `distanciaKm`). Paginação validada com limite máximo (até 50 por página).
+      - `GET /publico/fornecedores/:id`: loja pública sanitizada. Fornecedores inexistentes, pendentes, rejeitados, suspensos ou com usuário bloqueado respondem 404.
+      - `GET /publico/fornecedores/:id/avaliacoes`: avaliações públicas do fornecedor aprovado. Apenas avaliações publicadas de organizadores (`revelada: true` e `ocultadaEm: null`). Nome do autor abreviado (ex.: "Carlos S.") evitando vazamento do sobrenome completo. Fornecedor não aprovado responde 404.
+      - `GET /publico/vitrines`: lista combinações distintas `(uf, cidade, categoria, bairro)` que possuem pelo menos 1 fornecedor aprovado com serviços ativos, com `totalFornecedores`, para geração do sitemap e navegação SEO.
+    - **Comparador:** cálculo de `respondeuEmMinutos` (`proposta.criadoEm − solicitacao.criadoEm` em minutos) em `GET /eventos/:id/propostas/comparar` e `GET /solicitacoes/:id/propostas`.
+24. **Aceite dos termos de uso e estatísticas públicas:**
+    - **Aceite dos termos de uso:**
+      - Cadastro (`CadastroDto`) exige o campo `aceiteTermosVersao` (string curta obrigatória, ex: `"1.0"`); recusa cadastros sem aceite com HTTP 400.
+      - A API persiste `aceiteTermosVersao` e `aceiteTermosEm` no registro do usuário.
+      - Constante `VERSAO_TERMOS_ATUAL` (definida como `'1.0'`).
+      - Consulta de perfil (`GET /conta`) devolve `aceiteTermosVersao`, `aceiteTermosEm` e o sinalizador booleano `precisaAceitarTermos` (`true` caso o usuário tenha aceitado uma versão antiga ou ausente).
+      - Endpoint autenticado `POST /conta/aceitar-termos` (com DTO opcional `versao?: string`) atualiza o registro com a nova versão aceita e zera a flag `precisaAceitarTermos`.
+    - **Estatísticas públicas da plataforma (`GET /publico/estatisticas`):**
+      - Endpoint público sem autenticação / sem login.
+      - Protegido por rate limiting / throttle de 30 requisições por minuto (`@Throttle({ default: { limit: 30, ttl: 60_000 } })`).
+      - Cache em memória com TTL de 10 minutos (600.000 ms).
+      - Retorna estritamente dados agregados da plataforma, sem expor dados individuais (`fornecedoresAprovados`, `cidadesAtendidas`, `categorias` e `eventosRealizados` via contratações ativas).
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação

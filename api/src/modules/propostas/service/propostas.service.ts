@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   PapelAvaliacao,
@@ -18,6 +19,7 @@ import {
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
+import { ContratosService } from '../../contratacoes/service/contratos.service';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
 import { AgendaFornecedorService } from '../../fornecedores/service/agenda-fornecedor.service';
@@ -36,6 +38,7 @@ export class PropostasService {
     private readonly notificacoes: NotificacoesService,
     private readonly auditoria: AuditoriaService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly contratosService?: ContratosService,
   ) {}
 
   async criar(fornecedorUsuarioId: string, solicitacaoId: string, dto: CriarPropostaDto): Promise<Proposta> {
@@ -115,7 +118,10 @@ export class PropostasService {
     });
   }
 
-  async listarPorSolicitacao(usuarioId: string, solicitacaoId: string): Promise<Proposta[]> {
+  async listarPorSolicitacao(
+    usuarioId: string,
+    solicitacaoId: string,
+  ): Promise<Array<Proposta & { respondeuEmMinutos: number }>> {
     const solicitacao = await this.solicitacoes.buscarPorIdCompleta(solicitacaoId);
     if (!solicitacao) {
       throw new NotFoundException('Solicitação não encontrada');
@@ -129,7 +135,22 @@ export class PropostasService {
       throw new NotFoundException('Solicitação não encontrada');
     }
 
-    return this.propostas.listarPorSolicitacao(solicitacaoId);
+    const propostas = await this.propostas.listarPorSolicitacao(solicitacaoId);
+    return propostas.map((p) => {
+      const minutos =
+        p.criadoEm && solicitacao.criadoEm
+          ? Math.max(
+              0,
+              Math.round(
+                (new Date(p.criadoEm).getTime() - new Date(solicitacao.criadoEm).getTime()) / 60000,
+              ),
+            )
+          : 0;
+      return {
+        ...p,
+        respondeuEmMinutos: minutos,
+      };
+    });
   }
 
   async recusar(organizadorId: string, propostaId: string): Promise<Proposta> {
@@ -275,6 +296,10 @@ export class PropostasService {
         detalhes: { propostaId: proposta.id, preReservaExpiraEm },
       });
 
+      if (this.contratosService) {
+        await this.contratosService.criarContratoParaContratacao(contratacao.id, tx);
+      }
+
       return tx.contratacao.findUniqueOrThrow({
         where: { id: contratacao.id },
         select: SELECT_CONTRATACAO,
@@ -392,6 +417,18 @@ export class PropostasService {
             .filter((s) => s.length > 0)
         : [];
 
+      const respondeuEmMinutos =
+        proposta.criadoEm && proposta.solicitacao?.criadoEm
+          ? Math.max(
+              0,
+              Math.round(
+                (new Date(proposta.criadoEm).getTime() -
+                  new Date(proposta.solicitacao.criadoEm).getTime()) /
+                  60000,
+              ),
+            )
+          : 0;
+
       resultados.push({
         id: proposta.id,
         solicitacaoId: proposta.solicitacaoId,
@@ -405,6 +442,7 @@ export class PropostasService {
         descricao: proposta.descricao,
         itensInclusos,
         itensNaoInclusos: [],
+        respondeuEmMinutos,
         fornecedor: {
           id: pf.id,
           usuarioId: pf.usuarioId,
@@ -439,6 +477,7 @@ export interface PropostaComparada {
   descricao: string;
   itensInclusos: string[];
   itensNaoInclusos: string[];
+  respondeuEmMinutos: number;
   fornecedor: {
     id: string;
     usuarioId: string;

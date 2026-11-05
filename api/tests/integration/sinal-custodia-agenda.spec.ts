@@ -86,7 +86,8 @@ describe('Sinal, Custódia, Repasse, Crédito e Agenda do Fornecedor (Integraç�
       email: 'mariana.org@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrg1 = resOrg1.body.accessToken;
     org1UsuarioId = resOrg1.body.usuario.id;
 
@@ -96,7 +97,8 @@ describe('Sinal, Custódia, Repasse, Crédito e Agenda do Fornecedor (Integraç�
       email: 'lucas.org@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrg2 = resOrg2.body.accessToken;
 
     // 4. Cadastra Terceiro
@@ -105,7 +107,8 @@ describe('Sinal, Custódia, Repasse, Crédito e Agenda do Fornecedor (Integraç�
       email: 'pedro.terceiro@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenTerceiro = resTerc.body.accessToken;
 
     // 5. Cadastra Forn 1 e aprova
@@ -114,7 +117,8 @@ describe('Sinal, Custódia, Repasse, Crédito e Agenda do Fornecedor (Integraç�
       email: 'estrela.forn@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn1 = resForn1.body.accessToken;
 
     const resPerfil1 = await request(app.getHttpServer())
@@ -139,7 +143,8 @@ describe('Sinal, Custódia, Repasse, Crédito e Agenda do Fornecedor (Integraç�
       email: 'luz.forn@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn2 = resForn2.body.accessToken;
 
     const resPerfil2 = await request(app.getHttpServer())

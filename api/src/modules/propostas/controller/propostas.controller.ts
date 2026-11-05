@@ -41,7 +41,7 @@ export class PropostasController {
   listarPorSolicitacao(
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<Proposta[]> {
+  ): Promise<Array<Proposta & { respondeuEmMinutos: number }>> {
     return this.propostas.listarPorSolicitacao(req.usuario.id, id);
   }
 

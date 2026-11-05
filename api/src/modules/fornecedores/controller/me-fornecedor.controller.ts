@@ -19,8 +19,10 @@ import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { AtualizarPacoteDto } from '../dto/atualizar-pacote.dto';
 import { BloquearAgendaDto } from '../dto/bloquear-agenda.dto';
 import { CriarPacoteDto } from '../dto/criar-pacote.dto';
+import { SolicitarVerificacaoDto } from '../dto/solicitar-verificacao.dto';
 import { AgendaFornecedorService } from '../service/agenda-fornecedor.service';
 import { PacotesFornecedorService } from '../service/pacotes-fornecedor.service';
+import { VerificacaoFornecedorService } from '../service/verificacao-fornecedor.service';
 
 @Controller('fornecedores/me')
 @UseGuards(JwtAuthGuard, PerfisGuard)
@@ -29,6 +31,7 @@ export class MeFornecedorController {
   constructor(
     private readonly agenda: AgendaFornecedorService,
     private readonly pacotes: PacotesFornecedorService,
+    private readonly verificacao: VerificacaoFornecedorService,
   ) {}
 
   // ===================== AGENDA =====================
@@ -96,5 +99,21 @@ export class MeFornecedorController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<void> {
     await this.pacotes.remover(req.usuario.id, id);
+  }
+
+  // ===================== VERIFICAÇÃO =====================
+
+  @Get('verificacao')
+  obterStatusVerificacao(@Req() req: RequestAutenticada) {
+    return this.verificacao.obterStatus(req.usuario.id);
+  }
+
+  @Post('verificacao')
+  @HttpCode(HttpStatus.OK)
+  solicitarVerificacao(
+    @Req() req: RequestAutenticada,
+    @Body() dto: SolicitarVerificacaoDto,
+  ) {
+    return this.verificacao.solicitar(req.usuario.id, dto);
   }
 }

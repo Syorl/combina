@@ -9,8 +9,10 @@ import {
   Post,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { PaginacaoDto, type RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { JwtAuthGuard, type RequestAutenticada } from '../../../shared/guards/jwt-auth.guard';
 import { PagarSaldoDto } from '../dto/pagar-saldo.dto';
@@ -19,11 +21,15 @@ import { PedirSubstitutosDto } from '../dto/pedir-substitutos.dto';
 import type { ContratacaoProjetada } from '../repository/contratacao.select';
 import type { ContratacaoComRelacoes } from '../repository/contratacoes.repository';
 import { ContratacoesService } from '../service/contratacoes.service';
+import { ContratosService } from '../service/contratos.service';
 
 @Controller('contratacoes')
 @UseGuards(JwtAuthGuard)
 export class ContratacoesController {
-  constructor(private readonly contratacoes: ContratacoesService) {}
+  constructor(
+    private readonly contratacoes: ContratacoesService,
+    private readonly contratosService: ContratosService,
+  ) {}
 
   @Get()
   listar(
@@ -82,5 +88,37 @@ export class ContratacoesController {
     @Body() dto: PedirSubstitutosDto,
   ) {
     return this.contratacoes.pedirSubstitutos(req.usuario.id, id, dto);
+  }
+
+  @Get(':id/contrato.pdf')
+  async baixarContratoPdf(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const pdfBuffer = await this.contratosService.gerarPdfBuffer(req.usuario.id, id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="contrato-${id}.pdf"`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.end(pdfBuffer);
+  }
+
+  @Post(':id/contrato/aceitar')
+  @HttpCode(HttpStatus.OK)
+  aceitarContrato(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    const ip = (req.headers['x-forwarded-for'] as string) || req.ip;
+    const userAgent = req.headers['user-agent'];
+    return this.contratosService.aceitarContrato(req.usuario.id, id, ip, userAgent);
+  }
+
+  @Get(':id/contrato')
+  buscarContrato(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.contratosService.buscarContratoPorId(req.usuario.id, id);
   }
 }
