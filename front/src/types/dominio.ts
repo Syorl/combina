@@ -61,6 +61,8 @@ export interface FornecedorPublico {
   fotos?: FotoPublica[];
   /** Selo Verificado (CNPJ e documentos conferidos pela equipe). */
   verificado?: boolean;
+  /** Selo "Responde rápido": mediana da primeira resposta abaixo de 2 h nos últimos 30 dias (calculado pela API). */
+  respondeRapido?: boolean;
   /** Logo (quadrada) e capa (1920×640) próprias da loja; sem elas, vale a ilustração da categoria. */
   logoUrl?: string | null;
   capaUrl?: string | null;
