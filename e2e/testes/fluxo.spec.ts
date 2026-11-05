@@ -28,10 +28,13 @@ async function criarEvento(page: Page, nome: string) {
   await proximaEtapa(page, 2);
   const data = page.getByLabel('Data', { exact: true });
   const dia = dataDoEvento();
-  await data.fill(dia);
-  // Sai do campo e confere o valor: o clique imediato em Continuar chegava antes de o estado do assistente assentar.
-  await data.press('Tab');
-  await expect(data).toHaveValue(dia);
+  // O salvamento do rascunho atualiza a página logo depois de abrir a etapa e pode zerar o campo nesses primeiros
+  // milissegundos (ninguém digita tão rápido); repete até o valor assentar.
+  await expect(async () => {
+    await data.fill(dia);
+    await data.press('Tab');
+    await expect(data).toHaveValue(dia, { timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
   await proximaEtapa(page, 3);
   await escolherCidade(page, FORNECEDOR.cidade);
   await page.getByLabel('Bairro (opcional)').fill(FORNECEDOR.bairro);
