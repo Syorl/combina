@@ -3,16 +3,16 @@ import { Contador } from '@/components/ui/contador';
 import { LojaPronta } from '@/features/onboarding/loja-pronta';
 import { ProximoPasso, type Passo } from '@/components/layout/proximo-passo';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ViewTransition } from 'react';
 import { Cabecalho, MENUS, Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
+import { Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
 import { ContinuarDeOndeParou } from '@/components/layout/continuar';
 import { BoasVindas } from '@/components/layout/boas-vindas';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { diasAte } from '@/features/eventos/jornada';
-import { normalizarPeriodoMetricas, PainelMetricasAdmin } from '@/features/admin/painel-metricas';
 import { lerLocal } from '@/lib/local';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { chamarApi } from '@/lib/api';
@@ -25,12 +25,10 @@ import type {
   Contratacao,
   PedidoMudancaData,
   MeusCreditos,
-  MetricasAdmin,
   Evento,
   EventoDaEquipe,
   Pagina as PaginaApi,
   PerfilFornecedor,
-  ResumoAdmin,
   Solicitacao,
   BloqueioAgendaFornecedor,
   Pacote,
@@ -72,13 +70,10 @@ function LinhaData({ href, data, titulo, detalhe, fim }: { href: string; data: s
   );
 }
 
-export default async function Painel({
-  searchParams,
-}: {
-  searchParams?: Promise<{ periodo?: string }>;
-}) {
+export default async function Painel() {
   const usuario = await exigirUsuario();
-  const params = searchParams ? await searchParams : {};
+  // A página inicial do admin é a caixa de entrada de atenção; as métricas ficam em /admin/metricas.
+  if (usuario.perfil === 'ADMIN') redirect('/admin/atencao');
   const primeiroNome = usuario.nome.split(' ')[0];
   const atalhos = MENUS[usuario.perfil].filter((item) => item.href !== '/painel');
 
@@ -89,9 +84,8 @@ export default async function Painel({
       <Pagina titulo={`Olá, ${primeiroNome}`}>
         {usuario.perfil === 'ORGANIZADOR' ? <InicioOrganizador /> : null}
         {usuario.perfil === 'FORNECEDOR' ? <InicioFornecedor /> : null}
-        {usuario.perfil === 'ADMIN' ? <InicioAdmin periodo={params.periodo} /> : null}
 
-        {usuario.perfil !== 'ADMIN' ? <ContinuarDeOndeParou /> : null}
+        <ContinuarDeOndeParou />
 
         <Secao titulo="Atalhos">
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -103,31 +97,20 @@ export default async function Painel({
                 </Link>
               </li>
             ))}
-            {usuario.perfil !== 'ADMIN' ? (
-              <li>
+            <li>
                 <Link href="/ocorrencias" className={ATALHO}>
                   <span aria-hidden="true" className={ATALHO_ICONE}><Icone nome="escudo" tamanho={18} /></span>
                   Minhas ocorrências
                 </Link>
               </li>
-            ) : null}
-            {usuario.perfil !== 'ADMIN' ? (
-              <li>
-                <Link href="/denuncias" className={ATALHO}>
-                  <span aria-hidden="true" className={ATALHO_ICONE}><Icone nome="alerta" tamanho={18} /></span>
-                  Minhas denúncias
-                </Link>
-              </li>
-            ) : null}
+            <li>
+              <Link href="/denuncias" className={ATALHO}>
+                <span aria-hidden="true" className={ATALHO_ICONE}><Icone nome="alerta" tamanho={18} /></span>
+                Minhas denúncias
+              </Link>
+            </li>
           </ul>
         </Secao>
-
-        {usuario.perfil === 'ADMIN' ? (
-          <Secao titulo="Sua conta">
-            <Dados itens={[['Nome', usuario.nome], ['E-mail', usuario.email]]} />
-            <Link href="/conta/senha" className={`${classeLink} inline-flex min-h-11 items-center`}>Alterar senha</Link>
-          </Secao>
-        ) : null}
       </Pagina>
     </>
   );
@@ -440,52 +423,5 @@ async function InicioFornecedor() {
         </ul>
       </Secao>
     </>
-  );
-}
-
-async function InicioAdmin({ periodo: periodoBruto }: { periodo?: string }) {
-  const periodo = normalizarPeriodoMetricas(periodoBruto);
-  const [resMetricas, resResumo] = await Promise.all([
-    chamarApi<MetricasAdmin>('/admin/metricas', { query: { periodo } }),
-    chamarApi<ResumoAdmin>('/admin/resumo'),
-  ]);
-  const metricas = resMetricas.ok ? resMetricas.dados : null;
-  const resumo = resResumo.ok ? resResumo.dados : null;
-
-  if (metricas) {
-    return <PainelMetricasAdmin metricas={metricas} rotaBase="/painel" />;
-  }
-
-  if (!resumo) return <Vazio icone="grafico">Não foi possível carregar o resumo agora.</Vazio>;
-  const blocos: Array<[string, number, string?]> = [
-    ['Organizadores', resumo.usuariosPorPerfil.ORGANIZADOR ?? 0],
-    ['Fornecedores', resumo.usuariosPorPerfil.FORNECEDOR ?? 0],
-    ['Fornecedores pendentes', resumo.fornecedoresPorStatus.PENDENTE ?? 0, '/admin/fornecedores'],
-    ['Eventos ativos', resumo.eventosAtivos],
-    ['Contratações ativas', resumo.contratacoesAtivas],
-    ['Denúncias abertas', resumo.denunciasAbertas, '/admin/denuncias'],
-  ];
-  return (
-    <section aria-label="Resumo da plataforma">
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {blocos.map(([rotulo, valor, href]) => {
-          const conteudo = (
-            <>
-              <span className="text-[32px] font-extrabold leading-9 tracking-[-0.6px]">{valor}</span>
-              <span className="text-sm font-semibold text-combina-text-muted">{rotulo}</span>
-            </>
-          );
-          return (
-            <li key={rotulo}>
-              {href ? (
-                <Link href={href} className="flex flex-col gap-1 rounded-2xl bg-combina-surface p-5 shadow-card transition-shadow hover:shadow-hover">{conteudo}</Link>
-              ) : (
-                <div className="flex flex-col gap-1 rounded-2xl bg-combina-surface p-5 shadow-card">{conteudo}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }

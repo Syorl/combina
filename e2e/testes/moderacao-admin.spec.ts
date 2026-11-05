@@ -21,7 +21,7 @@ test.describe('Moderação e verificação no painel admin', () => {
     for (const { id } of lista) {
       const r = await page.request.get(`${API}/contratacoes/${id}`, { headers: { Authorization: `Bearer ${tokenOrg}` } });
       const c = (await r.json()) as { avaliacoes?: Array<{ id: string; autor: string; comentario: string | null }> };
-      avaliacaoAlvo = c.avaliacoes?.find((a) => a.autor === 'FORNECEDOR' && a.comentario?.startsWith('Excelente organizadora'));
+      avaliacaoAlvo = c.avaliacoes?.find((a) => a.autor === 'FORNECEDOR' && a.comentario?.startsWith('Organizadora fantástica'));
       if (avaliacaoAlvo) break;
     }
     expect(avaliacaoAlvo).toBeTruthy();
@@ -49,7 +49,7 @@ test.describe('Moderação e verificação no painel admin', () => {
     await page.getByRole('navigation', { name: 'Filtrar por tipo' }).getByRole('link', { name: 'Avaliação' }).click();
     await expect(page).toHaveURL(/alvo=AVALIACAO/);
 
-    const cartao = page.locator('li', { hasText: 'Excelente organizadora, comunicação rápida e espaço perfeito.' }).first();
+    const cartao = page.locator('li', { hasText: 'Organizadora fantástica! Alinhamento perfeito, pontualidade e excelente comunicação.' }).first();
     await expect(cartao).toBeVisible();
     await expect(cartao).toContainText('Conteúdo ofensivo');
     await expect(cartao).toContainText('Marina Alves');
