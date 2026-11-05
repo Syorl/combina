@@ -336,6 +336,7 @@ export class FornecedoresService {
       logoUrl: fornecedor.logoUrl ?? null,
       capaUrl: fornecedor.capaUrl ?? null,
       verificado: fornecedor.verificado,
+      respondeRapido: fornecedor.respondeRapido ?? false,
       cancelamentosPeloFornecedor: fornecedor.cancelamentosPeloFornecedor,
       notaMedia: fornecedor.notaMedia,
       totalAvaliacoes: fornecedor.totalAvaliacoes,
@@ -360,6 +361,7 @@ export interface FornecedorVitrinePublica {
   logoUrl: string | null;
   capaUrl: string | null;
   verificado: boolean;
+  respondeRapido: boolean;
   cancelamentosPeloFornecedor: number;
   notaMedia: number | null;
   totalAvaliacoes: number;

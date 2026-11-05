@@ -248,6 +248,7 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
       expect(fA.uf).toBe('SP');
       expect(fA.bairro).toBe('Centro');
       expect(fA.verificado).toBe(true);
+      expect(typeof fA.respondeRapido).toBe('boolean');
       expect(fA.logoUrl).toBe('https://exemplo.com/logo-a.webp');
       expect(fA.capaUrl).toBe('https://exemplo.com/capa-a.webp');
       expect(fA.precoAPartirDe).toBe(1500);
@@ -304,6 +305,7 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
       expect(res.body.id).toBe(perfilFornAId);
       expect(res.body.nomeComercial).toBe('Buffet Estrela Dourada');
       expect(res.body.verificado).toBe(true);
+      expect(typeof res.body.respondeRapido).toBe('boolean');
       expect(res.body.servicos).toBeDefined();
 
       // Campos privados rigorosamente ausentes
@@ -314,6 +316,59 @@ describe('API Vitrine Pública e Comparador (Integração)', () => {
       expect(res.body.latitude).toBeUndefined();
       expect(res.body.longitude).toBeUndefined();
       expect(res.body.distanciaKm).toBeUndefined();
+    });
+
+    it('deve expor respondeRapido: true na loja pública quando fornecedor responde rapidamente', async () => {
+      // Cria evento ativo para vincular a solicitação
+      const evento = await prisma.evento.create({
+        data: {
+          organizadorId: orgUsuarioId,
+          nome: 'Evento Teste Resposta',
+          data: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          municipioId: municipioIbge,
+          cidade: 'São Paulo',
+          uf: 'SP',
+          status: StatusEvento.ATIVO,
+        },
+      });
+
+      const agora = Date.now();
+      const solicitacao = await prisma.solicitacao.create({
+        data: {
+          eventoId: evento.id,
+          perfilFornecedorId: perfilFornAId,
+          mensagem: 'Dúvida rápida sobre orçamento',
+          status: StatusSolicitacao.RESPONDIDA,
+          criadoEm: new Date(agora - 2 * 24 * 60 * 60 * 1000),
+        },
+      });
+
+      await prisma.proposta.create({
+        data: {
+          solicitacaoId: solicitacao.id,
+          valor: new Prisma.Decimal('1500.00'),
+          percentualSinal: 20,
+          valorSinal: new Prisma.Decimal('300.00'),
+          saldoRestante: new Prisma.Decimal('1200.00'),
+          descricao: 'Proposta rápida',
+          validaAte: new Date(agora + 7 * 24 * 60 * 60 * 1000),
+          status: StatusProposta.ENVIADA,
+          criadoEm: new Date(solicitacao.criadoEm.getTime() + 20 * 60 * 1000),
+        },
+      });
+
+      const resLoja = await request(app.getHttpServer())
+        .get(`/publico/fornecedores/${perfilFornAId}`)
+        .expect(200);
+
+      expect(resLoja.body.respondeRapido).toBe(true);
+
+      const resVitrine = await request(app.getHttpServer())
+        .get('/publico/fornecedores')
+        .expect(200);
+
+      const item = resVitrine.body.dados.find((f: any) => f.id === perfilFornAId);
+      expect(item?.respondeRapido).toBe(true);
     });
 
     it('deve retornar 404 para fornecedor não aprovado ou inexistente', async () => {
