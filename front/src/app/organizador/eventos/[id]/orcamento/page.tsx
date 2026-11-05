@@ -71,7 +71,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
               ) : perto ? (
                 <p role="status" className="flex items-center gap-2 font-extrabold text-combina-warning-text"><Icone nome="alerta" tamanho={18} /> Perto do teto: restam {formatarBRL(resumo.saldo)}.</p>
               ) : null}
-              <dl className="grid grid-cols-3 gap-3">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 {([
                   ['Teto', resumo.teto ? formatarBRL(resumo.teto) : 'Não definido', ''],
                   ['Gasto', formatarBRL(resumo.gastoTotal), ''],
@@ -79,7 +79,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
                 ] as const).map(([rotulo, valor, cor]) => (
                   <div key={rotulo} className="flex flex-col gap-0.5">
                     <dt className="text-sm text-combina-text-muted">{rotulo}</dt>
-                    <dd className={`text-[19px] font-extrabold leading-6 tracking-[-0.4px] tabular-nums md:text-[26px] md:leading-8 ${cor}`}>{valor}</dd>
+                    <dd className={`text-[18px] font-extrabold leading-6 tracking-[-0.4px] tabular-nums sm:text-[22px] md:text-[26px] md:leading-8 ${cor}`}>{valor}</dd>
                   </div>
                 ))}
               </dl>

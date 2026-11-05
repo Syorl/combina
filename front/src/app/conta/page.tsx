@@ -44,17 +44,17 @@ export default async function Perfil() {
   ];
   return (
     <Pagina titulo="Minha conta" descricao="Seu perfil, a segurança do acesso e as suas preferências, num lugar só.">
-      <section aria-label="Seu perfil" className="relative flex flex-col gap-4 overflow-hidden rounded-[28px] bg-combina-surface p-5 shadow-card md:flex-row md:items-center md:gap-6 md:p-7">
+      <section aria-label="Seu perfil" className="relative flex flex-col gap-5 overflow-hidden rounded-[28px] bg-combina-surface p-5 shadow-card md:p-7">
         <svg aria-hidden="true" viewBox="0 0 200 120" className="pointer-events-none absolute -right-12 -top-8 w-56 opacity-50" fill="none">
           <circle cx="80" cy="60" r="46" fill="var(--color-combina-primary-light)" />
           <circle cx="122" cy="60" r="42" stroke="var(--color-combina-border-base)" strokeWidth="8" />
         </svg>
-        <div className="relative flex min-w-0 flex-1 flex-col gap-1">
+        <div className="relative flex min-w-0 flex-col gap-1 pr-24">
           <span className="text-sm font-semibold text-combina-primary-dark">{tipo}</span>
           <p className="truncate text-[24px] font-extrabold leading-8 tracking-[-0.6px] md:text-[28px]">{c.nome}</p>
           <p className="truncate text-sm text-combina-text-muted">{c.email}</p>
         </div>
-        <div className="relative">
+        <div className="relative border-t border-combina-border-light pt-4">
           <FotoPerfil nome={c.nome} fotoUrl={c.fotoUrl} />
         </div>
       </section>
