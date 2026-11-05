@@ -159,8 +159,8 @@ export function FormNotificacoes({ inicial }: { inicial: PreferenciaNotificacao[
 
       {GRUPOS.map(([titulo, tipos]) => (
         <section key={titulo} aria-label={titulo} className="flex flex-col gap-1">
-          <h3 className="text-sm font-extrabold uppercase tracking-wide text-combina-text-muted">{titulo}</h3>
-          <div className="flex items-center justify-end gap-2 pr-1 text-[11px] font-bold uppercase text-combina-text-muted sm:gap-3">
+          <h3 className="text-sm font-extrabold text-combina-text-muted">{titulo}</h3>
+          <div className="flex items-center justify-end gap-2 pr-1 text-[11px] font-semibold text-combina-text-muted sm:gap-3">
             <span className="w-14 text-center">No app</span>
             <span className="w-14 text-center">E-mail</span>
             <span className="w-14 text-center">Push</span>

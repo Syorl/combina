@@ -33,14 +33,12 @@ export function Indicadores({ indicadores: i }: { indicadores: IndicadoresAvalia
       <div className="grid gap-6 md:grid-cols-2">
         <dl className="flex flex-col gap-2">
           {CRITERIOS.map((c) => (
-            <div key={c} className="flex flex-col gap-1">
-              <div className="flex items-center justify-between text-sm">
-                <dt className="font-semibold">{ROTULO_CRITERIO[c]}</dt>
-                <dd className="font-extrabold tabular-nums">{formatarNota(i.mediasPorCriterio[c])}</dd>
-              </div>
-              <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-combina-border-light">
-                <div className="h-full rounded-full bg-combina-primary" style={{ width: `${((i.mediasPorCriterio[c] ?? 0) / 5) * 100}%` }} />
-              </div>
+            <div key={c} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm">
+              <dt className="font-semibold">{ROTULO_CRITERIO[c]}</dt>
+              <dd className="font-extrabold tabular-nums">{formatarNota(i.mediasPorCriterio[c])}</dd>
+              <dd aria-hidden="true" className="col-span-2 h-1.5 overflow-hidden rounded-full bg-combina-border-light">
+                <span className="block h-full rounded-full bg-combina-primary" style={{ width: `${((i.mediasPorCriterio[c] ?? 0) / 5) * 100}%` }} />
+              </dd>
             </div>
           ))}
         </dl>

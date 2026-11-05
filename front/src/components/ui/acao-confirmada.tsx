@@ -41,7 +41,7 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo,
     return (
       <form action={executar} className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="submit" disabled={pendente} className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
+        <button type="submit" disabled={pendente} className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
           {pendente ? 'Aguarde...' : miolo}
         </button>
       </form>
@@ -52,7 +52,7 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo,
     <>
       <div className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="button" onClick={() => setAberto(true)} className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 font-bold ${cor} ${foco}`}>
+        <button type="button" onClick={() => setAberto(true)} className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl px-5 py-2 font-bold ${cor} ${foco}`}>
           {miolo}
         </button>
       </div>

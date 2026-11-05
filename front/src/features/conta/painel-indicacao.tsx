@@ -82,7 +82,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col justify-between gap-2 rounded-2xl border border-combina-border-base bg-combina-background p-4">
-          <span className="text-xs font-bold uppercase tracking-wide text-combina-text-muted">Seu código de indicação</span>
+          <span className="text-xs font-bold text-combina-text-muted">Seu código de indicação</span>
           <div className="flex items-center justify-between gap-2">
             <code
               data-testid="codigo-indicacao"
@@ -101,7 +101,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
         </div>
 
         <div className="flex flex-col justify-between gap-2 rounded-2xl border border-combina-border-base bg-combina-background p-4">
-          <span className="text-xs font-bold uppercase tracking-wide text-combina-text-muted">Créditos acumulados</span>
+          <span className="text-xs font-bold text-combina-text-muted">Créditos acumulados</span>
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-xl font-extrabold text-combina-dark tabular-nums">{formatarBRL(String(valorTotalGanho))}</span>
             <span className="text-xs font-semibold text-combina-text-muted tabular-nums">
@@ -112,7 +112,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
       </div>
 
       <div className="flex flex-col gap-2 rounded-2xl border border-combina-border-base bg-combina-background p-4">
-        <label htmlFor="campo-link-indicacao" className="text-xs font-bold uppercase tracking-wide text-combina-text-muted">
+        <label htmlFor="campo-link-indicacao" className="text-xs font-bold text-combina-text-muted">
           Link de cadastro com seu código
         </label>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -145,7 +145,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-xs font-extrabold uppercase tracking-wide text-combina-text-muted">
+        <h3 className="text-xs font-extrabold text-combina-text-muted">
           Pessoas indicadas ({dados.indicacoes.length})
         </h3>
         {dados.indicacoes.length === 0 ? (

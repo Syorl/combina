@@ -59,7 +59,7 @@ export function BuscaGlobal() {
         {termo.trim().length >= 2 && !buscando && visiveis.length === 0 ? <p className="text-sm text-combina-text-muted">Nada encontrado para “{termo.trim()}”. Tente outro nome.</p> : null}
         {grupos.map((g) => (
           <section key={g} aria-label={g} className="flex flex-col gap-1">
-            <h3 className="text-xs font-extrabold uppercase tracking-wide text-combina-text-muted">{g}</h3>
+            <h3 className="text-xs font-extrabold text-combina-text-muted">{g}</h3>
             <ul>
               {visiveis.filter((r) => r.grupo === g).map((r) => (
                 <li key={r.href}>
