@@ -39,11 +39,13 @@ function Destaque({ rotulo, valor, delta, comparado }: { rotulo: string; valor: 
       {delta === undefined ? null : delta === null ? (
         <span className="text-[13px] text-combina-text-muted">Sem base no período anterior</span>
       ) : (
-        <span className={`inline-flex items-center gap-1 text-[13px] font-semibold ${sobe ? 'text-combina-success-text' : desce ? 'text-combina-danger-text' : 'text-combina-text-muted'}`}>
-          <span aria-hidden="true">{sobe ? '▲' : desce ? '▼' : '='}</span>
-          {delta === 0 ? 'Igual' : `${Math.abs(delta)}% ${sobe ? 'a mais' : 'a menos'}`}
-          <span className="font-normal text-combina-text-muted"> em relação {comparado}</span>
-        </span>
+        <p className="text-[13px] leading-[18px] text-combina-text-muted">
+          <span className={`font-semibold ${sobe ? 'text-combina-success-text' : desce ? 'text-combina-danger-text' : ''}`}>
+            <span aria-hidden="true">{sobe ? '▲ ' : desce ? '▼ ' : '= '}</span>
+            {delta === 0 ? 'Igual' : `${Math.abs(delta)}% ${sobe ? 'a mais' : 'a menos'}`}
+          </span>{' '}
+          em relação {comparado}
+        </p>
       )}
     </div>
   );

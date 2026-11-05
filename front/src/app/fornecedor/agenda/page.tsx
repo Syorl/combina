@@ -35,6 +35,18 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
 
   return (
     <Pagina titulo="Agenda">
+      <section aria-label="Calendário" className="rounded-3xl bg-combina-surface p-4 shadow-card md:p-6">
+        <AgendaInterativa
+          agenda={agenda}
+          bloqueios={bloqueios}
+          hoje={hoje}
+          anterior={`/fornecedor/agenda?mes=${deslocar(mes, -1)}`}
+          proximo={`/fornecedor/agenda?mes=${deslocar(mes, 1)}`}
+          bloquear={bloquearAgenda}
+          desbloquear={desbloquearAgenda}
+        />
+      </section>
+
       <Secao titulo="Disponível hoje">
         <p className="text-sm">
           {agenda.disponivelHoje
@@ -47,18 +59,6 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
           perigo={agenda.disponivelHoje}
         />
       </Secao>
-
-      <section aria-label="Calendário" className="rounded-3xl bg-combina-surface p-4 shadow-card md:p-6">
-        <AgendaInterativa
-          agenda={agenda}
-          bloqueios={bloqueios}
-          hoje={hoje}
-          anterior={`/fornecedor/agenda?mes=${deslocar(mes, -1)}`}
-          proximo={`/fornecedor/agenda?mes=${deslocar(mes, 1)}`}
-          bloquear={bloquearAgenda}
-          desbloquear={desbloquearAgenda}
-        />
-      </section>
 
       <Secao titulo="Eventos do mês">
         {agenda.contratacoes.length === 0 ? (
@@ -78,7 +78,6 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
       </Secao>
 
       <Secao titulo="Capacidade por dia">
-        <p className="text-sm text-combina-text-muted">Quantos eventos você atende no mesmo dia. Pré-reservas valem por 48 horas até o organizador pagar o sinal.</p>
         <FormCapacidade acao={salvarCapacidade} atual={agenda.capacidadePorDia} />
       </Secao>
     </Pagina>

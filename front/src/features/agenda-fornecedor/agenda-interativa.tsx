@@ -7,6 +7,7 @@ import { Campo } from '@/components/ui/campos';
 import { FormAcao } from '@/components/ui/form-acao';
 import { Folha } from '@/components/ui/folha';
 import { Icone } from '@/components/ui/icones';
+import { toast } from '@/components/ui/toasts';
 import type { EstadoForm } from '@/types/auth';
 import type { AgendaMes, BloqueioAgendaFornecedor, StatusDiaAgenda } from '@/types/dominio';
 
@@ -50,6 +51,17 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
   const [aberto, setAberto] = useState<number | null>(null);
   const botoes = useRef<Array<HTMLButtonElement | null>>([]);
 
+  // A revalidação chega junto com o resultado e troca o conteúdo do popup (o dia vira "Bloqueado"), desmontando o
+  // formulário antes de ele avisar e fechar. Por isso o aviso e o fechamento ficam aqui, em volta das ações.
+  const fecharCom = (r: EstadoForm): EstadoForm => {
+    if (!r.mensagem) return r;
+    toast(r.mensagem);
+    setAberto(null);
+    return {};
+  };
+  const bloquearEFechar: Acao = async (e, d) => fecharCom(await bloquear(e, d));
+  const desbloquearEFechar = (id: string): Acao => async (e, d) => fecharCom(await desbloquear(id, e, d));
+
   const semanas: Array<Array<number | null>> = [];
   const celulas: Array<number | null> = [...Array<null>(primeiro).fill(null), ...Array.from({ length: total }, (_, i) => i + 1)];
   while (celulas.length % 7) celulas.push(null);
@@ -89,7 +101,7 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-2xl font-extrabold capitalize tracking-[-0.4px]" id="agenda-mes">{MESES[mes - 1]} <span className="font-semibold text-combina-text-muted">{ano}</span></h2>
+        <h2 className="whitespace-nowrap text-xl font-extrabold capitalize tracking-[-0.4px] md:text-2xl" id="agenda-mes">{MESES[mes - 1]} <span className="font-semibold text-combina-text-muted">{ano}</span></h2>
         <div className="flex items-center gap-1">
           <Link href={anterior} aria-label="Mês anterior" className="flex size-11 items-center justify-center rounded-full hover:bg-combina-background"><Icone nome="seta" tamanho={18} className="rotate-180" /></Link>
           <Link href="/fornecedor/agenda" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold hover:bg-combina-background">Hoje</Link>
@@ -177,14 +189,14 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
                 </p>
                 {b.motivo ? <p className="text-sm text-combina-text-subtle">{b.motivo}</p> : null}
                 {/* Sem confirmação extra (seria um popup sobre o popup): desbloquear é reversível, e o aviso diz o que mudou. */}
-                <FormAcao acao={desbloquear.bind(null, b.id)} enviar={b.dataInicio.slice(0, 10) !== b.dataFim.slice(0, 10) ? 'Desbloquear o período' : 'Desbloquear o dia'} rascunho={false}>
+                <FormAcao acao={desbloquearEFechar(b.id)} enviar={b.dataInicio.slice(0, 10) !== b.dataFim.slice(0, 10) ? 'Desbloquear o período' : 'Desbloquear o dia'} rascunho={false}>
                   {() => null}
                 </FormAcao>
               </div>
             ))}
 
             {manuais.length === 0 ? (
-              <FormAcao acao={bloquear} enviar="Bloquear" rascunho={false}>
+              <FormAcao acao={bloquearEFechar} enviar="Bloquear" rascunho={false}>
                 {(estado) => (
                   <>
                     <input type="hidden" name="dataInicio" value={diaAberto} />
