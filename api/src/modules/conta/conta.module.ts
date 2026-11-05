@@ -10,12 +10,21 @@ import { ContaController } from './controller/conta.controller';
 import { FotoPerfilService } from './service/foto-perfil.service';
 import { IndicacaoService } from './service/indicacao.service';
 import { MarcaFornecedorService } from './service/marca-fornecedor.service';
+import { ArmazenamentoAnexosService } from '../chat/service/armazenamento-anexos.service';
 import { ContaService } from './service/conta.service';
 
 @Module({
   imports: [AuditoriaModule, NotificacoesModule, forwardRef(() => AdminGestaoModule)],
   controllers: [ContaController, ArquivosPerfilController, MarcaFornecedorController, ArquivosMarcaController],
-  providers: [ContaService, FotoPerfilService, MarcaFornecedorService, IndicacaoService, JwtAuthGuard, PerfisGuard],
+  providers: [
+    ContaService,
+    FotoPerfilService,
+    MarcaFornecedorService,
+    IndicacaoService,
+    ArmazenamentoAnexosService,
+    JwtAuthGuard,
+    PerfisGuard,
+  ],
   exports: [ContaService, IndicacaoService],
 })
 export class ContaModule {}

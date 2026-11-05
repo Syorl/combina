@@ -174,6 +174,15 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     - **Saúde do Sistema (`GET /admin/saude`):**
       - Diagnóstico operacional completo: banco de dados (com medição de latência em milissegundos), serviço de e-mail (modo simulado/smtp), push VAPID, serviço de geocodificação, histórico de execuções de rotinas em background (`execucoes_rotina`) e buffer com os últimos 50 erros sanitizados (senhas, tokens e emails mascarados).
 
+27. **Anexos no Chat (Fotos e PDF):**
+    - Envio de até 4 anexos por mensagem em `POST /solicitacoes/:id/mensagens` (`multipart/form-data`). Texto da mensagem torna-se opcional caso haja pelo menos um anexo.
+    - Pipeline seguro de validação: conferência estrita por magic bytes (não pela extensão nem content-type do cliente). Tipos suportados: imagens JPEG, PNG, WebP (até 8 MB por arquivo) e documentos PDF com assinatura `%PDF-` (até 10 MB). Arquivos disfarçados são rejeitados com 400 Bad Request; arquivos acima do limite retornam 413 Payload Too Large.
+    - Reprocessamento de imagens via `sharp`: metadados EXIF/GPS são descartados, orientação corrigida, largura máxima redimensionada para 1600 px e miniatura de 320 px (ambas convertidas em WebP com nomes UUID e permissões 0640). O arquivo PDF é mantido íntegro e nunca renderizado no servidor. Arquivos salvos no volume isolado fora da pasta pública.
+    - Download seguro em `GET /solicitacoes/:id/anexos/:anexoId` e `GET /solicitacoes/:id/anexos/:anexoId/miniatura`: restrito exclusivamente às partes da conversa (organizador do evento e fornecedor destinatário; qualquer terceiro recebe 404). Headers seguros: `X-Content-Type-Options: nosniff`, `Cross-Origin-Resource-Policy: same-site`, cache privado, e PDF servido como download (`Content-Disposition: attachment; filename="..."`) com nome sanitizado contra injeções. Miniatura exclusiva para imagens (PDF retorna 404 na rota de miniatura).
+    - Projeção de dados: mensagens retornam `anexos: [{ id, tipo, nome, tamanho, largura?, altura? }]`, também emitidos em tempo real via WebSocket (`mensagem:nova`). Prévia da conversa na caixa de conversas e eventos exibe "📷 Foto" ou "📄 Arquivo" quando a mensagem não contém texto.
+    - Moderação e LGPD: mensagem ocultada pela moderação (`ocultadaEm`) oculta seus anexos (rotas de download retornam 404 e listagem devolve lista vazia). Exclusão de conta pelo titular (LGPD) expurga imediatamente do disco todos os arquivos físicos e miniaturas de anexos enviados pelo usuário e deleta seus registros em `anexos_mensagem`.
+    - Throttling: limite de envio de até 20 anexos por minuto por usuário (429 Too Many Requests).
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação

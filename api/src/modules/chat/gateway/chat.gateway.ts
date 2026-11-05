@@ -54,11 +54,17 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
       this.chat.novasMensagens$.subscribe(async (m: MensagemPublica) => {
         this.server?.to(salaDaConversa(m.solicitacaoId)).emit('mensagem:nova', m);
         try {
+          const tipoAnexo = m.anexos?.length
+            ? m.anexos.some((a) => a.tipo === 'IMAGEM')
+              ? 'IMAGEM'
+              : 'PDF'
+            : undefined;
           const dados = await this.conversasService.obterDadosAtualizacao(
             m.solicitacaoId,
             m.autor,
             m.texto,
             m.ocultada,
+            tipoAnexo,
           );
           if (dados) {
             this.server?.to(salaDaConversa(m.solicitacaoId)).emit('conversa:atualizada', {
