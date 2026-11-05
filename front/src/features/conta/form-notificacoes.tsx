@@ -1,6 +1,7 @@
 'use client';
 
 import { Icone } from '@/components/ui/icones';
+import { EscolhaOculta } from '@/components/ui/controles';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from '@/components/ui/toasts';
 import { salvarPreferencias, type PreferenciaNotificacao } from './acoes';
@@ -49,7 +50,7 @@ const GRUPOS: Array<[string, string[]]> = [
 function Interruptor({ rotulo, marcado, desabilitado, aoMudar }: { rotulo: string; marcado: boolean; desabilitado?: boolean; aoMudar: (v: boolean) => void }) {
   return (
     <label className={`relative inline-flex h-11 w-14 items-center ${desabilitado ? 'opacity-60' : 'cursor-pointer'}`}>
-      <input type="checkbox" role="switch" checked={marcado} disabled={desabilitado} onChange={(e) => aoMudar(e.target.checked)} className="peer sr-only" aria-label={rotulo} />
+      <EscolhaOculta tipo="checkbox" role="switch" checked={marcado} disabled={desabilitado} onChange={(e) => aoMudar(e.target.checked)} className="peer sr-only" aria-label={rotulo} />
       <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-full bg-combina-border-focus transition-colors peer-checked:bg-combina-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-combina-primary" />
       <span aria-hidden="true" className="absolute left-1 top-1/2 size-5 -translate-y-1/2 rounded-full bg-white shadow-card transition-transform peer-checked:translate-x-7" />
     </label>

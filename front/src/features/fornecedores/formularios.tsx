@@ -1,8 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { CampoData } from '@/components/ui/campo-data';
+import { CampoNumero } from '@/components/ui/campo-numero';
 import { Campo } from '@/components/ui/campos';
 import { CampoMoeda, CampoTelefone } from '@/components/ui/campos-mascarados';
+import { CaixaMarcar } from '@/components/ui/controles';
 import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
 import { CampoLocal } from '@/features/localizacao/campo-local';
 import { CATEGORIAS, calcularSinal, formatarBRL, lerValorBRL } from '@/lib/formatar';
@@ -39,13 +42,13 @@ export function FormPerfil({
               ajudaCidade="Onde fica a sua loja. Os organizadores desta cidade e das vizinhas dentro do seu raio encontram você."
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Campo
+              <CampoNumero
                 rotulo="Raio de atendimento (km)"
                 id="raioAtendimentoKm"
-                type="number"
-                inputMode="numeric"
                 min={1}
                 max={500}
+                step={5}
+                sufixo="km"
                 required
                 defaultValue={String(v.raioAtendimentoKm ?? 30)}
                 ajuda="De 1 a 500 km a partir da cidade-base."
@@ -81,8 +84,8 @@ export function FormServico({
             <AreaTexto rotulo="Descrição" id="descricao" required maxLength={3000} defaultValue={v.descricao} />
             <CampoMoeda rotulo="Preço base em R$ (opcional)" id="precoBase" defaultValue={v.precoBase} />
             {mostrarAtivo ? (
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="ativo" defaultChecked={inicial?.ativo} className="size-4" />
+              <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                <CaixaMarcar name="ativo" defaultChecked={inicial?.ativo} />
                 Serviço ativo (visível no marketplace)
               </label>
             ) : null}
@@ -111,17 +114,16 @@ function CamposProposta({ campos }: { campos?: Record<string, string> }) {
   return (
     <>
       <CampoMoeda rotulo="Valor total em R$" id="valor" required value={valor} onChange={(e) => setValor(e.target.value)} />
-      <Campo
+      <CampoNumero
         rotulo="Sinal (% do valor)"
         id="percentualSinal"
-        type="number"
-        inputMode="numeric"
         min={30}
         max={50}
-        step={1}
+        step={5}
+        sufixo="%"
         required
         value={percentual}
-        onChange={(e) => setPercentual(e.target.value)}
+        onChange={(val) => setPercentual(val)}
         ajuda="De 30% a 50%. O organizador paga o sinal para confirmar a data e o saldo até o dia do evento."
       />
       <p role="status" aria-live="polite" className="rounded-xl bg-combina-background p-3 text-sm">
@@ -134,7 +136,7 @@ function CamposProposta({ campos }: { campos?: Record<string, string> }) {
         )}
       </p>
       <AreaTexto rotulo="Descrição da proposta" id="descricao" required minLength={5} maxLength={3000} defaultValue={campos?.descricao} />
-      <Campo rotulo="Válida até" id="validaAte" type="date" required defaultValue={campos?.validaAte} />
+      <CampoData rotulo="Válida até" id="validaAte" required defaultValue={campos?.validaAte} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Campo } from '@/components/ui/campos';
+import { CampoNumero } from '@/components/ui/campo-numero';
 import { FormAcao } from '@/components/ui/form-acao';
 import type { EstadoForm } from '@/types/auth';
 
@@ -10,11 +10,9 @@ export function FormCapacidade({ acao, atual }: { acao: Acao; atual: number }) {
   return (
     <FormAcao acao={acao} enviar="Salvar capacidade">
       {(estado) => (
-        <Campo
+        <CampoNumero
           rotulo="Eventos por dia"
           id="capacidadePorDia"
-          type="number"
-          inputMode="numeric"
           min={1}
           max={50}
           required

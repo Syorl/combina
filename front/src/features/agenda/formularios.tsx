@@ -1,5 +1,6 @@
 'use client';
 
+import { CampoDataHora } from '@/components/ui/campo-hora';
 import { Campo } from '@/components/ui/campos';
 import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
 import type { EstadoForm } from '@/types/auth';
@@ -29,8 +30,8 @@ export function FormItem({
           <>
             <Campo rotulo="Atividade" id="atividade" required maxLength={200} defaultValue={v.atividade} />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Campo rotulo="Início (horário de Brasília)" id="inicio" type="datetime-local" required defaultValue={v.inicio} />
-              <Campo rotulo="Fim (opcional)" id="fim" type="datetime-local" defaultValue={v.fim} />
+              <CampoDataHora rotulo="Início (horário de Brasília)" id="inicio" required defaultValue={v.inicio} />
+              <CampoDataHora rotulo="Fim (opcional)" id="fim" defaultValue={v.fim} />
             </div>
             <Campo rotulo="Local (opcional)" id="local" maxLength={200} defaultValue={v.local} />
             <AreaTexto rotulo="Observação (opcional)" id="observacao" rows={3} maxLength={2000} defaultValue={v.observacao} />

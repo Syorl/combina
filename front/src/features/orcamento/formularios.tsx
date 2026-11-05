@@ -1,5 +1,6 @@
 'use client';
 
+import { CampoData } from '@/components/ui/campo-data';
 import { Campo } from '@/components/ui/campos';
 import { CampoMoeda } from '@/components/ui/campos-mascarados';
 import { FormAcao, Seletor } from '@/components/ui/form-acao';
@@ -49,7 +50,7 @@ export function FormGasto({
             <Campo rotulo="Descrição" id="descricao" required maxLength={200} defaultValue={v.descricao} />
             <Seletor id="categoria" rotulo="Categoria" required opcoes={Object.entries(CATEGORIAS)} defaultValue={v.categoria ?? 'OUTROS'} />
             <CampoMoeda rotulo="Valor em R$" id="valor" required defaultValue={v.valor} />
-            <Campo rotulo="Data do gasto" id="data" type="date" required defaultValue={v.data} />
+            <CampoData rotulo="Data do gasto" id="data" required defaultValue={v.data} />
           </>
         );
       }}

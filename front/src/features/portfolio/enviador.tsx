@@ -1,8 +1,9 @@
 'use client';
 
+import { ZonaArquivo } from '@/components/ui/campo-arquivo';
 import { Icone } from '@/components/ui/icones';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -14,8 +15,6 @@ interface Item {
   progresso: number;
   erro?: string;
 }
-
-const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
 /** Envia a foto com XMLHttpRequest só para ter o progresso; o destino é o BFF (mesma origem, sem token no navegador). */
 function enviarArquivo(arquivo: File, aoProgredir: (percentual: number) => void): Promise<{ ok: true } | { ok: false; erro: string }> {
@@ -44,7 +43,6 @@ function enviarArquivo(arquivo: File, aoProgredir: (percentual: number) => void)
 
 export function EnviadorFotos({ restantes }: { restantes: number }) {
   const roteador = useRouter();
-  const entrada = useRef<HTMLInputElement>(null);
   const [itens, setItens] = useState<Item[]>([]);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -83,18 +81,16 @@ export function EnviadorFotos({ restantes }: { restantes: number }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <input ref={entrada} id="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={aoEscolher} disabled={ocupado || restantes === 0} />
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => entrada.current?.click()}
-          disabled={ocupado || restantes === 0}
-          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}
-        >
-          {ocupado ? 'Enviando...' : <><Icone nome="camera" tamanho={18} /> Escolher fotos</>}
-        </button>
-        <label htmlFor="fotos" className="text-sm text-combina-text-muted">JPG, PNG ou WebP, até 5 MB cada. Você pode escolher várias de uma vez.</label>
-      </div>
+      <ZonaArquivo
+        id="fotos"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        disabled={ocupado || restantes === 0}
+        onChange={aoEscolher}
+        icone={<Icone nome="camera" tamanho={20} />}
+        titulo={ocupado ? 'Enviando fotos...' : 'Escolher fotos ou arrastar para cá'}
+        subtitulo="JPG, PNG ou WebP, até 5 MB cada. Você pode escolher várias de uma vez."
+      />
       {aviso ? <p role="alert" className="rounded-xl bg-combina-danger-bg px-4 py-3 text-sm font-medium text-combina-danger-text">{aviso}</p> : null}
 
       {itens.length > 0 ? (

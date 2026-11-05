@@ -1,8 +1,12 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { CampoData } from '@/components/ui/campo-data';
+import { CampoHora } from '@/components/ui/campo-hora';
+import { CampoNumero } from '@/components/ui/campo-numero';
 import { Alerta, Campo } from '@/components/ui/campos';
 import { CampoMoeda } from '@/components/ui/campos-mascarados';
+import { CaixaMarcar } from '@/components/ui/controles';
 import { AreaTexto, Seletor } from '@/components/ui/form-acao';
 import { CampoLocal } from '@/features/localizacao/campo-local';
 import { CATEGORIAS, TIPOS_EVENTO, formatarBRL, lerValorBRL, paraInputData } from '@/lib/formatar';
@@ -164,16 +168,16 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
 
         {etapa === 2 ? (
           <>
-            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
-              <input type="checkbox" checked={v.semData} onChange={(e) => set('semData', e.target.checked)} className="size-5" />
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+              <CaixaMarcar checked={v.semData} onChange={(e) => set('semData', e.target.checked)} />
               Ainda não sei a data
             </label>
             {!v.semData ? (
               <>
-                <Campo rotulo="Data" id="data" type="date" required value={v.data} onChange={(e) => set('data', e.target.value)} />
+                <CampoData rotulo="Data" id="data" required value={v.data} onChange={(val) => set('data', val)} />
                 <div className="grid grid-cols-2 gap-3">
-                  <Campo rotulo="Início" id="horarioInicio" type="time" value={v.horarioInicio} onChange={(e) => set('horarioInicio', e.target.value)} />
-                  <Campo rotulo="Fim" id="horarioFim" type="time" value={v.horarioFim} onChange={(e) => set('horarioFim', e.target.value)} />
+                  <CampoHora rotulo="Início" id="horarioInicio" value={v.horarioInicio} onChange={(val) => set('horarioInicio', val)} />
+                  <CampoHora rotulo="Fim" id="horarioFim" value={v.horarioFim} onChange={(val) => set('horarioFim', val)} />
                 </div>
               </>
             ) : (
@@ -195,7 +199,7 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
 
         {etapa === 4 ? (
           <>
-            <Campo rotulo="Convidados (estimativa)" id="convidados" type="number" inputMode="numeric" min={1} value={v.convidados} onChange={(e) => set('convidados', e.target.value)} />
+            <CampoNumero rotulo="Convidados (estimativa)" id="convidados" min={1} step={10} value={v.convidados} onChange={(val) => set('convidados', val)} />
             <CampoMoeda rotulo="Orçamento total em R$ (opcional)" id="orcamento" value={v.orcamento} onChange={(e) => set('orcamento', e.target.value)} ajuda="Ex.: 15.000,00. Você acompanha quanto já contratou e pagou na página do evento." />
           </>
         ) : null}
@@ -206,12 +210,10 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
               <legend className="text-sm font-semibold">Quais serviços você vai precisar?</legend>
               <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                 {Object.entries(CATEGORIAS).map(([chave, rotulo]) => (
-                  <label key={chave} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] px-3 text-sm font-bold has-[:checked]:border-combina-primary has-[:checked]:bg-combina-primary-light ${v.necessidades.includes(chave) ? '' : 'border-combina-border-focus bg-white'}`}>
-                    <input
-                      type="checkbox"
+                  <label key={chave} className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] px-3 text-sm font-bold has-[:checked]:border-combina-primary has-[:checked]:bg-combina-primary-light ${v.necessidades.includes(chave) ? '' : 'border-combina-border-focus bg-white'}`}>
+                    <CaixaMarcar
                       checked={v.necessidades.includes(chave)}
                       onChange={(e) => set('necessidades', e.target.checked ? [...v.necessidades, chave] : v.necessidades.filter((x) => x !== chave))}
-                      className="size-4"
                     />
                     {rotulo}
                   </label>

@@ -1,5 +1,6 @@
 'use client';
 
+import { CaixaMarcar } from '@/components/ui/controles';
 import { FormAcao } from '@/components/ui/form-acao';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { formatarBRL } from '@/lib/formatar';
@@ -30,7 +31,7 @@ export function FormSubstitutos({ acao, opcoes }: { acao: (estado: EstadoForm, d
             {opcoes.map((o, i) => (
               <li key={o.id} className="anim-entrar" style={{ ['--i' as string]: i }}>
                 <label className="flex min-h-12 cursor-pointer gap-3 rounded-2xl border-[1.5px] border-combina-border-focus bg-white p-3 transition-shadow has-[:checked]:border-combina-primary has-[:checked]:bg-combina-primary-light has-[:checked]:shadow-marca has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-combina-primary">
-                  <input type="checkbox" name="fornecedorIds" value={o.id} className="mt-1 size-5 shrink-0 accent-[var(--color-combina-primary)]" />
+                  <CaixaMarcar name="fornecedorIds" value={o.id} className="mt-1" />
                   <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-combina-background">
                     {o.foto ? (
                       // eslint-disable-next-line @next/next/no-img-element -- rota própria já otimizada pela API

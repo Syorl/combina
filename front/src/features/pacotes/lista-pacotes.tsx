@@ -4,7 +4,9 @@ import { m } from 'motion/react';
 import { useState, useTransition } from 'react';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Selo, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
+import { CampoNumero } from '@/components/ui/campo-numero';
 import { Campo } from '@/components/ui/campos';
+import { CaixaMarcar } from '@/components/ui/controles';
 import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
 import { Folha } from '@/components/ui/folha';
 import { Icone } from '@/components/ui/icones';
@@ -31,12 +33,12 @@ function FormPacote({ acao, pacote, enviar }: { acao: (e: EstadoForm, d: FormDat
             <AreaTexto rotulo="O que é este pacote" id="descricao" required rows={3} defaultValue={v('descricao', pacote?.descricao ?? '')} />
             <Campo rotulo="Preço a partir de (R$)" id="precoAPartirDe" required inputMode="decimal" defaultValue={v('precoAPartirDe', paraCampoBRL(pacote?.precoAPartirDe))} placeholder="2.500,00" ajuda="O valor mínimo; a proposta final sai depois do pedido." />
             <div className="grid grid-cols-2 gap-3">
-              <Campo rotulo="Mínimo de convidados" id="convidadosMin" type="number" min={0} inputMode="numeric" defaultValue={v('convidadosMin', pacote?.convidadosMin?.toString() ?? '')} />
-              <Campo rotulo="Máximo de convidados" id="convidadosMax" type="number" min={1} inputMode="numeric" defaultValue={v('convidadosMax', pacote?.convidadosMax?.toString() ?? '')} />
+              <CampoNumero rotulo="Mínimo de convidados" id="convidadosMin" min={0} step={10} defaultValue={v('convidadosMin', pacote?.convidadosMin?.toString() ?? '')} />
+              <CampoNumero rotulo="Máximo de convidados" id="convidadosMax" min={1} step={10} defaultValue={v('convidadosMax', pacote?.convidadosMax?.toString() ?? '')} />
             </div>
             <AreaTexto rotulo="O que está incluso (um item por linha)" id="itensInclusos" rows={4} defaultValue={v('itensInclusos', pacote?.itensInclusos.join('\n') ?? '')} placeholder={'Montagem e desmontagem\nEquipe de 4 garçons'} />
-            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
-              <input type="checkbox" name="ativo" defaultChecked={estado.campos ? estado.campos.ativo === 'on' : (pacote?.ativo ?? true)} className="size-5 accent-[var(--color-combina-primary)]" />
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+              <CaixaMarcar name="ativo" defaultChecked={estado.campos ? estado.campos.ativo === 'on' : (pacote?.ativo ?? true)} />
               Mostrar na minha loja
             </label>
           </>

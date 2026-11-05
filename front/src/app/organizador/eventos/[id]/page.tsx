@@ -3,6 +3,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { Celebracao } from '@/components/ui/celebracao';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Icone } from '@/components/ui/icones';
+import { CaixaMarcar } from '@/components/ui/controles';
 import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { cancelarEvento } from '@/features/eventos/actions';
 import { AbasEvento } from '@/features/eventos/contexto';
@@ -99,7 +100,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
               <legend className="sr-only">Propostas para comparar</legend>
               {comparaveis.map((c) => (
                 <label key={c.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-combina-border-focus bg-white px-4 has-[:checked]:border-combina-primary has-[:checked]:bg-combina-primary-light">
-                  <input type="checkbox" name="ids" value={c.id} className="size-5 accent-[var(--color-combina-primary)]" />
+                  <CaixaMarcar name="ids" value={c.id} />
                   <span className="flex-1 text-sm font-bold">{c.fornecedor}</span>
                   <span className="text-sm">{formatarBRL(c.valor)}</span>
                 </label>

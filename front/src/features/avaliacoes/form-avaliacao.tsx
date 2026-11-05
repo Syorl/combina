@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { EscolhaOculta } from '@/components/ui/controles';
 import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
 import { CRITERIOS, type Criterio } from '@/types/dominio';
 import type { EstadoForm } from '@/types/auth';
@@ -16,7 +17,7 @@ function Estrelas({ criterio, valor, aoMudar }: { criterio: Criterio; valor: num
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className={`flex size-11 cursor-pointer items-center justify-center rounded-lg text-2xl transition-transform ${foco} ${n <= valor ? 'text-combina-primary' : 'text-combina-border-focus'}`}>
-            <input type="radio" name={criterio} value={n} required checked={valor === n} onChange={() => aoMudar(n)} className="sr-only" />
+            <EscolhaOculta tipo="radio" name={criterio} value={n} required checked={valor === n} onChange={() => aoMudar(n)} className="sr-only" />
             <span aria-hidden="true">★</span>
             <span className="sr-only">{n} de 5, {DESCRICAO_NOTA[n]}</span>
           </label>

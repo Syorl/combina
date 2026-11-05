@@ -1,5 +1,6 @@
 import { Pagina } from '@/components/layout/pagina';
 import { Paginacao, Vazio, classeBotao, lerPagina } from '@/components/ui/blocos';
+import { CampoData } from '@/components/ui/campo-data';
 import { Selecao } from '@/components/ui/selecao';
 import { ACOES_AUDITORIA, ehUuid, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
@@ -46,14 +47,8 @@ export default async function Auditoria({
           <label htmlFor="atorId" className="text-sm font-semibold">Id do autor (UUID)</label>
           <input id="atorId" name="atorId" defaultValue={atorId} maxLength={36} className={campo} />
         </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="de" className="text-sm font-semibold">De</label>
-          <input id="de" name="de" type="date" defaultValue={de} className={campo} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="ate" className="text-sm font-semibold">Até</label>
-          <input id="ate" name="ate" type="date" defaultValue={ate} className={campo} />
-        </div>
+        <CampoData id="de" name="de" rotulo="De" defaultValue={de} />
+        <CampoData id="ate" name="ate" rotulo="Até" defaultValue={ate} />
         <div className="sm:col-span-2"><button type="submit" className={classeBotao}>Filtrar</button></div>
       </form>
 

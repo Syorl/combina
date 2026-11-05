@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { classeCampo } from '@/components/ui/campos';
+import { BotaoRadio, CaixaMarcar } from '@/components/ui/controles';
 import { FormAcao } from '@/components/ui/form-acao';
 import { formatarBRL } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
@@ -35,7 +36,7 @@ export function FormPagamento({ acao, valor, enviar, credito }: Props) {
             <legend className="text-sm font-semibold">Forma de pagamento ({formatarBRL(valor)})</legend>
             {(['PIX', 'CARTAO'] as const).map((f) => (
               <label key={f} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] px-4 ${forma === f ? 'border-combina-primary bg-combina-primary-light' : 'border-combina-border-focus bg-white'}`}>
-                <input type="radio" name="forma" value={f} checked={forma === f} onChange={() => setForma(f)} className="size-4 accent-[var(--color-combina-primary)]" />
+                <BotaoRadio name="forma" value={f} checked={forma === f} onChange={() => setForma(f)} />
                 <span className="font-bold">{f === 'PIX' ? 'Pix' : 'Cartão de crédito'}</span>
               </label>
             ))}
@@ -66,8 +67,8 @@ export function FormPagamento({ acao, valor, enviar, credito }: Props) {
           )}
 
           {credito && Number(credito) > 0 ? (
-            <label className={`flex min-h-11 items-center gap-2 text-sm ${foco}`}>
-              <input type="checkbox" name="usarCredito" defaultChecked className="size-4" />
+            <label className={`flex min-h-11 cursor-pointer items-center gap-2.5 text-sm ${foco}`}>
+              <CaixaMarcar name="usarCredito" defaultChecked />
               Usar meu crédito de {formatarBRL(credito)} neste sinal
             </label>
           ) : null}
