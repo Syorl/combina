@@ -1,5 +1,5 @@
 import 'server-only';
-import { API_URL } from '@/lib/config';
+import { API_URL, INTERNO_SEGREDO } from '@/lib/config';
 import { CATEGORIAS } from '@/lib/formatar';
 import type { Categoria, DisponibilidadeMes, FornecedorPublico, Pacote, Pagina } from '@/types/dominio';
 
@@ -50,7 +50,7 @@ async function buscarPublica<T>(caminho: string, query: Record<string, string | 
   for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== '') params.set(k, String(v));
   const qs = params.toString();
   try {
-    const r = await fetch(`${API_URL}${caminho}${qs ? `?${qs}` : ''}`, { next: { revalidate: REVALIDAR_S } });
+    const r = await fetch(`${API_URL}${caminho}${qs ? `?${qs}` : ''}`, { next: { revalidate: REVALIDAR_S }, headers: INTERNO_SEGREDO ? { 'X-Combina-Interno': INTERNO_SEGREDO } : undefined });
     if (!r.ok) return { ok: false, status: r.status, dados: null };
     return { ok: true, status: r.status, dados: (await r.json()) as T };
   } catch {

@@ -19,6 +19,12 @@ services:
       - "${HTTPS_PORTA:-443}:443"
     environment:
       DOMINIO: ${DOMINIO:?defina DOMINIO no .env.prod}
+      # Limites por IP do nginx (padrão = uso normal; "modo apresentação" em docs/deploy.md).
+      NGINX_LIMITE_GERAL: ${NGINX_LIMITE_GERAL:-30r/s}
+      NGINX_BURST_GERAL: ${NGINX_BURST_GERAL:-60}
+      NGINX_LIMITE_AUTH: ${NGINX_LIMITE_AUTH:-10r/m}
+      NGINX_BURST_AUTH: ${NGINX_BURST_AUTH:-15}
+      NGINX_CONEXOES: ${NGINX_CONEXOES:-40}
     volumes:
       - letsencrypt:/etc/letsencrypt:ro
       - certbot-webroot:/var/www/certbot:ro
@@ -46,6 +52,8 @@ services:
       # Vazio = o navegador conecta no socket na mesma origem (o nginx encaminha /socket.io/ para a API).
       SOCKET_URL_PUBLICA: ""
       SITE_URL: ${SITE_URL:-${URL_PUBLICA}}
+      # Segredo compartilhado com a API (só esta rede): dá ao servidor do front um limite maior nas rotas públicas.
+      INTERNO_SEGREDO: ${INTERNO_SEGREDO:-}
     depends_on:
       api:
         condition: service_healthy
@@ -67,6 +75,12 @@ services:
       PAGAMENTO_MODO: simulado
       # Opcional: limite por minuto das rotas de auth (padrão 5; em produção o máximo aceito é 100).
       THROTTLE_AUTH_LIMITE: ${THROTTLE_AUTH_LIMITE:-}
+      # Turma na mesma rede (f7-17): limite global por IP (padrão 100/min), teto por IP só nas rotas de auth (60/min),
+      # multiplicador do servidor do front (50x) e o segredo interno. Vazio = padrão / desligado.
+      THROTTLE_GLOBAL_LIMITE: ${THROTTLE_GLOBAL_LIMITE:-}
+      THROTTLE_AUTH_IP_LIMITE: ${THROTTLE_AUTH_IP_LIMITE:-}
+      THROTTLE_INTERNO_FATOR: ${THROTTLE_INTERNO_FATOR:-}
+      INTERNO_SEGREDO: ${INTERNO_SEGREDO:-}
       EMAIL_MODO: ${EMAIL_MODO:-simulado}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-}

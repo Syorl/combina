@@ -71,3 +71,22 @@ export async function criarOrganizador(page: Page, rotulo: string): Promise<stri
   await expect(page).toHaveURL(/\/painel/);
   return conta;
 }
+
+/** API direta (porta publicada da stack do e2e), para preparar estado e conferir dados sem passar pela tela. */
+export const API = process.env.E2E_API ?? 'http://localhost:4300';
+export const CONTAS = {
+  admin: email('admin'),
+  organizador: { email: email('marina.alves'), senha: SENHA },
+};
+/** Sem axe-core instalado, a checagem WCAG automática fica desligada. */
+export const SEM_WCAG = true;
+export async function semViolacoesWcag(_page: Page): Promise<void> {
+  throw new Error('axe-core não está instalado neste e2e.');
+}
+
+/** Chama a API como o admin (login por API, sem usar a sessão do navegador). */
+export async function chamarApi(page: Page, caminho: string, opcoes: { metodo?: 'GET' | 'POST'; corpo?: unknown } = {}) {
+  const login = await page.request.post(`${API}/auth/login`, { data: { email: CONTAS.admin, senha: SENHA } });
+  const { accessToken } = (await login.json()) as { accessToken: string };
+  return page.request.fetch(`${API}${caminho}`, { method: opcoes.metodo ?? 'GET', headers: { Authorization: `Bearer ${accessToken}` }, data: opcoes.corpo });
+}

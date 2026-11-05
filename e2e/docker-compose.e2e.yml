@@ -29,6 +29,10 @@ services:
       # Muitos logins no mesmo IP durante a suíte.
       THROTTLE_AUTH_LIMITE: "100"
       TRUST_PROXY: 172.29.78.10
+      INTERNO_SEGREDO: segredo-interno-do-e2e-123
+      # "Modo apresentação" (docs/deploy.md): a turma toda sai do mesmo IP.
+      THROTTLE_GLOBAL_LIMITE: "2000"
+      THROTTLE_AUTH_IP_LIMITE: "600"
     ports: ["4300:4000"]
     depends_on:
       database:
@@ -37,6 +41,7 @@ services:
     build: ../front
     environment:
       API_URL_INTERNA: http://api:4000
+      INTERNO_SEGREDO: segredo-interno-do-e2e-123
       SOCKET_URL_PUBLICA: http://localhost:4300
     networks:
       default:

@@ -27,9 +27,10 @@ function destinoAposAcesso(dados: FormData): string {
 export async function cadastrar(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
   const campos = { nome: texto(dados, 'nome'), email: texto(dados, 'email'), perfil: texto(dados, 'perfil'), aceite: texto(dados, 'aceite') };
   if (campos.aceite !== 'on') return { erro: 'Para criar a conta, aceite os Termos de uso e a Política de privacidade.', campos };
+  const codigo = /^[A-Za-z0-9]{3,20}$/.test(texto(dados, 'indicacao')) ? texto(dados, 'indicacao') : '';
   const resposta = await chamarApi<RespostaAuth>('/auth/cadastro', {
     metodo: 'POST',
-    corpo: { nome: campos.nome, email: campos.email, perfil: campos.perfil, aceiteTermosVersao: VERSAO_LEGAL, senha: texto(dados, 'senha') },
+    corpo: { nome: campos.nome, email: campos.email, perfil: campos.perfil, aceiteTermosVersao: VERSAO_LEGAL, ...(codigo ? { codigoIndicacao: codigo } : {}), senha: texto(dados, 'senha') },
   });
   if (!resposta.ok || !resposta.dados) {
     return { erro: resposta.status === 409 ? 'Este e-mail já está em uso.' : resposta.erro, campos };

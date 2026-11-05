@@ -4,8 +4,11 @@ import type { Page } from '@playwright/test';
 const FORNECEDOR = { conta: 'fornecedor001', loja: 'Espaço Gastronomia', cidade: 'Lauro de Freitas', bairro: 'Buraquinho' };
 
 async function escolherCidade(page: Page, nome: string) {
-  await page.getByRole('combobox', { name: 'Cidade' }).fill(nome);
-  await page.getByRole('option').first().click();
+  // Mesmo efeito do rascunho (a página atualiza depois de abrir a etapa e pode zerar o campo): repete até a lista aparecer.
+  await expect(async () => {
+    await page.getByRole('combobox', { name: 'Cidade' }).fill(nome);
+    await page.getByRole('option').first().click({ timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Dia único por teste (o fornecedor só atende um evento por dia): evita choque entre execuções repetidas e entre os dois tamanhos de tela. */
@@ -17,6 +20,8 @@ function dataDoEvento(): string {
 async function proximaEtapa(page: Page, numero: number) {
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByText(`Etapa ${numero} de 5`)).toBeVisible();
+  // Cada etapa salva o rascunho (cookie + atualização da página): espera assentar antes de mexer nos campos.
+  await page.waitForLoadState('networkidle');
 }
 
 async function criarEvento(page: Page, nome: string) {
@@ -25,7 +30,15 @@ async function criarEvento(page: Page, nome: string) {
   await page.getByRole('combobox', { name: 'Tipo de evento' }).click();
   await page.getByRole('option', { name: 'Aniversário' }).click();
   await proximaEtapa(page, 2);
-  await page.getByLabel('Data', { exact: true }).fill(dataDoEvento());
+  const data = page.getByLabel('Data', { exact: true });
+  const dia = dataDoEvento();
+  // O salvamento do rascunho atualiza a página logo depois de abrir a etapa e pode zerar o campo nesses primeiros
+  // milissegundos (ninguém digita tão rápido); repete até o valor assentar.
+  await expect(async () => {
+    await data.fill(dia);
+    await data.press('Tab');
+    await expect(data).toHaveValue(dia, { timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
   await proximaEtapa(page, 3);
   await escolherCidade(page, FORNECEDOR.cidade);
   await page.getByLabel('Bairro (opcional)').fill(FORNECEDOR.bairro);

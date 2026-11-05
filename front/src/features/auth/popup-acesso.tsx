@@ -18,6 +18,8 @@ interface Props {
   modo: 'rota' | 'pagina';
   /** `voltar` da URL, se houver; senão vale a última página visitada. Só caminhos internos (o servidor valida de novo). */
   voltar?: string;
+  /** Código de indicação do link; vai junto no cadastro. */
+  indicacao?: string;
   aviso?: string;
 }
 
@@ -25,7 +27,7 @@ interface Props {
  * Entrar, criar conta e recuperar senha numa folha só (popup no computador, folha inferior no celular).
  * As abas trocam sem fechar; depois de entrar, volta para onde a pessoa estava.
  */
-export function PopupAcesso({ inicial, modo, voltar, aviso }: Props) {
+export function PopupAcesso({ inicial, modo, voltar, indicacao, aviso }: Props) {
   const router = useRouter();
   const [aba, setAba] = useState<AbaAcesso>(inicial);
   const [aberta, setAberta] = useState(true);
@@ -74,7 +76,7 @@ export function PopupAcesso({ inicial, modo, voltar, aviso }: Props) {
       ) : null}
       <div id={`${grupo}-painel`} role={aba === 'esqueci' ? undefined : 'tabpanel'} aria-labelledby={aba === 'esqueci' ? undefined : `${grupo}-${aba}`}>
         {aba === 'entrar' ? <FormLogin key="entrar" aviso={aviso} voltar={destino} irParaCadastro={() => setAba('cadastro')} irParaEsqueci={() => setAba('esqueci')} /> : null}
-        {aba === 'cadastro' ? <FormCadastro key="cadastro" voltar={destino} irParaEntrar={() => setAba('entrar')} /> : null}
+        {aba === 'cadastro' ? <FormCadastro key="cadastro" voltar={destino} indicacao={indicacao} irParaEntrar={() => setAba('entrar')} /> : null}
         {aba === 'esqueci' ? <FormEsqueciSenha key="esqueci" voltarAoLogin={() => setAba('entrar')} /> : null}
       </div>
     </Folha>
