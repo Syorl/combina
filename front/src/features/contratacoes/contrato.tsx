@@ -160,21 +160,21 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
                 <span className="block h-full bg-combina-primary" style={{ width: `${sinalPct}%` }} />
               </div>
               <dl className="grid gap-3 sm:grid-cols-2">
-                <div className="flex items-start gap-2">
-                  <span aria-hidden="true" className="mt-1.5 block size-2.5 shrink-0 rounded-full bg-combina-primary" />
-                  <div>
-                    <dt className="text-sm text-combina-text-muted">Sinal ({c.percentualSinal}%)</dt>
-                    <dd className="font-extrabold tabular-nums">{formatarBRL(c.valorSinal)}</dd>
-                    <dd className="text-sm text-combina-text-muted">Fica em custódia no Combina até o serviço ser prestado.</dd>
-                  </div>
+                <div className="flex flex-col pl-[18px]">
+                  <dt className="relative text-sm text-combina-text-muted">
+                    <span aria-hidden="true" className="absolute -left-[18px] top-1.5 block size-2.5 rounded-full bg-combina-primary" />
+                    Sinal ({c.percentualSinal}%)
+                  </dt>
+                  <dd className="font-extrabold tabular-nums">{formatarBRL(c.valorSinal)}</dd>
+                  <dd className="text-sm text-combina-text-muted">Fica em custódia no Combina até o serviço ser prestado.</dd>
                 </div>
-                <div className="flex items-start gap-2">
-                  <span aria-hidden="true" className="mt-1.5 block size-2.5 shrink-0 rounded-full bg-combina-border-focus" />
-                  <div>
-                    <dt className="text-sm text-combina-text-muted">Saldo ({100 - c.percentualSinal}%)</dt>
-                    <dd className="font-extrabold tabular-nums">{formatarBRL(c.saldoRestante)}</dd>
-                    <dd className="text-sm text-combina-text-muted">Pago até o dia do evento{c.saldoVenceEm ? `, com vencimento em ${formatarData(c.saldoVenceEm, false)}` : ''}.</dd>
-                  </div>
+                <div className="flex flex-col pl-[18px]">
+                  <dt className="relative text-sm text-combina-text-muted">
+                    <span aria-hidden="true" className="absolute -left-[18px] top-1.5 block size-2.5 rounded-full bg-combina-border-focus" />
+                    Saldo ({100 - c.percentualSinal}%)
+                  </dt>
+                  <dd className="font-extrabold tabular-nums">{formatarBRL(c.saldoRestante)}</dd>
+                  <dd className="text-sm text-combina-text-muted">Pago até o dia do evento{c.saldoVenceEm ? `, com vencimento em ${formatarData(c.saldoVenceEm, false)}` : ''}.</dd>
                 </div>
               </dl>
             </Clausula>

@@ -18,7 +18,7 @@ export function VitrinePacotes({ pacotes, hrefPedido, rotuloPedido = 'Pedir orç
       {pacotes.map((p) => {
         const f = faixa(p);
         return (
-          <li key={p.id} className="flex w-[82%] shrink-0 snap-start flex-col gap-3 rounded-3xl border border-combina-border-base bg-combina-surface p-5 md:w-auto">
+          <li key={p.id} className="relative flex w-[82%] shrink-0 snap-start flex-col gap-3 rounded-3xl border border-combina-border-base bg-combina-surface p-5 md:w-auto">
             <div className="flex flex-col gap-1">
               <h3 className="text-lg font-extrabold leading-6 tracking-[-0.2px]">{p.nome}</h3>
               {f ? <p className="text-[13px] font-semibold text-combina-text-muted">{f}</p> : null}

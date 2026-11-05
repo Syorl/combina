@@ -135,7 +135,7 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
                       onClick={() => { setFoco(dia); setAberto(dia); }}
                       onKeyDown={(e) => teclado(e, dia)}
                       aria-label={`${dataLonga(dia)}${ehHoje ? ', hoje' : ''}: ${est.rotulo}${detalhe}`}
-                      className={`relative flex aspect-square w-full flex-col items-start justify-between rounded-xl p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary sm:aspect-[5/4] sm:p-2.5 ${est.celula} ${passado ? 'opacity-60' : ''} ${ehHoje ? 'ring-2 ring-combina-dark ring-inset' : ''}`}
+                      className={`sem-pilula relative flex aspect-square w-full flex-col items-start justify-between rounded-xl p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary sm:aspect-[5/4] sm:p-2.5 ${est.celula} ${passado ? 'opacity-60' : ''} ${ehHoje ? 'ring-2 ring-combina-dark ring-inset' : ''}`}
                     >
                       <span className="text-sm font-extrabold tabular-nums sm:text-base">{dia}</span>
                       {d && d.status !== 'LIVRE' ? (
