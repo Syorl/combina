@@ -7,6 +7,7 @@ import type { EstadoForm } from '@/types/auth';
 import { Alerta, Botao } from './campos';
 import type { NomeIcone } from './icones';
 import { useFolha } from './folha';
+import { Selecao, type PropsSelecao } from './selecao';
 import { toast } from './toasts';
 
 interface Props {
@@ -82,32 +83,6 @@ export function AreaTexto({
   );
 }
 
-export function Seletor({
-  id,
-  rotulo,
-  opcoes,
-  vazio,
-  ...props
-}: {
-  id: string;
-  rotulo: string;
-  opcoes: Array<[string, string]>;
-  vazio?: string;
-} & React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-semibold text-combina-dark">{rotulo}</label>
-      <select
-        id={id}
-        name={id}
-        className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
-        {...props}
-      >
-        {vazio !== undefined ? <option value="">{vazio}</option> : null}
-        {opcoes.map(([valor, texto]) => (
-          <option key={valor} value={valor}>{texto}</option>
-        ))}
-      </select>
-    </div>
-  );
+export function Seletor(props: PropsSelecao) {
+  return <Selecao {...props} />;
 }

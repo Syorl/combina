@@ -9,10 +9,11 @@ const SENSIVEL = /senha|token|codigo|código|cvv|cartao|cartão/i;
 
 type Valores = Record<string, string>;
 
-function guardavel(el: Element): el is HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement {
-  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return false;
+function guardavel(el: Element): el is HTMLInputElement | HTMLTextAreaElement {
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return false;
   if (!el.name || SENSIVEL.test(el.name) || el.autocomplete === 'one-time-code') return false;
-  if (el instanceof HTMLInputElement && ['password', 'file', 'hidden', 'checkbox', 'submit', 'button', 'search'].includes(el.type)) return false;
+  if (el instanceof HTMLInputElement && el.type === 'hidden') return el.dataset.rascunho === '1';
+  if (el instanceof HTMLInputElement && ['password', 'file', 'checkbox', 'submit', 'button', 'search'].includes(el.type)) return false;
   return true;
 }
 
@@ -60,7 +61,7 @@ export function restaurarRascunho(chave: string, form: HTMLFormElement): boolean
         continue;
       }
       if (el.value === valores[el.name]) continue;
-      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
       Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, valores[el.name]);
       el.dispatchEvent(new Event('input', { bubbles: true })); // avisa o React (campos controlados e máscaras)
       restaurou = true;

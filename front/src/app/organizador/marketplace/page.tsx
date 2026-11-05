@@ -4,6 +4,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { Carregando, Paginacao, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { Icone } from '@/components/ui/icones';
+import { Selecao } from '@/components/ui/selecao';
 import { CartaoFornecedor } from '@/features/marketplace/cartao-fornecedor';
 import { MapaComCartoes, type CartaoMapa } from '@/features/localizacao/mapa-cartoes';
 import { Dica } from '@/components/ui/dica';
@@ -92,15 +93,14 @@ export default async function Marketplace({ searchParams }: { searchParams: Prom
           <label htmlFor="busca" className="text-sm font-semibold">Buscar por nome</label>
           <input id="busca" name="busca" defaultValue={busca} maxLength={120} className={campo} />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="categoria" className="text-sm font-semibold">Categoria</label>
-          <select id="categoria" name="categoria" defaultValue={categoria ?? ''} className={campo}>
-            <option value="">Todas</option>
-            {Object.entries(CATEGORIAS).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>{rotulo}</option>
-            ))}
-          </select>
-        </div>
+        <Selecao
+          id="categoria"
+          name="categoria"
+          rotulo="Categoria"
+          vazio="Todas"
+          opcoes={Object.entries(CATEGORIAS)}
+          defaultValue={categoria ?? ''}
+        />
         <div className="sm:col-span-2">
           <button type="submit" className={classeBotao}>Filtrar</button>
         </div>

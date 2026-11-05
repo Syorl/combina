@@ -1,8 +1,8 @@
 'use client';
 
 import { useActionState } from 'react';
-import { Alerta } from '@/components/ui/campos';
-import { classeCampo } from '@/components/ui/campos';
+import { Alerta, classeCampo } from '@/components/ui/campos';
+import { Selecao } from '@/components/ui/selecao';
 import type { EstadoForm } from '@/types/auth';
 import { atualizarFoto } from './actions';
 
@@ -29,13 +29,14 @@ export function FormDescricao({ id, descricaoAlt, tipoEvento }: { id: string; de
           Descreva o que se vê para quem usa leitor de tela. Ex.: “Mesa de casamento com arranjo de flores brancas”.
         </p>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`tipo-${id}`} className="text-sm font-semibold">Tipo de evento (opcional)</label>
-        <select id={`tipo-${id}`} name="tipoEvento" defaultValue={tipoEvento ?? ''} className={classeCampo}>
-          <option value="">Não informar</option>
-          {TIPOS_EVENTO.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-      </div>
+      <Selecao
+        id={`tipo-${id}`}
+        name="tipoEvento"
+        rotulo="Tipo de evento (opcional)"
+        vazio="Não informar"
+        opcoes={TIPOS_EVENTO.map((t) => [t, t])}
+        defaultValue={tipoEvento ?? ''}
+      />
       <div>
         <button
           type="submit"
