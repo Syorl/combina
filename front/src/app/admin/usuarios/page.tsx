@@ -1,7 +1,8 @@
+import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Avatar } from '@/components/ui/avatar';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Dados, Paginacao, Secao, Selo, Vazio, classeBotao, lerPagina } from '@/components/ui/blocos';
+import { Dados, Paginacao, Secao, Selo, Vazio, classeBotao, classeLink, lerPagina } from '@/components/ui/blocos';
 import { bloquearUsuario, desbloquearUsuario } from '@/features/admin/actions';
 import { formatarData } from '@/lib/formatar';
 import { buscar, exigirUsuario } from '@/lib/servidor';
@@ -48,6 +49,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                       ...(bloqueado ? ([['Bloqueado em', formatarData(u.bloqueadoEm as string)], ['Motivo', u.motivoBloqueio ?? '—']] as Array<[string, string]>) : []),
                     ]}
                   />
+                  <Link href={`/admin/usuarios/${u.id}`} className={`${classeLink} self-start text-sm`}>Abrir ficha completa</Link>
                   {protegido ? (
                     <p className="text-sm text-combina-text-muted">Contas de administrador não podem ser bloqueadas.</p>
                   ) : bloqueado ? (
