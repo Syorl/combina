@@ -132,6 +132,7 @@ enum TipoNotificacao {
   LEMBRETE_AVALIACAO
   MODERACAO_ADVERTENCIA
   CONTRATO_ACEITO
+  COMUNICADO
 }
 
 enum StatusMudancaData {
@@ -227,6 +228,7 @@ model Usuario {
   indicacaoRecebida       Indicacao?               @relation("IndicacaoRecebida")
   aceiteTermosVersao      String?                  @map("aceite_termos_versao") @db.VarChar(10)
   aceiteTermosEm          DateTime?                @map("aceite_termos_em") @db.Timestamptz(3)
+  pedidosLgpd             PedidoLgpd[]
 
   @@map("usuarios")
 }
@@ -365,6 +367,7 @@ model PerfilFornecedor {
   verificacao          VerificacaoFornecedor?
   visualizacoesDiarias VisualizacaoFornecedorDiaria[]
   visitasLoja          VisitaLoja[]
+  destaques            DestaqueHome[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -729,6 +732,11 @@ enum AcaoAuditoria {
   FOTO_PERFIL_ATUALIZADA
   CONTRATO_ACEITO
   ADMIN_FORNECEDOR_VERIFICADO
+  ADMIN_CONFIGURACAO_ALTERADA
+  ADMIN_COMUNICADO_CRIADO
+  ADMIN_COMUNICADO_CANCELADO
+  ADMIN_CATALOGO_ALTERADO
+  ADMIN_SESSOES_ENCERRADAS
 }
 
 /// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.
@@ -1139,4 +1147,111 @@ model Indicacao {
 
   @@index([indicadorId])
   @@map("indicacoes")
+}
+
+model ConfiguracaoPlataforma {
+  chave         String   @id @db.VarChar(60)
+  valor         Json
+  descricao     String?  @db.VarChar(255)
+  atualizadoPor String?  @map("atualizado_por") @db.Uuid
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  @@map("configuracoes_plataforma")
+}
+
+enum PublicoComunicado {
+  TODOS
+  FORNECEDORES
+  ORGANIZADORES
+}
+
+model Comunicado {
+  id           String            @id @default(uuid()) @db.Uuid
+  publico      PublicoComunicado
+  titulo       String            @db.VarChar(120)
+  texto        String            @db.Text
+  link         String?           @db.VarChar(255)
+  agendadoPara DateTime?         @map("agendado_para") @db.Timestamptz(3)
+  enviadoEm    DateTime?         @map("enviado_em") @db.Timestamptz(3)
+  canceladoEm  DateTime?         @map("cancelado_em") @db.Timestamptz(3)
+  criadoPorId  String?           @map("criado_por_id") @db.Uuid
+  criadoEm     DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  @@index([agendadoPara, enviadoEm])
+  @@map("comunicados")
+}
+
+model CategoriaCatalogo {
+  categoria     CategoriaServico @id
+  ativa         Boolean          @default(true)
+  ordem         Int              @default(0)
+  icone         String?          @db.VarChar(80)
+  nomeExibicao  String?          @map("nome_exibicao") @db.VarChar(100)
+  atualizadoEm  DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  @@map("categorias_catalogo")
+}
+
+model DestaqueHome {
+  id                 String    @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String    @map("perfil_fornecedor_id") @db.Uuid
+  ordem              Int       @default(0)
+  ativo              Boolean   @default(true)
+  validoAte          DateTime? @map("valido_ate") @db.Timestamptz(3)
+  criadoEm           DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor   PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([ativo, ordem])
+  @@map("destaques_home")
+}
+
+enum TipoPedidoLgpd {
+  EXPORTACAO
+  EXCLUSAO
+}
+
+enum StatusPedidoLgpd {
+  PENDENTE
+  CONCLUIDO
+  CANCELADO
+}
+
+model PedidoLgpd {
+  id               String           @id @default(uuid()) @db.Uuid
+  usuarioId        String           @map("usuario_id") @db.Uuid
+  tipo             TipoPedidoLgpd
+  status           StatusPedidoLgpd @default(PENDENTE)
+  prazoAtendimento DateTime         @map("prazo_atendimento") @db.Timestamptz(3)
+  concluidoEm      DateTime?        @map("concluido_em") @db.Timestamptz(3)
+  detalhes         Json?
+  criadoEm         DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm     DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  usuario          Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([status, prazoAtendimento])
+  @@map("pedidos_lgpd")
+}
+
+enum StatusExecucaoRotina {
+  SUCESSO
+  FALHA
+}
+
+model ExecucaoRotina {
+  id         String               @id @default(uuid()) @db.Uuid
+  nomeRotina String               @map("nome_rotina") @db.VarChar(100)
+  iniciadoEm DateTime             @map("iniciado_em") @db.Timestamptz(3)
+  duracaoMs  Int                  @map("duracao_ms")
+  status     StatusExecucaoRotina
+  erro       String?              @db.Text
+  detalhes   Json?
+  criadoEm   DateTime             @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  @@index([nomeRotina, iniciadoEm])
+  @@map("execucoes_rotina")
 }
