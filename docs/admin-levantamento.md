@@ -35,6 +35,6 @@ Data: 05/11/2026. Base: telas em `front/src/app/admin` e rotas `admin/*` da API.
     (lembretes, repasses, nova geocodificação), últimos erros.
 11. **Relatórios** — exportar CSV de contratações, financeiro, usuários e fornecedores por período.
 
-## Decisão do usuário (pendente)
-- O Combina cobra **taxa/comissão** da plataforma? Se sim, quanto e de quem (ex.: 10% do fornecedor)? Muda o
-  financeiro e o painel. Até a decisão: sem taxa.
+## Decisão do usuário
+- Taxa/comissão da plataforma: **decidido em 05/11/2026 — sem taxa por enquanto** (trabalho de faculdade). Se mudar,
+  o financeiro e o painel do admin precisam ser revistos.
