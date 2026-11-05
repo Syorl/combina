@@ -10,7 +10,8 @@ Antes de gravar:
 - Teste uma vez o modo escuro antes (menu da conta → Aparência).
 
 ## 1. Abertura (0:00–0:40) — visitante
-- Página inicial pública: a abertura com os círculos do logo ("Combinou."), as cenas de festa/casamento/corporativo,
+- Página inicial pública: a mão segurando o celular com o app trocando de tela (busca → proposta → conversa →
+  "Combinou."), a página em quadros (rolar devagar), as cenas de festa/casamento/corporativo,
   a história que rola mostrando o celular trocando de tela, e os números vivos.
 - Fala: "O Combina conecta quem organiza um evento com fornecedores perto de você, do orçamento ao dia da festa."
 
