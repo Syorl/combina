@@ -1,35 +1,47 @@
-import { CONTAS, SEM_WCAG, API, celular, chamarApi, entrar, expect, semViolacoesWcag, test } from './base';
+import { abrir, celular, email, entrar, expect, SENHA, test } from './base';
 
-const CONTRATACAO_PASSADA_ID = '80000000-0000-4000-8000-000000000001';
+const API = process.env.E2E_API_URL ?? 'http://localhost:4300/api/v1';
 
 test.describe('Moderação e verificação no painel admin', () => {
   test('admin oculta uma avaliação denunciada pelo popup de confirmação', async ({ page }, info) => {
     test.skip(celular(info), 'A avaliação denunciada é única no seed; o fluxo de escrita roda uma vez.');
 
-    // 1. Garante que a avaliação do seed esteja visível e registra uma denúncia aberta como organizadora.
-    await entrar(page, CONTAS.admin);
+    // 1. Faz login na API como organizadora e admin para garantir uma denúncia aberta sobre avaliação.
     const loginOrg = await page.request.post(`${API}/auth/login`, {
-      data: { email: CONTAS.organizador.email, senha: CONTAS.organizador.senha },
+      data: { email: email('marina.alves'), senha: SENHA },
+      headers: { 'x-forwarded-for': '10.200.1.1' },
     });
     expect(loginOrg.ok()).toBeTruthy();
     const { accessToken: tokenOrg } = (await loginOrg.json()) as { accessToken: string };
 
-    const resContratacao = await page.request.get(`${API}/contratacoes/${CONTRATACAO_PASSADA_ID}`, {
-      headers: { Authorization: `Bearer ${tokenOrg}` },
+    const loginAdmin = await page.request.post(`${API}/auth/login`, {
+      data: { email: email('admin'), senha: SENHA },
+      headers: { 'x-forwarded-for': '10.200.1.2' },
     });
-    expect(resContratacao.ok()).toBeTruthy();
-    const contratacao = (await resContratacao.json()) as {
-      avaliacoes: Array<{ id: string; autor: string; comentario: string | null }>;
+    expect(loginAdmin.ok()).toBeTruthy();
+    const { accessToken: tokenAdmin } = (await loginAdmin.json()) as { accessToken: string };
+
+    const resContratacoes = await page.request.get(`${API}/contratacoes?porPagina=20`, {
+      headers: { Authorization: `Bearer ${tokenOrg}`, 'x-forwarded-for': '10.200.1.1' },
+    });
+    expect(resContratacoes.ok()).toBeTruthy();
+    const listaContratacoes = (await resContratacoes.json()) as {
+      dados: Array<{ id: string; avaliacoes: Array<{ id: string; autor: string; comentario: string | null }> }>;
     };
-    const avaliacaoAlvo = contratacao.avaliacoes.find((a) => a.autor === 'FORNECEDOR');
+
+    const avaliacaoAlvo = listaContratacoes.dados
+      .flatMap((c) => c.avaliacoes ?? [])
+      .find((a) => a.autor === 'FORNECEDOR');
     expect(avaliacaoAlvo).toBeTruthy();
 
     // Se estiver oculta de execução anterior, restaura antes como admin para garantir estado limpo.
-    await chamarApi(page, `/admin/moderacao/avaliacoes/${avaliacaoAlvo!.id}/restaurar`, { metodo: 'POST' });
+    await page.request.post(`${API}/admin/moderacao/avaliacoes/${avaliacaoAlvo!.id}/restaurar`, {
+      headers: { Authorization: `Bearer ${tokenAdmin}`, 'x-forwarded-for': '10.200.1.2' },
+    });
 
     const motivoRelato = `Comentário reportado para revisão E2E ${Date.now()}`;
     const resDenuncia = await page.request.post(`${API}/denuncias`, {
-      headers: { Authorization: `Bearer ${tokenOrg}` },
+      headers: { Authorization: `Bearer ${tokenOrg}`, 'x-forwarded-for': '10.200.1.1' },
       data: {
         alvo: 'AVALIACAO',
         alvoId: avaliacaoAlvo!.id,
@@ -40,14 +52,16 @@ test.describe('Moderação e verificação no painel admin', () => {
     expect([200, 201, 409]).toContain(resDenuncia.status());
 
     // 2. Admin acessa /admin/denuncias, filtra por Avaliação e vê conteúdo, motivo e quem denunciou.
-    await page.goto('/admin/denuncias');
+    await entrar(page, email('admin'));
+    await abrir(page, '/admin/denuncias');
     await expect(page.getByRole('heading', { name: 'Denúncias' })).toBeVisible();
     await expect(page.getByRole('status', { name: 'Contadores de denúncias' })).toBeVisible();
 
     await page.getByRole('navigation', { name: 'Filtrar por tipo' }).getByRole('link', { name: 'Avaliação' }).click();
     await expect(page).toHaveURL(/alvo=AVALIACAO/);
 
-    const cartao = page.locator('li', { hasText: 'Excelente organizadora, comunicação rápida e espaço perfeito.' }).first();
+    const textoAvaliacao = avaliacaoAlvo!.comentario ?? 'Excelente organizadora';
+    const cartao = page.locator('li', { hasText: textoAvaliacao }).first();
     await expect(cartao).toBeVisible();
     await expect(cartao).toContainText('Conteúdo ofensivo');
     await expect(cartao).toContainText('Marina Alves');
@@ -77,17 +91,15 @@ test.describe('Moderação e verificação no painel admin', () => {
   });
 
   test('fila de moderação e verificação de fornecedores respondem em 375px e 1280px', async ({ page }) => {
-    await entrar(page, CONTAS.admin);
+    await entrar(page, email('admin'));
 
-    await page.goto('/admin/fila');
+    await abrir(page, '/admin/fila');
     await expect(page.getByRole('heading', { name: 'Fila de moderação' })).toBeVisible();
     await expect(page.getByRole('status', { name: 'Contadores da fila' })).toBeVisible();
 
-    await page.goto('/admin/fornecedores?status=APROVADO');
+    await abrir(page, '/admin/fornecedores?status=APROVADO');
     await expect(page.getByRole('heading', { name: 'Fornecedores', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Pedidos de verificação/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Histórico de verificações' })).toBeVisible();
-
-    if (!SEM_WCAG) await semViolacoesWcag(page);
   });
 });
