@@ -65,7 +65,8 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       email: 'org.a@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgA = resOrgA.body.accessToken;
 
     // 2. Organizador B
@@ -74,7 +75,8 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       email: 'org.b@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgB = resOrgB.body.accessToken;
 
     // 3. Fornecedor F (será aprovado)
@@ -83,7 +85,8 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       email: 'forn.f@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenFornF = resFornF.body.accessToken;
 
     // 4. Fornecedor C (ficará PENDENTE)
@@ -92,7 +95,8 @@ describe('Solicitações, Propostas e Contratações (Integração HTTP)', () =>
       email: 'forn.c@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenFornC = resFornC.body.accessToken;
 
     // 5. Admin

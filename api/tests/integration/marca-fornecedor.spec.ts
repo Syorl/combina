@@ -45,7 +45,9 @@ describe('Logo e capa do fornecedor (Integração)', () => {
   beforeEach(async () => {
     const sufixo = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const cad = async (nome: string, email: string, perfil: 'ORGANIZADOR' | 'FORNECEDOR') =>
-      (await http().post('/auth/cadastro').send({ nome, email, senha: SENHA, perfil }).expect(201)).body.accessToken as string;
+      (await http().post('/auth/cadastro').send({ nome, email, senha: SENHA, perfil,
+        aceiteTermosVersao: '1.0',
+      }).expect(201)).body.accessToken as string;
     tokenForn = await cad('Flor', `marca-f-${sufixo}@teste.com`, 'FORNECEDOR');
     tokenOrg = await cad('Org', `marca-o-${sufixo}@teste.com`, 'ORGANIZADOR');
     perfilId = (await http().put('/fornecedores/meu-perfil').set(auth(tokenForn)).send({ nomeComercial: 'Flor Decor', descricao: 'Decoração', municipioId: 2927408 }).expect(200)).body.id;

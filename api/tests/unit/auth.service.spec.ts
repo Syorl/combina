@@ -45,6 +45,7 @@ describe('AuthService', () => {
         email: 'ana@exemplo.com',
         senha: 'senha-original',
         perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
       });
 
       const dados = usuarios.criar.mock.calls[0][0];
@@ -59,8 +60,29 @@ describe('AuthService', () => {
       usuarios.buscarPorEmail.mockResolvedValue(await criarUsuario());
 
       await expect(
-        service.cadastrar({ nome: 'Ana', email: 'ana@exemplo.com', senha: 'senha-original', perfil: 'FORNECEDOR' }),
+        service.cadastrar({
+          nome: 'Ana',
+          email: 'ana@exemplo.com',
+          senha: 'senha-original',
+          perfil: 'FORNECEDOR',
+          aceiteTermosVersao: '1.0',
+        }),
       ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('recusa cadastro sem aceite dos termos', async () => {
+      const { service, usuarios } = montar();
+      usuarios.buscarPorEmail.mockResolvedValue(null);
+
+      await expect(
+        service.cadastrar({
+          nome: 'Ana',
+          email: 'ana@exemplo.com',
+          senha: 'senha-original',
+          perfil: 'ORGANIZADOR',
+          aceiteTermosVersao: '',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 

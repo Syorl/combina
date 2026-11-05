@@ -64,7 +64,8 @@ describe('Notificações (Integração HTTP)', () => {
       email: 'carlos.org@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgA = resOrgA.body.accessToken;
     orgAUsuarioId = resOrgA.body.usuario.id;
 
@@ -74,7 +75,8 @@ describe('Notificações (Integração HTTP)', () => {
       email: 'outro.org@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgB = resOrgB.body.accessToken;
 
     // 3. Fornecedor F
@@ -83,7 +85,8 @@ describe('Notificações (Integração HTTP)', () => {
       email: 'fernanda.forn@teste.com',
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenFornF = resFornF.body.accessToken;
     fornecedorFUsuarioId = resFornF.body.usuario.id;
 

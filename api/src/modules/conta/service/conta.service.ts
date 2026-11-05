@@ -16,6 +16,7 @@ import { AtualizarPerfilDto } from '../dto/atualizar-perfil.dto';
 import { ItemPreferenciaNotificacaoDto } from '../dto/atualizar-preferencias-notificacao.dto';
 import { ExcluirContaDto } from '../dto/excluir-conta.dto';
 import { FiltroRecibosDto } from '../dto/filtro-recibos.dto';
+import { VERSAO_TERMOS_ATUAL } from '../../../config/termos.config';
 
 export const TIPOS_CRITICOS_EMAIL = new Set<TipoNotificacao>([
   TipoNotificacao.SINAL_PAGO,
@@ -63,6 +64,8 @@ export class ContaService {
         bio: true,
         fotoUrl: true,
         criadoEm: true,
+        aceiteTermosVersao: true,
+        aceiteTermosEm: true,
       },
     });
 
@@ -70,7 +73,44 @@ export class ContaService {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    return usuario;
+    return {
+      ...usuario,
+      precisaAceitarTermos: usuario.aceiteTermosVersao !== VERSAO_TERMOS_ATUAL,
+    };
+  }
+
+  async aceitarTermos(usuarioId: string, versao?: string) {
+    const versaoParaGravar = versao?.trim() || VERSAO_TERMOS_ATUAL;
+
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+    });
+
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    const agora = new Date();
+    const atualizado = await this.prisma.usuario.update({
+      where: { id: usuarioId },
+      data: {
+        aceiteTermosVersao: versaoParaGravar,
+        aceiteTermosEm: agora,
+      },
+      select: {
+        id: true,
+        nome: true,
+        email: true,
+        perfil: true,
+        aceiteTermosVersao: true,
+        aceiteTermosEm: true,
+      },
+    });
+
+    return {
+      ...atualizado,
+      precisaAceitarTermos: atualizado.aceiteTermosVersao !== VERSAO_TERMOS_ATUAL,
+    };
   }
 
   async atualizarPerfil(usuarioId: string, dto: AtualizarPerfilDto) {

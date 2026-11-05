@@ -100,6 +100,7 @@ describe('Painéis com Métricas e Indicação (Integração HTTP)', () => {
         email: emailOrg,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenOrg = resCadOrg.body.accessToken;
     usuarioOrgId = resCadOrg.body.usuario.id;
@@ -113,6 +114,7 @@ describe('Painéis com Métricas e Indicação (Integração HTTP)', () => {
         email: emailForn,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.FORNECEDOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenForn = resCadForn.body.accessToken;
     usuarioFornId = resCadForn.body.usuario.id;
@@ -480,7 +482,8 @@ describe('Painéis com Métricas e Indicação (Integração HTTP)', () => {
           senha: 'Senha@123456',
           perfil: PerfilUsuario.ORGANIZADOR,
           codigoIndicacao: 'CODIGO_INEXISTENTE',
-        });
+        aceiteTermosVersao: '1.0',
+      });
 
       expect(res.status).toBe(400);
     });
@@ -503,7 +506,8 @@ describe('Painéis com Métricas e Indicação (Integração HTTP)', () => {
           senha: 'Senha@123456',
           perfil: PerfilUsuario.ORGANIZADOR,
           codigoIndicacao: codigoAna,
-        });
+        aceiteTermosVersao: '1.0',
+      });
 
       expect(res.status).toBe(409); // e-mail já existe ou 400 autoindicação
     });
@@ -525,7 +529,8 @@ describe('Painéis com Métricas e Indicação (Integração HTTP)', () => {
           senha: 'Senha@123456',
           perfil: PerfilUsuario.ORGANIZADOR,
           codigoIndicacao: codigoAna,
-        });
+        aceiteTermosVersao: '1.0',
+      });
 
       expect(resCadBruno.status).toBe(201);
       const tokenBruno = resCadBruno.body.accessToken;

@@ -135,6 +135,18 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
       - `GET /publico/fornecedores/:id/avaliacoes`: avaliações públicas do fornecedor aprovado. Apenas avaliações publicadas de organizadores (`revelada: true` e `ocultadaEm: null`). Nome do autor abreviado (ex.: "Carlos S.") evitando vazamento do sobrenome completo. Fornecedor não aprovado responde 404.
       - `GET /publico/vitrines`: lista combinações distintas `(uf, cidade, categoria, bairro)` que possuem pelo menos 1 fornecedor aprovado com serviços ativos, com `totalFornecedores`, para geração do sitemap e navegação SEO.
     - **Comparador:** cálculo de `respondeuEmMinutos` (`proposta.criadoEm − solicitacao.criadoEm` em minutos) em `GET /eventos/:id/propostas/comparar` e `GET /solicitacoes/:id/propostas`.
+24. **Aceite dos termos de uso e estatísticas públicas:**
+    - **Aceite dos termos de uso:**
+      - Cadastro (`CadastroDto`) exige o campo `aceiteTermosVersao` (string curta obrigatória, ex: `"1.0"`); recusa cadastros sem aceite com HTTP 400.
+      - A API persiste `aceiteTermosVersao` e `aceiteTermosEm` no registro do usuário.
+      - Constante `VERSAO_TERMOS_ATUAL` (definida como `'1.0'`).
+      - Consulta de perfil (`GET /conta`) devolve `aceiteTermosVersao`, `aceiteTermosEm` e o sinalizador booleano `precisaAceitarTermos` (`true` caso o usuário tenha aceitado uma versão antiga ou ausente).
+      - Endpoint autenticado `POST /conta/aceitar-termos` (com DTO opcional `versao?: string`) atualiza o registro com a nova versão aceita e zera a flag `precisaAceitarTermos`.
+    - **Estatísticas públicas da plataforma (`GET /publico/estatisticas`):**
+      - Endpoint público sem autenticação / sem login.
+      - Protegido por rate limiting / throttle de 30 requisições por minuto (`@Throttle({ default: { limit: 30, ttl: 60_000 } })`).
+      - Cache em memória com TTL de 10 minutos (600.000 ms).
+      - Retorna estritamente dados agregados da plataforma, sem expor dados individuais (`fornecedoresAprovados`, `cidadesAtendidas`, `categorias` e `eventosRealizados` via contratações ativas).
 
 ## Fluxo do MVP
 

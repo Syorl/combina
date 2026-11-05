@@ -103,6 +103,7 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
         email: emailOrg,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenOrg = resCadOrg.body.accessToken;
     usuarioOrgId = resCadOrg.body.usuario.id;
@@ -116,6 +117,7 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
         email: emailOrg2,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenOrg2 = resCadOrg2.body.accessToken;
     usuarioOrg2Id = resCadOrg2.body.usuario.id;
@@ -129,6 +131,7 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
         email: emailForn,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.FORNECEDOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenForn = resCadForn.body.accessToken;
     usuarioFornId = resCadForn.body.usuario.id;
@@ -166,6 +169,7 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
         email: emailForn2,
         senha: 'Senha@123456',
         perfil: PerfilUsuario.FORNECEDOR,
+        aceiteTermosVersao: '1.0',
       });
     tokenForn2 = resCadForn2.body.accessToken;
     usuarioForn2Id = resCadForn2.body.usuario.id;
@@ -308,7 +312,8 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
           email: emailSemPerfil,
           senha: 'Senha@123456',
           perfil: PerfilUsuario.FORNECEDOR,
-        });
+        aceiteTermosVersao: '1.0',
+      });
 
       const res = await request(app.getHttpServer())
         .get('/fornecedores/financeiro/extrato')

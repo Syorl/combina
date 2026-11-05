@@ -225,6 +225,8 @@ model Usuario {
   codigoIndicacao         String?                  @unique @map("codigo_indicacao") @db.VarChar(20)
   indicacoesFeitas        Indicacao[]              @relation("IndicacoesFeitas")
   indicacaoRecebida       Indicacao?               @relation("IndicacaoRecebida")
+  aceiteTermosVersao      String?                  @map("aceite_termos_versao") @db.VarChar(10)
+  aceiteTermosEm          DateTime?                @map("aceite_termos_em") @db.Timestamptz(3)
 
   @@map("usuarios")
 }

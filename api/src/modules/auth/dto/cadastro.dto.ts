@@ -23,6 +23,11 @@ export class CadastroDto {
   @IsIn(PERFIS_CADASTRO)
   perfil: PerfilCadastro;
 
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString({ message: 'Aceite dos termos é obrigatório' })
+  @Length(1, 10, { message: 'Versão dos termos deve ter entre 1 e 10 caracteres' })
+  aceiteTermosVersao: string;
+
   @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
   @IsOptional()
   @IsString()

@@ -21,6 +21,7 @@ import { FavoritosModule } from './modules/favoritos/favoritos.module';
 import { PortfolioModule } from './modules/portfolio/portfolio.module';
 import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
 import { ModeracaoModule } from './modules/moderacao/moderacao.module';
+import { PublicoModule } from './modules/publico/publico.module';
 import { LocalidadesModule } from './modules/localidades/localidades.module';
 import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
 import { OcorrenciasModule } from './modules/ocorrencias/ocorrencias.module';
@@ -69,6 +70,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     LocalidadesModule,
     FavoritosModule,
     ContaModule,
+    PublicoModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

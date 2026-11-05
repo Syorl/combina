@@ -69,7 +69,8 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       email: `orga_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgA = resOrgA.body.accessToken;
 
     // 2. Cadastra Organizador B
@@ -78,7 +79,8 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       email: `orgb_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
       perfil: 'ORGANIZADOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenOrgB = resOrgB.body.accessToken;
 
     // 3. Cadastra Fornecedor
@@ -87,7 +89,8 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       email: `forn_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
       perfil: 'FORNECEDOR',
-    });
+        aceiteTermosVersao: '1.0',
+      });
     tokenForn = resForn.body.accessToken;
 
     // 4. Cria Admin
