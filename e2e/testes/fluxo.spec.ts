@@ -99,7 +99,7 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     await expect(page).toHaveURL(new RegExp("/fornecedor/solicitacoes/[0-9a-f-]{36}"));
     await page.getByLabel('Valor total em R$').fill('2000,00');
     await page.getByLabel('Descrição da proposta').fill('Cobertura fotográfica completa, 4 horas, com álbum digital.');
-    await page.getByLabel('Válida até').fill('30/06/2027');
+    await page.getByRole('textbox', { name: 'Válida até' }).fill('30/06/2027');
     await page.getByRole('button', { name: 'Enviar proposta' }).click();
     await expect(page.getByText('Cobertura fotográfica completa').first()).toBeVisible();
     await ctx.close();
@@ -123,17 +123,17 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     await entrar(forn.page, email(FORNECEDOR.conta));
 
     await abrir(org.page, new URL(guardar.contratacao!).pathname, 'load');
-    await expect(org.page.getByText(/Conectado:/)).toBeVisible();
+    await expect(org.page.getByText(/Ao vivo:/)).toBeVisible();
     await abrir(forn.page, '/conversas', 'load');
     await forn.page.getByRole('link', { name: new RegExp(guardar.evento) }).first().click();
-    await expect(forn.page.getByText(/Conectado:/)).toBeVisible();
+    await expect(forn.page.getByText(/Ao vivo:/)).toBeVisible();
 
     await org.page.getByLabel('Nova mensagem').fill('Oi! Posso confirmar o horário das 14h?');
-    await org.page.getByRole('button', { name: 'Enviar', exact: true }).click();
+    await org.page.getByRole('button', { name: 'Enviar mensagem' }).click();
     await expect(forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByText('Oi! Posso confirmar o horário das 14h?')).toBeVisible();
 
     await forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByLabel('Nova mensagem').fill('Pode sim, 14h está ótimo.');
-    await forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByRole('button', { name: 'Enviar', exact: true }).click();
+    await forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByRole('button', { name: 'Enviar mensagem' }).click();
     await expect(org.page.getByText('Pode sim, 14h está ótimo.')).toBeVisible();
 
     // A caixa de Conversas do organizador mostra a conversa com a prévia da última mensagem.

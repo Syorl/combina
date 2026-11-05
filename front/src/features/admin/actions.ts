@@ -17,7 +17,7 @@ async function decidir(id: string, decisao: Decisao, dados: FormData): Promise<E
   }
   const r = await enviar(`/admin/fornecedores/${id}/${decisao}`, { metodo: 'POST', corpo });
   if (!r.ok) return r.estado;
-  revalidatePath('/admin/fornecedores');
+  revalidatePath('/admin/fornecedores', 'layout');
   revalidatePath('/admin/fila');
   revalidatePath('/painel');
   return {};
@@ -40,7 +40,7 @@ export async function verificarFornecedor(id: string, _: EstadoForm, __: FormDat
   exigirUuid(id);
   const r = await enviar(`/admin/fornecedores/${id}/verificar`, { metodo: 'POST' }, 'Não foi possível verificar este fornecedor.');
   if (!r.ok) return r.estado;
-  revalidatePath('/admin/fornecedores');
+  revalidatePath('/admin/fornecedores', 'layout');
   revalidatePath('/admin/fila');
   revalidatePath('/painel');
   return { mensagem: 'Fornecedor verificado com sucesso.' };
@@ -82,7 +82,7 @@ export async function bloquearUsuario(usuarioId: string, _: EstadoForm, dados: F
   if (motivo.length < 3) return { erro: 'Informe o motivo (mínimo de 3 caracteres).' };
   const r = await enviar(`/admin/usuarios/${usuarioId}/bloquear`, { metodo: 'POST', corpo: { motivo } });
   if (!r.ok) return r.estado;
-  revalidatePath('/admin/usuarios');
+  revalidatePath('/admin/usuarios', 'layout');
   return {};
 }
 
@@ -91,6 +91,6 @@ export async function desbloquearUsuario(usuarioId: string, _: EstadoForm, __: F
   exigirUuid(usuarioId);
   const r = await enviar(`/admin/usuarios/${usuarioId}/desbloquear`, { metodo: 'POST' });
   if (!r.ok) return r.estado;
-  revalidatePath('/admin/usuarios');
+  revalidatePath('/admin/usuarios', 'layout');
   return {};
 }

@@ -21,6 +21,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
     { href: '/admin/relatorios', rotulo: 'Relatórios', icone: 'download' },
     { href: '/admin/metricas', rotulo: 'Métricas', icone: 'grafico' },
     { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'olho' },
+    { href: '/admin/qualidade', rotulo: 'Qualidade', icone: 'estrela' },
+    { href: '/admin/comunicados', rotulo: 'Comunicados', icone: 'sino' },
+    { href: '/admin/catalogo', rotulo: 'Catálogo', icone: 'caixa' },
+    { href: '/admin/lgpd', rotulo: 'LGPD', icone: 'documento' },
+    { href: '/admin/configuracoes', rotulo: 'Configurações', icone: 'engrenagem' },
+    { href: '/admin/saude', rotulo: 'Saúde', icone: 'check' },
   ];
   return (
     <>
