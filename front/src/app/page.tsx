@@ -43,7 +43,7 @@ export default async function BoasVindas() {
   if (await obterUsuario()) redirect('/painel');
   const numeros = await estatisticas();
   return (
-    <div className="min-h-screen overflow-x-clip bg-combina-background">
+    <div className="min-h-screen overflow-x-clip bg-combina-surface">
       <header className="vidro-regular sticky top-0 z-30 border-b border-combina-border-base">
         <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-2 md:px-8">
           <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
@@ -60,9 +60,10 @@ export default async function BoasVindas() {
         </div>
       </header>
 
-      <main>
+      <main className="inicio-quadros">
         {/* Abertura: título forte à esquerda, o encontro dos círculos à direita (no celular, em cima). */}
-        <section className="mx-auto grid max-w-[1200px] items-center gap-6 px-4 pb-12 pt-8 md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:px-8 md:pb-20 md:pt-16">
+        <section aria-label="Abertura" className="inicio-quadro">
+          <div className="inicio-quadro-conteudo grid items-center gap-6 md:grid-cols-[1.05fr_0.95fr] md:gap-10">
           <div className="order-2 flex flex-col gap-6 md:order-1">
             <h1 className="text-[40px] font-extrabold leading-[44px] tracking-[-1.2px] md:text-[64px] md:leading-[66px] md:tracking-[-2px]">
               Seu evento inteiro, combinado em um só lugar.
@@ -82,15 +83,23 @@ export default async function BoasVindas() {
           <div className="order-1 md:order-2">
             <MaoComCelular />
           </div>
+          </div>
         </section>
 
         {numeros ? (
-          <section aria-label="O Combina em números" className="mx-auto max-w-[1200px] px-4 py-10 md:px-8 md:py-14">
-            <NumerosVivos e={numeros} />
+          <section aria-label="O Combina em números" className="inicio-quadro quadro-rosa">
+            <div className="inicio-quadro-conteudo">
+              <NumerosVivos e={numeros} />
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href="/auth/cadastro" className={classeBotao}>Encontrar fornecedores</Link>
+                <p className="text-[15px] leading-[22px] text-combina-text-subtle">Números de hoje, contados direto na plataforma.</p>
+              </div>
+            </div>
           </section>
         ) : null}
 
-        <section aria-labelledby="tipos" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
+        <section aria-labelledby="tipos" className="inicio-quadro">
+          <div className="inicio-quadro-conteudo">
           <h2 id="tipos" className={tituloSecao}>Que festa é a sua?</h2>
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {CENAS.map(([titulo, texto, Cena]) => (
@@ -107,18 +116,21 @@ export default async function BoasVindas() {
               </li>
             ))}
           </ul>
+          </div>
         </section>
 
-        <section aria-labelledby="como-funciona" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
+        <section aria-labelledby="como-funciona" className="inicio-quadro">
+          <div className="inicio-quadro-conteudo">
           <h2 id="como-funciona" className={tituloSecao}>Do pedido à festa</h2>
           <p className="mt-2 max-w-[52ch] text-[17px] leading-[26px] text-combina-text-subtle">Quatro passos, um painel. Role para ver como fica no seu celular.</p>
           <div className="mt-10">
             <Historia />
           </div>
+          </div>
         </section>
 
-        <section aria-labelledby="garantias" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8">
-          <div className="rounded-[32px] bg-combina-dark-surface p-6 text-white md:p-12">
+        <section aria-labelledby="garantias" className="inicio-quadro quadro-escuro">
+          <div className="inicio-quadro-conteudo text-white">
             <h2 id="garantias" className={`${tituloSecao} max-w-[18ch] !text-white`}>Imprevisto? Você não fica na mão.</h2>
             <ul className="mt-8 grid gap-6 md:grid-cols-3">
               {GARANTIAS.map(([icone, titulo, texto]) => (
@@ -134,7 +146,8 @@ export default async function BoasVindas() {
           </div>
         </section>
 
-        <section aria-labelledby="categorias" className="mx-auto max-w-[1200px] px-4 py-12 md:px-8 md:py-16">
+        <section aria-labelledby="categorias" className="inicio-quadro">
+          <div className="inicio-quadro-conteudo">
           <h2 id="categorias" className={tituloSecao}>Tudo o que o seu evento precisa</h2>
           <ul className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
             {(Object.entries(CATEGORIAS) as Array<[Categoria, string]>).map(([chave, nome]) => (
@@ -146,10 +159,11 @@ export default async function BoasVindas() {
               </li>
             ))}
           </ul>
+          </div>
         </section>
 
-        <section aria-labelledby="fornecedor" className="mx-auto max-w-[1200px] px-4 pb-16 pt-4 md:px-8">
-          <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-[32px] bg-combina-primary-light p-6 md:flex-row md:items-center md:justify-between md:p-12">
+        <section aria-labelledby="fornecedor" className="inicio-quadro quadro-rosa relative overflow-hidden">
+          <div className="inicio-quadro-conteudo relative flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
             <div className="relative">
               <h2 id="fornecedor" className="text-2xl font-extrabold tracking-[-0.4px] md:text-[30px] md:leading-9">Tem um negócio de eventos?</h2>
               <p className="mt-1 max-w-[46ch] text-[15px] leading-[22px] text-combina-text-subtle">Monte a sua loja, mostre o portfólio e receba pedidos de quem já tem data marcada.</p>

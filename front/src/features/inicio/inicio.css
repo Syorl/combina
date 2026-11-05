@@ -75,13 +75,18 @@
    A caixa inclina com o ponteiro e a rolagem (--rx/--ry/--sy/--sr, definidos no JS) e flutua de leve.
    As telas trocam com opacidade + deslocamento curto; a pele e a manga mudam de cor junto (outra pessoa). */
 .mao-palco { position: relative; perspective: 1100px; }
-/* O antebraço some de leve na base (a caixa não tem chão). */
-.mao-inclina { -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 99%); mask-image: linear-gradient(to bottom, #000 88%, transparent 99%); }
 .mao-inclina { transform: translateY(var(--sy, 0)) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) rotate(calc(-3deg + var(--sr, 0deg)));
   transform-style: preserve-3d; transition: transform 500ms var(--ease-saida); will-change: transform; }
 .mao-camada path, .mao-camada rect { transition: fill 600ms var(--ease-saida), stroke 600ms var(--ease-saida); }
 .mao-celular-corpo { container-type: inline-size; }
-.mao-tela { font-size: 6.6cqw; color: var(--color-combina-dark); }
+.mao-tela { color: var(--color-combina-dark);
+  /* Valor inicial (antes de medir) para a largura máxima da figura em cada faixa: sem salto na carga. */
+  --escala: 0.527; --altura-tela: 518px; }
+@media (min-width: 640px) { .mao-tela { --escala: 0.632; } }
+@media (min-width: 768px) { .mao-tela { --escala: 0.807; } }
+/* As telas são montadas a 240 px e escaladas: o texto nunca é composto em corpo minúsculo (não encavala). */
+.mao-tela-palco { position: absolute; left: 0; top: 0; width: 240px; height: var(--altura-tela); font-size: 15px;
+  transform: scale(var(--escala)); transform-origin: 0 0; }
 .mao-tela-cena { opacity: 0; transform: translateX(14%); transition: opacity 420ms var(--ease-saida), transform 520ms var(--ease-saida); }
 .mao-tela-cena[data-estado='ativa'] { opacity: 1; transform: none; }
 .mao-tela-cena[data-estado='saindo'] { opacity: 0; transform: translateX(-14%); }
@@ -107,6 +112,27 @@
 .numero-vivo { --marca-texto: color-mix(in srgb, var(--color-combina-primary) 26%, transparent);
   white-space: nowrap; padding: 0 0.08em; border-radius: 0.08em;
   background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 90%, transparent 90%); }
-/* Pontos das telas: o ativo se alarga só com transform (scaleX), sem mexer no layout. */
-.mao-ponto { transition: transform var(--mov-200) var(--ease-saida), background-color var(--mov-200) var(--ease-saida); }
-@media (prefers-reduced-motion: reduce) { .mao-ponto { transition: none; } }
+/* Passos do herói: o segmento atual se enche no tempo da troca (só transform). */
+.mao-passo-fill { transform: scaleX(0); }
+.mao-passo-fill[data-estado='feito'] { transform: scaleX(1); }
+.mao-passo-fill[data-estado='enchendo'] { animation: mao-encher var(--duracao, 3800ms) linear forwards; }
+@keyframes mao-encher { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.mao-passo:focus-visible { outline: 2px solid var(--color-combina-primary); outline-offset: 2px; }
+.mao-passo:focus:not(:focus-visible) { outline: none; }
+
+/* ===== Página inicial em quadros (f7-19) =====
+   Cada seção é um quadro arredondado da altura da tela, com tom próprio, separado dos vizinhos pelo fundo da página.
+   A rolagem encaixa por proximidade (nunca "mandatory": não prende a leitura); com movimento reduzido, sem encaixe. */
+html:has(.inicio-quadros) { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
+@media (prefers-reduced-motion: reduce) { html:has(.inicio-quadros) { scroll-snap-type: none; } }
+.inicio-quadros { display: flex; flex-direction: column; gap: 12px; padding: 8px 8px 12px; }
+.inicio-quadro { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - 64px - 20px);
+  border-radius: 28px; background: var(--color-combina-background); scroll-snap-align: start; }
+.inicio-quadro-conteudo { width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 16px; }
+.quadro-rosa { background: var(--color-combina-primary-light); }
+.quadro-escuro { background: var(--color-combina-dark-surface); }
+@media (min-width: 768px) {
+  .inicio-quadros { gap: 16px; padding: 12px 16px 16px; }
+  .inicio-quadro { border-radius: 40px; min-height: calc(100svh - 64px - 28px); }
+  .inicio-quadro-conteudo { padding: 64px 32px; }
+}

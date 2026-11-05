@@ -69,7 +69,7 @@ export function NumerosVivos({ e }: { e: Estatisticas }) {
   const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
 
   return (
-    <p ref={ref} className="numeros-vivos max-w-[30ch] text-[28px] font-extrabold leading-[38px] tracking-[-0.6px] md:text-[44px] md:leading-[56px] md:tracking-[-1.2px]">
+    <p ref={ref} className="numeros-vivos max-w-[24ch] text-[32px] font-extrabold leading-[42px] tracking-[-0.8px] md:text-[56px] md:leading-[68px] md:tracking-[-1.6px] lg:text-[64px] lg:leading-[76px]">
       Hoje são <Numero valor={e.fornecedoresAprovados} ativo={ativo} atraso={0} /> {plural(e.fornecedoresAprovados, 'fornecedor aprovado', 'fornecedores aprovados')} em{' '}
       <Numero valor={e.cidadesAtendidas} ativo={ativo} atraso={0.15} /> {plural(e.cidadesAtendidas, 'cidade', 'cidades')}, de{' '}
       <Numero valor={e.categorias} ativo={ativo} atraso={0.3} /> {plural(e.categorias, 'categoria', 'categorias')} de serviço

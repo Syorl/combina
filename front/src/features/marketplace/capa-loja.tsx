@@ -30,8 +30,9 @@ export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor
             // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API; dimensões reservadas
             <img src={foto.url} alt={foto.descricaoAlt} width={foto.largura} height={foto.altura} loading="eager" fetchPriority="high" className="capa-paralaxe absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <div className="capa-paralaxe absolute inset-0 flex items-center justify-center bg-combina-primary-light">
-              <IlustracaoCategoria categoria={categoria} className="size-40" />
+            /* Sem foto: a ilustração fica no alto à direita, longe do nome (que ocupa a base). */
+            <div className="capa-paralaxe absolute inset-0 flex items-start justify-end bg-combina-primary-light p-6 md:p-10">
+              <IlustracaoCategoria categoria={categoria} className="size-28 md:size-40" />
             </div>
           )}
           {favorito !== undefined ? (

@@ -88,7 +88,7 @@ export default async function LojaPublica({ params, searchParams }: Props) {
       <h1 className="sr-only">{f.nomeComercial}</h1>
       <CapaLoja fornecedor={f} />
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="flex flex-col gap-5">
           <Secao titulo="Sobre">
             <p className="max-w-prose text-[15px] leading-[22px] text-combina-text-subtle">{f.descricao}</p>

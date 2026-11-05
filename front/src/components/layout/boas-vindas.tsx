@@ -59,8 +59,9 @@ export function BoasVindas({ perfil, nome }: { perfil: 'ORGANIZADOR' | 'FORNECED
         <span className="flex size-16 items-center justify-center rounded-full bg-combina-primary-light text-combina-primary-dark"><Icone nome={icone} tamanho={28} /></span>
         <h3 className="text-lg font-extrabold">{titulo}</h3>
         <p className="text-sm text-combina-text-subtle">{texto}</p>
-        <p aria-live="polite" className="flex gap-1.5" aria-label={`Passo ${passo + 1} de ${passos.length}`}>
-          {passos.map((_, i) => <span key={i} aria-hidden="true" className={`h-1.5 rounded-full transition-all ${i === passo ? 'w-6 bg-combina-primary' : 'w-1.5 bg-combina-border-focus'}`} />)}
+        <p aria-live="polite" className="flex gap-1.5">
+          <span className="sr-only">Passo {passo + 1} de {passos.length}</span>
+          {passos.map((_, i) => <span key={i} aria-hidden="true" className={`block h-1.5 w-6 origin-center rounded-full transition-transform duration-200 ${i === passo ? 'bg-combina-primary' : 'scale-x-25 bg-combina-border-focus'}`} />)}
         </p>
       </div>
       <div className="flex flex-wrap justify-between gap-2">

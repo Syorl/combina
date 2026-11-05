@@ -23,7 +23,7 @@ export function Secao({
   id?: string;
 }) {
   return (
-    <section id={id} className="scroll-mt-24 flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
+    <section id={id} className="scroll-mt-24 flex min-w-0 flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
       {acao ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-extrabold tracking-[-0.3px] text-combina-dark">{titulo}</h2>

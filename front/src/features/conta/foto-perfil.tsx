@@ -47,7 +47,7 @@ export function FotoPerfil({ nome, fotoUrl }: { nome: string; fotoUrl: string | 
     <div className="flex flex-wrap items-center gap-4">
       <Avatar nome={nome} fotoUrl={fotoUrl} tamanho="size-20" />
       <div className="flex flex-wrap gap-2">
-        <input ref={campo} id="foto-perfil" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && void enviar(e.target.files[0])} />
+        <input ref={campo} id="foto-perfil" type="file" aria-label="Escolher foto de perfil" tabIndex={-1} accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && void enviar(e.target.files[0])} />
         <button type="button" onClick={() => campo.current?.click()} disabled={enviando} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60">
           {enviando ? 'Enviando...' : <><Icone nome="camera" tamanho={16} /> {fotoUrl ? 'Trocar foto' : 'Adicionar foto'}</>}
         </button>

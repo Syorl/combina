@@ -114,7 +114,7 @@ export function Pagina({ titulo, children, acoes, tituloOculto }: { titulo: stri
   );
 }
 
-/** Barra de abas do celular: 5 abas. Favoritos, contratações e o resto ficam dentro de Conta. Admin mantém o menu completo. */
+/** Barra de abas do celular: 5 abas para todos os perfis. O que não cabe fica dentro de Conta. */
 const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
@@ -130,7 +130,13 @@ const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
     { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
   ],
-  ADMIN: MENUS.ADMIN,
+  ADMIN: [
+    { href: '/painel', rotulo: 'Início', icone: 'casa' },
+    { href: '/admin/fila', rotulo: 'Fila', icone: 'lista' },
+    { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja' },
+    { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
+    { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
+  ],
 };
 
 /** O que saiu da barra do celular e mora em Conta (menu da conta e página /conta). */
@@ -145,7 +151,11 @@ const ATALHOS_CONTA: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/fornecedor/pacotes', rotulo: 'Pacotes', icone: 'lista' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
-  ADMIN: [],
+  ADMIN: [
+    { href: '/admin/denuncias', rotulo: 'Denúncias', icone: 'alerta' },
+    { href: '/admin/ocorrencias', rotulo: 'Ocorrências', icone: 'escudo' },
+    { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'olho' },
+  ],
 };
 
 export { MENUS, ATALHOS_CONTA };
