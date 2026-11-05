@@ -20,5 +20,13 @@ f7-08 e f7-11. Não mexa em `app/auth`/`@modal/(.)auth` (Sonnet) nem no admin (A
 4. **Números vivos** na página inicial pública (`GET /publico/estatisticas`): fornecedores, cidades, categorias,
    eventos realizados, com contagem animada ao entrar na tela (reduced-motion: valor final direto).
 
+5. **Herói "na palma da mão"** (pedido do usuário): na página inicial pública, antes do login, uma **pessoa segurando
+   o celular na palma da mão mostrando o Combina**. Faça como ilustração própria (SVG) no estilo do Combina — mão e
+   antebraço estilizados, com tons de pele variados entre as cenas ou neutros — segurando um celular cuja tela é **o
+   app de verdade** (HTML/CSS, não imagem): as telas trocam sozinhas em loop suave (busca com mapa → proposta →
+   conversa → "Combinou."). Leve flutuação/inclinação da mão com o ponteiro no computador e com a rolagem;
+   reduced-motion: uma tela parada. Deixe a imagem trocável por foto no futuro (componente com `slot` para
+   `<Image>`), caso o usuário queira usar uma foto real.
+
 Skills: `frontend-design:frontend-design`, `design-superpowers:creative`, as de motion; no fim `vectorlab-ux-skills:ux-audit`.
 Verificação: build e lint; navegador 375 e 1280, claro e escuro; capturas em `docs/design/capturas/f7-15/`.
