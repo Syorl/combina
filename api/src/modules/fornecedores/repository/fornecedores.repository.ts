@@ -943,4 +943,151 @@ export class FornecedoresRepository {
       where: { statusAprovacao: status },
     });
   }
+
+  async listarVitrines(): Promise<VitrinePublicaItem[]> {
+    const vitrines = await this.prisma.$queryRaw<Array<{
+      uf: string;
+      cidade: string;
+      categoria: string;
+      bairro: string | null;
+      totalFornecedores: number;
+    }>>(Prisma.sql`
+      SELECT
+        pf.uf,
+        pf.cidade,
+        s.categoria::text AS categoria,
+        b.nome AS bairro,
+        COUNT(DISTINCT pf.id)::INTEGER AS "totalFornecedores"
+      FROM "perfis_fornecedor" pf
+      INNER JOIN "usuarios" u ON pf.usuario_id = u.id
+      INNER JOIN "servicos" s ON s.perfil_fornecedor_id = pf.id AND s.ativo = true
+      LEFT JOIN "bairros" b ON pf.bairro_id = b.id
+      WHERE pf.status_aprovacao = 'APROVADO'
+        AND u.bloqueado_em IS NULL
+      GROUP BY pf.uf, pf.cidade, s.categoria, b.nome
+      ORDER BY pf.uf ASC, pf.cidade ASC, s.categoria ASC, b.nome ASC NULLS FIRST
+    `);
+
+    return vitrines.map((v) => ({
+      uf: v.uf,
+      cidade: v.cidade,
+      categoria: v.categoria,
+      bairro: v.bairro,
+      totalFornecedores: Number(v.totalFornecedores),
+    }));
+  }
+
+  async listarAvaliacoesPublicas(
+    perfilFornecedorId: string,
+    skip: number,
+    take: number,
+  ): Promise<AvaliacaoPublicaItem[]> {
+    const registros = await this.prisma.avaliacao.findMany({
+      where: {
+        contratacao: { perfilFornecedorId },
+        autor: PapelAvaliacao.ORGANIZADOR,
+        revelada: true,
+        ocultadaEm: null,
+      },
+      select: {
+        id: true,
+        nota: true,
+        qualidade: true,
+        pontualidade: true,
+        comunicacao: true,
+        cumpriuProposta: true,
+        custoBeneficio: true,
+        comentario: true,
+        resposta: true,
+        respondidaEm: true,
+        criadoEm: true,
+        contratacao: {
+          select: {
+            evento: {
+              select: {
+                organizador: {
+                  select: {
+                    nome: true,
+                    fotoUrl: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      orderBy: { criadoEm: 'desc' },
+      skip,
+      take,
+    });
+
+    return registros.map((r) => {
+      const nomeCompleto = r.contratacao.evento.organizador.nome;
+      const partes = (nomeCompleto || '').trim().split(/\s+/).filter(Boolean);
+      const primeiroNome = partes[0] || 'Anônimo';
+      const ultimoNome = partes.length > 1 ? partes[partes.length - 1] : '';
+      const nomeAbreviado = ultimoNome
+        ? `${primeiroNome} ${ultimoNome[0].toUpperCase()}.`
+        : primeiroNome;
+
+      return {
+        id: r.id,
+        nota: Number(r.nota),
+        qualidade: r.qualidade,
+        pontualidade: r.pontualidade,
+        comunicacao: r.comunicacao,
+        cumpriuProposta: r.cumpriuProposta,
+        custoBeneficio: r.custoBeneficio,
+        comentario: r.comentario,
+        resposta: r.resposta,
+        respondidaEm: r.respondidaEm,
+        criadoEm: r.criadoEm,
+        autorNome: nomeAbreviado,
+        organizador: {
+          primeiroNome: nomeAbreviado,
+          nomeAbreviado,
+          fotoUrl: r.contratacao.evento.organizador.fotoUrl,
+        },
+      };
+    });
+  }
+
+  async contarAvaliacoesPublicas(perfilFornecedorId: string): Promise<number> {
+    return this.prisma.avaliacao.count({
+      where: {
+        contratacao: { perfilFornecedorId },
+        autor: PapelAvaliacao.ORGANIZADOR,
+        revelada: true,
+        ocultadaEm: null,
+      },
+    });
+  }
+}
+
+export interface VitrinePublicaItem {
+  uf: string;
+  cidade: string;
+  categoria: string;
+  bairro: string | null;
+  totalFornecedores: number;
+}
+
+export interface AvaliacaoPublicaItem {
+  id: string;
+  nota: number;
+  qualidade: number | null;
+  pontualidade: number | null;
+  comunicacao: number | null;
+  cumpriuProposta: number | null;
+  custoBeneficio: number | null;
+  comentario: string | null;
+  resposta: string | null;
+  respondidaEm: Date | null;
+  criadoEm: Date;
+  autorNome: string;
+  organizador: {
+    primeiroNome: string;
+    nomeAbreviado: string;
+    fotoUrl: string | null;
+  };
 }

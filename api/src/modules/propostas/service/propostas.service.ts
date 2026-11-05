@@ -118,7 +118,10 @@ export class PropostasService {
     });
   }
 
-  async listarPorSolicitacao(usuarioId: string, solicitacaoId: string): Promise<Proposta[]> {
+  async listarPorSolicitacao(
+    usuarioId: string,
+    solicitacaoId: string,
+  ): Promise<Array<Proposta & { respondeuEmMinutos: number }>> {
     const solicitacao = await this.solicitacoes.buscarPorIdCompleta(solicitacaoId);
     if (!solicitacao) {
       throw new NotFoundException('Solicitação não encontrada');
@@ -132,7 +135,22 @@ export class PropostasService {
       throw new NotFoundException('Solicitação não encontrada');
     }
 
-    return this.propostas.listarPorSolicitacao(solicitacaoId);
+    const propostas = await this.propostas.listarPorSolicitacao(solicitacaoId);
+    return propostas.map((p) => {
+      const minutos =
+        p.criadoEm && solicitacao.criadoEm
+          ? Math.max(
+              0,
+              Math.round(
+                (new Date(p.criadoEm).getTime() - new Date(solicitacao.criadoEm).getTime()) / 60000,
+              ),
+            )
+          : 0;
+      return {
+        ...p,
+        respondeuEmMinutos: minutos,
+      };
+    });
   }
 
   async recusar(organizadorId: string, propostaId: string): Promise<Proposta> {
@@ -399,6 +417,18 @@ export class PropostasService {
             .filter((s) => s.length > 0)
         : [];
 
+      const respondeuEmMinutos =
+        proposta.criadoEm && proposta.solicitacao?.criadoEm
+          ? Math.max(
+              0,
+              Math.round(
+                (new Date(proposta.criadoEm).getTime() -
+                  new Date(proposta.solicitacao.criadoEm).getTime()) /
+                  60000,
+              ),
+            )
+          : 0;
+
       resultados.push({
         id: proposta.id,
         solicitacaoId: proposta.solicitacaoId,
@@ -412,6 +442,7 @@ export class PropostasService {
         descricao: proposta.descricao,
         itensInclusos,
         itensNaoInclusos: [],
+        respondeuEmMinutos,
         fornecedor: {
           id: pf.id,
           usuarioId: pf.usuarioId,
@@ -446,6 +477,7 @@ export interface PropostaComparada {
   descricao: string;
   itensInclusos: string[];
   itensNaoInclusos: string[];
+  respondeuEmMinutos: number;
   fornecedor: {
     id: string;
     usuarioId: string;
