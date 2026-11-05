@@ -11,6 +11,7 @@ import { ContinuarDeOndeParou } from '@/components/layout/continuar';
 import { BoasVindas } from '@/components/layout/boas-vindas';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { diasAte } from '@/features/eventos/jornada';
+import { normalizarPeriodoMetricas, PainelMetricasAdmin } from '@/features/admin/painel-metricas';
 import { lerLocal } from '@/lib/local';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { chamarApi } from '@/lib/api';
@@ -23,6 +24,7 @@ import type {
   Contratacao,
   PedidoMudancaData,
   MeusCreditos,
+  MetricasAdmin,
   Evento,
   EventoDaEquipe,
   Pagina as PaginaApi,
@@ -34,8 +36,13 @@ import type {
 const COR_APROVACAO = { PENDENTE: 'amarelo', APROVADO: 'verde', REJEITADO: 'vermelho', SUSPENSO: 'vermelho' } as const;
 
 /** Início: cada perfil vê o que tem para fazer agora. Listas que falham ficam vazias, sem derrubar a página. */
-export default async function Painel() {
+export default async function Painel({
+  searchParams,
+}: {
+  searchParams?: Promise<{ periodo?: string }>;
+}) {
   const usuario = await exigirUsuario();
+  const params = searchParams ? await searchParams : {};
   const primeiroNome = usuario.nome.split(' ')[0];
   const atalhos = MENUS[usuario.perfil].filter((item) => item.href !== '/painel');
 
@@ -46,7 +53,7 @@ export default async function Painel() {
       <Pagina titulo={`Olá, ${primeiroNome}`}>
         {usuario.perfil === 'ORGANIZADOR' ? <InicioOrganizador /> : null}
         {usuario.perfil === 'FORNECEDOR' ? <InicioFornecedor /> : null}
-        {usuario.perfil === 'ADMIN' ? <InicioAdmin /> : null}
+        {usuario.perfil === 'ADMIN' ? <InicioAdmin periodo={params.periodo} /> : null}
 
         {usuario.perfil !== 'ADMIN' ? <ContinuarDeOndeParou /> : null}
 
@@ -373,9 +380,19 @@ async function InicioFornecedor() {
   );
 }
 
-async function InicioAdmin() {
-  const resposta = await chamarApi<ResumoAdmin>('/admin/resumo');
-  const resumo = resposta.ok ? resposta.dados : null;
+async function InicioAdmin({ periodo: periodoBruto }: { periodo?: string }) {
+  const periodo = normalizarPeriodoMetricas(periodoBruto);
+  const [resMetricas, resResumo] = await Promise.all([
+    chamarApi<MetricasAdmin>('/admin/metricas', { query: { periodo } }),
+    chamarApi<ResumoAdmin>('/admin/resumo'),
+  ]);
+  const metricas = resMetricas.ok ? resMetricas.dados : null;
+  const resumo = resResumo.ok ? resResumo.dados : null;
+
+  if (metricas) {
+    return <PainelMetricasAdmin metricas={metricas} rotaBase="/painel" />;
+  }
+
   if (!resumo) return <Vazio icone="grafico">Não foi possível carregar o resumo agora.</Vazio>;
   const blocos: Array<[string, number, string?]> = [
     ['Organizadores', resumo.usuariosPorPerfil.ORGANIZADOR ?? 0],

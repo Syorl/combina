@@ -673,3 +673,52 @@ export interface OcorrenciaResumo extends Omit<Ocorrencia, 'contratacao'> {
   valorCongelado: Decimal;
   contratacao: { id: string; evento: { id: string; nome: string; data: string }; perfilFornecedor: { id: string; nomeComercial: string } };
 }
+
+export interface ItemIndicacao {
+  id: string;
+  nomeIndicado: string;
+  criadoEm: string;
+  creditoConcedido: boolean;
+  creditoConcedidoEm: string | null;
+}
+
+export interface PainelIndicacao {
+  codigo: string;
+  indicacoes: ItemIndicacao[];
+}
+
+export type PeriodoMetricasAdmin = '30d' | '90d' | '12m';
+
+export interface PontoSerieAdmin {
+  data: string;
+  usuariosNovos: number;
+  pedidos: number;
+  contratacoes: number;
+}
+
+export interface MetricasAdmin {
+  periodo: PeriodoMetricasAdmin;
+  periodoDias: number;
+  usuariosNovos: number;
+  fornecedores: {
+    ativos: number;
+    pendentes: number;
+  };
+  fornecedoresAtivos: number;
+  fornecedoresPendentes: number;
+  pedidos: number;
+  contratacoes: number;
+  valorEmCustodia: Decimal;
+  ocorrenciasAbertas: number;
+  denunciasPendentes: number;
+  topCategorias: Array<{
+    categoria: Categoria;
+    total: number;
+  }>;
+  topCidades: Array<{
+    cidade: string;
+    uf: string;
+    total: number;
+  }>;
+  series: PontoSerieAdmin[];
+}
