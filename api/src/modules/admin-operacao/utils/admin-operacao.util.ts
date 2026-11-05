@@ -84,7 +84,12 @@ export function formatarDecimalCsv(valor: Prisma.Decimal | number | null | undef
 
 export function escaparCampoCsv(valor: unknown): string {
   if (valor === null || valor === undefined) return '';
-  const str = String(valor);
+  let str = String(valor);
+  // Injeção de fórmula: texto vindo de usuário (nome, descrição) que começa com = + - @ ou tab vira fórmula no
+  // Excel/LibreOffice. Números (ex.: "-50,00") continuam como estão.
+  if (/^[=+\-@\t\r]/.test(str) && !/^-?\d[\d.]*(,\d+)?$/.test(str)) {
+    str = `'${str}`;
+  }
   if (str.includes(';') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
     return `"${str.replace(/"/g, '""')}"`;
   }
