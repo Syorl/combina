@@ -67,9 +67,9 @@ export class ChatController {
     res.setHeader('Cache-Control', 'private, max-age=3600');
 
     if (anexo.tipo === TipoAnexoMensagem.PDF) {
-      res.setHeader('Content-Disposition', `attachment; filename="${anexo.nomeDownload}"`);
+      res.setHeader('Content-Disposition', disposicao('attachment', anexo.nomeDownload));
     } else {
-      res.setHeader('Content-Disposition', `inline; filename="${anexo.nomeDownload}"`);
+      res.setHeader('Content-Disposition', disposicao('inline', anexo.nomeDownload));
     }
 
     anexo.fluxo.on('error', () => res.destroy());
@@ -108,4 +108,10 @@ export class ChatController {
   async emitirTicket(@Req() req: RequestAutenticada): Promise<{ ticket: string; expiraEm: Date }> {
     return this.tickets.emitir(req.usuario.id);
   }
+}
+
+/** Nome em ASCII para clientes antigos e o original em UTF-8 (RFC 6266), sem quebrar o cabeçalho com acentos/CJK. */
+function disposicao(tipo: 'attachment' | 'inline', nome: string): string {
+  const ascii = nome.normalize('NFD').replace(/[^\x20-\x7E]/g, '_');
+  return `${tipo}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(nome)}`;
 }
