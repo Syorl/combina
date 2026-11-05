@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import type { EstadoForm, Usuario } from '@/types/auth';
 import { chamarApi } from '@/lib/api';
+import { ehCaminhoRelativoSeguro } from '@/lib/formatar';
 import { encerrarSessao, iniciarSessao } from '@/lib/sessao';
 
 interface RespostaAuth {
@@ -11,6 +12,16 @@ interface RespostaAuth {
 }
 
 const texto = (dados: FormData, nome: string) => String(dados.get(nome) ?? '');
+
+/**
+ * Para onde ir depois de entrar: o `voltar` do formulário só vale se for um caminho interno (nunca URL externa nem `//host`,
+ * que seria open redirect) e não for uma tela de acesso (evita laço); senão, o painel.
+ */
+function destinoAposAcesso(dados: FormData): string {
+  const voltar = texto(dados, 'voltar');
+  if (!voltar || !ehCaminhoRelativoSeguro(voltar) || voltar.startsWith('/auth')) return '/painel';
+  return voltar;
+}
 
 export async function cadastrar(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
   const campos = { nome: texto(dados, 'nome'), email: texto(dados, 'email'), perfil: texto(dados, 'perfil'), aceite: texto(dados, 'aceite') };
@@ -24,7 +35,7 @@ export async function cadastrar(_: EstadoForm, dados: FormData): Promise<EstadoF
     return { erro: resposta.status === 409 ? 'Este e-mail já está em uso.' : resposta.erro, campos };
   }
   await iniciarSessao(resposta.dados.accessToken);
-  redirect('/painel');
+  redirect(destinoAposAcesso(dados));
 }
 
 export async function entrar(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
@@ -37,7 +48,7 @@ export async function entrar(_: EstadoForm, dados: FormData): Promise<EstadoForm
     return { erro: resposta.status === 401 ? 'E-mail ou senha incorretos.' : resposta.erro, campos };
   }
   await iniciarSessao(resposta.dados.accessToken);
-  redirect('/painel');
+  redirect(destinoAposAcesso(dados));
 }
 
 export async function recuperarSenha(_: EstadoForm, dados: FormData): Promise<EstadoForm> {

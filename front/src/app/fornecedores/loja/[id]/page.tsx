@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Secao, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
+import { Icone } from '@/components/ui/icones';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { JsonLd, SemVitrine, TrilhaPublica, categoriasDe, negocioLocal, precoMinimo, trilhaJsonLd } from '@/features/publico/componentes';
@@ -117,8 +118,17 @@ export default async function LojaPublica({ params }: Props) {
             Crie sua conta, cadastre o evento e peça a proposta. Você compara valores, sinal e o que está incluso antes de decidir.
             {preco ? <> Preços a partir de <strong className="text-combina-dark">{preco}</strong>.</> : null}
           </p>
-          <Link href="/auth/cadastro" className={classeBotao}>Criar conta e pedir proposta</Link>
-          <Link href="/auth/login" className={classeBotaoSecundario}>Já tenho conta</Link>
+          {/* Abrem o popup de acesso por cima desta página e, depois de entrar, levam à loja dentro da conta (favoritar conclui sozinho). */}
+          <Link href={`/auth/cadastro?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}`)}`} className={classeBotao}>Criar conta e pedir proposta</Link>
+          <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}`)}`} className={classeBotaoSecundario}>Já tenho conta</Link>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}?acao=favoritar`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white text-sm font-bold hover:bg-combina-background">
+              <Icone nome="estrela" tamanho={16} /> Favoritar
+            </Link>
+            <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white text-sm font-bold hover:bg-combina-background">
+              <Icone nome="mensagem" tamanho={16} /> Conversar
+            </Link>
+          </div>
           <p className="border-t border-combina-border-light pt-3 text-sm">
             <Link href={cidade} className="font-semibold text-combina-primary-dark underline underline-offset-2">Outros fornecedores em {f.cidade}</Link>
           </p>

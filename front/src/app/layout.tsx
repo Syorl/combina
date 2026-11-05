@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { cookies } from 'next/headers';
-import { ViewTransition } from 'react';
+import { Suspense, ViewTransition } from 'react';
 import { InstalarApp } from '@/components/pwa/instalar-app';
 import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
 import { Movimento } from '@/components/ui/movimento';
 import { AvisoCookies } from '@/components/ui/aviso-cookies';
+import { RastreadorRota } from '@/components/ui/rastreador-rota';
 import { Toaster } from '@/components/ui/toasts';
 import { SITE_URL } from '@/lib/site';
 import { lerTema } from '@/lib/tema';
@@ -53,6 +54,9 @@ export default async function RootLayout({ children, modal }: { children: React.
         <FaixaSemConexao />
         <RegistrarServiceWorker />
         <InstalarApp />
+        <Suspense fallback={null}>
+          <RastreadorRota />
+        </Suspense>
         <Toaster />
         <AvisoCookies />
       </body>

@@ -1,13 +1,7 @@
-import { redirect } from 'next/navigation';
-import { Cartao } from '@/components/ui/campos';
-import { FormCadastro } from '@/features/auth/formularios';
-import { obterUsuario } from '@/lib/sessao';
+import { PaginaAcesso, type BuscaAcesso } from '@/features/auth/pagina-acesso';
 
-export default async function Cadastro() {
-  if (await obterUsuario()) redirect('/painel');
-  return (
-    <Cartao titulo="Criar conta">
-      <FormCadastro />
-    </Cartao>
-  );
+export const metadata = { title: 'Criar conta' };
+
+export default async function Cadastro({ searchParams }: { searchParams: Promise<BuscaAcesso> }) {
+  return <PaginaAcesso aba="cadastro" modo="pagina" busca={await searchParams} />;
 }
