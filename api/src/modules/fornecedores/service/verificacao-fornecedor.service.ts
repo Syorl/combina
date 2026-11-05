@@ -32,6 +32,19 @@ export class VerificacaoFornecedorService {
       throw new NotFoundException('Perfil de fornecedor não encontrado');
     }
 
+    const fotosValidas = await this.prisma.fotoPortfolio.count({
+      where: {
+        perfilFornecedorId: perfil.id,
+        descricaoAlt: { not: null },
+      },
+    });
+
+    if (fotosValidas < 3) {
+      throw new BadRequestException(
+        'São necessárias no mínimo 3 fotos no portfólio com descrição acessível para solicitar o selo Verificado.',
+      );
+    }
+
     const razaoSocial = dto.razaoSocial ?? perfil.nomeComercial;
     const telefoneVerificado = dto.telefoneVerificado ?? perfil.telefone ?? 'Não informado';
     const comprovanteEnderecoDescricao =
