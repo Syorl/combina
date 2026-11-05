@@ -4,11 +4,8 @@ import type { Page } from '@playwright/test';
 const FORNECEDOR = { conta: 'fornecedor001', loja: 'Atelier Buffet & Gastronomia', cidade: 'São Paulo', bairro: 'Jardins' };
 
 async function escolherCidade(page: Page, nome: string) {
-  // Mesmo efeito do rascunho (a página atualiza depois de abrir a etapa e pode zerar o campo): repete até a lista aparecer.
-  await expect(async () => {
-    await page.getByRole('combobox', { name: 'Cidade' }).fill(nome);
-    await page.getByRole('option').first().click({ timeout: 3000 });
-  }).toPass({ timeout: 20_000 });
+  await page.getByRole('combobox', { name: 'Cidade' }).fill(nome);
+  await page.getByRole('option').first().click();
 }
 
 /** Dia único por teste (o fornecedor só atende um evento por dia): evita choque entre execuções repetidas e entre os dois tamanhos de tela. */
@@ -33,15 +30,11 @@ async function criarEvento(page: Page, nome: string) {
   await proximaEtapa(page, 2);
   const data = page.getByLabel('Data', { exact: true });
   const dia = dataDoEvento();
-  // O salvamento do rascunho atualiza a página logo depois de abrir a etapa e pode zerar o campo nesses primeiros
-  // milissegundos (ninguém digita tão rápido); repete até o valor assentar.
-  await expect(async () => {
-    await data.fill(dia);
-    await data.press('Tab');
-    await expect(data).toHaveValue(dia, { timeout: 1500 });
-    await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page.getByText('Etapa 3 de 5')).toBeVisible({ timeout: 3000 });
-  }).toPass({ timeout: 20_000 });
+  await data.fill(dia);
+  await data.press('Tab');
+  await expect(data).toHaveValue(dia);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByText('Etapa 3 de 5')).toBeVisible();
   await page.waitForLoadState('networkidle');
   await escolherCidade(page, FORNECEDOR.cidade);
   await page.getByLabel('Bairro (opcional)').fill(FORNECEDOR.bairro);
@@ -52,10 +45,19 @@ async function criarEvento(page: Page, nome: string) {
   await expect(page).toHaveURL(/\/organizador\/eventos\/[0-9a-f-]{36}$/);
 }
 
-const guardar: { solicitacao?: string; conta?: string; contratacao?: string; evento: string } = { evento: `Festa E2E ${Date.now()}` };
+interface DadosFluxo { solicitacao?: string; conta?: string; contratacao?: string; evento: string }
+const dados: Record<string, DadosFluxo> = {};
+
+function obterDados(info: { project: { name: string } }): DadosFluxo {
+  if (!dados[info.project.name]) {
+    dados[info.project.name] = { evento: `Festa E2E ${info.project.name} ${Date.now()}` };
+  }
+  return dados[info.project.name];
+}
 
 test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avaliação', () => {
   test('organizador cria o evento', async ({ page }, info) => {
+    const guardar = obterDados(info);
     const conta = `e2e-fluxo-${Date.now()}-${info.project.name}@exemplo.combina.dev`;
     guardar.conta = conta;
     await abrir(page, '/auth/cadastro');
@@ -79,12 +81,10 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     if (celular(info)) await page.getByRole('button', { name: 'Pedir orçamento' }).click();
     await page.getByRole('combobox', { name: 'Evento', exact: true }).click();
     await page.getByRole('option', { name: new RegExp(guardar.evento) }).click();
-    // No celular o formulário da folha pode ser redesenhado logo após abrir e zerar o campo: repete até assentar.
+    await expect(page.getByRole('listbox')).not.toBeVisible();
     const mensagem = page.getByLabel('Mensagem para o fornecedor');
-    await expect(async () => {
-      await mensagem.fill('Olá! Quero um orçamento de fotografia para o aniversário.');
-      await expect(mensagem).toHaveValue(/orçamento/, { timeout: 1000 });
-    }).toPass({ timeout: 10_000 });
+    await mensagem.fill('Olá! Quero um orçamento de fotografia para o aniversário.');
+    await expect(mensagem).toHaveValue(/orçamento/);
     await page.getByRole('button', { name: 'Enviar solicitação' }).click();
     await expect(page).toHaveURL(/\/organizador\/solicitacoes\/[0-9a-f-]{36}/);
     guardar.solicitacao = page.url();
@@ -92,6 +92,7 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
   });
 
   test('fornecedor envia a proposta', async ({ browser }, info) => {
+    const guardar = obterDados(info);
     const { ctx, page } = await outraPessoa(browser, info);
     await entrar(page, email(FORNECEDOR.conta));
     await abrir(page, '/fornecedor/solicitacoes');
@@ -99,13 +100,14 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     await expect(page).toHaveURL(new RegExp("/fornecedor/solicitacoes/[0-9a-f-]{36}"));
     await page.getByLabel('Valor total em R$').fill('2000,00');
     await page.getByLabel('Descrição da proposta').fill('Cobertura fotográfica completa, 4 horas, com álbum digital.');
-    await page.getByLabel('Válida até').fill('30/06/2027');
+    await page.getByLabel('Válida até', { exact: true }).fill('30/06/2027');
     await page.getByRole('button', { name: 'Enviar proposta' }).click();
     await expect(page.getByText('Cobertura fotográfica completa').first()).toBeVisible();
     await ctx.close();
   });
 
-  test('organizador aceita a proposta e paga o sinal', async ({ page }) => {
+  test('organizador aceita a proposta e paga o sinal', async ({ page }, info) => {
+    const guardar = obterDados(info);
     await entrar(page, guardar.conta!);
     await abrir(page, new URL(guardar.solicitacao!).pathname, 'load');
     await page.getByRole('button', { name: /Aceitar/ }).first().click();
@@ -117,23 +119,24 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
   });
 
   test('chat em tempo real entre as duas contas e caixa de Conversas', async ({ browser }, info) => {
+    const guardar = obterDados(info);
     const org = await outraPessoa(browser, info);
     const forn = await outraPessoa(browser, info);
     await entrar(org.page, guardar.conta!);
     await entrar(forn.page, email(FORNECEDOR.conta));
 
     await abrir(org.page, new URL(guardar.contratacao!).pathname, 'load');
-    await expect(org.page.getByText(/Conectado:/)).toBeVisible();
+    await expect(org.page.getByText(/Ao vivo|Conectado:/)).toBeVisible();
     await abrir(forn.page, '/conversas', 'load');
     await forn.page.getByRole('link', { name: new RegExp(guardar.evento) }).first().click();
-    await expect(forn.page.getByText(/Conectado:/)).toBeVisible();
+    await expect(forn.page.getByText(/Ao vivo|Conectado:/)).toBeVisible();
 
     await org.page.getByLabel('Nova mensagem').fill('Oi! Posso confirmar o horário das 14h?');
-    await org.page.getByRole('button', { name: 'Enviar', exact: true }).click();
+    await org.page.getByRole('button', { name: /Enviar/ }).click();
     await expect(forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByText('Oi! Posso confirmar o horário das 14h?')).toBeVisible();
 
     await forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByLabel('Nova mensagem').fill('Pode sim, 14h está ótimo.');
-    await forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByRole('button', { name: 'Enviar', exact: true }).click();
+    await forn.page.getByRole('region', { name: 'Conversa', exact: true }).getByRole('button', { name: /Enviar/ }).click();
     await expect(org.page.getByText('Pode sim, 14h está ótimo.')).toBeVisible();
 
     // A caixa de Conversas do organizador mostra a conversa com a prévia da última mensagem.
