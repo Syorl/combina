@@ -63,8 +63,9 @@ function LinhaData({ href, data, titulo, detalhe, fim }: { href: string; data: s
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-bold group-hover:underline">{titulo}</span>
           {detalhe ? <span className="truncate text-sm text-combina-text-muted">{detalhe}</span> : null}
+          {fim ? <span className="mt-1 sm:hidden">{fim}</span> : null}
         </span>
-        {fim}
+        {fim ? <span className="hidden shrink-0 sm:block">{fim}</span> : null}
         <Icone nome="seta" tamanho={16} className="hidden shrink-0 text-combina-text-muted sm:block" />
       </Link>
     </li>

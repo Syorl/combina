@@ -75,8 +75,9 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
                       <span className="text-sm text-combina-text-muted">
                         {abertas > 0 ? `${abertas} ${abertas === 1 ? 'proposta para decidir' : 'propostas para decidir'}` : `Pedido em ${formatarData(s.criadoEm, false)}`}
                       </span>
+                      <span className="mt-1 sm:hidden"><Selo cor={abertas > 0 ? 'terracota' : s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{abertas > 0 ? 'Proposta recebida' : STATUS_SOLICITACAO[s.status]}</Selo></span>
                     </span>
-                    <Selo cor={abertas > 0 ? 'terracota' : s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{abertas > 0 ? 'Proposta recebida' : STATUS_SOLICITACAO[s.status]}</Selo>
+                    <span className="hidden sm:inline-flex"><Selo cor={abertas > 0 ? 'terracota' : s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{abertas > 0 ? 'Proposta recebida' : STATUS_SOLICITACAO[s.status]}</Selo></span>
                     <Icone nome="seta" tamanho={16} className="hidden shrink-0 text-combina-text-muted sm:block" />
                   </Link>
                 </li>

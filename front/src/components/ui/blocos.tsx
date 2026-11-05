@@ -162,9 +162,16 @@ export function ItemLista({
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-base font-extrabold leading-6 text-combina-dark group-hover:underline">{titulo}</span>
           {detalhe ? <span className="truncate text-sm leading-5 text-combina-text-muted">{detalhe}</span> : null}
+          {/* No celular, valor e status descem para baixo do título: o nome nunca é espremido. */}
+          {valor || status ? (
+            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:hidden">
+              {status}
+              {valor ? <span className="text-[15px] font-extrabold tabular-nums text-combina-dark">{valor}</span> : null}
+            </span>
+          ) : null}
         </span>
         {valor || status ? (
-          <span className="flex shrink-0 flex-col items-end gap-1">
+          <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
             {valor ? <span className="text-[15px] font-extrabold tabular-nums text-combina-dark">{valor}</span> : null}
             {status}
           </span>
