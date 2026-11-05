@@ -7,6 +7,7 @@ import { limiteAuthPorIp, limiteGlobal } from './config/throttle';
 import { ThrottlerTurmaGuard } from './shared/guards/throttler-turma.guard';
 import { validarEnv } from './config/env.validation';
 import { HealthController } from './health.controller';
+import { AdminOperacaoModule } from './modules/admin-operacao/admin-operacao.module';
 import { AgendaModule } from './modules/agenda/agenda.module';
 import { AuditoriaModule } from './modules/auditoria/auditoria.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -76,6 +77,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     FavoritosModule,
     ContaModule,
     PublicoModule,
+    AdminOperacaoModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerTurmaGuard }],
