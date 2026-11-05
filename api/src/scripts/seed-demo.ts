@@ -13,16 +13,20 @@ import {
   PapelCancelamento,
   PerfilUsuario,
   PrismaClient,
+  SituacaoRespostaMudancaData,
   StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusDenuncia,
   StatusEvento,
+  StatusMudancaData,
+  StatusOcorrencia,
   StatusPagamento,
   StatusProposta,
   StatusSolicitacao,
   StatusTarefa,
   StatusVerificacao,
   TipoNotificacao,
+  TipoOcorrencia,
   TipoPagamento,
 } from '../generated/prisma/client';
 import { VERSAO_TERMOS_ATUAL } from '../config/termos.config';
@@ -611,6 +615,13 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         ? 'Alta gastronomia para casamentos, formaturas e celebrações corporativas exclusivas. Cardápios autorais, ingredientes selecionados e equipe com treinamento de excelência.'
         : `Serviços profissionais de ${nomeComercial}. Especialistas em eventos sociais e corporativos de alto padrão com atendimento personalizado.`;
 
+      let dataCriacaoFornecedor = new Date();
+      if (i === 96) {
+        dataCriacaoFornecedor = new Date(Date.now() - 80 * 3600 * 1000); // 80 horas atrás (> 72h)
+      } else if (i === 97) {
+        dataCriacaoFornecedor = new Date(Date.now() - 52 * 3600 * 1000); // 52 horas atrás (> 48h)
+      }
+
       const perfil = await prisma.perfilFornecedor.create({
         data: {
           ...marca,
@@ -626,6 +637,7 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
           statusAprovacao,
           motivoStatus,
           aprovadoEm,
+          criadoEm: dataCriacaoFornecedor,
         },
       });
 
@@ -1594,6 +1606,330 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         endereco: 'Av. Boa Viagem, 2800',
         convidadosEstimados: 100,
         status: StatusEvento.ATIVO,
+      },
+    });
+
+    // 8.3 Cenários de Operação Admin (Atenção, Financeiro, Riscos e Agenda - f7-22)
+    console.log('Criando cenários para atenção, riscos e financeiro do admin...');
+
+    const fornecedor007 = perfisFornecedorCriados[6];
+    const fornecedor008 = perfisFornecedorCriados[7];
+    const fornecedor009 = perfisFornecedorCriados[8];
+    const fornecedor010 = perfisFornecedorCriados[9];
+    const fornecedor011 = perfisFornecedorCriados[10];
+    const fornecedorSuspenso = perfisFornecedorCriados[100]; // Fornecedor 101 (suspenso)
+
+    // (A) Contratação com Saldo Vencido (Carlos - Formatura)
+    const solSaldoVencido = await prisma.solicitacao.create({
+      data: {
+        eventoId: eventoCarlos.id,
+        perfilFornecedorId: fornecedor008.id,
+        mensagem: 'Orçamento para banda baile e som de formatura.',
+        status: StatusSolicitacao.CONTRATADA,
+      },
+    });
+
+    const propSaldoVencido = await prisma.proposta.create({
+      data: {
+        solicitacaoId: solSaldoVencido.id,
+        valor: 8000,
+        percentualSinal: 40,
+        valorSinal: 3200,
+        saldoRestante: 4800,
+        descricao: 'Banda completa de formatura e iluminação de pista.',
+        validaAte: dataCarlos,
+        status: StatusProposta.ACEITA,
+      },
+    });
+
+    const contSaldoVencido = await prisma.contratacao.create({
+      data: {
+        eventoId: eventoCarlos.id,
+        perfilFornecedorId: fornecedor008.id,
+        propostaId: propSaldoVencido.id,
+        valor: 8000,
+        percentualSinal: 40,
+        valorSinal: 3200,
+        saldoRestante: 4800,
+        status: StatusContratacao.ATIVA,
+        sinalPagoEm: new Date(Date.now() - 20 * 24 * 3600 * 1000),
+        saldoVenceEm: new Date(Date.now() - 3 * 24 * 3600 * 1000), // VENCIDO HÁ 3 DIAS!
+        saldoPagoEm: null,
+      },
+    });
+
+    await prisma.pagamento.create({
+      data: {
+        contratacaoId: contSaldoVencido.id,
+        tipo: TipoPagamento.PAGAMENTO,
+        valor: 3200,
+        status: StatusPagamento.PAGO,
+        modo: ModoPagamento.SIMULADO,
+        forma: FormaPagamento.PIX,
+        recibo: `RC-SINAL-${contSaldoVencido.id.slice(0, 8).toUpperCase()}`,
+      },
+    });
+
+    // (B) Contratação com Pré-reserva Expirada e Sinal Não Pago
+    const solPreReserva = await prisma.solicitacao.create({
+      data: {
+        eventoId: eventoCarlos.id,
+        perfilFornecedorId: fornecedor009.id,
+        mensagem: 'Orçamento para bar de caipirinhas.',
+        status: StatusSolicitacao.CONTRATADA,
+      },
+    });
+
+    const propPreReserva = await prisma.proposta.create({
+      data: {
+        solicitacaoId: solPreReserva.id,
+        valor: 5000,
+        percentualSinal: 40,
+        valorSinal: 2000,
+        saldoRestante: 3000,
+        descricao: 'Bar de coquetéis e caipirinhas com barmen especializados.',
+        validaAte: dataCarlos,
+        status: StatusProposta.ACEITA,
+      },
+    });
+
+    await prisma.contratacao.create({
+      data: {
+        eventoId: eventoCarlos.id,
+        perfilFornecedorId: fornecedor009.id,
+        propostaId: propPreReserva.id,
+        valor: 5000,
+        percentualSinal: 40,
+        valorSinal: 2000,
+        saldoRestante: 3000,
+        status: StatusContratacao.ATIVA,
+        preReservaExpiraEm: new Date(Date.now() - 12 * 3600 * 1000), // EXPIRADA HÁ 12H!
+        sinalPagoEm: null,
+      },
+    });
+
+    // (C) Repasse a Liberar Hoje (Evento de Marina ocorrido há 4 dias, 2 dias úteis concluídos)
+    const dataEventoRepasse = new Date(Date.now() - 4 * 24 * 3600 * 1000);
+    const eventoRepasseLiberar = await prisma.evento.create({
+      data: {
+        organizadorId: marina.id,
+        nome: 'Jantar Degustação dos Padrinhos',
+        descricao: 'Jantar íntimo de alinhamento com os padrinhos do casamento.',
+        data: dataEventoRepasse,
+        municipioId: 3550308,
+        cidade: 'São Paulo',
+        uf: 'SP',
+        convidadosEstimados: 25,
+        status: StatusEvento.ATIVO,
+      },
+    });
+
+    const solRepasse = await prisma.solicitacao.create({
+      data: {
+        eventoId: eventoRepasseLiberar.id,
+        perfilFornecedorId: fornecedor007.id,
+        mensagem: 'Orçamento para jantar volante com 25 pessoas.',
+        status: StatusSolicitacao.CONTRATADA,
+      },
+    });
+
+    const propRepasse = await prisma.proposta.create({
+      data: {
+        solicitacaoId: solRepasse.id,
+        valor: 5500,
+        percentualSinal: 40,
+        valorSinal: 2200,
+        saldoRestante: 3300,
+        descricao: 'Jantar volante e harmonização de vinhos.',
+        validaAte: dataEventoRepasse,
+        status: StatusProposta.ACEITA,
+      },
+    });
+
+    const contRepasseLiberar = await prisma.contratacao.create({
+      data: {
+        eventoId: eventoRepasseLiberar.id,
+        perfilFornecedorId: fornecedor007.id,
+        propostaId: propRepasse.id,
+        valor: 5500,
+        status: StatusContratacao.ATIVA,
+        sinalPagoEm: new Date(dataEventoRepasse.getTime() - 20 * 24 * 3600 * 1000),
+        saldoPagoEm: new Date(dataEventoRepasse.getTime() - 5 * 24 * 3600 * 1000),
+        saldoRestante: 0,
+        repassadoEm: null, // NÃO REPASSADO AINDA!
+      },
+    });
+
+    await prisma.pagamento.create({
+      data: {
+        contratacaoId: contRepasseLiberar.id,
+        tipo: TipoPagamento.PAGAMENTO,
+        valor: 5500,
+        status: StatusPagamento.PAGO,
+        modo: ModoPagamento.SIMULADO,
+        forma: FormaPagamento.PIX,
+        repassadoEm: null,
+      },
+    });
+
+    // (D) Evento na Semana com Pendência (daqui a 36h)
+    const dataEventoSemana = new Date(Date.now() + 36 * 3600 * 1000);
+    const eventoSemana = await prisma.evento.create({
+      data: {
+        organizadorId: marina.id,
+        nome: 'Recepção Boas-Vindas Família',
+        descricao: 'Coquetel de acolhida para familiares que vieram de fora.',
+        data: dataEventoSemana,
+        municipioId: 3550308,
+        cidade: 'São Paulo',
+        uf: 'SP',
+        convidadosEstimados: 35,
+        status: StatusEvento.ATIVO,
+      },
+    });
+
+    const solSemana = await prisma.solicitacao.create({
+      data: {
+        eventoId: eventoSemana.id,
+        perfilFornecedorId: fornecedor010.id,
+        mensagem: 'Orçamento para arranjos florais de boas-vindas.',
+        status: StatusSolicitacao.CONTRATADA,
+      },
+    });
+
+    const propSemana = await prisma.proposta.create({
+      data: {
+        solicitacaoId: solSemana.id,
+        valor: 4200,
+        percentualSinal: 40,
+        valorSinal: 1680,
+        saldoRestante: 2520,
+        descricao: 'Arranjos e iluminação para recepção intimista.',
+        validaAte: dataEventoSemana,
+        status: StatusProposta.ACEITA,
+      },
+    });
+
+    await prisma.contratacao.create({
+      data: {
+        eventoId: eventoSemana.id,
+        perfilFornecedorId: fornecedor010.id,
+        propostaId: propSemana.id,
+        valor: 4200,
+        status: StatusContratacao.ATIVA,
+        sinalPagoEm: new Date(Date.now() - 15 * 24 * 3600 * 1000),
+        saldoVenceEm: new Date(Date.now() - 1 * 24 * 3600 * 1000), // Saldo vencido antes do evento!
+        saldoPagoEm: null,
+        saldoRestante: 2520,
+      },
+    });
+
+    // (E) Contratação com Disputa / Ocorrência Aberta
+    const solOcorrencia = await prisma.solicitacao.create({
+      data: {
+        eventoId: eventoCasamento.id,
+        perfilFornecedorId: fornecedor011.id,
+        mensagem: 'Orçamento para pista de LED e efeitos especiais.',
+        status: StatusSolicitacao.CONTRATADA,
+      },
+    });
+
+    const propOcorrencia = await prisma.proposta.create({
+      data: {
+        solicitacaoId: solOcorrencia.id,
+        valor: 3800,
+        percentualSinal: 40,
+        valorSinal: 1520,
+        saldoRestante: 2280,
+        descricao: 'Pista de LED Paris e máquina de fumaça cênica.',
+        validaAte: dataFuturaMarina,
+        status: StatusProposta.ACEITA,
+      },
+    });
+
+    const contOcorrencia = await prisma.contratacao.create({
+      data: {
+        eventoId: eventoCasamento.id,
+        perfilFornecedorId: fornecedor011.id,
+        propostaId: propOcorrencia.id,
+        valor: 3800,
+        status: StatusContratacao.ATIVA,
+        sinalPagoEm: new Date(Date.now() - 5 * 24 * 3600 * 1000),
+      },
+    });
+
+    const ocorrenciaCriada = await prisma.ocorrencia.create({
+      data: {
+        protocolo: 'OC-202611-001',
+        contratacaoId: contOcorrencia.id,
+        autorId: marina.id,
+        papelAutor: PapelAvaliacao.ORGANIZADOR,
+        tipo: TipoOcorrencia.QUALIDADE_DIVERGENTE,
+        descricao: 'Divergência nas dimensões e resolução da pista de LED apresentada na amostra.',
+        status: StatusOcorrencia.ABERTA,
+      },
+    });
+
+    await prisma.historicoOcorrencia.create({
+      data: {
+        ocorrenciaId: ocorrenciaCriada.id,
+        atorId: marina.id,
+        titulo: 'Ocorrência registrada',
+        descricao: 'Organizador solicitou mediação da moderação.',
+      },
+    });
+
+    // (F) Mudança de Data Pendente
+    const solMudancaData = await prisma.solicitacaoMudancaData.create({
+      data: {
+        eventoId: eventoCasamento.id,
+        dataAtual: dataFuturaMarina,
+        novaDataProposta: new Date(dataFuturaMarina.getTime() + 7 * 24 * 3600 * 1000),
+        status: StatusMudancaData.PENDENTE,
+        prazoRespostaEm: new Date(Date.now() + 3 * 24 * 3600 * 1000),
+      },
+    });
+
+    await prisma.respostaMudancaDataFornecedor.create({
+      data: {
+        solicitacaoMudancaId: solMudancaData.id,
+        contratacaoId: contratacaoFoto.id,
+        perfilFornecedorId: fornecedor002.id,
+        situacao: SituacaoRespostaMudancaData.PENDENTE,
+      },
+    });
+
+    // (G) Contratação com Fornecedor Suspenso (Ativa risco FORNECEDOR_SUSPENSO)
+    const solSuspenso = await prisma.solicitacao.create({
+      data: {
+        eventoId: eventoCarlos.id,
+        perfilFornecedorId: fornecedorSuspenso.id,
+        mensagem: 'Orçamento para serviço gráfico de convites.',
+        status: StatusSolicitacao.CONTRATADA,
+      },
+    });
+
+    const propSuspenso = await prisma.proposta.create({
+      data: {
+        solicitacaoId: solSuspenso.id,
+        valor: 2500,
+        percentualSinal: 40,
+        valorSinal: 1000,
+        saldoRestante: 1500,
+        descricao: 'Convites clássicos em letterpress.',
+        validaAte: dataCarlos,
+        status: StatusProposta.ACEITA,
+      },
+    });
+
+    await prisma.contratacao.create({
+      data: {
+        eventoId: eventoCarlos.id,
+        perfilFornecedorId: fornecedorSuspenso.id,
+        propostaId: propSuspenso.id,
+        valor: 2500,
+        status: StatusContratacao.ATIVA,
+        sinalPagoEm: new Date(Date.now() - 10 * 24 * 3600 * 1000),
       },
     });
 
