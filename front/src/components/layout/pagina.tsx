@@ -142,6 +142,7 @@ const ATALHOS_CONTA: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
+    { href: '/fornecedor/pacotes', rotulo: 'Pacotes', icone: 'lista' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
   ADMIN: [],

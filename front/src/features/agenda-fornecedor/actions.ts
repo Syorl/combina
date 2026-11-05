@@ -15,11 +15,12 @@ export async function bloquearAgenda(_: EstadoForm, dados: FormData): Promise<Es
   if (!DATA.test(campos.dataInicio)) return { erro: 'Informe o dia a bloquear.', campos };
   if (campos.dataFim && !DATA.test(campos.dataFim)) return { erro: 'Data final inválida.', campos };
   if (campos.dataFim && campos.dataFim < campos.dataInicio) return { erro: 'A data final não pode ser antes da inicial.', campos };
-  const r = await enviar('/fornecedores/agenda/bloqueios', {
+  // Rota nova (f7-01): datas como dia inteiro (coluna DATE na API); os bloqueios de contratação não passam por aqui.
+  const r = await enviar('/fornecedores/me/agenda', {
     metodo: 'POST',
     corpo: {
-      dataInicio: `${campos.dataInicio}T00:00:00.000Z`,
-      dataFim: `${campos.dataFim || campos.dataInicio}T23:59:59.999Z`,
+      dataInicio: campos.dataInicio,
+      dataFim: campos.dataFim || campos.dataInicio,
       motivo: textoOuUndefined(dados, 'motivo'),
     },
   });
@@ -31,10 +32,11 @@ export async function bloquearAgenda(_: EstadoForm, dados: FormData): Promise<Es
 export async function desbloquearAgenda(id: string, _: EstadoForm, __: FormData): Promise<EstadoForm> {
   await exigirUsuario('FORNECEDOR');
   exigirUuid(id);
-  const r = await enviar(`/fornecedores/agenda/bloqueios/${id}`, { metodo: 'DELETE' });
+  // A API recusa (400) bloqueio vindo de contratação; a interface nem oferece o botão nesse caso.
+  const r = await enviar(`/fornecedores/me/agenda/${id}`, { metodo: 'DELETE' });
   if (!r.ok) return r.estado;
   revalidatePath('/fornecedor/agenda');
-  return {};
+  return { mensagem: 'Data desbloqueada.' };
 }
 
 export async function alternarDisponivelHoje(disponivel: boolean, _: EstadoForm, __: FormData): Promise<EstadoForm> {

@@ -341,3 +341,14 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   }
 }
 @keyframes capa-paralaxe { from { transform: scale(1.06); } to { transform: scale(1.06) translateY(14%); } }
+
+/* Agenda do fornecedor (f7-12): marcas que não dependem só de cor. Bloqueio = hachura a 45°; contratado = ponto cheio;
+   pré-reservado = meio ponto. Tudo em tokens, então o escuro sai sozinho; em alto contraste a hachura vira contorno. */
+.agenda-hachura {
+  background-color: var(--color-combina-background);
+  background-image: repeating-linear-gradient(45deg, var(--color-combina-border-focus) 0 1.5px, transparent 1.5px 7px);
+}
+.agenda-marca { display: inline-block; width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.agenda-marca-cheia { background: currentColor; }
+.agenda-marca-meia { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+@media (forced-colors: active) { .agenda-hachura { border: 2px dashed CanvasText; } }

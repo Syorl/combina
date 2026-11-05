@@ -3,6 +3,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
 import { desativarServico } from '@/features/fornecedores/actions';
+import { AbasCatalogo } from '@/features/pacotes/abas';
 import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Servico } from '@/types/dominio';
@@ -11,6 +12,7 @@ export default async function MeusServicos() {
   const servicos = await buscar<Servico[]>('/servicos/meus');
   return (
     <Pagina titulo="Meus serviços" acoes={<Link href="/fornecedor/servicos/novo" className={classeBotao}>Novo serviço</Link>}>
+      <AbasCatalogo atual="servicos" />
       {servicos.length === 0 ? (
         <Vazio icone="caixa">Você ainda não cadastrou serviços. Cadastre ao menos um para receber solicitações.</Vazio>
       ) : (

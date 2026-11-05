@@ -16,6 +16,7 @@ const ROTULOS: Record<string, string> = {
   contratacoes: 'Contratações',
   solicitacoes: 'Pedidos',
   servicos: 'Serviços',
+  pacotes: 'Pacotes',
   agenda: 'Agenda',
   perfil: 'Minha loja',
   portfolio: 'Portfólio',

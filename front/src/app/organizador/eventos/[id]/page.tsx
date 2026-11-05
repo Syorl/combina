@@ -12,9 +12,11 @@ import { buscar, exigirUuid } from '@/lib/servidor';
 import { chamarApi } from '@/lib/api';
 import type { Contratacao, DashboardEvento, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
 
-export default async function DetalheEvento({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ dataAlterada?: string }> }) {
+export default async function DetalheEvento({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ dataAlterada?: string; criado?: string }> }) {
   const id = exigirUuid((await params).id);
-  const dataAlterada = (await searchParams).dataAlterada === '1';
+  const sp = await searchParams;
+  const dataAlterada = sp.dataAlterada === '1';
+  const criado = sp.criado === '1';
   const [evento, solicitacoes, contratacoes, tarefas] = await Promise.all([
     buscar<Evento>(`/eventos/${id}`),
     buscar<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { eventoId: id, porPagina: 50 } }),
@@ -40,6 +42,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
       {dataAlterada ? <Celebracao titulo="Data alterada!" texto="Os fornecedores foram avisados da nova data." /> : null}
+      {criado ? <Celebracao titulo="Evento criado!" texto="Agora é escolher os fornecedores: a jornada abaixo mostra o próximo passo." /> : null}
 
       {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} dash={dash} /> : null}
 
@@ -47,7 +50,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
         <Dados
           itens={[
             ['Situação', <Selo key="s" cor={ativo ? 'verde' : 'cinza'}>{ativo ? 'Ativo' : 'Cancelado'}</Selo>],
-            ['Data', formatarData(evento.data)],
+            ['Data', evento.data ? formatarData(evento.data) : 'A definir'],
             ['Local', `${evento.endereco ? `${evento.endereco} · ` : ''}${evento.cidade}/${evento.uf}`],
             ['Convidados', evento.convidadosEstimados?.toString() ?? '—'],
             ['Descrição', evento.descricao ?? '—'],

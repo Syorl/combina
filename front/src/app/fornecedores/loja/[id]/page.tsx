@@ -5,11 +5,13 @@ import { Secao, classeBotao, classeBotaoSecundario } from '@/components/ui/bloco
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { JsonLd, SemVitrine, TrilhaPublica, categoriasDe, negocioLocal, precoMinimo, trilhaJsonLd } from '@/features/publico/componentes';
-import { buscarLoja, caminhoCidade, caminhoLoja, slugDaCategoria } from '@/features/publico/dados';
-import { CATEGORIAS, ehUuid, formatarBRL } from '@/lib/formatar';
+import { buscarDisponibilidade, buscarLoja, buscarPacotes, caminhoCidade, caminhoLoja, slugDaCategoria } from '@/features/publico/dados';
+import { CalendarioDisponibilidade } from '@/features/disponibilidade/calendario-disponibilidade';
+import { VitrinePacotes } from '@/features/pacotes/vitrine-pacotes';
+import { CATEGORIAS, ehUuid, formatarBRL, mesAtual } from '@/lib/formatar';
 import type { FornecedorPublico } from '@/types/dominio';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ mes?: string }> };
 
 async function carregar(idBruto: string) {
   if (!ehUuid(idBruto)) notFound();
@@ -48,9 +50,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Loja pública: o que o fornecedor faz, onde atende, preços-base, portfólio e nota. Para pedir proposta, cria conta. */
-export default async function LojaPublica({ params }: Props) {
+export default async function LojaPublica({ params, searchParams }: Props) {
   const { id } = await params;
   const { loja: f, restrito } = await carregar(id);
+  const hojeMes = mesAtual();
+  const pedido = (await searchParams).mes;
+  const mes = pedido && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= hojeMes ? pedido : hojeMes;
+  const [pacotes, disp] = f ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes)]) : [[], null];
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 
   if (!f) {
     return (
@@ -91,6 +98,12 @@ export default async function LojaPublica({ params }: Props) {
             </Secao>
           ) : null}
 
+          {pacotes.length > 0 ? (
+            <Secao titulo="Pacotes">
+              <VitrinePacotes pacotes={pacotes} hrefPedido={() => '/auth/cadastro'} rotuloPedido="Criar conta e pedir este pacote" />
+            </Secao>
+          ) : null}
+
           <Secao titulo="Serviços e preços">
             {f.servicos.length === 0 ? (
               <p className="text-sm text-combina-text-muted">Os serviços aparecem aqui assim que o fornecedor cadastrar.</p>
@@ -119,6 +132,12 @@ export default async function LojaPublica({ params }: Props) {
           </p>
           <Link href="/auth/cadastro" className={classeBotao}>Criar conta e pedir proposta</Link>
           <Link href="/auth/login" className={classeBotaoSecundario}>Já tenho conta</Link>
+          {disp ? (
+            <div id="datas" className="border-t border-combina-border-light pt-3">
+              <p className="mb-1 text-sm font-bold">Datas livres</p>
+              <CalendarioDisponibilidade disp={disp} hoje={hoje} mesMinimo={hojeMes} hrefMes={(m) => `${caminhoLoja(f.id)}?mes=${m}#datas`} />
+            </div>
+          ) : null}
           <p className="border-t border-combina-border-light pt-3 text-sm">
             <Link href={cidade} className="font-semibold text-combina-primary-dark underline underline-offset-2">Outros fornecedores em {f.cidade}</Link>
           </p>
