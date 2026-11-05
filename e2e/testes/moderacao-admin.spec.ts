@@ -1,7 +1,5 @@
 import { CONTAS, SEM_WCAG, API, celular, chamarApi, entrar, expect, semViolacoesWcag, test } from './base';
 
-const CONTRATACAO_PASSADA_ID = '80000000-0000-4000-8000-000000000001';
-
 test.describe('Moderação e verificação no painel admin', () => {
   test('admin oculta uma avaliação denunciada pelo popup de confirmação', async ({ page }, info) => {
     test.skip(celular(info), 'A avaliação denunciada é única no seed; o fluxo de escrita roda uma vez.');
@@ -14,14 +12,18 @@ test.describe('Moderação e verificação no painel admin', () => {
     expect(loginOrg.ok()).toBeTruthy();
     const { accessToken: tokenOrg } = (await loginOrg.json()) as { accessToken: string };
 
-    const resContratacao = await page.request.get(`${API}/contratacoes/${CONTRATACAO_PASSADA_ID}`, {
-      headers: { Authorization: `Bearer ${tokenOrg}` },
-    });
-    expect(resContratacao.ok()).toBeTruthy();
-    const contratacao = (await resContratacao.json()) as {
-      avaliacoes: Array<{ id: string; autor: string; comentario: string | null }>;
-    };
-    const avaliacaoAlvo = contratacao.avaliacoes.find((a) => a.autor === 'FORNECEDOR');
+    // A contratação passada do seed (a que tem a avaliação do fornecedor) é descoberta pela lista da organizadora.
+    const resLista = await page.request.get(`${API}/contratacoes`, { headers: { Authorization: `Bearer ${tokenOrg}` } });
+    expect(resLista.ok()).toBeTruthy();
+    const corpoLista = (await resLista.json()) as { id: string }[] | { dados: { id: string }[] };
+    const lista = Array.isArray(corpoLista) ? corpoLista : corpoLista.dados;
+    let avaliacaoAlvo: { id: string; autor: string } | undefined;
+    for (const { id } of lista) {
+      const r = await page.request.get(`${API}/contratacoes/${id}`, { headers: { Authorization: `Bearer ${tokenOrg}` } });
+      const c = (await r.json()) as { avaliacoes?: Array<{ id: string; autor: string; comentario: string | null }> };
+      avaliacaoAlvo = c.avaliacoes?.find((a) => a.autor === 'FORNECEDOR' && a.comentario?.startsWith('Excelente organizadora'));
+      if (avaliacaoAlvo) break;
+    }
     expect(avaliacaoAlvo).toBeTruthy();
 
     // Se estiver oculta de execução anterior, restaura antes como admin para garantir estado limpo.

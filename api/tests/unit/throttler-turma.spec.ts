@@ -115,6 +115,11 @@ describe('chaveDaConta / ehPedidoInterno / validação', () => {
     expect(ehPedidoInterno({ headers: { [CABECALHO_INTERNO]: 'abc' } }, 'abc')).toBe(true);
   });
 
+  it('contexto sem cabeçalhos (WebSocket do chat) não quebra', () => {
+    expect(ehPedidoInterno({} as never, 'abc')).toBe(false);
+    expect(ehPedidoInterno(undefined, 'abc')).toBe(false);
+  });
+
   it('valida os limites na inicialização', () => {
     expect(() => validarLimitesTurma({ THROTTLE_GLOBAL_LIMITE: '2000' })).not.toThrow();
     expect(() => validarLimitesTurma({ THROTTLE_GLOBAL_LIMITE: 'abc' })).toThrow(/THROTTLE_GLOBAL_LIMITE/);

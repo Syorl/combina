@@ -6,11 +6,13 @@ test.describe('push na conta, convite de indicação e painel de métricas do ad
     await abrir(page, '/conta/notificacoes');
 
     const interruptorPush = page.getByRole('switch', { name: 'Notificações push neste aparelho' });
+    // O input é invisível (sr-only) e a trilha desenhada por cima recebe o clique: clica-se no rótulo, como a pessoa faz.
+    const rotuloPush = page.locator('label').filter({ has: interruptorPush });
     await expect(interruptorPush).not.toBeChecked();
     await expect(page.getByText('Desativado neste aparelho')).toBeVisible();
 
     // Liga o push neste aparelho
-    await interruptorPush.click();
+    await rotuloPush.click();
     await expect(interruptorPush).toBeChecked();
     await expect(page.getByText('Ativo neste aparelho')).toBeVisible();
 
@@ -20,7 +22,7 @@ test.describe('push na conta, convite de indicação e painel de métricas do ad
     await expect(page.getByText('Ativo neste aparelho')).toBeVisible();
 
     // Desliga o push neste aparelho
-    await interruptorPush.click();
+    await rotuloPush.click();
     await expect(interruptorPush).not.toBeChecked();
     await expect(page.getByText('Desativado neste aparelho')).toBeVisible();
   });

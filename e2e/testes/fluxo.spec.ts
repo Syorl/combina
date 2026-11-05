@@ -17,6 +17,8 @@ function dataDoEvento(): string {
 async function proximaEtapa(page: Page, numero: number) {
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByText(`Etapa ${numero} de 5`)).toBeVisible();
+  // Cada etapa salva o rascunho (cookie + atualização da página): espera assentar antes de mexer nos campos.
+  await page.waitForLoadState('networkidle');
 }
 
 async function criarEvento(page: Page, nome: string) {
@@ -24,7 +26,12 @@ async function criarEvento(page: Page, nome: string) {
   await page.getByLabel('Nome do evento').fill(nome);
   await page.getByLabel('Tipo de evento').selectOption({ label: 'Aniversário' });
   await proximaEtapa(page, 2);
-  await page.getByLabel('Data', { exact: true }).fill(dataDoEvento());
+  const data = page.getByLabel('Data', { exact: true });
+  const dia = dataDoEvento();
+  await data.fill(dia);
+  // Sai do campo e confere o valor: o clique imediato em Continuar chegava antes de o estado do assistente assentar.
+  await data.press('Tab');
+  await expect(data).toHaveValue(dia);
   await proximaEtapa(page, 3);
   await escolherCidade(page, FORNECEDOR.cidade);
   await page.getByLabel('Bairro (opcional)').fill(FORNECEDOR.bairro);

@@ -11,6 +11,12 @@ import { alternarFavorito } from './actions';
  */
 export function CoracaoFavorito({ fornecedorId, nome, inicial, sobreFoto = false }: { fornecedorId: string; nome: string; inicial: boolean; sobreFoto?: boolean }) {
   const [ativo, setAtivo] = useState(inicial);
+  // Acompanha o servidor: depois de concluir a ação de visitante (ou favoritar em outra aba) a página é atualizada e o valor muda.
+  const [inicialVisto, setInicialVisto] = useState(inicial);
+  if (inicialVisto !== inicial) {
+    setInicialVisto(inicial);
+    setAtivo(inicial);
+  }
   const [pulso, setPulso] = useState(0);
   const reduzido = useReducedMotion();
   const [erro, setErro] = useState<string | null>(null);

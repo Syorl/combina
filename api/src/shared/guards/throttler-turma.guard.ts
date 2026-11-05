@@ -16,9 +16,10 @@ export function ehRotaDeAuth(req: { method?: string; path?: string; originalUrl?
 }
 
 /** O pedido veio do servidor do front, com o segredo compartilhado só na rede interna do compose? */
-export function ehPedidoInterno(req: { headers: Record<string, unknown> }, segredo = process.env.INTERNO_SEGREDO): boolean {
+export function ehPedidoInterno(req: { headers?: Record<string, unknown> } | undefined, segredo = process.env.INTERNO_SEGREDO): boolean {
   if (!segredo) return false;
-  const enviado = req.headers[CABECALHO_INTERNO];
+  // No WebSocket do chat o "request" não tem cabeçalhos HTTP: nunca é pedido interno.
+  const enviado = req?.headers?.[CABECALHO_INTERNO];
   if (typeof enviado !== 'string') return false;
   const a = Buffer.from(enviado);
   const b = Buffer.from(segredo);
