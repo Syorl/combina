@@ -105,6 +105,29 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
       sua primeira contratação ativa (sinal pago), tanto o indicador quanto o indicado recebem créditos de indicação
       (padrão R$ 50, validade de 12 meses), concedidos uma única vez por indicado.
 
+24. **Contratos eletrônicos e PDF:**
+    - Ao aceitar proposta, o contrato é gerado automaticamente na mesma transação com partes, evento, serviço, valores, sinal, política de cancelamento oficial e hash SHA-256 estável do conteúdo.
+    - O contrato é imutável após a geração/primeiro aceite eletrônico.
+    - Geração de documento PDF em memória via biblioteca `pdfkit` (versão fixada).
+    - Download do PDF em `GET /contratacoes/:id/contrato.pdf` e consulta em `GET /contratacoes/:id/contrato` acessíveis estritamente pelas partes envolvidas (terceiro recebe 404 IDOR).
+    - Aceite eletrônico das duas partes em `POST /contratacoes/:id/contrato/aceitar`, registrando timestamp UTC, endereço IP truncado/anonimizado e User-Agent curto. Aceite único por parte (duplicidade retorna 409 Conflict; terceiro recebe 404 IDOR).
+
+25. **Selo Verificado e Selo Responde Rápido:**
+    - Fornecedor submete CNPJ via `POST /fornecedores/me/verificacao`, validado com algoritmo oficial dos dois dígitos verificadores (rejeita sequências repetidas e dígitos inválidos com 400 Bad Request).
+    - Admin confere e marca fornecedor como verificado via `POST /admin/fornecedores/:id/verificar` (acessível apenas por perfil ADMIN; outros perfis recebem 403 Forbidden). Ação auditada em `RegistroAuditoria` (`ADMIN_FORNECEDOR_VERIFICADO`).
+    - Selo "Responde rápido" calculado dinamicamente: fornecedores cuja mediana de tempo de resposta a solicitações nos últimos 30 dias seja inferior a 2 horas recebem `respondeRapido = true`.
+    - Ambos os selos (`verificado` e `respondeRapido`) são expostos na vitrine pública (`GET /fornecedores/:id`) e nos cards da listagem do marketplace (`GET /fornecedores`).
+
+26. **Moderação no Painel Administrativo:**
+    - Fila de moderação do admin para denúncias de avaliações, mensagens e perfis de fornecedor.
+    - Decisões aplicáveis em `POST /admin/denuncias/:id/decidir`:
+      - `OCULTAR`: fecha a denúncia como `PROCEDENTE` e oculta a avaliação ou mensagem denunciada (`ocultadaEm`).
+      - `MANTER`: fecha a denúncia como `ARQUIVADA` e mantém o conteúdo visível.
+      - `ADVERTIR`: fecha como `PROCEDENTE`, mantém o conteúdo visível e envia notificação oficial de advertência ao autor do conteúdo denunciado (`MODERACAO_ADVERTENCIA`).
+      - `SUSPENDER_FORNECEDOR`: fecha denúncia como `PROCEDENTE` e suspende o perfil do fornecedor.
+      - `ARQUIVAR`: arquiva denúncias improcedentes.
+    - Todas as decisões de moderação são registradas na trilha de auditoria (`ADMIN_DENUNCIA_DECIDIDA`).
+
 ## Fluxo do MVP
 
 evento → fornecedor (marketplace) → solicitação → proposta → contratação (pagamento simulado) → cancelamento → avaliação

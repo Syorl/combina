@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   PapelAvaliacao,
@@ -18,6 +19,7 @@ import {
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { SELECT_CONTRATACAO, type ContratacaoProjetada } from '../../contratacoes/repository/contratacao.select';
+import { ContratosService } from '../../contratacoes/service/contratos.service';
 import { SolicitacoesRepository } from '../../solicitacoes/repository/solicitacoes.repository';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
 import { AgendaFornecedorService } from '../../fornecedores/service/agenda-fornecedor.service';
@@ -36,6 +38,7 @@ export class PropostasService {
     private readonly notificacoes: NotificacoesService,
     private readonly auditoria: AuditoriaService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly contratosService?: ContratosService,
   ) {}
 
   async criar(fornecedorUsuarioId: string, solicitacaoId: string, dto: CriarPropostaDto): Promise<Proposta> {
@@ -274,6 +277,10 @@ export class PropostasService {
         alvoId: contratacao.id,
         detalhes: { propostaId: proposta.id, preReservaExpiraEm },
       });
+
+      if (this.contratosService) {
+        await this.contratosService.criarContratoParaContratacao(contratacao.id, tx);
+      }
 
       return tx.contratacao.findUniqueOrThrow({
         where: { id: contratacao.id },

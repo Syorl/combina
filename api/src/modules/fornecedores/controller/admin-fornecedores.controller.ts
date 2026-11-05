@@ -56,4 +56,13 @@ export class AdminFornecedoresController {
   ): Promise<PerfilFornecedor> {
     return this.fornecedores.suspender(id, dto.motivo, req.usuario.id);
   }
+
+  @Post(':id/verificar')
+  @HttpCode(HttpStatus.OK)
+  verificar(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<PerfilFornecedor> {
+    return this.fornecedores.verificar(id, req.usuario.id);
+  }
 }

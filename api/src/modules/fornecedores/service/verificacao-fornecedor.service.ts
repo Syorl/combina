@@ -6,6 +6,7 @@ import {
   type VerificacaoFornecedor,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
+import { validarCnpj } from '../../../shared/utils/cnpj.util';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { DecidirVerificacaoDto } from '../dto/decidir-verificacao.dto';
@@ -22,31 +23,27 @@ export class VerificacaoFornecedorService {
   ) {}
 
   async solicitar(usuarioId: string, dto: SolicitarVerificacaoDto): Promise<VerificacaoFornecedor> {
+    if (!validarCnpj(dto.cnpj)) {
+      throw new BadRequestException('CNPJ inválido');
+    }
+
     const perfil = await this.fornecedoresRepo.buscarPorUsuarioId(usuarioId);
     if (!perfil) {
       throw new NotFoundException('Perfil de fornecedor não encontrado');
     }
 
-    const fotosValidas = await this.prisma.fotoPortfolio.count({
-      where: {
-        perfilFornecedorId: perfil.id,
-        descricaoAlt: { not: null },
-      },
-    });
-
-    if (fotosValidas < 3) {
-      throw new BadRequestException(
-        'São necessárias no mínimo 3 fotos no portfólio com descrição acessível para solicitar o selo Verificado.',
-      );
-    }
+    const razaoSocial = dto.razaoSocial ?? perfil.nomeComercial;
+    const telefoneVerificado = dto.telefoneVerificado ?? perfil.telefone ?? 'Não informado';
+    const comprovanteEnderecoDescricao =
+      dto.comprovanteEnderecoDescricao ?? 'Envio de CNPJ para verificação cadastral';
 
     return this.prisma.verificacaoFornecedor.upsert({
       where: { perfilFornecedorId: perfil.id },
       update: {
         cnpj: dto.cnpj,
-        razaoSocial: dto.razaoSocial,
-        telefoneVerificado: dto.telefoneVerificado,
-        comprovanteEnderecoDescricao: dto.comprovanteEnderecoDescricao,
+        razaoSocial,
+        telefoneVerificado,
+        comprovanteEnderecoDescricao,
         status: StatusVerificacao.PENDENTE,
         motivoRejeicao: null,
         analisadoEm: null,
@@ -55,9 +52,9 @@ export class VerificacaoFornecedorService {
       create: {
         perfilFornecedorId: perfil.id,
         cnpj: dto.cnpj,
-        razaoSocial: dto.razaoSocial,
-        telefoneVerificado: dto.telefoneVerificado,
-        comprovanteEnderecoDescricao: dto.comprovanteEnderecoDescricao,
+        razaoSocial,
+        telefoneVerificado,
+        comprovanteEnderecoDescricao,
         status: StatusVerificacao.PENDENTE,
       },
     });

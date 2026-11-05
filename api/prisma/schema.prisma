@@ -130,6 +130,8 @@ enum TipoNotificacao {
   VERIFICACAO_REJEITADA
   LEMBRETE_EVENTO
   LEMBRETE_AVALIACAO
+  MODERACAO_ADVERTENCIA
+  CONTRATO_ACEITO
 }
 
 enum StatusMudancaData {
@@ -457,21 +459,42 @@ model Contratacao {
   criadoEm           DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  proposta           Proposta                        @relation(fields: [propostaId], references: [id], onDelete: Restrict)
-  evento             Evento                          @relation(fields: [eventoId], references: [id], onDelete: Restrict)
-  perfilFornecedor   PerfilFornecedor                @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
-  pagamentos         Pagamento[]
-  avaliacoes         Avaliacao[]
-  creditosGerados    CreditoOrganizador[]            @relation("CreditoOrigem")
-  creditosUtilizados CreditoOrganizador[]            @relation("CreditoUso")
-  respostasMudanca   RespostaMudancaDataFornecedor[]
-  ocorrencias        Ocorrencia[]
-  bloqueiosAgenda    BloqueioAgenda[]
+  proposta          Proposta             @relation(fields: [propostaId], references: [id], onDelete: Restrict)
+  evento            Evento               @relation(fields: [eventoId], references: [id], onDelete: Restrict)
+  perfilFornecedor  PerfilFornecedor     @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
+  pagamentos        Pagamento[]
+  avaliacoes        Avaliacao[]
+  creditosGerados   CreditoOrganizador[] @relation("CreditoOrigem")
+  creditosUtilizados CreditoOrganizador[] @relation("CreditoUso")
+  respostasMudanca  RespostaMudancaDataFornecedor[]
+  ocorrencias       Ocorrencia[]
+  bloqueiosAgenda   BloqueioAgenda[]
+  contrato          Contrato?
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
   @@index([status, preReservaExpiraEm])
   @@map("contratacoes")
+}
+
+model Contrato {
+  id                         String    @id @default(uuid()) @db.Uuid
+  contratacaoId              String    @unique @map("contratacao_id") @db.Uuid
+  numero                     String    @unique @db.VarChar(50)
+  hashSha256                 String    @map("hash_sha256") @db.VarChar(64)
+  termos                     String    @db.Text
+  aceiteOrganizadorEm        DateTime? @map("aceite_organizador_em") @db.Timestamptz(3)
+  aceiteOrganizadorIp        String?   @map("aceite_organizador_ip") @db.VarChar(45)
+  aceiteOrganizadorUserAgent  String?   @map("aceite_organizador_user_agent") @db.VarChar(255)
+  aceiteFornecedorEm         DateTime? @map("aceite_fornecedor_em") @db.Timestamptz(3)
+  aceiteFornecedorIp         String?   @map("aceite_fornecedor_ip") @db.VarChar(45)
+  aceiteFornecedorUserAgent  String?   @map("aceite_fornecedor_user_agent") @db.VarChar(255)
+  criadoEm                   DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm               DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  contratacao Contratacao @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
+
+  @@map("contratos")
 }
 
 model Avaliacao {
@@ -702,6 +725,8 @@ enum AcaoAuditoria {
   EMAIL_TROCA_SOLICITADA
   EMAIL_ALTERADO
   FOTO_PERFIL_ATUALIZADA
+  CONTRATO_ACEITO
+  ADMIN_FORNECEDOR_VERIFICADO
 }
 
 /// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.

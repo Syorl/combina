@@ -1,22 +1,21 @@
-import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 
 export class SolicitarVerificacaoDto {
   @IsString()
-  @IsNotEmpty()
-  @Length(14, 20)
+  @IsNotEmpty({ message: 'O CNPJ é obrigatório' })
   cnpj: string;
 
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @Length(3, 150)
-  razaoSocial: string;
+  razaoSocial?: string;
 
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @Length(8, 25)
-  telefoneVerificado: string;
+  telefoneVerificado?: string;
 
   @IsString()
-  @IsNotEmpty()
-  comprovanteEnderecoDescricao: string;
+  @IsOptional()
+  comprovanteEnderecoDescricao?: string;
 }
