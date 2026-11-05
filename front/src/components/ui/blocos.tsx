@@ -11,12 +11,53 @@ export const classeBotaoSecundario = `${baseBotao} border-[1.5px] border-combina
 export const classeLink = `font-semibold text-combina-primary-dark underline underline-offset-2 hover:text-combina-primary-hover ${foco}`;
 
 /** Cartão de conteúdo: título e blocos internos. */
-export function Secao({ titulo, children, id }: { titulo: string; children: React.ReactNode; id?: string }) {
+export function Secao({
+  titulo,
+  acao,
+  children,
+  id,
+}: {
+  titulo: string;
+  acao?: React.ReactNode;
+  children: React.ReactNode;
+  id?: string;
+}) {
   return (
     <section id={id} className="scroll-mt-24 flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
-      <h2 className="text-xl font-extrabold tracking-[-0.3px] text-combina-dark">{titulo}</h2>
+      {acao ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-extrabold tracking-[-0.3px] text-combina-dark">{titulo}</h2>
+          {acao}
+        </div>
+      ) : (
+        <h2 className="text-xl font-extrabold tracking-[-0.3px] text-combina-dark">{titulo}</h2>
+      )}
       {children}
     </section>
+  );
+}
+
+/** Cartão de contador / indicador rápido. */
+export function CartaoNumero({
+  rotulo,
+  valor,
+  detalhe,
+  cor,
+}: {
+  rotulo: string;
+  valor: string | number;
+  detalhe?: string;
+  cor?: keyof typeof CORES;
+}) {
+  return (
+    <div className="flex flex-col justify-between gap-1 rounded-2xl border border-combina-border-base bg-combina-surface p-4 shadow-card">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">{rotulo}</span>
+        {cor ? <span className={`size-2.5 rounded-full ${CORES[cor]}`} aria-hidden="true" /> : null}
+      </div>
+      <span className="text-2xl font-extrabold tracking-[-0.5px] text-combina-dark">{valor}</span>
+      {detalhe ? <span className="text-xs text-combina-text-subtle">{detalhe}</span> : null}
+    </div>
   );
 }
 

@@ -18,6 +18,8 @@ async function decidir(id: string, decisao: Decisao, dados: FormData): Promise<E
   const r = await enviar(`/admin/fornecedores/${id}/${decisao}`, { metodo: 'POST', corpo });
   if (!r.ok) return r.estado;
   revalidatePath('/admin/fornecedores');
+  revalidatePath('/admin/fila');
+  revalidatePath('/painel');
   return {};
 }
 
@@ -33,7 +35,18 @@ export async function suspenderFornecedor(id: string, _: EstadoForm, dados: Form
   return decidir(id, 'suspender', dados);
 }
 
-const ACOES_DECISAO = ['OCULTAR', 'SUSPENDER_FORNECEDOR', 'ARQUIVAR'];
+export async function verificarFornecedor(id: string, _: EstadoForm, __: FormData): Promise<EstadoForm> {
+  await exigirUsuario('ADMIN');
+  exigirUuid(id);
+  const r = await enviar(`/admin/fornecedores/${id}/verificar`, { metodo: 'POST' }, 'Não foi possível verificar este fornecedor.');
+  if (!r.ok) return r.estado;
+  revalidatePath('/admin/fornecedores');
+  revalidatePath('/admin/fila');
+  revalidatePath('/painel');
+  return { mensagem: 'Fornecedor verificado com sucesso.' };
+}
+
+const ACOES_DECISAO = ['OCULTAR', 'MANTER', 'ADVERTIR', 'SUSPENDER_FORNECEDOR', 'ARQUIVAR'];
 
 /** Decide uma denúncia: ação e decisão (texto) são obrigatórias. */
 export async function decidirDenuncia(denunciaId: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
@@ -46,6 +59,8 @@ export async function decidirDenuncia(denunciaId: string, _: EstadoForm, dados: 
   const r = await enviar(`/admin/denuncias/${denunciaId}/decidir`, { metodo: 'POST', corpo: { acao, decisao } }, 'Esta denúncia já foi decidida.');
   if (!r.ok) return r.estado;
   revalidatePath('/admin/denuncias');
+  revalidatePath('/admin/fila');
+  revalidatePath('/painel');
   return {};
 }
 
@@ -55,6 +70,8 @@ export async function restaurarModeracao(tipo: 'avaliacoes' | 'mensagens', alvoI
   const r = await enviar(`/admin/moderacao/${tipo}/${alvoId}/restaurar`, { metodo: 'POST' });
   if (!r.ok) return r.estado;
   revalidatePath('/admin/denuncias');
+  revalidatePath('/admin/fila');
+  revalidatePath('/painel');
   return {};
 }
 

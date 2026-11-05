@@ -80,6 +80,7 @@ export interface PerfilFornecedor {
   raioAtendimentoKm: number;
   statusAprovacao: StatusAprovacao;
   motivoStatus: string | null;
+  verificado?: boolean;
   logoUrl?: string | null;
   capaUrl?: string | null;
 }
@@ -386,12 +387,15 @@ export interface MinhaDenuncia {
 
 export interface DenunciaAdmin {
   id: string;
+  denuncianteId?: string;
+  denunciante?: { id: string; nome?: string; email?: string } | null;
   alvo: AlvoDenuncia;
   alvoId: string;
   motivo: MotivoDenuncia;
   descricao: string | null;
   status: StatusDenuncia;
   decisao: string | null;
+  decididaPorId?: string | null;
   decididaEm: string | null;
   criadoEm: string;
   resumoAlvo: Record<string, string | number | boolean | null> | null;
