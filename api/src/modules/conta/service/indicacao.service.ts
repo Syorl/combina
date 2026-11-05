@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import {
   Prisma,
   StatusContratacao,
@@ -6,6 +6,7 @@ import {
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
+import { ConfiguracoesPlataformaService } from '../../admin/service/configuracoes-plataforma.service';
 
 export function mascararNome(nome: string): string {
   if (!nome || typeof nome !== 'string') return '';
@@ -42,6 +43,7 @@ export class IndicacaoService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificacoes: NotificacoesService,
+    @Optional() private readonly configuracoes?: ConfiguracoesPlataformaService,
   ) {}
 
   async gerarCodigoIndicacaoUnico(): Promise<string> {
@@ -180,8 +182,10 @@ export class IndicacaoService {
       return;
     }
 
-    const valorConfig = process.env.VALOR_CREDITO_INDICACAO || '50.00';
-    const valorCredito = new Prisma.Decimal(valorConfig);
+    const valorNumerico = this.configuracoes
+      ? await this.configuracoes.obterValorCreditoIndicacao()
+      : Number(process.env.VALOR_CREDITO_INDICACAO || 50);
+    const valorCredito = new Prisma.Decimal(valorNumerico);
     const expiraEm = new Date();
     expiraEm.setFullYear(expiraEm.getFullYear() + 1);
 

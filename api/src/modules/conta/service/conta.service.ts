@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   AcaoAuditoria,
   Prisma,
@@ -6,8 +6,11 @@ import {
   StatusContratacao,
   StatusEvento,
   StatusOcorrencia,
+  StatusPedidoLgpd,
   TipoNotificacao,
+  TipoPedidoLgpd,
 } from '../../../generated/prisma/client';
+import { AdminLgpdService } from '../../admin/service/admin-lgpd.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { mascararIp } from '../../../shared/utils/dispositivo';
 import { verificarSenha } from '../../../shared/utils/senha';
@@ -50,6 +53,7 @@ export class ContaService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
+    @Optional() private readonly lgpdService?: AdminLgpdService,
   ) {}
 
   async obterPerfil(usuarioId: string) {
@@ -407,6 +411,14 @@ export class ContaService {
       alvoId: usuarioId,
     });
 
+    if (this.lgpdService) {
+      await this.lgpdService.registrarPedido(
+        usuarioId,
+        TipoPedidoLgpd.EXPORTACAO,
+        StatusPedidoLgpd.CONCLUIDO,
+      );
+    }
+
     return {
       exportadoEm: new Date().toISOString(),
       titular: usuario,
@@ -525,6 +537,15 @@ export class ContaService {
       alvoId: usuarioId,
       detalhes: { motivo: 'solicitacao_titular_lgpd' },
     });
+
+    if (this.lgpdService) {
+      await this.lgpdService.registrarPedido(
+        usuarioId,
+        TipoPedidoLgpd.EXCLUSAO,
+        StatusPedidoLgpd.CONCLUIDO,
+        { motivo: 'solicitacao_titular_lgpd' },
+      );
+    }
 
     return {
       sucesso: true,

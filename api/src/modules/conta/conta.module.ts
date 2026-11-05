@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { PerfisGuard } from '../../shared/guards/perfis.guard';
+import { AdminGestaoModule } from '../admin/admin.module';
 import { AuditoriaModule } from '../auditoria/auditoria.module';
 import { NotificacoesModule } from '../notificacoes/notificacoes.module';
 import { ArquivosPerfilController } from './controller/arquivos-perfil.controller';
@@ -12,7 +13,7 @@ import { MarcaFornecedorService } from './service/marca-fornecedor.service';
 import { ContaService } from './service/conta.service';
 
 @Module({
-  imports: [AuditoriaModule, NotificacoesModule],
+  imports: [AuditoriaModule, NotificacoesModule, forwardRef(() => AdminGestaoModule)],
   controllers: [ContaController, ArquivosPerfilController, MarcaFornecedorController, ArquivosMarcaController],
   providers: [ContaService, FotoPerfilService, MarcaFornecedorService, IndicacaoService, JwtAuthGuard, PerfisGuard],
   exports: [ContaService, IndicacaoService],

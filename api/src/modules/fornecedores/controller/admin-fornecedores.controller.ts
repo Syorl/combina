@@ -19,16 +19,33 @@ import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { DecisaoStatusDto } from '../dto/decisao-status.dto';
 import { FiltroAdminFornecedoresDto } from '../dto/filtro-admin-fornecedores.dto';
 import { FornecedoresService } from '../service/fornecedores.service';
+import { AdminFichaService } from '../../admin/service/admin-ficha.service';
+import { AdminQualidadeService } from '../../admin/service/admin-qualidade.service';
+import { FiltroQualidadeDto } from '../../admin/dto/admin-qualidade.dto';
 
 @Controller('admin/fornecedores')
 @UseGuards(JwtAuthGuard, PerfisGuard)
 @Perfis(PerfilUsuario.ADMIN)
 export class AdminFornecedoresController {
-  constructor(private readonly fornecedores: FornecedoresService) {}
+  constructor(
+    private readonly fornecedores: FornecedoresService,
+    private readonly fichaService: AdminFichaService,
+    private readonly qualidadeService: AdminQualidadeService,
+  ) {}
+
+  @Get('qualidade')
+  obterQualidade(@Query() filtro: FiltroQualidadeDto) {
+    return this.qualidadeService.obterQualidade(filtro);
+  }
 
   @Get()
   listar(@Query() filtro: FiltroAdminFornecedoresDto): Promise<RespostaPaginada<PerfilFornecedor>> {
     return this.fornecedores.listarAdmin(filtro);
+  }
+
+  @Get(':id/ficha')
+  obterFicha(@Param('id', ParseUUIDPipe) id: string) {
+    return this.fichaService.obterFichaFornecedor(id);
   }
 
   @Post(':id/aprovar')
