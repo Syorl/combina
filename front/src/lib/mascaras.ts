@@ -22,3 +22,28 @@ export function mascararMoeda(texto: string): string {
   const inteiro = cheio.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `${inteiro},${cheio.slice(-2)}`;
 }
+
+/** CNPJ com máscara 12.345.678/0001-90 (só números entram). */
+export function mascararCnpj(texto: string): string {
+  const d = texto.replace(/\D/g, '').slice(0, 14);
+  return d
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
+}
+
+/** Dígitos verificadores do CNPJ (mesma regra da API); rejeita sequências repetidas como 00.000.000/0000-00. */
+export function cnpjValido(texto: string): boolean {
+  const d = texto.replace(/\D/g, '');
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const digito = (base: string) => {
+    const pesos = base.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const soma = [...base].reduce((s, c, i) => s + Number(c) * pesos[i], 0);
+    const resto = soma % 11;
+    return resto < 2 ? 0 : 11 - resto;
+  };
+  const d1 = digito(d.slice(0, 12));
+  const d2 = digito(d.slice(0, 12) + d1);
+  return d1 === Number(d[12]) && d2 === Number(d[13]);
+}
