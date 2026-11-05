@@ -22,7 +22,8 @@ async function proximaEtapa(page: Page, numero: number) {
 async function criarEvento(page: Page, nome: string) {
   await abrir(page, '/organizador/eventos/novo');
   await page.getByLabel('Nome do evento').fill(nome);
-  await page.getByLabel('Tipo de evento').selectOption({ label: 'Aniversário' });
+  await page.getByRole('combobox', { name: 'Tipo de evento' }).click();
+  await page.getByRole('option', { name: 'Aniversário' }).click();
   await proximaEtapa(page, 2);
   await page.getByLabel('Data', { exact: true }).fill(dataDoEvento());
   await proximaEtapa(page, 3);
@@ -60,7 +61,8 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
 
     // Pedir orçamento (no celular o formulário abre numa folha)
     if (celular(info)) await page.getByRole('button', { name: 'Pedir orçamento' }).click();
-    await page.getByLabel('Evento', { exact: true }).selectOption({ index: 1 });
+    await page.getByRole('combobox', { name: 'Evento', exact: true }).click();
+    await page.getByRole('option', { name: new RegExp(guardar.evento) }).click();
     await page.getByLabel('Mensagem para o fornecedor').fill('Olá! Quero um orçamento de fotografia para o aniversário.');
     await page.getByRole('button', { name: 'Enviar solicitação' }).click();
     await expect(page).toHaveURL(/\/organizador\/solicitacoes\/[0-9a-f-]{36}/);

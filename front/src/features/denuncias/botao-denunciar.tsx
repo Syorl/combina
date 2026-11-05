@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Alerta } from '@/components/ui/campos';
+import { Selecao } from '@/components/ui/selecao';
 import { MOTIVOS_DENUNCIA } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
 import { denunciar } from './actions';
@@ -34,15 +35,15 @@ export function BotaoDenunciar({ alvo, alvoId, rotulo = 'Denunciar' }: Props) {
   return (
     <form action={executar} aria-label="Denunciar" className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-background p-4">
       <Alerta erro={estado.erro} />
-      <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-motivo`} className="text-sm font-semibold">Motivo</label>
-        <select id={`${id}-motivo`} name="motivo" required defaultValue="" className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}>
-          <option value="" disabled>Escolha um motivo</option>
-          {Object.entries(MOTIVOS_DENUNCIA).map(([valor, texto]) => (
-            <option key={valor} value={valor}>{texto}</option>
-          ))}
-        </select>
-      </div>
+      <Selecao
+        id={`${id}-motivo`}
+        name="motivo"
+        rotulo="Motivo"
+        required
+        vazio="Escolha um motivo"
+        opcoes={Object.entries(MOTIVOS_DENUNCIA)}
+        defaultValue=""
+      />
       <div className="flex flex-col gap-1">
         <label htmlFor={`${id}-descricao`} className="text-sm font-semibold">Descrição (opcional)</label>
         <textarea id={`${id}-descricao`} name="descricao" rows={3} maxLength={1000} className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`} />

@@ -1,5 +1,6 @@
 import { Pagina } from '@/components/layout/pagina';
 import { Paginacao, Vazio, classeBotao, lerPagina } from '@/components/ui/blocos';
+import { Selecao } from '@/components/ui/selecao';
 import { ACOES_AUDITORIA, ehUuid, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Pagina as PaginaApi, RegistroAuditoria } from '@/types/dominio';
@@ -33,13 +34,14 @@ export default async function Auditoria({
   return (
     <Pagina titulo="Auditoria">
       <form method="get" role="search" className="grid grid-cols-1 gap-3 rounded-2xl border border-combina-border-base bg-white p-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="acao" className="text-sm font-semibold">Ação</label>
-          <select id="acao" name="acao" defaultValue={acao ?? ''} className={campo}>
-            <option value="">Todas</option>
-            {ACOES_AUDITORIA.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
-        </div>
+        <Selecao
+          id="acao"
+          name="acao"
+          rotulo="Ação"
+          vazio="Todas"
+          opcoes={ACOES_AUDITORIA.map((a) => [a, a])}
+          defaultValue={acao ?? ''}
+        />
         <div className="flex flex-col gap-1">
           <label htmlFor="atorId" className="text-sm font-semibold">Id do autor (UUID)</label>
           <input id="atorId" name="atorId" defaultValue={atorId} maxLength={36} className={campo} />

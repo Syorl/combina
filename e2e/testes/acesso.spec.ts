@@ -7,7 +7,7 @@ test.describe('cadastro, login e sair', () => {
     await page.getByLabel('Nome', { exact: true }).fill('Pessoa de Teste');
     await page.getByLabel('E-mail').fill(conta);
     await page.getByLabel(/^Senha/).fill(SENHA);
-    await page.getByLabel('Perfil').selectOption({ label: 'Organizador' });
+    await page.getByRole('radiogroup', { name: 'Perfil' }).getByRole('radio', { name: 'Organizador' }).click();
     await page.getByLabel(/Li e aceito/).check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
     await expect(page).toHaveURL(new RegExp('/painel'));

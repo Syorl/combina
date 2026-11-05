@@ -40,7 +40,7 @@ export function FormTarefa({
             <Campo rotulo="Prazo (opcional)" id="prazo" type="date" defaultValue={v.prazo} />
             <Seletor id="responsavelId" rotulo="Responsável" opcoes={pessoas} vazio="Sem responsável" defaultValue={v.responsavelId ?? ''} />
             {mostrarStatus ? (
-              <Seletor id="status" rotulo="Situação" opcoes={Object.entries(STATUS_TAREFA)} defaultValue={v.status ?? 'PENDENTE'} />
+              <Seletor id="status" rotulo="Situação" segmentado opcoes={Object.entries(STATUS_TAREFA)} defaultValue={v.status ?? 'PENDENTE'} />
             ) : null}
           </>
         );
