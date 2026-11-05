@@ -44,6 +44,14 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+  # Caixa de e-mail falsa para ver os e-mails do app (f7-30): http://localhost:8025.
+  # Use com `docker compose --profile dev up -d` e, no api/.env: SMTP_HOST=mailpit, SMTP_PORT=1025,
+  # SMTP_REMETENTE="Combina <nao-responda@combina.local>". Portas só em localhost.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    profiles: ["dev"]
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+    restart: unless-stopped
   database-test:
     build: ./database
     profiles: ["test"]
