@@ -378,3 +378,12 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
 @media (prefers-reduced-motion: reduce) {
   .selo-pop:popover-open { animation: none; }
 }
+
+/* ===== Contrato (f7-15): os dois círculos se encontram quando o segundo aceite acaba de acontecer ===== */
+.contrato-encontro g { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .contrato-encontro-recem .contrato-disco { animation: contrato-disco 900ms var(--ease-saida) 200ms backwards; }
+  .contrato-encontro-recem .contrato-anel { animation: contrato-anel 900ms var(--ease-saida) 200ms backwards; }
+}
+@keyframes contrato-disco { from { transform: translateX(-26px); } }
+@keyframes contrato-anel { from { transform: translateX(26px); } }

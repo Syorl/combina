@@ -172,6 +172,20 @@ export interface Contratacao {
   pagamentos: Pagamento[];
 }
 
+/** Contrato da contratação (f7-04): termos canônicos, hash SHA-256 e o aceite eletrônico de cada parte. */
+export interface ContratoDigital {
+  id: string;
+  contratacaoId: string;
+  numero: string;
+  hashSha256: string;
+  termos: string;
+  aceiteOrganizadorEm: string | null;
+  aceiteFornecedorEm: string | null;
+  criadoEm: string;
+  /** A parte que está vendo já aceitou. */
+  meuAceite: boolean;
+}
+
 export interface Avaliacao {
   id: string;
   autor: 'ORGANIZADOR' | 'FORNECEDOR';

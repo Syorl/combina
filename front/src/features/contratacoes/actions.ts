@@ -94,3 +94,15 @@ export async function pedirSubstitutos(contratacaoId: string, _: EstadoForm, dad
   if (!r.ok) return r.estado;
   return { mensagem: `Pedido urgente enviado a ${ids.length} ${ids.length === 1 ? 'fornecedor' : 'fornecedores'}. Acompanhe as propostas na página do evento.` };
 }
+
+/** Aceite eletrônico do contrato pela parte logada (a API registra data, hora, IP anonimizado e navegador). */
+export async function aceitarContrato(visao: Visao, id: string, _: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  await exigirUsuario(perfilDe(visao));
+  exigirUuid(id);
+  if (dados.get('concordo') !== 'on') return { erro: 'Marque que você leu e concorda com o contrato.' };
+  const r = await enviar(`/contratacoes/${id}/contrato/aceitar`, { metodo: 'POST' }, 'Você já aceitou este contrato.');
+  if (!r.ok) return r.estado;
+  revalidatePath(`/${visao}/contratacoes/${id}/contrato`);
+  revalidatePath(`/${visao}/contratacoes/${id}`);
+  return { mensagem: 'Contrato aceito.' };
+}
