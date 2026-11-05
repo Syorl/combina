@@ -23,9 +23,9 @@ export function VitrinePacotes({ pacotes, hrefPedido, rotuloPedido = 'Pedir orç
               <h3 className="text-lg font-extrabold leading-6 tracking-[-0.2px]">{p.nome}</h3>
               {f ? <p className="text-[13px] font-semibold text-combina-text-muted">{f}</p> : null}
             </div>
-            <p className="flex items-baseline gap-1.5">
+            <p className="flex flex-col">
               <span className="text-[13px] text-combina-text-muted">a partir de</span>
-              <span className="text-[28px] font-extrabold leading-8 tabular-nums tracking-[-0.6px]">{formatarBRL(p.precoAPartirDe)}</span>
+              <span className="whitespace-nowrap text-[28px] font-extrabold leading-8 tabular-nums tracking-[-0.6px]">{formatarBRL(p.precoAPartirDe)}</span>
             </p>
             <p className="text-sm leading-5 text-combina-text-subtle">{p.descricao}</p>
             {p.itensInclusos.length > 0 ? (

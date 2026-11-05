@@ -26,6 +26,9 @@ const PESSOAS = [
 
 const INTERVALO_MS = 3400;
 
+/** [topo, ponta] de cada dedo na caixa 480×600: indicador, médio, anelar, mínimo. */
+const DEDOS: Array<[number, number]> = [[262, 396], [298, 404], [334, 398], [370, 384]];
+
 type Posicao = { left: string; top: string; width: string; height: string };
 const TELA_PADRAO: Posicao = { left: '27.5%', top: '6.5%', width: '45%', height: '75%' };
 
@@ -85,8 +88,8 @@ export function MaoComCelular({ foto, tela = TELA_PADRAO }: { foto?: React.React
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
       const dy = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
-      ry = Math.max(-1, Math.min(1, dx)) * 9;
-      rx = Math.max(-1, Math.min(1, -dy)) * 6;
+      ry = Math.max(-1, Math.min(1, dx)) * 6;
+      rx = Math.max(-1, Math.min(1, -dy)) * 4;
       agendar();
     };
     if (fino) window.addEventListener('pointermove', mover, { passive: true });
@@ -103,7 +106,7 @@ export function MaoComCelular({ foto, tela = TELA_PADRAO }: { foto?: React.React
   const p = PESSOAS[mostrando];
 
   return (
-    <figure className="mao-celular relative mx-auto w-full max-w-[360px] md:max-w-[460px]">
+    <figure className="mao-celular relative mx-auto w-full max-w-[300px] sm:max-w-[360px] md:max-w-[460px]">
       <div ref={caixa} className="mao-palco" style={{ ['--pele' as string]: p.pele, ['--pele-sombra' as string]: p.sombra, ['--manga' as string]: p.manga }}>
         <div className="mao-inclina relative aspect-[480/600] w-full" aria-hidden="true">
           {foto ? (
@@ -121,9 +124,16 @@ export function MaoComCelular({ foto, tela = TELA_PADRAO }: { foto?: React.React
                 <path d="M188 612 L196 566 C226 552 300 552 318 566 L336 612 Z" fill="var(--manga)" />
                 <path d="M196 566 C226 552 300 552 318 566 L320 578 C298 566 222 566 194 580 Z" fill="#000" opacity="0.14" />
                 <path d="M150 440 C150 410 340 410 346 440 C352 500 310 540 250 540 C186 540 146 500 150 440 Z" fill="var(--pele)" />
-                {[262, 306, 350, 394].map((y, i) => (
-                  <rect key={y} x={300} y={y} width={i === 0 ? 70 : 78 - i * 2} height={36} rx={18} fill="var(--pele)" stroke="var(--pele-sombra)" strokeWidth="2" />
-                ))}
+                {/* Dedos: indicador ao mínimo, cada um com a sombra de baixo para separar do vizinho. */}
+                <g transform="rotate(-7 340 330)">
+                  {DEDOS.map(([y, fim]) => (
+                    <g key={y}>
+                      <rect x={300} y={y + 3} width={fim - 300} height={32} rx={16} fill="var(--pele-sombra)" />
+                      <rect x={300} y={y} width={fim - 300} height={32} rx={16} fill="var(--pele)" />
+                      <path d={`M${fim - 24} ${y + 9} q4 7 0 14`} fill="none" stroke="var(--pele-sombra)" strokeWidth="2" strokeLinecap="round" />
+                    </g>
+                  ))}
+                </g>
               </svg>
             </>
           )}
@@ -143,12 +153,14 @@ export function MaoComCelular({ foto, tela = TELA_PADRAO }: { foto?: React.React
           {!foto ? (
             <svg viewBox="0 0 480 600" className="mao-camada pointer-events-none absolute inset-0 h-full w-full overflow-visible">
               {/* Pontas dos dedos sobre a borda direita do aparelho. */}
-              {[262, 306, 350, 394].map((y) => (
-                <rect key={y} x={338} y={y + 1} width={30} height={34} rx={15} fill="var(--pele)" />
-              ))}
+              <g transform="rotate(-7 340 330)">
+                {DEDOS.map(([y]) => (
+                  <rect key={y} x={336} y={y} width={36} height={32} rx={16} fill="var(--pele)" />
+                ))}
+              </g>
               {/* Polegar subindo pela borda esquerda, com a unha. */}
-              <path d="M118 486 C110 446 112 404 124 374 C130 358 156 360 158 378 C162 410 166 446 184 478 Z" fill="var(--pele)" />
-              <path d="M128 380 C132 368 150 368 152 382 L152 396 C146 400 134 400 128 396 Z" fill="#fff" opacity="0.35" />
+              <path d="M118 486 C110 446 112 404 124 374 C130 358 156 360 158 378 C162 410 166 446 184 478 Z" fill="var(--pele)" stroke="var(--pele-sombra)" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M129 384 C130 371 150 370 152 384 L151 394 C145 398 135 398 130 394 Z" fill="#fff" opacity="0.2" />
               <path d="M150 470 C170 486 230 492 262 488" fill="none" stroke="var(--pele-sombra)" strokeWidth="3" strokeLinecap="round" />
             </svg>
           ) : null}
@@ -179,7 +191,7 @@ export function MaoComCelular({ foto, tela = TELA_PADRAO }: { foto?: React.React
                 aria-pressed={i === mostrando}
                 className="sem-pilula flex size-6 items-center justify-center rounded-full"
               >
-                <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${i === mostrando ? 'w-5 bg-combina-dark' : 'w-1.5 bg-combina-border-focus'}`} />
+                <span className={`mao-ponto block h-1.5 w-5 rounded-full ${i === mostrando ? 'bg-combina-dark' : 'scale-x-[0.3] bg-combina-border-focus'}`} />
               </button>
             ))}
           </div>

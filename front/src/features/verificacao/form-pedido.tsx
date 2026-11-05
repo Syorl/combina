@@ -11,8 +11,11 @@ import type { EstadoForm } from '@/types/auth';
 /** CNPJ com máscara enquanto digita; com os 14 números, confere os dígitos verificadores na hora. */
 function CampoCnpj({ inicial }: { inicial?: string }) {
   const [valor, setValor] = useState(mascararCnpj(inicial ?? ''));
+  // O erro só aparece depois de sair do campo e some assim que a pessoa volta a editar.
+  const [saiu, setSaiu] = useState(Boolean(inicial));
   const completo = valor.replace(/\D/g, '').length === 14;
   const valido = completo && cnpjValido(valor);
+  const erro = saiu && !valido && valor.length > 0;
   return (
     <div className="flex flex-col gap-1.5">
       <Campo
@@ -24,17 +27,21 @@ function CampoCnpj({ inicial }: { inicial?: string }) {
         placeholder="12.345.678/0001-90"
         maxLength={18}
         value={valor}
-        onChange={(e) => setValor(mascararCnpj(e.target.value))}
-        aria-invalid={completo && !valido ? true : undefined}
+        onChange={(e) => {
+          setValor(mascararCnpj(e.target.value));
+          setSaiu(false);
+        }}
+        onBlur={() => setSaiu(true)}
+        aria-invalid={erro ? true : undefined}
         aria-describedby="cnpj-situacao"
       />
-      <p id="cnpj-situacao" aria-live="polite" className={`flex min-h-5 items-center gap-1.5 text-sm ${!completo ? 'text-combina-text-muted' : valido ? 'text-combina-success-text' : 'text-combina-danger-text'}`}>
-        {!completo ? (
-          'Digite os 14 números; a pontuação entra sozinha.'
-        ) : valido ? (
+      <p id="cnpj-situacao" aria-live="polite" className={`flex min-h-5 items-center gap-1.5 text-sm ${valido ? 'text-combina-success-text' : erro ? 'text-combina-danger-text' : 'text-combina-text-muted'}`}>
+        {valido ? (
           <><Icone nome="check" tamanho={16} aria-hidden="true" /> CNPJ válido</>
+        ) : erro ? (
+          <><Icone nome="alerta" tamanho={16} aria-hidden="true" /> {completo ? 'Esse CNPJ não existe: confira os números.' : 'O CNPJ tem 14 números.'}</>
         ) : (
-          <><Icone nome="alerta" tamanho={16} aria-hidden="true" /> Esse CNPJ não existe: confira os números.</>
+          'Digite os 14 números; a pontuação entra sozinha.'
         )}
       </p>
     </div>

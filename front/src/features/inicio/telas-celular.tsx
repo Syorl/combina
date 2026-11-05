@@ -88,6 +88,11 @@ function TelaProposta() {
             </li>
           ))}
         </ul>
+        <div className={`${cartao} flex items-center gap-[0.6em] p-[0.7em] text-[0.62em]`}>
+          <span className="text-[1.5em] font-extrabold leading-none">4,8</span>
+          <span className="flex-1 leading-[1.3] text-combina-text-muted">nota de 32 organizadores<br />que já contrataram</span>
+          <span className="inline-flex items-center gap-[0.3em] rounded-full bg-combina-success-bg px-[0.6em] py-[0.25em] font-bold text-combina-success-text"><DesenhoSelo tipo="rapido" tamanho={9} />Rápido</span>
+        </div>
         <span className="mt-auto rounded-full bg-combina-primary py-[0.75em] text-center text-[0.72em] font-bold text-white">Aceitar proposta</span>
         <span className="text-center text-[0.58em] text-combina-text-muted">Válida até 20 de fevereiro</span>
       </div>
