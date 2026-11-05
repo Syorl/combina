@@ -22,7 +22,7 @@ export function FormCadastro({ voltar = '', irParaEntrar }: { voltar?: string; i
     <form action={acao} className="flex flex-col gap-4">
       <input type="hidden" name="voltar" value={voltar} />
       <Alerta erro={estado.erro} />
-      <Campo rotulo="Nome" id="nome" required minLength={2} maxLength={120} autoComplete="name" autoFocus defaultValue={estado.campos?.nome} />
+      <Campo rotulo="Nome" id="nome" required minLength={2} maxLength={120} autoComplete="name" autoFocus data-foco-inicial defaultValue={estado.campos?.nome} />
       <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" defaultValue={estado.campos?.email} />
       <CampoSenha rotulo="Senha (8 a 72 caracteres)" id="senha" required minLength={8} maxLength={72} autoComplete="new-password" />
       <div className="flex flex-col gap-1">
@@ -51,7 +51,7 @@ export function FormLogin({ aviso, voltar = '', irParaCadastro, irParaEsqueci }:
       <input type="hidden" name="voltar" value={voltar} />
       <Alerta mensagem={aviso} />
       <Alerta erro={estado.erro} />
-      <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" autoFocus defaultValue={estado.campos?.email} />
+      <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" autoFocus data-foco-inicial defaultValue={estado.campos?.email} />
       <CampoSenha rotulo="Senha" id="senha" required maxLength={72} autoComplete="current-password" />
       <Botao carregando={pendente}>Entrar</Botao>
       <p className="text-sm"><Alternar href="/auth/esqueci-senha" aoClicar={irParaEsqueci}>Esqueci minha senha</Alternar></p>
@@ -65,7 +65,7 @@ export function FormEsqueciSenha({ voltarAoLogin }: { voltarAoLogin?: () => void
   return (
     <form action={acao} className="flex flex-col gap-4">
       <Alerta erro={estado.erro} mensagem={estado.mensagem} />
-      <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" autoFocus defaultValue={estado.campos?.email} />
+      <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" autoFocus data-foco-inicial defaultValue={estado.campos?.email} />
       <Botao carregando={pendente}>Enviar link</Botao>
       <p className="text-sm"><Alternar href="/auth/login" aoClicar={voltarAoLogin}>Voltar ao login</Alternar></p>
     </form>

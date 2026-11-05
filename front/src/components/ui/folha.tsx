@@ -35,7 +35,11 @@ export function Folha({ aberta, aoFechar, titulo, children }: Props) {
     if (aberta) {
       d.removeAttribute('data-saindo');
       y.set(0);
-      if (!d.open) d.showModal();
+      if (!d.open) {
+        d.showModal();
+        // showModal foca o primeiro item (o botão Fechar): leva o foco ao campo marcado como inicial, se houver.
+        d.querySelector<HTMLElement>('[data-foco-inicial]')?.focus({ preventScroll: true });
+      }
       return;
     }
     if (!d.open) return;
