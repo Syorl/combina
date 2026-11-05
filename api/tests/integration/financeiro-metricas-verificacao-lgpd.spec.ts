@@ -356,12 +356,27 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
   });
 
   describe('3. Selo Verificado', () => {
+    it('deve recusar solicitação de verificação com CNPJ inválido', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/fornecedores/verificacao')
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .send({
+          cnpj: '11.111.111/1111-11',
+          razaoSocial: 'Buffet Premium F613 LTDA',
+          telefoneVerificado: '11988887777',
+          comprovanteEnderecoDescricao: 'Conta de luz em anexo ref. out/2026',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toContain('CNPJ inválido');
+    });
+
     it('deve recusar solicitação de verificação se tiver menos de 3 fotos com descrição', async () => {
       const res = await request(app.getHttpServer())
         .post('/fornecedores/verificacao')
         .set('Authorization', `Bearer ${tokenForn}`)
         .send({
-          cnpj: '12.345.678/0001-90',
+          cnpj: '00.000.000/0001-91',
           razaoSocial: 'Buffet Premium F613 LTDA',
           telefoneVerificado: '11988887777',
           comprovanteEnderecoDescricao: 'Conta de luz em anexo ref. out/2026',
@@ -390,7 +405,7 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
         .post('/fornecedores/verificacao')
         .set('Authorization', `Bearer ${tokenForn}`)
         .send({
-          cnpj: '12.345.678/0001-90',
+          cnpj: '00.000.000/0001-91',
           razaoSocial: 'Buffet Premium F613 LTDA',
           telefoneVerificado: '11988887777',
           comprovanteEnderecoDescricao: 'Conta de luz em anexo ref. out/2026',
@@ -414,7 +429,7 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
         update: {},
         create: {
           perfilFornecedorId: perfilFornId,
-          cnpj: '12.345.678/0001-90',
+          cnpj: '00.000.000/0001-91',
           razaoSocial: 'Buffet Premium F613 LTDA',
           telefoneVerificado: '11988887777',
           comprovanteEnderecoDescricao: 'Conta de luz',
@@ -436,7 +451,7 @@ describe('Financeiro, Métricas, Verificação e LGPD (Integração HTTP)', () =
         update: {},
         create: {
           perfilFornecedorId: perfilFornId,
-          cnpj: '12.345.678/0001-90',
+          cnpj: '00.000.000/0001-91',
           razaoSocial: 'Buffet Premium F613 LTDA',
           telefoneVerificado: '11988887777',
           comprovanteEnderecoDescricao: 'Conta de luz',

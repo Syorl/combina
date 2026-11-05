@@ -113,8 +113,8 @@ Documento de especificação funcional e regras de negócio da plataforma de eve
     - Aceite eletrônico das duas partes em `POST /contratacoes/:id/contrato/aceitar`, registrando timestamp UTC, endereço IP truncado/anonimizado e User-Agent curto. Aceite único por parte (duplicidade retorna 409 Conflict; terceiro recebe 404 IDOR).
 
 25. **Selo Verificado e Selo Responde Rápido:**
-    - Fornecedor submete CNPJ via `POST /fornecedores/me/verificacao`, validado com algoritmo oficial dos dois dígitos verificadores (rejeita sequências repetidas e dígitos inválidos com 400 Bad Request).
-    - Admin confere e marca fornecedor como verificado via `POST /admin/fornecedores/:id/verificar` (acessível apenas por perfil ADMIN; outros perfis recebem 403 Forbidden). Ação auditada em `RegistroAuditoria` (`ADMIN_FORNECEDOR_VERIFICADO`).
+    - Para pedir a verificação (via `POST /fornecedores/me/verificacao` ou `POST /fornecedores/verificacao`), o fornecedor deve ter no mínimo 3 fotos com descrição acessível (`descricaoAlt`) em seu portfólio e fornecer um CNPJ válido, validado com o algoritmo oficial dos dois dígitos verificadores (rejeita sequências repetidas e dígitos inválidos com 400 Bad Request; rejeita fornecedor com menos de 3 fotos descritas com 400 Bad Request).
+    - Admin confere e confirma a verificação do fornecedor marcando-o como verificado via `POST /admin/fornecedores/:id/verificar` ou decidindo a solicitação via `POST /admin/verificacoes/:id/decidir` (acessível apenas por perfil ADMIN; outros perfis recebem 403 Forbidden). Ação auditada em `RegistroAuditoria` (`ADMIN_FORNECEDOR_VERIFICADO` ou `ADMIN_VERIFICACAO_DECIDIDA`).
     - Selo "Responde rápido" calculado dinamicamente: fornecedores cuja mediana de tempo de resposta a solicitações nos últimos 30 dias seja inferior a 2 horas recebem `respondeRapido = true`.
     - Ambos os selos (`verificado` e `respondeRapido`) são expostos na vitrine pública (`GET /fornecedores/:id`) e nos cards da listagem do marketplace (`GET /fornecedores`).
 

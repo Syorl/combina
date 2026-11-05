@@ -17,6 +17,7 @@ import {
   StatusVerificacao,
 } from '../../src/generated/prisma/client';
 import { gerarHashSenha } from '../../src/shared/utils/senha';
+import { cadastrarUsuario } from './helpers';
 import { limparTabelas, obterPrismaClient } from './setup';
 
 describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () => {
@@ -88,7 +89,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
     const sufixo = Math.random().toString(36).substring(2, 8);
 
     // 1. Cadastra Organizador Principal
-    const resOrg = await http().post('/auth/cadastro').send({
+    const resOrg = await cadastrarUsuario(app, {
       nome: 'Juliana Organizadora',
       email: `juliana_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
@@ -98,7 +99,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
     usuarioOrgId = resOrg.body.usuario.id;
 
     // 2. Cadastra Organizador Terceiro (para testes de IDOR)
-    const resTerceiro = await http().post('/auth/cadastro').send({
+    const resTerceiro = await cadastrarUsuario(app, {
       nome: 'Terceiro Intruso',
       email: `terceiro_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
@@ -108,7 +109,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
     usuarioOrgTerceiroId = resTerceiro.body.usuario.id;
 
     // 3. Cadastra Fornecedor
-    const resForn = await http().post('/auth/cadastro').send({
+    const resForn = await cadastrarUsuario(app, {
       nome: 'Gastronomia Nobre',
       email: `forn_${sufixo}@teste.com`,
       senha: 'SenhaSegura123!',
@@ -313,7 +314,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
   });
 
   describe('2. Verificação de Fornecedor (CNPJ e Selos)', () => {
-    it('valida dígitos do CNPJ: rejeita inválido com 400 e aceita válido', async () => {
+    it('valida CNPJ e exigência de 3 fotos descritas: rejeita sem fotos ou com CNPJ inválido e aceita válido', async () => {
       // Rejeita CNPJ com dígitos incorretos
       const resInvalido = await http()
         .post('/fornecedores/me/verificacao')
@@ -335,7 +336,33 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
         });
       expect(resRepetido.status).toBe(400);
 
-      // Aceita CNPJ válido oficial
+      // Rejeita CNPJ válido caso não tenha 3 fotos com descrição acessível
+      const resSemFotos = await http()
+        .post('/fornecedores/me/verificacao')
+        .set(auth(tokenForn))
+        .send({
+          cnpj: '00.000.000/0001-91', // Banco do Brasil
+          razaoSocial: 'Gastronomia Nobre Ltda',
+        });
+      expect(resSemFotos.status).toBe(400);
+      expect(resSemFotos.body.message).toContain('3 fotos');
+
+      // Cadastra as 3 fotos com descrição
+      for (let i = 1; i <= 3; i++) {
+        await prisma.fotoPortfolio.create({
+          data: {
+            perfilFornecedorId,
+            arquivo: `foto_${i}.jpg`,
+            miniatura: `foto_${i}_thumb.jpg`,
+            largura: 800,
+            altura: 600,
+            descricaoAlt: `Foto acessível ${i}`,
+            ordem: i,
+          },
+        });
+      }
+
+      // Aceita CNPJ válido oficial tendo as 3 fotos descritas
       const resValido = await http()
         .post('/fornecedores/me/verificacao')
         .set(auth(tokenForn))
@@ -348,6 +375,21 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
     });
 
     it('somente admin pode verificar fornecedor (não-admin recebe 403) e gera auditoria', async () => {
+      // Cadastra 3 fotos descritas para satisfazer requisito
+      for (let i = 1; i <= 3; i++) {
+        await prisma.fotoPortfolio.create({
+          data: {
+            perfilFornecedorId,
+            arquivo: `foto_admin_${i}.jpg`,
+            miniatura: `foto_admin_${i}_thumb.jpg`,
+            largura: 800,
+            altura: 600,
+            descricaoAlt: `Foto acessível ${i}`,
+            ordem: i,
+          },
+        });
+      }
+
       // Submete verificação com CNPJ válido
       await http()
         .post('/fornecedores/me/verificacao')

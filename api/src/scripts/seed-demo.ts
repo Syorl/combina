@@ -16,12 +16,34 @@ import {
   StatusProposta,
   StatusSolicitacao,
   StatusTarefa,
+  StatusVerificacao,
   TipoNotificacao,
   TipoPagamento,
 } from '../generated/prisma/client';
+import { VERSAO_TERMOS_ATUAL } from '../config/termos.config';
+import { formatarCnpj } from '../shared/utils/cnpj.util';
 import { gerarHashSenha } from '../shared/utils/senha';
 import { normalizarNomeBusca } from '../modules/localidades/utils/localizacao.util';
 import { apagarFotosPerfil, apagarMarcas, gerarFotoPerfilDemo, gerarMarcaDemo } from './imagens-demo';
+
+function calcularCnpjValido(base12: string): string {
+  let soma = 0;
+  let pos = 5;
+  for (let i = 0; i < 12; i++) {
+    soma += Number(base12[i]) * pos--;
+    if (pos < 2) pos = 9;
+  }
+  const d1 = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+  const base13 = base12 + d1;
+  soma = 0;
+  pos = 6;
+  for (let i = 0; i < 13; i++) {
+    soma += Number(base13[i]) * pos--;
+    if (pos < 2) pos = 9;
+  }
+  const d2 = soma % 11 < 2 ? 0 : 11 - (soma % 11);
+  return formatarCnpj(base13 + d2);
+}
 
 const SUFIXO_EMAIL = '@exemplo.combina.dev';
 
@@ -214,12 +236,14 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
     const senhaHash = await gerarHashSenha(senhaSeed);
 
     // 2. Criação do Administrador
-    await prisma.usuario.create({
+    const adminUser = await prisma.usuario.create({
       data: {
         nome: 'Admin Combina',
         email: `admin${SUFIXO_EMAIL}`,
         senhaHash,
         perfil: PerfilUsuario.ADMIN,
+        aceiteTermosVersao: VERSAO_TERMOS_ATUAL,
+        aceiteTermosEm: new Date(),
       },
     });
 
@@ -231,6 +255,8 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         fotoUrl: await gerarFotoPerfilDemo('Marina Alves', 0),
         senhaHash,
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: VERSAO_TERMOS_ATUAL,
+        aceiteTermosEm: new Date(),
       },
     });
 
@@ -241,6 +267,8 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         fotoUrl: await gerarFotoPerfilDemo('Carlos Mendonça', 1),
         senhaHash,
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: VERSAO_TERMOS_ATUAL,
+        aceiteTermosEm: new Date(),
       },
     });
 
@@ -250,6 +278,8 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         email: `juliana.costa${SUFIXO_EMAIL}`,
         senhaHash,
         perfil: PerfilUsuario.ORGANIZADOR,
+        aceiteTermosVersao: VERSAO_TERMOS_ATUAL,
+        aceiteTermosEm: new Date(),
       },
     });
 
@@ -277,6 +307,8 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
           senhaHash,
           perfil: PerfilUsuario.FORNECEDOR,
           bloqueadoEm: i === 101 ? new Date() : null, // 1 suspenso com bloqueio de conta
+          aceiteTermosVersao: VERSAO_TERMOS_ATUAL,
+          aceiteTermosEm: new Date(),
         },
       });
 
@@ -339,6 +371,46 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       });
 
       perfisFornecedorCriados.push(perfil);
+
+      // Fornecedores de exemplo verificados (os primeiros 15 aprovados):
+      // Coerência com regra unificada: CNPJ válido + 3 fotos descritas no portfólio + verificação aprovada
+      const deveSerVerificado = statusAprovacao === StatusAprovacaoFornecedor.APROVADO && i <= 15;
+      if (deveSerVerificado) {
+        const base12 = `10${String(i).padStart(6, '0')}0001`;
+        const cnpjValido = calcularCnpjValido(base12);
+
+        for (let f = 1; f <= 3; f++) {
+          await prisma.fotoPortfolio.create({
+            data: {
+              perfilFornecedorId: perfil.id,
+              arquivo: `demo_foto_${i}_${f}.webp`,
+              miniatura: `demo_foto_${i}_${f}_thumb.webp`,
+              largura: 1200,
+              altura: 800,
+              descricaoAlt: `Apresentação profissional de ${nomeComercial} - Foto ${f} de serviços em eventos`,
+              ordem: f,
+            },
+          });
+        }
+
+        await prisma.verificacaoFornecedor.create({
+          data: {
+            perfilFornecedorId: perfil.id,
+            cnpj: cnpjValido,
+            razaoSocial: `${nomeComercial} LTDA`,
+            telefoneVerificado: perfil.telefone ?? '(11) 98000-0000',
+            comprovanteEnderecoDescricao: 'Comprovante cadastral e fiscal de endereço comercial',
+            status: StatusVerificacao.APROVADO,
+            analisadoPorId: adminUser.id,
+            analisadoEm: new Date(),
+          },
+        });
+
+        await prisma.perfilFornecedor.update({
+          where: { id: perfil.id },
+          data: { verificado: true },
+        });
+      }
 
       // Adicionar de 1 a 4 serviços por fornecedor
       const qtdServicos = (i % 4) + 1;
