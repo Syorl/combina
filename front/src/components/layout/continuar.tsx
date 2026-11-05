@@ -43,7 +43,7 @@ export function ContinuarDeOndeParou() {
                 <Icone nome={ROTULO[tipo][1]} tamanho={18} />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold uppercase tracking-wide text-combina-text-muted">{ROTULO[tipo][0]}</span>
+                <span className="block text-xs font-bold text-combina-text-muted">{ROTULO[tipo][0]}</span>
                 <span className="block truncate text-sm font-extrabold">{r.titulo}</span>
               </span>
             </Link>

@@ -167,7 +167,7 @@ async function InicioOrganizador() {
       {principal ? (
         <ViewTransition name={`evento-${principal.id}`} share="morph" default="none">
           <Link href={`/organizador/eventos/${principal.id}`} className="comprime flex flex-col gap-1 rounded-3xl bg-combina-dark p-6 text-white shadow-marca transition-shadow hover:shadow-dropdown">
-            <span className="text-xs font-bold uppercase tracking-wide text-white/70">Seu próximo evento</span>
+            <span className="text-xs font-bold text-white/70">Seu próximo evento</span>
             <span className="text-2xl font-extrabold tracking-[-0.4px]">{principal.nome}</span>
             <span className="text-4xl font-extrabold leading-10 tracking-[-0.8px] text-combina-primary-light">
               {diasAte(principal.data) === 0 ? 'É hoje!' : diasAte(principal.data) === 1 ? 'Falta 1 dia' : <>Faltam <Contador valor={diasAte(principal.data)} /> dias</>}

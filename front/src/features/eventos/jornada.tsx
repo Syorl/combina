@@ -46,7 +46,7 @@ function Anel({ pct }: { pct: number }) {
       </svg>
       <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-extrabold tabular-nums">{pct}%</span>
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-white/70">pronto</span>
+        <span className="text-[11px] font-semibold text-white/70">pronto</span>
       </div>
     </div>
   );
