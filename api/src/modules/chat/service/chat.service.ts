@@ -5,12 +5,14 @@ import {
   HttpStatus,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { ReadStream } from 'node:fs';
 import { Subject } from 'rxjs';
 import { TipoAnexoMensagem, TipoNotificacao } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
+import { AgrupadorMensagensEmailService } from '../../emails/service/agrupador-mensagens-email.service';
 import { ChatRepository, type ContextoConversa, type MensagemComAnexos } from '../repository/chat.repository';
 import {
   ArmazenamentoAnexosService,
@@ -89,6 +91,7 @@ export class ChatService {
     private readonly notificacoes: NotificacoesService,
     private readonly prisma: PrismaService,
     private readonly armazenamento: ArmazenamentoAnexosService,
+    @Optional() private readonly agrupadorEmail?: AgrupadorMensagensEmailService,
   ) {}
 
   /** Só o organizador dono do evento e o fornecedor destinatário têm acesso; qualquer outro caso é "não existe". */
@@ -200,6 +203,7 @@ export class ChatService {
       const publica = this.projetar(criada, acesso.contexto);
       this.novasMensagens$.next(publica);
       await this.notificarOutraParte(acesso, usuarioId).catch(() => undefined);
+      await this.agrupadorEmail?.processarNovaMensagem(solicitacaoId, usuarioId).catch(() => undefined);
       return publica;
     } catch (erro) {
       // Rollback dos arquivos em caso de falha no banco

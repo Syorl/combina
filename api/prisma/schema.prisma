@@ -234,6 +234,7 @@ model Usuario {
   aceiteTermosVersao      String?                  @map("aceite_termos_versao") @db.VarChar(10)
   aceiteTermosEm          DateTime?                @map("aceite_termos_em") @db.Timestamptz(3)
   pedidosLgpd             PedidoLgpd[]
+  emailsResumoConversa    EmailResumoConversa[]
 
   @@map("usuarios")
 }
@@ -418,6 +419,7 @@ model Solicitacao {
   mensagens            Mensagem[]
   conversasSilenciadas ConversaSilenciada[]
   conversasLeitura     ConversaLeitura[]
+  emailsResumoConversa EmailResumoConversa[]
 
   @@index([perfilFornecedorId, status])
   @@index([eventoId])
@@ -1279,4 +1281,19 @@ model ExecucaoRotina {
 
   @@index([nomeRotina, iniciadoEm])
   @@map("execucoes_rotina")
+}
+
+model EmailResumoConversa {
+  id            String   @id @default(uuid()) @db.Uuid
+  solicitacaoId String   @map("solicitacao_id") @db.Uuid
+  usuarioId     String   @map("usuario_id") @db.Uuid
+  ultimoEnvioEm DateTime @map("ultimo_envio_em") @db.Timestamptz(3)
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  solicitacao Solicitacao @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([solicitacaoId, usuarioId])
+  @@index([usuarioId])
+  @@map("emails_resumo_conversa")
 }

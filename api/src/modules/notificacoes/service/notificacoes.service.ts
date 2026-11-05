@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import {
   Prisma,
   TipoNotificacao,
@@ -6,6 +6,7 @@ import {
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { MailService } from '../../../shared/mail/mail.service';
+import { EmailsService } from '../../emails/service/emails.service';
 import type { RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import type { FiltroNotificacoesDto } from '../dto/filtro-notificacoes.dto';
 import {
@@ -38,7 +39,8 @@ export class NotificacoesService {
     private readonly notificacoesRepo: NotificacoesRepository,
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
-    private readonly pushService?: PushService,
+    @Optional() private readonly pushService?: PushService,
+    @Optional() private readonly emailsService?: EmailsService,
   ) {}
 
   async notificar(
@@ -95,15 +97,19 @@ export class NotificacoesService {
       try {
         const usuario = await prismaClient.usuario.findUnique({
           where: { id: params.usuarioId },
-          select: { email: true },
+          select: { email: true, nome: true },
         });
 
         if (usuario?.email) {
-          await this.mail.enviar({
-            para: usuario.email,
-            assunto: params.titulo,
-            texto: `${params.mensagem}\n\nAcesse: ${params.link}`,
-          });
+          if (this.emailsService) {
+            await this.dispararEmailModelo(usuario, params);
+          } else {
+            await this.mail.enviar({
+              para: usuario.email,
+              assunto: params.titulo,
+              texto: `${params.mensagem}\n\nAcesse: ${params.link}`,
+            });
+          }
         }
       } catch (erro) {
         this.logger.error(
@@ -176,5 +182,35 @@ export class NotificacoesService {
 
   async marcarTodasComoLidas(usuarioId: string): Promise<void> {
     await this.notificacoesRepo.marcarTodasComoLidas(usuarioId);
+  }
+
+  private async dispararEmailModelo(
+    usuario: { email: string; nome?: string | null },
+    params: CriarNotificacaoParams,
+  ): Promise<void> {
+    if (!this.emailsService) return;
+
+    // Mensagens de chat não são enviadas individualmente por aqui; o Agrupador cuida do resumo
+    if (params.tipo === TipoNotificacao.MENSAGEM_RECEBIDA) {
+      return;
+    }
+
+    if (params.tipo === TipoNotificacao.COMUNICADO) {
+      await this.emailsService.enviarEmailModelo(usuario.email, 'comunicado-admin', {
+        destinatarioNome: usuario.nome ?? undefined,
+        titulo: params.titulo,
+        mensagem: params.mensagem,
+        link: params.link,
+      });
+      return;
+    }
+
+    // Para as demais notificações da plataforma, renderiza com o layout padrão do Combina
+    await this.emailsService.enviarEmailModelo(usuario.email, 'notificacao-generica', {
+      destinatarioNome: usuario.nome ?? undefined,
+      titulo: params.titulo,
+      mensagem: params.mensagem,
+      link: params.link,
+    });
   }
 }
