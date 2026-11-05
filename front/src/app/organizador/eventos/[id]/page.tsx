@@ -33,11 +33,18 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
   return (
     <Pagina
       titulo={evento.nome}
+      descricao={[
+        evento.data ? formatarData(evento.data) : 'Data a definir',
+        `${evento.bairro ? `${evento.bairro}, ` : ''}${evento.cidade}/${evento.uf}`,
+        evento.convidadosEstimados ? `${evento.convidadosEstimados} convidados` : null,
+      ].filter(Boolean).join(', ')}
       acoes={ativo ? (
-        <span className="flex flex-wrap gap-2">
-          <Link href={`/organizador/eventos/${id}/mudar-data`} className={classeBotaoSecundario}>Mudar a data</Link>
+        <>
+          <Link href={`/organizador/marketplace?eventoId=${id}`} className={classeBotao}>
+            <Icone nome="busca" tamanho={18} /> Buscar fornecedores
+          </Link>
           <Link href={`/organizador/eventos/${id}/editar`} className={classeBotaoSecundario}>Editar</Link>
-        </span>
+        </>
       ) : undefined}
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
@@ -46,47 +53,35 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
 
       {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} dash={dash} /> : null}
 
-      <Secao titulo="Detalhes">
-        <Dados
-          itens={[
-            ['Situação', <Selo key="s" cor={ativo ? 'verde' : 'cinza'}>{ativo ? 'Ativo' : 'Cancelado'}</Selo>],
-            ['Data', evento.data ? formatarData(evento.data) : 'A definir'],
-            ['Local', `${evento.endereco ? `${evento.endereco} · ` : ''}${evento.cidade}/${evento.uf}`],
-            ['Convidados', evento.convidadosEstimados?.toString() ?? '—'],
-            ['Descrição', evento.descricao ?? '—'],
-          ]}
-        />
-        {ativo ? (
-          <AcaoConfirmada
-            acao={cancelarEvento.bind(null, id)}
-            rotulo="Cancelar evento"
-            perigo
-            confirmacao="Cancelar este evento? Esta ação não pode ser desfeita."
-          />
-        ) : null}
-      </Secao>
-
-      {ativo ? (
-        <Link href={`/organizador/marketplace?eventoId=${id}`} className={`${classeBotao} self-start`}>
-          <Icone nome="busca" tamanho={18} /> Buscar fornecedores perto do evento
-        </Link>
-      ) : null}
-
-      <Secao titulo="Solicitações enviadas">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="flex min-w-0 flex-col gap-5 md:gap-6">
+      <Secao titulo="Pedidos de orçamento" descricao="Os fornecedores para quem você pediu proposta e em que pé está cada um.">
         {solicitacoes.dados.length === 0 ? (
           <Vazio icone="documento">
-            Nenhuma solicitação neste evento. <Link href="/organizador/marketplace" className={classeLink}>Buscar fornecedores</Link>.
+            Nenhum pedido neste evento ainda. Busque fornecedores perto do local e peça a primeira proposta.
           </Vazio>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {solicitacoes.dados.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/organizador/solicitacoes/${s.id}`} className={classeLink}>
-                  {s.perfilFornecedor?.nomeComercial ?? 'Fornecedor'}
-                </Link>
-                <Selo cor="azul">{STATUS_SOLICITACAO[s.status]}</Selo>
-              </li>
-            ))}
+          <ul className="flex flex-col divide-y divide-combina-border-light">
+            {solicitacoes.dados.map((s) => {
+              const abertas = s.propostas.filter((p) => p.status === 'ENVIADA').length;
+              return (
+                <li key={s.id}>
+                  <Link href={`/organizador/solicitacoes/${s.id}`} className="group flex min-h-14 items-center gap-3 py-3 first:pt-0">
+                    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-combina-primary-light text-sm font-extrabold text-combina-primary-dark">
+                      {(s.perfilFornecedor?.nomeComercial ?? 'F').slice(0, 1)}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate font-bold group-hover:underline">{s.perfilFornecedor?.nomeComercial ?? 'Fornecedor'}</span>
+                      <span className="text-sm text-combina-text-muted">
+                        {abertas > 0 ? `${abertas} ${abertas === 1 ? 'proposta para decidir' : 'propostas para decidir'}` : `Pedido em ${formatarData(s.criadoEm, false)}`}
+                      </span>
+                    </span>
+                    <Selo cor={abertas > 0 ? 'terracota' : s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{abertas > 0 ? 'Proposta recebida' : STATUS_SOLICITACAO[s.status]}</Selo>
+                    <Icone nome="seta" tamanho={16} className="hidden shrink-0 text-combina-text-muted sm:block" />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Secao>
@@ -114,16 +109,49 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
         {doEvento.length === 0 ? (
           <Vazio icone="loja">Nenhum fornecedor contratado para este evento ainda.</Vazio>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-combina-border-light">
             {doEvento.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
-                <Link href={`/organizador/contratacoes/${c.id}`} className={classeLink}>{c.perfilFornecedor.nomeComercial}</Link>
-                <span className="text-sm">{formatarBRL(c.valor)}</span>
+              <li key={c.id}>
+                <Link href={`/organizador/contratacoes/${c.id}`} className="group flex min-h-14 items-center gap-3 py-3 first:pt-0">
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-combina-success-bg text-combina-success-text">
+                    <Icone nome="check" tamanho={18} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate font-bold group-hover:underline">{c.perfilFornecedor.nomeComercial}</span>
+                  <span className="font-extrabold tabular-nums">{formatarBRL(c.valor)}</span>
+                  <Icone nome="seta" tamanho={16} className="hidden shrink-0 text-combina-text-muted sm:block" />
+                </Link>
               </li>
             ))}
           </ul>
         )}
       </Secao>
+      </div>
+      <div className="flex min-w-0 flex-col gap-5 md:gap-6 lg:sticky lg:top-6">
+      <Secao titulo="Detalhes">
+        <Dados
+          itens={[
+            ['Situação', <Selo key="s" cor={ativo ? 'verde' : 'cinza'}>{ativo ? 'Ativo' : 'Cancelado'}</Selo>],
+            ['Data', evento.data ? formatarData(evento.data) : 'A definir'],
+            ['Local', `${evento.endereco ? `${evento.endereco} · ` : ''}${evento.cidade}/${evento.uf}`],
+            ['Convidados', evento.convidadosEstimados?.toString() ?? '—'],
+            ['Descrição', evento.descricao ?? '—'],
+          ]}
+        />
+        {ativo ? (
+          <Link href={`/organizador/eventos/${id}/mudar-data`} className={`${classeLink} inline-flex min-h-11 items-center self-start`}>Mudar a data do evento</Link>
+        ) : null}
+        {ativo ? (
+          <AcaoConfirmada
+            acao={cancelarEvento.bind(null, id)}
+            rotulo="Cancelar evento"
+            perigo
+            confirmacao="Cancelar este evento? Esta ação não pode ser desfeita."
+          />
+        ) : null}
+      </Secao>
+
+      </div>
+      </div>
     </Pagina>
   );
 }
