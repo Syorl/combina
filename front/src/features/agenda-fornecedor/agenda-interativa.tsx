@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { CampoData } from '@/components/ui/campo-data';
 import { Campo } from '@/components/ui/campos';
 import { FormAcao } from '@/components/ui/form-acao';
 import { Folha } from '@/components/ui/folha';
@@ -200,7 +201,7 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
                 {(estado) => (
                   <>
                     <input type="hidden" name="dataInicio" value={diaAberto} />
-                    <Campo rotulo="Até (opcional)" id="dataFim" type="date" min={diaAberto} defaultValue={estado.campos?.dataFim} ajuda="Deixe em branco para bloquear só este dia." />
+                    <CampoData rotulo="Até (opcional)" id="dataFim" min={diaAberto} defaultValue={estado.campos?.dataFim} ajuda="Deixe em branco para bloquear só este dia." />
                     <Campo rotulo="Motivo (opcional)" id="motivo" maxLength={255} defaultValue={estado.campos?.motivo} ajuda="Só você vê o motivo." placeholder="Folga, viagem, outro evento..." />
                   </>
                 )}

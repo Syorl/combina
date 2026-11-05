@@ -1,5 +1,6 @@
 'use client';
 
+import { CampoData } from '@/components/ui/campo-data';
 import { Campo } from '@/components/ui/campos';
 import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
 import { STATUS_TAREFA } from '@/lib/formatar';
@@ -37,7 +38,7 @@ export function FormTarefa({
           <>
             <Campo rotulo="Tarefa" id="titulo" required maxLength={120} defaultValue={v.titulo} />
             <AreaTexto rotulo="Detalhes (opcional)" id="descricao" rows={3} maxLength={2000} defaultValue={v.descricao} />
-            <Campo rotulo="Prazo (opcional)" id="prazo" type="date" defaultValue={v.prazo} />
+            <CampoData rotulo="Prazo (opcional)" id="prazo" defaultValue={v.prazo} />
             <Seletor id="responsavelId" rotulo="Responsável" opcoes={pessoas} vazio="Sem responsável" defaultValue={v.responsavelId ?? ''} />
             {mostrarStatus ? (
               <Seletor id="status" rotulo="Situação" segmentado opcoes={Object.entries(STATUS_TAREFA)} defaultValue={v.status ?? 'PENDENTE'} />

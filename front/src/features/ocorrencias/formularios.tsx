@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Campo } from '@/components/ui/campos';
+import { CampoNumero } from '@/components/ui/campo-numero';
+import { BotaoRadio } from '@/components/ui/controles';
 import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
 import { Folha } from '@/components/ui/folha';
 import { DECISOES_OCORRENCIA, TIPOS_OCORRENCIA, formatarBRL } from '@/lib/formatar';
@@ -67,13 +68,13 @@ function Decisao({ acao, efeito, decisao, setDecisao, pct, setPct, fechar }: { a
             <legend className="text-sm font-semibold">Decisão</legend>
             {Object.entries(DECISOES_OCORRENCIA).map(([valor, rotulo]) => (
               <label key={valor} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] px-4 ${decisao === valor ? 'border-combina-primary bg-combina-primary-light' : 'border-combina-border-focus bg-white'}`}>
-                <input type="radio" name="decisao" value={valor} checked={decisao === valor} onChange={() => setDecisao(valor)} className="size-4" />
+                <BotaoRadio name="decisao" value={valor} checked={decisao === valor} onChange={() => setDecisao(valor)} />
                 <span className="text-sm font-bold">{rotulo}</span>
               </label>
             ))}
           </fieldset>
           {decisao === 'ACORDO_PARCIAL' ? (
-            <Campo rotulo="Percentual de reembolso (1 a 99)" id="percentualReembolso" type="number" inputMode="numeric" min={1} max={99} required value={pct} onChange={(e) => setPct(e.target.value)} />
+            <CampoNumero rotulo="Percentual de reembolso (1 a 99)" id="percentualReembolso" min={1} max={99} step={5} sufixo="%" required value={pct} onChange={(val) => setPct(val)} />
           ) : null}
           <AreaTexto id="justificativa" rotulo="Justificativa (as duas partes recebem)" required minLength={5} maxLength={1000} rows={3} defaultValue={estado.campos?.justificativa} />
           <p role="status" className="rounded-xl bg-combina-warning-bg p-3 text-sm font-medium text-combina-warning-text">{efeito} Esta decisão é definitiva.</p>

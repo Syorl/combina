@@ -14,7 +14,8 @@ async function escolherCidade(page: Page, nome: string) {
 /** Dia único por teste (o fornecedor só atende um evento por dia): evita choque entre execuções repetidas e entre os dois tamanhos de tela. */
 function dataDoEvento(): string {
   const d = new Date(Date.UTC(2028, 0, 1) + (Math.floor(Math.random() * 2800)) * 86_400_000);
-  return d.toISOString().slice(0, 10);
+  const [ano, mes, dia] = d.toISOString().slice(0, 10).split('-');
+  return `${dia}/${mes}/${ano}`;
 }
 
 async function proximaEtapa(page: Page, numero: number) {
@@ -91,7 +92,7 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     await expect(page).toHaveURL(new RegExp("/fornecedor/solicitacoes/[0-9a-f-]{36}"));
     await page.getByLabel('Valor total em R$').fill('2000,00');
     await page.getByLabel('Descrição da proposta').fill('Cobertura fotográfica completa, 4 horas, com álbum digital.');
-    await page.getByLabel('Válida até').fill('2027-06-30');
+    await page.getByLabel('Válida até').fill('30/06/2027');
     await page.getByRole('button', { name: 'Enviar proposta' }).click();
     await expect(page.getByText('Cobertura fotográfica completa').first()).toBeVisible();
     await ctx.close();

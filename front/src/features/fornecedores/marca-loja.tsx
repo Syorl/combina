@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { BotaoArquivo } from '@/components/ui/campo-arquivo';
 import { Icone } from '@/components/ui/icones';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { toast } from '@/components/ui/toasts';
@@ -12,7 +13,6 @@ type Tipo = 'logo' | 'capa';
 /** Um seletor de imagem da loja (logo ou capa): valida tipo e tamanho antes de enviar; o servidor revalida tudo e remove EXIF. */
 function Seletor({ tipo, url, categoria }: { tipo: Tipo; url: string | null | undefined; categoria?: string | null }) {
   const router = useRouter();
-  const campo = useRef<HTMLInputElement>(null);
   const [enviando, setEnviando] = useState(false);
   const rotulo = tipo === 'logo' ? 'Logo' : 'Capa';
 
@@ -33,7 +33,6 @@ function Seletor({ tipo, url, categoria }: { tipo: Tipo; url: string | null | un
       toast('Sem conexão com o servidor. Tente de novo.', { tipo: 'erro' });
     } finally {
       setEnviando(false);
-      if (campo.current) campo.current.value = '';
     }
   }
 
@@ -62,10 +61,21 @@ function Seletor({ tipo, url, categoria }: { tipo: Tipo; url: string | null | un
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <input ref={campo} id={id} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={`Escolher ${rotulo.toLowerCase()}`} onChange={(e) => e.target.files?.[0] && void enviar(e.target.files[0])} />
-        <button type="button" onClick={() => campo.current?.click()} disabled={enviando} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60">
-          {enviando ? 'Enviando...' : <><Icone nome="camera" tamanho={16} /> {url ? `Trocar ${rotulo.toLowerCase()}` : `Adicionar ${rotulo.toLowerCase()}`}</>}
-        </button>
+        <BotaoArquivo
+          id={id}
+          accept="image/jpeg,image/png,image/webp"
+          aria-label={`Escolher ${rotulo.toLowerCase()}`}
+          variante="primario"
+          disabled={enviando}
+          icone={<Icone nome="camera" tamanho={16} />}
+          rotulo={enviando ? 'Enviando...' : url ? `Trocar ${rotulo.toLowerCase()}` : `Adicionar ${rotulo.toLowerCase()}`}
+          className="min-h-12 px-6"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void enviar(f);
+            e.target.value = '';
+          }}
+        />
         {url ? (
           <button type="button" onClick={() => void remover()} className="inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white px-5 font-bold">
             <Icone nome="lixeira" tamanho={16} /> Remover

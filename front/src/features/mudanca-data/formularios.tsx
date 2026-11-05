@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Campo } from '@/components/ui/campos';
+import { CampoDataHora } from '@/components/ui/campo-hora';
 import { CampoMoeda } from '@/components/ui/campos-mascarados';
+import { BotaoRadio, CaixaMarcar } from '@/components/ui/controles';
 import { AreaTexto, FormAcao } from '@/components/ui/form-acao';
 import { SITUACAO_MUDANCA_DATA } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
@@ -13,10 +14,9 @@ export function FormNovaData({ acao }: { acao: Acao }) {
   return (
     <FormAcao acao={acao} enviar="Pedir aos fornecedores">
       {(estado) => (
-        <Campo
+        <CampoDataHora
           rotulo="Nova data e horário (Brasília)"
           id="novaData"
-          type="datetime-local"
           required
           defaultValue={estado.campos?.novaData}
           ajuda="Cada fornecedor contratado recebe o pedido e diz se atende sem custo, com custo extra ou se não consegue. Nada muda até você confirmar."
@@ -38,14 +38,14 @@ export function FormConfirmar({ acao, temCusto, temIndisponivel, pendentes }: { 
             </p>
           ) : null}
           {temCusto ? (
-            <label className="flex min-h-11 items-start gap-3 text-sm">
-              <input type="checkbox" name="aceitaCustoExtra" required className="mt-1 size-5" />
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
+              <CaixaMarcar name="aceitaCustoExtra" required className="mt-0.5" />
               <span>Aceito pagar os custos extras informados pelos fornecedores.</span>
             </label>
           ) : null}
           {temIndisponivel ? (
-            <label className="flex min-h-11 items-start gap-3 text-sm">
-              <input type="checkbox" name="cancelarIndisponiveis" required className="mt-1 size-5" />
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
+              <CaixaMarcar name="cancelarIndisponiveis" required className="mt-0.5" />
               <span>Aceito cancelar os serviços dos fornecedores indisponíveis na nova data.</span>
             </label>
           ) : null}
@@ -66,7 +66,7 @@ export function FormRespostaData({ acao }: { acao: Acao }) {
             <legend className="text-sm font-semibold">Você consegue atender na nova data?</legend>
             {(['DISPONIVEL', 'DISPONIVEL_COM_CUSTO', 'INDISPONIVEL'] as const).map((s) => (
               <label key={s} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-[1.5px] px-4 ${situacao === s ? 'border-combina-primary bg-combina-primary-light' : 'border-combina-border-focus bg-white'}`}>
-                <input type="radio" name="situacao" value={s} checked={situacao === s} onChange={() => setSituacao(s)} className="size-4" />
+                <BotaoRadio name="situacao" value={s} checked={situacao === s} onChange={() => setSituacao(s)} />
                 <span className="font-bold">{SITUACAO_MUDANCA_DATA[s]}</span>
               </label>
             ))}

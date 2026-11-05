@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionState } from 'react';
 import { Alerta, Botao, Campo } from '@/components/ui/campos';
 import { CampoSenha } from '@/components/ui/campo-senha';
+import { CaixaMarcar } from '@/components/ui/controles';
 import { Selecao } from '@/components/ui/selecao';
 import type { EstadoForm } from '@/types/auth';
 import { cadastrar, entrar, recuperarSenha, redefinirSenha } from './actions';
@@ -40,8 +41,8 @@ export function FormCadastro({ voltar = '', indicacao = '', irParaEntrar }: { vo
         ]}
       />
       <div className="flex items-start gap-3">
-        <input id="aceite" name="aceite" type="checkbox" required defaultChecked={estado.campos?.aceite === 'on'} className="mt-0.5 size-6 shrink-0 accent-[var(--color-combina-primary)]" />
-        <label htmlFor="aceite" className="text-sm leading-6">
+        <CaixaMarcar id="aceite" name="aceite" required defaultChecked={estado.campos?.aceite === 'on'} className="mt-1" />
+        <label htmlFor="aceite" className="cursor-pointer text-sm leading-6">
           Li e aceito os <Link href="/termos" target="_blank" className={ancora}>Termos de uso</Link> e a <Link href="/privacidade" target="_blank" className={ancora}>Política de privacidade</Link>.
         </label>
       </div>

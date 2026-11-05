@@ -3,7 +3,10 @@
 import { AnimatePresence, m } from 'motion/react';
 import { useActionState, useState } from 'react';
 import { classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
+import { CampoData } from '@/components/ui/campo-data';
+import { CampoHora } from '@/components/ui/campo-hora';
 import { Alerta, Botao, Campo } from '@/components/ui/campos';
+import { CaixaMarcar, EscolhaOculta } from '@/components/ui/controles';
 import { Icone } from '@/components/ui/icones';
 import { CenaCasamento, CenaCorporativo, CenaFesta } from '@/features/inicio/cenas';
 import { CampoLocal } from '@/features/localizacao/campo-local';
@@ -78,7 +81,7 @@ export function PrimeiroEvento({ hoje }: { hoje: string }) {
                 <div className="grid gap-3 sm:grid-cols-3">
                   {GRANDES.map(([t, sugestao, Cena]) => (
                     <label key={t} className={cartaoTipo(tipo === t)}>
-                      <input type="radio" name="tipoEscolha" value={t} checked={tipo === t} onChange={() => escolherTipo(t, sugestao)} className="sr-only" />
+                      <EscolhaOculta tipo="radio" name="tipoEscolha" value={t} checked={tipo === t} onChange={() => escolherTipo(t, sugestao)} className="sr-only" />
                       <span className="flex aspect-[16/9] items-center justify-center bg-combina-background px-4 pt-3"><Cena className="h-full w-full" /></span>
                       <span className="flex items-center justify-between gap-2 p-4 text-lg font-extrabold">
                         {t}
@@ -90,7 +93,7 @@ export function PrimeiroEvento({ hoje }: { hoje: string }) {
                 <div className="flex flex-wrap gap-2">
                   {OUTROS.map(([t, sugestao]) => (
                     <label key={t} className={pilula(tipo === t)}>
-                      <input type="radio" name="tipoEscolha" value={t} checked={tipo === t} onChange={() => escolherTipo(t, sugestao)} className="sr-only" />
+                      <EscolhaOculta tipo="radio" name="tipoEscolha" value={t} checked={tipo === t} onChange={() => escolherTipo(t, sugestao)} className="sr-only" />
                       {t}
                     </label>
                   ))}
@@ -102,12 +105,12 @@ export function PrimeiroEvento({ hoje }: { hoje: string }) {
                 <legend className="mb-4 text-[28px] font-extrabold leading-9 tracking-[-0.6px]">Quando vai ser?</legend>
                 {!semData ? (
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <Campo rotulo="Data" id="dataVisivel" type="date" min={hoje} value={data} onChange={(e) => setData(e.target.value)} />
-                    <Campo rotulo="Horário (opcional)" id="horaVisivel" type="time" value={hora} onChange={(e) => setHora(e.target.value)} />
+                    <CampoData rotulo="Data" id="dataVisivel" min={hoje} value={data} onChange={(val) => setData(val)} />
+                    <CampoHora rotulo="Horário (opcional)" id="horaVisivel" value={hora} onChange={(val) => setHora(val)} />
                   </div>
                 ) : null}
-                <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
-                  <input type="checkbox" checked={semData} onChange={(e) => setSemData(e.target.checked)} className="size-5 accent-[var(--color-combina-primary)]" />
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+                  <CaixaMarcar checked={semData} onChange={(e) => setSemData(e.target.checked)} />
                   Ainda não sei a data
                 </label>
                 <div className="flex flex-col gap-2">
@@ -115,7 +118,7 @@ export function PrimeiroEvento({ hoje }: { hoje: string }) {
                   <div className="flex flex-wrap gap-2">
                     {CONVIDADOS.map(([v, rotulo]) => (
                       <label key={v} className={pilula(convidados === v)}>
-                        <input type="radio" name="convidadosEscolha" value={v} checked={convidados === v} onChange={() => setConvidados(v)} className="sr-only" />
+                        <EscolhaOculta tipo="radio" name="convidadosEscolha" value={v} checked={convidados === v} onChange={() => setConvidados(v)} className="sr-only" />
                         {rotulo}
                       </label>
                     ))}
