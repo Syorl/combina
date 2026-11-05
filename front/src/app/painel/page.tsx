@@ -351,7 +351,7 @@ async function InicioFornecedor() {
                 [String(preReservas), preReservas === 1 ? 'data pré-reservada' : 'datas pré-reservadas'],
                 [agenda ? (agenda.disponivelHoje ? 'Livre' : 'Ocupado') : '—', 'hoje na agenda'],
               ] as const).map(([valor, rotulo]) => (
-                <div key={rotulo} className="flex flex-col-reverse gap-1">
+                <div key={rotulo} className="flex flex-col-reverse justify-end gap-1">
                   <dt className="text-sm leading-5 text-white/80">{rotulo}</dt>
                   <dd className="text-[30px] font-extrabold leading-9 tracking-[-0.8px] tabular-nums md:text-[40px] md:leading-[44px]">{valor}</dd>
                 </div>
