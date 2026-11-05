@@ -106,9 +106,9 @@ export function Selo({ cor = 'cinza', children }: { cor?: keyof typeof CORES; ch
 /** Pares rótulo/valor em linhas com fio fino: o valor tem mais peso que o rótulo. */
 export function Dados({ itens }: { itens: Array<[string, React.ReactNode]> }) {
   return (
-    <dl className="flex flex-col divide-y divide-combina-border-light">
+    <dl className="@container flex flex-col divide-y divide-combina-border-light">
       {itens.map(([rotulo, valor]) => (
-        <div key={rotulo} className="grid gap-x-4 gap-y-0.5 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(9rem,32%)_1fr]">
+        <div key={rotulo} className="grid gap-x-4 gap-y-0.5 py-2.5 first:pt-0 last:pb-0 @md:grid-cols-[minmax(9rem,32%)_1fr]">
           <dt className="text-sm text-combina-text-muted">{rotulo}</dt>
           <dd className="break-words text-[15px] font-semibold leading-[22px] text-combina-dark">{valor}</dd>
         </div>
