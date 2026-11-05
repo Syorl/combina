@@ -6,6 +6,7 @@ export interface Email {
   para: string;
   assunto: string;
   texto: string;
+  html?: string;
 }
 
 const TIMEOUT_CONEXAO_MS = 5_000;
@@ -21,12 +22,14 @@ const TIMEOUT_SOCKET_MS = 10_000;
 export class MailService {
   private readonly logger = new Logger(MailService.name);
   private transporte?: Transporter;
+  private readonly emailsSimulados: Email[] = [];
 
   constructor(private readonly config: ConfigService) {}
 
   async enviar(email: Email): Promise<void> {
     const modo = this.config.get<string>('EMAIL_MODO', 'simulado');
     if (modo === 'simulado') {
+      this.emailsSimulados.push(email);
       this.logger.log(`[e-mail simulado] para=${email.para} assunto="${email.assunto}"\n${email.texto}`);
       return;
     }
@@ -38,6 +41,7 @@ export class MailService {
       to: email.para,
       subject: email.assunto,
       text: email.texto,
+      ...(email.html ? { html: email.html } : {}),
     });
   }
 
@@ -55,5 +59,13 @@ export class MailService {
       });
     }
     return this.transporte;
+  }
+
+  obterEmailsSimulados(): Email[] {
+    return [...this.emailsSimulados];
+  }
+
+  limparEmailsSimulados(): void {
+    this.emailsSimulados.length = 0;
   }
 }

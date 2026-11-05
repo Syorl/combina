@@ -5,11 +5,13 @@ import {
   HttpStatus,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { Subject } from 'rxjs';
 import { TipoNotificacao, type Mensagem } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
+import { AgrupadorMensagensEmailService } from '../../emails/service/agrupador-mensagens-email.service';
 import { ChatRepository, type ContextoConversa } from '../repository/chat.repository';
 import { LimiteEnvio } from './limite-envio';
 import { PresencaService, salaDaConversa } from './presenca.service';
@@ -62,6 +64,7 @@ export class ChatService {
     private readonly presenca: PresencaService,
     private readonly notificacoes: NotificacoesService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly agrupadorEmail?: AgrupadorMensagensEmailService,
   ) {}
 
   /** Só o organizador dono do evento e o fornecedor destinatário têm acesso; qualquer outro caso é "não existe". */
@@ -134,6 +137,7 @@ export class ChatService {
     const publica = this.projetar(criada, acesso.contexto);
     this.novasMensagens$.next(publica);
     await this.notificarOutraParte(acesso, usuarioId).catch(() => undefined);
+    await this.agrupadorEmail?.processarNovaMensagem(solicitacaoId, usuarioId).catch(() => undefined);
     return publica;
   }
 
