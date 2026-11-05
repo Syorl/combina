@@ -11,6 +11,7 @@ import {
   TipoPedidoLgpd,
 } from '../../../generated/prisma/client';
 import { AdminLgpdService } from '../../admin/service/admin-lgpd.service';
+import { ArmazenamentoAnexosService } from '../../chat/service/armazenamento-anexos.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { mascararIp } from '../../../shared/utils/dispositivo';
 import { verificarSenha } from '../../../shared/utils/senha';
@@ -54,6 +55,7 @@ export class ContaService {
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
     @Optional() private readonly lgpdService?: AdminLgpdService,
+    @Optional() private readonly armazenamentoAnexos?: ArmazenamentoAnexosService,
   ) {}
 
   async obterPerfil(usuarioId: string) {
@@ -503,7 +505,21 @@ export class ContaService {
       );
     }
 
+    const anexosChat = await this.prisma.anexoMensagem.findMany({
+      where: { mensagem: { autorId: usuarioId } },
+      select: { arquivo: true, miniatura: true },
+    });
+    if (anexosChat.length > 0) {
+      const nomes = anexosChat.flatMap((a) => (a.miniatura ? [a.arquivo, a.miniatura] : [a.arquivo]));
+      const arm = this.armazenamentoAnexos ?? new ArmazenamentoAnexosService();
+      await arm.apagar(...nomes);
+    }
+
     await this.prisma.$transaction(async (tx) => {
+      await tx.anexoMensagem.deleteMany({
+        where: { mensagem: { autorId: usuarioId } },
+      });
+
       await tx.usuario.update({
         where: { id: usuarioId },
         data: {

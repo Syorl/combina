@@ -62,7 +62,8 @@ export class ConversasService {
     autorPapel: 'ORGANIZADOR' | 'FORNECEDOR',
     texto: string | null,
     ocultada?: boolean,
+    tipoAnexo?: 'IMAGEM' | 'PDF',
   ): Promise<AtualizacaoConversa | null> {
-    return this.repo.obterDadosAtualizacao(solicitacaoId, autorPapel, texto, ocultada);
+    return this.repo.obterDadosAtualizacao(solicitacaoId, autorPapel, texto, ocultada, tipoAnexo);
   }
 }

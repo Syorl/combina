@@ -179,6 +179,7 @@ export class ConversasRepository {
     autorPapel: 'ORGANIZADOR' | 'FORNECEDOR',
     texto: string | null,
     ocultada?: boolean,
+    tipoAnexo?: 'IMAGEM' | 'PDF',
   ): Promise<{
     solicitacaoId: string;
     autorId: string;
@@ -202,7 +203,14 @@ export class ConversasRepository {
     const autorId = autorPapel === 'ORGANIZADOR' ? organizadorId : fornecedorId;
     const destinatarioId = autorPapel === 'ORGANIZADOR' ? fornecedorId : organizadorId;
 
-    const textoBase = ocultada ? 'Mensagem oculta' : (texto ?? '');
+    let textoBase = ocultada ? 'Mensagem oculta' : (texto ?? '');
+    if (!ocultada && (!textoBase || textoBase.trim().length === 0)) {
+      if (tipoAnexo === 'IMAGEM') {
+        textoBase = '📷 Foto';
+      } else if (tipoAnexo === 'PDF') {
+        textoBase = '📄 Arquivo';
+      }
+    }
     const previa = textoBase.length > 100 ? `${textoBase.slice(0, 100)}…` : textoBase;
 
     const naoLidasDestinatario = await this.contarNaoLidasDaConversa(destinatarioId, solicitacaoId);
@@ -334,21 +342,29 @@ export class ConversasRepository {
           id: string;
           solicitacao_id: string;
           autor_id: string;
-          texto: string;
+          texto: string | null;
           ocultada_em: Date | null;
           criado_em: Date;
+          tipo_anexo: string | null;
         }>
       >`
-        SELECT DISTINCT ON (solicitacao_id)
-          id,
-          solicitacao_id,
-          autor_id,
-          texto,
-          ocultada_em,
-          criado_em
-        FROM mensagens
-        WHERE solicitacao_id = ANY(${solicitacaoIds}::uuid[])
-        ORDER BY solicitacao_id, criado_em DESC, id DESC
+        SELECT DISTINCT ON (m.solicitacao_id)
+          m.id,
+          m.solicitacao_id,
+          m.autor_id,
+          m.texto,
+          m.ocultada_em,
+          m.criado_em,
+          (
+            SELECT a.tipo::text
+            FROM anexos_mensagem a
+            WHERE a.mensagem_id = m.id
+            ORDER BY CASE WHEN a.tipo = 'IMAGEM' THEN 1 ELSE 2 END, a.criado_em ASC
+            LIMIT 1
+          ) AS tipo_anexo
+        FROM mensagens m
+        WHERE m.solicitacao_id = ANY(${solicitacaoIds}::uuid[])
+        ORDER BY m.solicitacao_id, m.criado_em DESC, m.id DESC
       `,
       this.prisma.$queryRaw<
         Array<{
@@ -396,7 +412,14 @@ export class ConversasRepository {
 
       if (msg) {
         const ocultada = Boolean(msg.ocultada_em);
-        const previaTexto = ocultada ? 'Mensagem oculta' : msg.texto;
+        let previaTexto = ocultada ? 'Mensagem oculta' : (msg.texto ?? '');
+        if (!ocultada && (!previaTexto || previaTexto.trim().length === 0)) {
+          if (msg.tipo_anexo === 'IMAGEM') {
+            previaTexto = '📷 Foto';
+          } else if (msg.tipo_anexo === 'PDF') {
+            previaTexto = '📄 Arquivo';
+          }
+        }
         const previa = previaTexto.length > 100 ? `${previaTexto.slice(0, 100)}…` : previaTexto;
         const autor: 'ORGANIZADOR' | 'FORNECEDOR' =
           msg.autor_id === row.organizador_id ? 'ORGANIZADOR' : 'FORNECEDOR';
