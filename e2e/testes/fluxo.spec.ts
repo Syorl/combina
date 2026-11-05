@@ -4,8 +4,11 @@ import type { Page } from '@playwright/test';
 const FORNECEDOR = { conta: 'fornecedor001', loja: 'Espaço Gastronomia', cidade: 'Lauro de Freitas', bairro: 'Buraquinho' };
 
 async function escolherCidade(page: Page, nome: string) {
-  await page.getByRole('combobox', { name: 'Cidade' }).fill(nome);
-  await page.getByRole('option').first().click();
+  // Mesmo efeito do rascunho (a página atualiza depois de abrir a etapa e pode zerar o campo): repete até a lista aparecer.
+  await expect(async () => {
+    await page.getByRole('combobox', { name: 'Cidade' }).fill(nome);
+    await page.getByRole('option').first().click({ timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Dia único por teste (o fornecedor só atende um evento por dia): evita choque entre execuções repetidas e entre os dois tamanhos de tela. */
