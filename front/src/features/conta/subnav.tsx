@@ -6,7 +6,7 @@ import { Carrossel } from '@/components/ui/carrossel';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
 
 const SECOES: Array<[string, string, NomeIcone]> = [
-  ['/conta', 'Perfil', 'usuario'],
+  ['/conta', 'Visão geral', 'usuario'],
   ['/conta/seguranca', 'Segurança', 'chave'],
   ['/conta/notificacoes', 'Notificações', 'sino'],
   ['/conta/privacidade', 'Privacidade', 'escudo'],

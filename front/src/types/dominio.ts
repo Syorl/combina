@@ -63,6 +63,8 @@ export interface FornecedorPublico {
   verificado?: boolean;
   /** Selo "Responde rápido": mediana da primeira resposta abaixo de 2 h nos últimos 30 dias (calculado pela API). */
   respondeRapido?: boolean;
+  /** Menor preço "a partir de" entre os pacotes ativos (a busca logada já traz). */
+  precoAPartirDe?: number | null;
   /** Logo (quadrada) e capa (1920×640) próprias da loja; sem elas, vale a ilustração da categoria. */
   logoUrl?: string | null;
   capaUrl?: string | null;
