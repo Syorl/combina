@@ -24,8 +24,14 @@ export function BuscaGlobal() {
       e.preventDefault();
       setAberta(true);
     };
+    // A busca grande do Início e o campo do centro do topo pedem para abrir a mesma busca.
+    const aoPedir = () => setAberta(true);
     window.addEventListener('keydown', aoTeclar);
-    return () => window.removeEventListener('keydown', aoTeclar);
+    window.addEventListener('combina:abrir-busca', aoPedir);
+    return () => {
+      window.removeEventListener('keydown', aoTeclar);
+      window.removeEventListener('combina:abrir-busca', aoPedir);
+    };
   }, []);
 
   useEffect(() => {
@@ -50,7 +56,7 @@ export function BuscaGlobal() {
       <button type="button" onClick={() => setAberta(true)} aria-label="Buscar" aria-keyshortcuts="/" title="Buscar (tecla /)" aria-haspopup="dialog" className="flex size-11 items-center justify-center rounded-full hover:bg-combina-background">
         <Icone nome="busca" />
       </button>
-      <Folha aberta={aberta} aoFechar={() => setAberta(false)} titulo="Buscar no Combina">
+      <Folha aberta={aberta} aoFechar={() => setAberta(false)} titulo="Buscar no Combina" voltarFecha>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="busca-global" className="text-sm font-semibold">O que você procura? <span className="font-normal text-combina-text-muted">Dica: aperte / em qualquer tela.</span></label>
           <input id="busca-global" type="search" autoFocus autoComplete="off" placeholder="Fornecedor, evento ou contratação" value={termo} onChange={(e) => setTermo(e.target.value)} className={classeCampo} />
