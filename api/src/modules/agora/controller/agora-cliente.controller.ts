@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { PerfilUsuario } from '../../../generated/prisma/client';
@@ -14,14 +15,19 @@ import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { ComboAgora } from '../agora.constants';
 import { CalcularAgoraDto } from '../dto/calcular-agora.dto';
 import { InterpretarFraseDto } from '../dto/interpretar-frase.dto';
+import { ListarOfertasFiltroDto } from '../dto/listar-ofertas-filtro.dto';
 import {
   CalculadoraAgoraService,
-  ResultadoCalculadora,
+  type ResultadoCalculadora,
 } from '../service/calculadora-agora.service';
 import {
   InterpretadorAgoraService,
-  RascunhoFraseAgora,
+  type RascunhoFraseAgora,
 } from '../service/interpretador-agora.service';
+import {
+  type OfertaAgoraResposta,
+  OfertasAgoraService,
+} from '../service/ofertas-agora.service';
 
 @Controller('agora')
 @UseGuards(JwtAuthGuard, PerfisGuard)
@@ -30,6 +36,7 @@ export class AgoraClienteController {
   constructor(
     private readonly calculadoraService: CalculadoraAgoraService,
     private readonly interpretadorService: InterpretadorAgoraService,
+    private readonly ofertasService: OfertasAgoraService,
   ) {}
 
   @Get('combos')
@@ -47,5 +54,10 @@ export class AgoraClienteController {
   @HttpCode(HttpStatus.OK)
   interpretar(@Body() dto: InterpretarFraseDto): RascunhoFraseAgora {
     return this.interpretadorService.interpretar(dto);
+  }
+
+  @Get('ofertas')
+  listarOfertas(@Query() filtro: ListarOfertasFiltroDto): Promise<OfertaAgoraResposta[]> {
+    return this.ofertasService.listarOfertasNoRaio(filtro);
   }
 }

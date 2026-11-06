@@ -213,3 +213,10 @@ apresentação, apague essas linhas para voltar aos padrões (100/min global, 60
 - **Login/cadastro/recuperar senha:** o limite de 5/min vale por IP **+ e-mail**: colegas não se afetam, quem erra a senha de uma conta continua limitado. O teto por IP (`THROTTLE_AUTH_IP_LIMITE`) contém varredura de e-mails.
 - **Servidor do front:** as páginas públicas são renderizadas no servidor e saem do IP do container do front. Com `INTERNO_SEGREDO` a API reconhece o front e multiplica o limite de cada rota por `THROTTLE_INTERNO_FATOR` (50). O segredo só existe na rede do compose; o nginx **não** repassa esse cabeçalho vindo da internet (ele só encaminha `X-Forwarded-For`/`Host`), então um cliente de fora não consegue usá-lo.
 - O teste de carga (`e2e/carga/`) e as recomendações de RAM/CPU estão em `docs/tarefas/f7-17-turma-100-relatorio.md`.
+
+## Combina Agora — Modo Demo (`AGORA_DEMO`)
+
+O modo de demonstração do Combina Agora simula fornecedores dinâmicos para apresentações interativas:
+- Liga com `AGORA_DEMO=1` **apenas** quando `NODE_ENV !== 'production'`.
+- Fornecedores marcados com `demo=true` aceitam pedidos automaticamente entre 3 a 8 segundos, avançam status a cada ~10 segundos até `CONCLUIDO` e respondem a chamados com preço.
+- **Segurança:** O modo demo é impossível de ativar em produção. Caso `AGORA_DEMO=1` seja informado com `NODE_ENV=production`, o boot emite aviso no log e mantém o recurso permanentemente desativado.
