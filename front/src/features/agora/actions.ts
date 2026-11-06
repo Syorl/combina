@@ -72,6 +72,8 @@ export interface NovoPedido {
   horario?: string;
   pessoas?: number;
   observacao?: string;
+  /** Cupom do carrinho; o servidor confere e calcula o desconto. */
+  codigoCupom?: string;
 }
 
 export async function criarPedido(entrada: NovoPedido): Promise<Resultado<{ id: string }>> {
@@ -91,6 +93,7 @@ export async function criarPedido(entrada: NovoPedido): Promise<Resultado<{ id: 
     ...(entrada.horario && !Number.isNaN(Date.parse(entrada.horario)) ? { horario: new Date(entrada.horario).toISOString() } : {}),
     ...(entrada.pessoas && Number.isInteger(entrada.pessoas) && entrada.pessoas > 0 ? { pessoas: Math.min(entrada.pessoas, 500) } : {}),
     ...(entrada.observacao?.trim() ? { observacao: entrada.observacao.trim().slice(0, 300) } : {}),
+    ...(entrada.codigoCupom && /^[A-Z0-9]{4,16}$/.test(entrada.codigoCupom) ? { codigoCupom: entrada.codigoCupom } : {}),
   };
   const r = await chamarApi<{ id: string }>('/agora/pedidos', { metodo: 'POST', corpo });
   if (!r.ok || !r.dados?.id) return falha(r.erro);

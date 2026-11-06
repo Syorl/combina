@@ -22,6 +22,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     { href: '/admin/metricas', rotulo: 'Métricas', icone: 'grafico' },
     { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'olho' },
     { href: '/admin/qualidade', rotulo: 'Qualidade', icone: 'estrela' },
+    { href: '/admin/cupons', rotulo: 'Cupons', icone: 'estrela' },
     { href: '/admin/comunicados', rotulo: 'Comunicados', icone: 'sino' },
     { href: '/admin/catalogo', rotulo: 'Catálogo', icone: 'caixa' },
     { href: '/admin/lgpd', rotulo: 'LGPD', icone: 'documento' },

@@ -1,5 +1,6 @@
 'use client';
 
+import { CartaoFidelidadeAgora } from '@/features/cupons/cartao-fidelidade';
 import { AnimatePresence, m } from 'motion/react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, useTransition } from 'react';
@@ -354,6 +355,8 @@ export function Acompanhamento({ inicial }: { inicial: PedidoAgora }) {
           </section>
         </>
       ) : null}
+
+      <CartaoFidelidadeAgora perfilFornecedorId={p.fornecedor.id} recarregarEm={p.status} />
 
       <details className="group rounded-[24px] bg-combina-surface p-5 shadow-card">
         <summary className="flex cursor-pointer list-none items-center justify-between font-extrabold">

@@ -15,6 +15,8 @@ import { formatarBRL, rotuloDistancia } from '@/lib/formatar';
 import { vibrar } from '@/lib/vibrar';
 import type { CardapioAgora, CategoriaAgora, ItemAgora, ModoAgora } from '@/types/agora';
 import { criarPedido } from './actions';
+import { CampoCupom } from '@/features/cupons/campo-cupom';
+import { CartaoFidelidadeAgora } from '@/features/cupons/cartao-fidelidade';
 import { useCarrinho } from './carrinho';
 import { fechaAs, Nota, SelosAgora } from './pecas';
 import { CATEGORIAS_AGORA, MODOS_AGORA } from './rotulos';
@@ -250,6 +252,8 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
         </div>
       </header>
 
+      <CartaoFidelidadeAgora perfilFornecedorId={f.id} />
+
       <div className="flex flex-col gap-6 md:grid md:grid-cols-[1fr_340px] md:items-start md:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
           <div className="vidro-regular vidro-barra sticky top-[60px] z-10 -mx-4 flex flex-col gap-2 px-4 py-2 md:mx-0 md:rounded-full md:px-2">
@@ -404,9 +408,11 @@ function Checkout({
   const [horario, setHorario] = useState(horarioReserva ?? pref.horario ?? '');
   const [pessoas, setPessoas] = useState<string>(pref.pessoas ? String(pref.pessoas) : '');
   const [observacao, setObservacao] = useState('');
+  const [cupom, setCupom] = useState<{ codigo: string; desconto: string } | null>(null);
   const [pendente, iniciar] = useTransition();
   const modoEfetivo = temReserva ? 'RESERVA' : modo;
   const taxa = modoEfetivo === 'ENTREGA' ? centavos(f.taxaEntrega) : 0;
+  const desconto = cupom ? centavos(cupom.desconto) : 0;
   const faltaMinimo = f.pedidoMinimo ? centavos(f.pedidoMinimo) - subtotal : 0;
 
   const enviar = () => {
@@ -433,6 +439,7 @@ function Checkout({
         horario: iso,
         pessoas: temReserva ? linhas.find((l) => l.item.tipo === 'RESERVA')?.qtd : pessoas ? Number(pessoas) : undefined,
         observacao,
+        codigoCupom: cupom?.codigo,
       });
       if (!r.ok) {
         toast(r.erro, { tipo: 'erro' });
@@ -471,6 +478,7 @@ function Checkout({
         Observação <span className="font-normal text-combina-text-muted">(opcional)</span>
         <textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={300} rows={2} placeholder="Ex.: sem cebola, tocar o interfone" className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base font-normal" />
       </label>
+      <CampoCupom contexto="AGORA" perfilFornecedorId={f.id} subtotal={(subtotal / 100).toFixed(2)} aoMudar={setCupom} />
       <dl className="flex flex-col gap-1 border-t border-combina-border-light pt-3 text-sm">
         <div className="flex justify-between">
           <dt className="text-combina-text-muted">Itens</dt>
@@ -482,16 +490,22 @@ function Checkout({
             <dd className="tabular-nums">{taxa === 0 ? 'Grátis' : brl(taxa)}</dd>
           </div>
         ) : null}
+        {desconto > 0 ? (
+          <div className="flex justify-between font-semibold text-combina-success-text">
+            <dt>Cupom {cupom?.codigo}</dt>
+            <dd className="tabular-nums">−{brl(desconto)}</dd>
+          </div>
+        ) : null}
         <div className="flex justify-between text-lg font-extrabold">
           <dt>Total</dt>
-          <dd className="tabular-nums">{brl(subtotal + taxa)}</dd>
+          <dd className="tabular-nums">{brl(subtotal + taxa - desconto)}</dd>
         </div>
         <p className="text-xs text-combina-text-muted">Pagamento simulado, combinado na entrega. O total final é conferido pelo Combina ao pedir.</p>
       </dl>
       {faltaMinimo > 0 ? <p className="rounded-2xl bg-combina-warning-bg p-3 text-sm font-semibold text-combina-warning-text">Faltam {brl(faltaMinimo)} para o pedido mínimo.</p> : null}
       <button type="button" onClick={enviar} disabled={pendente || faltaMinimo > 0} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50">
         {pendente ? <span aria-hidden="true" className="spinner size-4 rounded-full border-2 border-white/40 border-t-white" /> : null}
-        Fazer pedido · {brl(subtotal + taxa)}
+        Fazer pedido · {brl(subtotal + taxa - desconto)}
       </button>
     </div>
   );
