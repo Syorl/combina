@@ -137,3 +137,21 @@ export async function aceitarContrato(visao: Visao, id: string, _: EstadoForm, d
   revalidatePath(`/${visao}/contratacoes/${id}`);
   return { mensagem: 'Contrato aceito.' };
 }
+
+/** Atualização de status no Modo Dia D (check-in de chegada, montagem, conclusão). */
+export async function atualizarStatusDiaD(
+  visao: Visao,
+  id: string,
+  etapa: string,
+): Promise<{ ok: boolean; erro?: string; etapaAtual?: string }> {
+  await exigirUsuario(perfilDe(visao));
+  exigirUuid(id);
+  const r = await enviar(
+    `/contratacoes/${id}/dia-d/status`,
+    { metodo: 'POST', corpo: { etapa } },
+    'Não foi possível atualizar o status no Modo Dia D.',
+  );
+  if (!r.ok) return { ok: false, erro: r.estado.erro || 'Falha ao atualizar status.' };
+  revalidatePath(`/${visao}/contratacoes/${id}`);
+  return { ok: true, etapaAtual: (r.dados as { etapaAtual?: string })?.etapaAtual };
+}
