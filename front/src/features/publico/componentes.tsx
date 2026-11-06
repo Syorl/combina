@@ -77,7 +77,7 @@ export function TrilhaPublica({ itens }: { itens: Array<[string, string]> }) {
             {i === itens.length - 1 ? (
               <span aria-current="page" className="font-semibold text-combina-dark">{nome}</span>
             ) : (
-              <Link href={caminho} className="inline-flex min-h-11 items-center hover:text-combina-dark hover:underline">{nome}</Link>
+              <Link href={caminho} className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-combina-dark hover:underline">{nome}</Link>
             )}
           </li>
         ))}

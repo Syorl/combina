@@ -60,7 +60,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
     <>
       <header className="vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
         <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-5 md:px-8">
-          <Link href="/painel" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
+          <Link href="/painel" aria-label="Combina, ir para o início" className="inline-flex min-h-11 min-w-11 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0">
             <Logo textoSoDesktop />
           </Link>
           <NavegacaoDesktop itens={itens} conversasNaoLidas={conversasNaoLidas} />

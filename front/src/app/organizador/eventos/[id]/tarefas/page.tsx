@@ -102,7 +102,7 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
                                 {PROXIMA[t.status].map(([novo, rotuloAcao]) => (
                                   <AcaoConfirmada key={novo} acao={mudarStatusTarefa.bind(null, evento.id, t.id, novo)} rotulo={rotuloAcao} />
                                 ))}
-                                <Link href={`/organizador/eventos/${evento.id}/tarefas/${t.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>Editar</Link>
+                                <Link href={`/organizador/eventos/${evento.id}/tarefas/${t.id}`} className={`${classeLink} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5`}>Editar</Link>
                                 <AcaoConfirmada acao={excluirTarefa.bind(null, evento.id, t.id)} rotulo="Excluir" perigo confirmacao={`Excluir a tarefa "${t.titulo}"?`} />
                               </div>
                             ) : null}
