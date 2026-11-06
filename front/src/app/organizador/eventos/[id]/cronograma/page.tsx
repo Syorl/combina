@@ -26,7 +26,7 @@ export default async function Cronograma({ params }: { params: Promise<{ id: str
   }
 
   return (
-    <Pagina titulo={`Cronograma: ${evento.nome}`} descricao="A programação do evento, hora a hora. As contratações ativas entram sozinhas.">
+    <Pagina titulo={`Cronograma: ${evento.nome}`} trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Cronograma' }} descricao="A programação do evento, hora a hora. As contratações ativas entram sozinhas.">
       <AbasEvento evento={evento} atual="cronograma" />
       <BotaoSairDaEquipe evento={evento} />
 

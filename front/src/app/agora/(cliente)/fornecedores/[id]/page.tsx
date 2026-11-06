@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CabecalhoSecundario } from '@/components/layout/cabecalho-secundario';
+import { Icone } from '@/components/ui/icones';
 import { Cardapio } from '@/features/agora/cardapio';
 import { normalizarAbertos, normalizarCardapio } from '@/features/agora/normalizar';
 import { ehModo } from '@/features/agora/rotulos';
@@ -24,8 +26,10 @@ export default async function PaginaCardapio({ params, searchParams }: { params:
   const cardapio = normalizarCardapio(dados, id, doRadar);
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pb-44 pt-5 md:px-8 md:pb-14 md:pt-6">
-      <Link href="/agora#abertos" className="hidden w-fit items-center gap-1 text-sm font-bold text-combina-text-muted hover:text-combina-primary-dark md:inline-flex">
-        ← Abertos perto
+      {/* Celular: ← para a lista de abertos; computador: o mesmo caminho como link com alvo de 44 px. */}
+      <CabecalhoSecundario titulo={cardapio.fornecedor.nomeComercial} voltar={{ href: '/agora#abertos', rotulo: 'Abertos perto' }} />
+      <Link href="/agora#abertos" className="-ml-2 hidden min-h-11 w-fit items-center gap-1.5 rounded-full px-2 text-sm font-bold text-combina-text-muted hover:text-combina-primary-dark focus-visible:outline-2 focus-visible:outline-combina-primary md:inline-flex">
+        <Icone nome="setaEsquerda" tamanho={16} /> Abertos perto
       </Link>
       <Cardapio
         dados={cardapio}

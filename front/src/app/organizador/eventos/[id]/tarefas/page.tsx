@@ -36,6 +36,7 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
 
   return (
     <Pagina
+      trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Tarefas' }}
       titulo={`Tarefas: ${evento.nome}`}
       descricao={tarefas.length ? `${feitas} de ${tarefas.length} concluídas${atrasadas ? `, ${atrasadas} ${atrasadas === 1 ? 'atrasada' : 'atrasadas'}` : ''}.` : 'O checklist do evento: o que falta fazer, quem cuida e até quando.'}
     >
