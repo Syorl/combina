@@ -1,38 +1,16 @@
-import { Carrossel } from '@/components/ui/carrossel';
-import { Contador } from '@/components/ui/contador';
 import { LojaPronta } from '@/features/onboarding/loja-pronta';
-import { ProximoPasso, type Passo } from '@/components/layout/proximo-passo';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ViewTransition } from 'react';
 import { Cabecalho, MENUS, Pagina } from '@/components/layout/pagina';
-import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
+import { InicioOrganizador } from '@/features/inicio/inicio-organizador';
+import { Secao, Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
 import { ContinuarDeOndeParou } from '@/components/layout/continuar';
 import { BoasVindas } from '@/components/layout/boas-vindas';
-import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
-import { diasAte } from '@/features/eventos/jornada';
-import { lerLocal } from '@/lib/local';
-import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { chamarApi } from '@/lib/api';
-import { CATEGORIAS, STATUS_APROVACAO, STATUS_SOLICITACAO, formatarBRL, formatarData, mesAtual, rotuloDistancia } from '@/lib/formatar';
+import { STATUS_APROVACAO, STATUS_SOLICITACAO, formatarData, mesAtual } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
-import type {
-  AgendaMes,
-  ConvitePendente,
-  FornecedorPublico,
-  Contratacao,
-  PedidoMudancaData,
-  MeusCreditos,
-  Evento,
-  EventoDaEquipe,
-  Pagina as PaginaApi,
-  PerfilFornecedor,
-  Solicitacao,
-  BloqueioAgendaFornecedor,
-  Pacote,
-} from '@/types/dominio';
+import type { AgendaMes, PedidoMudancaData, Pagina as PaginaApi, PerfilFornecedor, Solicitacao, BloqueioAgendaFornecedor, Pacote } from '@/types/dominio';
 
 const COR_APROVACAO = { PENDENTE: 'amarelo', APROVADO: 'verde', REJEITADO: 'vermelho', SUSPENSO: 'vermelho' } as const;
 
@@ -77,13 +55,23 @@ export default async function Painel() {
   const primeiroNome = usuario.nome.split(' ')[0];
   const atalhos = MENUS[usuario.perfil].filter((item) => item.href !== '/painel');
 
+  // O organizador tem o Início no formato dos apps de entrega (topo com o bairro, busca grande, vitrine).
+  if (usuario.perfil === 'ORGANIZADOR') {
+    return (
+      <>
+        <Cabecalho usuario={usuario} inicio />
+        <BoasVindas perfil={usuario.perfil} nome={usuario.nome} />
+        <InicioOrganizador primeiroNome={primeiroNome} />
+      </>
+    );
+  }
+
   return (
     <>
       <Cabecalho usuario={usuario} />
       <BoasVindas perfil={usuario.perfil} nome={usuario.nome} />
       <Pagina titulo={`Olá, ${primeiroNome}`}>
-        {usuario.perfil === 'ORGANIZADOR' ? <InicioOrganizador /> : null}
-        {usuario.perfil === 'FORNECEDOR' ? <InicioFornecedor /> : null}
+        <InicioFornecedor />
 
         <ContinuarDeOndeParou />
 
@@ -112,181 +100,6 @@ export default async function Painel() {
           </ul>
         </Secao>
       </Pagina>
-    </>
-  );
-}
-
-async function InicioOrganizador() {
-  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas] = await Promise.all([
-    chamarApi<ConvitePendente[]>('/convites'),
-    chamarApi<EventoDaEquipe[]>('/eventos/equipe'),
-    chamarApi<PaginaApi<Evento>>('/eventos', { query: { porPagina: 3 } }),
-    chamarApi<MeusCreditos>('/contratacoes/meus-creditos'),
-    chamarApi<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 20 } }),
-    chamarApi<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { porPagina: 20 } }),
-  ]);
-  const saldoCredito = creditos.ok ? creditos.dados?.saldoDisponivel : undefined;
-  const aguardandoSinal = (contratacoes.ok ? (contratacoes.dados?.dados ?? []) : []).filter(
-    (c) => c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm && new Date(c.preReservaExpiraEm) > new Date(),
-  );
-  const local = await lerLocal();
-  const pertoDeVoce = local ? await chamarApi<PaginaApi<FornecedorPublico>>('/fornecedores', { query: { municipioId: local.codigo, porPagina: 8 } }) : null;
-  const perto = pertoDeVoce?.ok ? (pertoDeVoce.dados?.dados ?? []) : [];
-  const principal = (eventos.ok ? (eventos.dados?.dados ?? []) : []).filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date()).sort((a, b) => a.data.localeCompare(b.data))[0];
-  const respondidas = (enviadas.ok ? (enviadas.dados?.dados ?? []) : []).filter((x) => x.status === 'RESPONDIDA');
-  const totalPedidos = enviadas.ok ? (enviadas.dados?.total ?? 0) : 0;
-  const passos: Passo[] = [];
-  if (aguardandoSinal[0]) passos.push({ href: `/organizador/contratacoes/${aguardandoSinal[0].id}`, titulo: 'Pague o sinal', detalhe: `${aguardandoSinal[0].evento.nome} com ${aguardandoSinal[0].perfilFornecedor.nomeComercial}: a data fica reservada por pouco tempo.`, icone: 'carteira' });
-  if (respondidas[0]) passos.push({ href: `/organizador/solicitacoes/${respondidas[0].id}`, titulo: respondidas.length === 1 ? 'Responda 1 proposta' : `Responda ${respondidas.length} propostas`, detalhe: 'Compare, aceite ou peça ajustes para fechar com o fornecedor.', icone: 'documento' });
-  if (!principal) passos.push({ href: '/organizador/comecar', titulo: 'Crie o seu evento', detalhe: 'Três perguntas rápidas e o painel fica pronto.', icone: 'calendario' });
-  else if (totalPedidos === 0) passos.push({ href: '/organizador/marketplace', titulo: 'Peça orçamentos', detalhe: `Encontre fornecedores para ${principal.nome} e peça propostas.`, icone: 'busca' });
-  if (passos.length === 0 && principal) passos.push({ href: `/organizador/eventos/${principal.id}`, titulo: 'Veja a jornada do evento', detalhe: `Tarefas, orçamento e cronograma de ${principal.nome}.`, icone: 'calendario' });
-  const listaConvites = convites.ok ? (convites.dados ?? []) : [];
-  const listaEquipe = daEquipe.ok ? (daEquipe.dados ?? []) : [];
-  const listaEventos = eventos.ok ? (eventos.dados?.dados ?? []) : [];
-
-  return (
-    <>
-      <ProximoPasso passos={passos} />
-      {principal ? (
-        <ViewTransition name={`evento-${principal.id}`} share="morph" default="none">
-          <Link href={`/organizador/eventos/${principal.id}`} className="comprime flex flex-col gap-1 rounded-3xl bg-combina-dark p-6 text-white shadow-marca transition-shadow hover:shadow-dropdown">
-            <span className="text-xs font-bold text-white/70">Seu próximo evento</span>
-            <span className="text-2xl font-extrabold tracking-[-0.4px]">{principal.nome}</span>
-            <span className="text-4xl font-extrabold leading-10 tracking-[-0.8px] text-combina-primary-light">
-              {diasAte(principal.data) === 0 ? 'É hoje!' : diasAte(principal.data) === 1 ? 'Falta 1 dia' : <>Faltam <Contador valor={diasAte(principal.data)} /> dias</>}
-            </span>
-            <span className="text-sm text-white/70">{formatarData(principal.data)} · {principal.cidade}/{principal.uf}. Toque para ver a jornada.</span>
-          </Link>
-        </ViewTransition>
-      ) : null}
-
-      <section aria-label="Categorias" className="flex flex-col gap-3">
-        <h2 className="text-xl font-extrabold tracking-[-0.3px]">O que você precisa?</h2>
-        <Carrossel rotulo="Categorias" classe="-mx-4 md:mx-0" classeLista="px-4 pb-2 md:grid md:grid-cols-5 md:overflow-visible md:px-0 lg:grid-cols-9">
-          {(Object.entries(CATEGORIAS) as Array<[keyof typeof CATEGORIAS, string]>).map(([chave, rotulo], i) => (
-            <li key={chave} className="anim-entrar w-24 md:w-auto" style={{ ['--i' as string]: i }}>
-              <Link href={`/organizador/marketplace?categoria=${chave}`} className="comprime flex min-h-11 flex-col items-center gap-1 rounded-2xl bg-combina-surface p-3 text-center text-xs font-bold shadow-card transition-shadow hover:shadow-marca">
-                <IlustracaoCategoria categoria={chave} className="size-12" />
-                {rotulo}
-              </Link>
-            </li>
-          ))}
-        </Carrossel>
-      </section>
-
-      {local ? (
-        <section aria-label={`Perto de você: ${local.rotulo}`} className="flex flex-col gap-3">
-          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Perto de você <span className="text-base font-semibold text-combina-text-muted">· {local.rotulo}</span></h2>
-          {perto.length === 0 ? (
-            <Vazio icone="busca">Ainda não há fornecedores atendendo {local.rotulo}.</Vazio>
-          ) : (
-            <Carrossel rotulo={`Fornecedores perto de você em ${local.rotulo}`} classe="-mx-4 md:mx-0" classeLista="px-4 pb-2 md:px-0">
-              {perto.map((f, i) => (
-                <li key={f.id} className="anim-entrar w-60" style={{ ['--i' as string]: i }}>
-                  <Link href={`/organizador/marketplace/${f.id}`} className="comprime flex h-full flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
-                    <span className="relative flex h-28 items-center justify-center bg-combina-primary-light">
-                      {f.capaUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API
-                        <img src={f.capaUrl} alt="" loading="lazy" width={1920} height={640} className="absolute inset-0 size-full object-cover" />
-                      ) : (
-                        <IlustracaoCategoria categoria={f.servicos[0]?.categoria ?? 'OUTROS'} className="size-20" />
-                      )}
-                    </span>
-                    <span className="flex flex-col gap-0.5 p-3">
-                      <span className="truncate font-extrabold">{f.nomeComercial}</span>
-                      <span className="text-xs text-combina-text-muted">
-                        {f.notaMedia === null || f.notaMedia === undefined ? 'Novo' : `★ ${f.notaMedia.toFixed(1).replace('.', ',')}`}
-                        {f.distanciaKm !== null && f.distanciaKm !== undefined ? ` · ${rotuloDistancia(f.distanciaKm)}` : ''}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </Carrossel>
-          )}
-        </section>
-      ) : (
-        <Link href="/localizacao?voltar=/painel" className="comprime flex min-h-12 items-center gap-3 rounded-2xl bg-combina-surface px-4 py-3 text-sm font-bold shadow-card transition-shadow hover:shadow-marca">
-          <Icone nome="pino" className="text-combina-primary" /> Escolha a sua cidade para ver fornecedores perto de você
-        </Link>
-      )}
-
-      {aguardandoSinal.length > 0 ? (
-        <section aria-label="Sinais a pagar" className="flex flex-col gap-3 rounded-2xl bg-combina-warning-bg p-5">
-          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Sinal a pagar ({aguardandoSinal.length})</h2>
-          <ul className="flex flex-col gap-2">
-            {aguardandoSinal.map((c) => (
-              <li key={c.id}>
-                <Link href={`/organizador/contratacoes/${c.id}`} className="flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold hover:bg-combina-primary-light">
-                  <span>{c.evento.nome} · {c.perfilFornecedor.nomeComercial}</span>
-                  <span>{formatarBRL(c.valorSinal)} até {formatarData(c.preReservaExpiraEm as string)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {saldoCredito && Number(saldoCredito) > 0 ? (
-        <p className="rounded-2xl bg-combina-success-bg p-4 text-sm font-medium text-combina-success-text">
-          Você tem <strong>{formatarBRL(saldoCredito)}</strong> de crédito para abater o sinal da próxima contratação.
-        </p>
-      ) : null}
-      {listaConvites.length > 0 ? (
-        <section aria-label="Convites pendentes" className="flex flex-col gap-3 rounded-2xl bg-combina-primary-light p-5">
-          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Convites para equipes ({listaConvites.length})</h2>
-          <ul className="flex flex-col gap-4">
-            {listaConvites.map((c) => (
-              <li key={c.id} className="flex flex-col gap-2">
-                <p className="text-sm">
-                  <strong>{c.evento.organizador.nome}</strong> convidou você para a equipe do evento <strong>{c.evento.nome}</strong>{' '}
-                  ({formatarData(c.evento.data, false)} · {c.evento.cidade}/{c.evento.uf}).
-                </p>
-                <div className="flex flex-wrap items-start gap-3">
-                  <AcaoConfirmada acao={aceitarConvite.bind(null, c.id)} rotulo="Aceitar convite" />
-                  <AcaoConfirmada acao={recusarConvite.bind(null, c.id)} rotulo="Recusar" perigo confirmacao="Recusar este convite?" />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <Secao titulo="Seus próximos eventos">
-        {listaEventos.length === 0 ? (
-          <Vazio
-            icone="calendario"
-            acao={<Link href="/organizador/comecar" className={classeBotao}>Criar o primeiro evento</Link>}
-          >
-            Você ainda não tem eventos. Crie um para pedir propostas a fornecedores e acompanhar o orçamento.
-          </Vazio>
-        ) : (
-          <>
-            <ul className="flex flex-col divide-y divide-combina-border-light">
-              {listaEventos.map((e) => (
-                <LinhaData key={e.id} href={`/organizador/eventos/${e.id}`} data={e.data} titulo={e.nome} detalhe={`${e.cidade}/${e.uf}${e.convidadosEstimados ? `, ${e.convidadosEstimados} convidados` : ''}`} />
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/organizador/eventos/novo" className={classeBotao}>Novo evento</Link>
-              <Link href="/organizador/eventos" className={classeBotaoSecundario}>Ver todos</Link>
-            </div>
-          </>
-        )}
-      </Secao>
-
-      {listaEquipe.length > 0 ? (
-        <Secao titulo="Eventos da equipe">
-          <ul className="flex flex-col gap-2">
-            {listaEquipe.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <Link href={`/organizador/eventos/${e.id}/tarefas`} className={`${classeLink} font-bold`}>{e.nome}</Link>
-                <span className="text-combina-text-muted">{formatarData(e.data, false)} · {e.cidade}/{e.uf} · organizador {e.organizador.nome}</span>
-              </li>
-            ))}
-          </ul>
-        </Secao>
-      ) : null}
     </>
   );
 }
@@ -403,6 +216,7 @@ async function InicioFornecedor() {
       <Secao titulo="Seu negócio">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {([
+            ['/fornecedor/agora', 'Combina Agora', 'Pedidos pra hoje: fila, cardápio e ofertas relâmpago.', 'raio'],
             ['/fornecedor/agenda', 'Agenda', 'Bloqueie datas e veja as contratações do mês.', 'calendario'],
             ['/fornecedor/pacotes', 'Pacotes', 'O que você vende, com preço "a partir de".', 'caixa'],
             ['/fornecedor/metricas', 'Métricas', 'Visitas, pedidos, respostas e faturamento.', 'grafico'],

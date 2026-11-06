@@ -6,6 +6,7 @@ import { ATALHOS_CONTA, Pagina } from '@/components/layout/pagina';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
 import { Secao } from '@/components/ui/blocos';
 import { salvarPerfilConta } from '@/features/conta/acoes';
+import { sair } from '@/features/auth/actions';
 import { EditarCampo } from '@/features/conta/editar-campo';
 import { FotoPerfil } from '@/features/conta/foto-perfil';
 import { PainelIndicacaoConta } from '@/features/conta/painel-indicacao';
@@ -14,6 +15,42 @@ import { buscar, exigirUsuario } from '@/lib/servidor';
 import type { PainelIndicacao } from '@/types/dominio';
 
 export const metadata = { title: 'Minha conta' };
+
+interface Linha {
+  href?: string;
+  rotulo: string;
+  texto?: string;
+  icone: NomeIcone;
+}
+
+const LINHA = 'sem-pilula flex min-h-16 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-combina-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-combina-primary';
+
+/** Grupo de linhas com ícone, rótulo, descrição curta e seta (sem `href`, a linha fica marcada como "Em breve"). */
+function ListaPerfil({ itens, rotulo }: { itens: Linha[]; rotulo: string }) {
+  return (
+    <section aria-label={rotulo} className="overflow-hidden rounded-[24px] bg-combina-surface shadow-card">
+      <ul className="divide-y divide-combina-border-light">
+        {itens.map((i) => {
+          const corpo = (
+            <>
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-combina-primary-light text-combina-primary-dark"><Icone nome={i.icone} tamanho={20} /></span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-extrabold">{i.rotulo}</span>
+                {i.texto ? <span className="truncate text-[13px] text-combina-text-muted">{i.texto}</span> : null}
+              </span>
+              {i.href ? <Icone nome="chevronDireita" tamanho={18} className="shrink-0 text-combina-text-muted" /> : <span className="shrink-0 rounded-full bg-combina-background px-2.5 py-1 text-xs font-bold text-combina-text-subtle">Em breve</span>}
+            </>
+          );
+          return (
+            <li key={i.rotulo}>
+              {i.href ? <Link href={i.href} className={LINHA}>{corpo}</Link> : <div className={`${LINHA} hover:bg-transparent`}>{corpo}</div>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 interface Conta {
   id: string;
@@ -36,14 +73,26 @@ export default async function Perfil() {
   const atalhos = ATALHOS_CONTA[usuario.perfil];
   const dados = { nome: c.nome, telefone: c.telefone ?? '', bio: c.bio ?? '' };
   const tipo = { ORGANIZADOR: 'Organizador de eventos', FORNECEDOR: 'Fornecedor', ADMIN: 'Administrador' }[usuario.perfil] ?? usuario.perfil;
-  const areas: Array<[string, string, string, NomeIcone]> = [
-    ['/conta/seguranca', 'Segurança', 'Senha, e-mail de acesso e aparelhos conectados.', 'chave'],
-    ['/conta/notificacoes', 'Notificações', 'O que chega por e-mail, push e no sino.', 'sino'],
-    ['/conta/privacidade', 'Privacidade e dados', 'Baixar seus dados ou excluir a conta (LGPD).', 'escudo'],
-    ['/conta/pagamentos', 'Pagamentos', 'Sinais, saldos e créditos recebidos.', 'carteira'],
+  const organizador = usuario.perfil === 'ORGANIZADOR';
+  // Lista do Perfil no formato dos apps de entrega: o essencial primeiro, depois os atalhos do perfil e o resto.
+  const principais: Linha[] = [
+    { href: '#meus-dados', rotulo: 'Meus dados', texto: 'Nome, telefone, bio e foto.', icone: 'usuario' },
+    ...(organizador ? [{ href: '/localizacao?voltar=/conta', rotulo: 'Endereços e bairros', texto: 'Onde será o seu evento: cidade e bairro.', icone: 'pino' as const }] : []),
+    ...(organizador ? [{ href: '/organizador/favoritos', rotulo: 'Favoritos', texto: 'Fornecedores que você guardou.', icone: 'coracao' as const }] : []),
+    { rotulo: 'Cupons', texto: 'Seus cupons de desconto aparecem aqui em breve.', icone: 'cupom' },
+    { href: '/conta/notificacoes', rotulo: 'Notificações', texto: 'O que chega por e-mail, push e no sino.', icone: 'sino' },
+    { href: '/suporte', rotulo: 'Ajuda', texto: 'Dúvidas, ocorrências e contato com a equipe.', icone: 'ajuda' },
+  ];
+  const outras: Linha[] = [
+    ...atalhos.filter((x) => x.href !== '/organizador/favoritos').map((x) => ({ href: x.href, rotulo: x.rotulo, icone: x.icone })),
+    { href: '/conta/seguranca', rotulo: 'Segurança', texto: 'Senha, e-mail de acesso e aparelhos conectados.', icone: 'chave' },
+    { href: '/conta/pagamentos', rotulo: 'Pagamentos', texto: 'Sinais, saldos e créditos recebidos.', icone: 'carteira' },
+    { href: '/conta/privacidade', rotulo: 'Privacidade e dados', texto: 'Baixar seus dados ou excluir a conta (LGPD).', icone: 'escudo' },
+    { href: '/ocorrencias', rotulo: 'Minhas ocorrências', icone: 'alerta' },
+    { href: '/denuncias', rotulo: 'Minhas denúncias', icone: 'olho' },
   ];
   return (
-    <Pagina titulo="Minha conta" descricao="Seu perfil, a segurança do acesso e as suas preferências, num lugar só.">
+    <Pagina titulo="Perfil" descricao="Seus dados, atalhos e preferências, num lugar só.">
       <section aria-label="Seu perfil" className="relative flex flex-col gap-5 overflow-hidden rounded-[28px] bg-combina-surface p-5 shadow-card md:p-7">
         <svg aria-hidden="true" viewBox="0 0 200 120" className="pointer-events-none absolute -right-12 -top-8 w-56 opacity-50" fill="none">
           <circle cx="80" cy="60" r="46" fill="var(--color-combina-primary-light)" />
@@ -59,28 +108,22 @@ export default async function Perfil() {
         </div>
       </section>
 
-      <nav aria-label="Áreas da conta">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {[...areas, ...atalhos.map((a): [string, string, string, NomeIcone] => [a.href, a.rotulo, 'Atalho do seu perfil.', a.icone])].map(([href, rotulo, texto, icone]) => (
-            <li key={href}>
-              <Link href={href} className="group flex h-full items-start gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card transition-shadow hover:shadow-marca">
-                <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-combina-primary-light text-combina-primary-dark">
-                  <Icone nome={icone} tamanho={20} />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-extrabold group-hover:underline">{rotulo}</span>
-                  <span className="text-sm leading-5 text-combina-text-muted">{texto}</span>
-                </span>
-                <Icone nome="seta" tamanho={16} className="mt-1 shrink-0 text-combina-text-muted transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Áreas da conta" className="grid gap-5 lg:grid-cols-2 lg:items-start">
+        <ListaPerfil itens={principais} rotulo="Sua conta" />
+        <div className="flex flex-col gap-5">
+          <ListaPerfil itens={outras} rotulo="Atalhos e privacidade" />
+          <form action={sair} className="overflow-hidden rounded-[24px] bg-combina-surface shadow-card">
+            <button type="submit" className={`${LINHA} w-full text-combina-danger-text`}>
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-combina-danger-bg"><Icone nome="sair" tamanho={20} /></span>
+              <span className="flex-1 text-left font-extrabold">Sair</span>
+            </button>
+          </form>
+        </div>
       </nav>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-5 md:gap-6">
-          <Secao titulo="Seus dados" descricao="Toque em Editar para mudar um campo. O nome aparece para quem conversa com você.">
+          <Secao id="meus-dados" titulo="Seus dados" descricao="Toque em Editar para mudar um campo. O nome aparece para quem conversa com você.">
             <div>
               <EditarCampo campo="nome" dados={dados} acao={salvarPerfilConta} />
               <div className="border-b border-combina-border-light py-3">
