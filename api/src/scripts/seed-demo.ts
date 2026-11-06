@@ -436,6 +436,12 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       await prisma.servico.deleteMany({
         where: { perfilFornecedorId: { in: fornecedorIds } },
       });
+      await prisma.respostaRapida.deleteMany({
+        where: { perfilFornecedorId: { in: fornecedorIds } },
+      });
+      await prisma.modeloProposta.deleteMany({
+        where: { perfilFornecedorId: { in: fornecedorIds } },
+      });
 
       // Perfis Fornecedor
       await prisma.perfilFornecedor.deleteMany({
@@ -642,6 +648,32 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       });
 
       perfisFornecedorCriados.push(perfil);
+
+      // 4 respostas rápidas de exemplo para cada fornecedor do seed (f9-08)
+      await prisma.respostaRapida.createMany({
+        data: [
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Obrigado pelo contato',
+            texto: 'Olá, {nome}! Obrigado pelo contato para o seu evento "{evento}". Como posso te ajudar?',
+          },
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Disponibilidade',
+            texto: 'Olá, {nome}! Verifiquei a data {data} para {convidados} convidados e tenho disponibilidade na agenda para o seu evento.',
+          },
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Formas de pagamento',
+            texto: 'Olá, {nome}! Trabalhamos com sinal na contratação e saldo antes do evento, com opções via PIX ou cartão de crédito em parcelas.',
+          },
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Pedir mais detalhes',
+            texto: 'Olá, {nome}! Para montar uma proposta sob medida para {evento}, você poderia me contar mais sobre o horário, local e preferências do seu evento?',
+          },
+        ],
+      });
 
       // Verificação de fornecedores:
       // 1 a 15: já aprovados e verificados (incluindo o fornecedor001)
