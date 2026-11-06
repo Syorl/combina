@@ -3,6 +3,7 @@ import { Carrossel } from './carrossel';
 import { Icone, type NomeIcone } from './icones';
 import { IlustracaoCategoria } from './ilustracoes';
 import { LogoFornecedor } from './logo-fornecedor';
+import { prefetchAgora } from '@/lib/rotas-agora';
 import type { Categoria } from '@/types/dominio';
 
 /**
@@ -68,7 +69,7 @@ export function SecaoHorizontal({ titulo, verTodos, children, classeLista = '' }
 export function CategoriaRedonda({ href, rotulo, categoria, icone, destaque = false }: { href: string; rotulo: string; categoria?: Categoria; icone?: NomeIcone; destaque?: boolean }) {
   return (
     <li className="w-[76px] md:w-auto">
-      <Link href={href} className="comprime group flex min-h-11 flex-col items-center gap-1.5 text-center text-xs font-bold leading-tight text-combina-dark">
+      <Link href={href} prefetch={prefetchAgora(href)} className="comprime group flex min-h-11 flex-col items-center gap-1.5 text-center text-xs font-bold leading-tight text-combina-dark">
         <span aria-hidden="true" className={`flex size-16 items-center justify-center rounded-full transition-shadow group-hover:shadow-marca ${destaque ? 'bg-combina-primary text-white' : 'bg-combina-primary-light'}`}>
           {categoria ? <IlustracaoCategoria categoria={categoria} className="size-11" /> : icone ? <Icone nome={icone} tamanho={28} /> : null}
         </span>
@@ -88,7 +89,7 @@ const TONS_BANNER = {
 export function Banner({ href, titulo, texto, acao, selo, tom = 'escuro', icone }: { href: string; titulo: string; texto?: string; acao: string; selo?: string; tom?: keyof typeof TONS_BANNER; icone?: NomeIcone }) {
   return (
     <li className="w-[86%] max-w-[26rem] md:w-[24rem]">
-      <Link href={href} className={`comprime relative flex h-full min-h-[8.5rem] flex-col justify-between gap-3 overflow-hidden rounded-3xl p-5 shadow-card transition-shadow hover:shadow-marca ${TONS_BANNER[tom]}`}>
+      <Link href={href} prefetch={prefetchAgora(href)} className={`comprime relative flex h-full min-h-[8.5rem] flex-col justify-between gap-3 overflow-hidden rounded-3xl p-5 shadow-card transition-shadow hover:shadow-marca ${TONS_BANNER[tom]}`}>
         {/* Os dois círculos do símbolo do Combina, ao fundo. */}
         <svg aria-hidden="true" viewBox="0 0 200 120" className="pointer-events-none absolute -bottom-8 -right-10 w-48 opacity-25" fill="none">
           <circle cx="80" cy="60" r="46" fill="currentColor" />
@@ -130,7 +131,7 @@ export function CartaoLojaMini({ loja }: { loja: DadosLoja }) {
   const linha = entrega(loja);
   return (
     <li className="w-[15rem]">
-      <Link href={loja.href} className="comprime group flex h-full flex-col overflow-hidden rounded-[20px] bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
+      <Link href={loja.href} prefetch={prefetchAgora(loja.href)} className="comprime group flex h-full flex-col overflow-hidden rounded-[20px] bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
         <Capa loja={loja} classe="h-24" />
         <span className="relative flex flex-col gap-0.5 px-3 pb-3 pt-6">
           <span className="absolute -top-6 left-3 rounded-xl bg-combina-surface p-0.5 shadow-card">
@@ -153,7 +154,7 @@ export function CartaoLojaLinha({ loja }: { loja: DadosLoja }) {
   const linha = entrega(loja);
   return (
     <li>
-      <Link href={loja.href} className="group flex min-h-20 items-center gap-3 rounded-[20px] p-2 transition-colors hover:bg-combina-surface md:bg-combina-surface md:p-3 md:shadow-card md:hover:shadow-marca">
+      <Link href={loja.href} prefetch={prefetchAgora(loja.href)} className="group flex min-h-20 items-center gap-3 rounded-[20px] p-2 transition-colors hover:bg-combina-surface md:bg-combina-surface md:p-3 md:shadow-card md:hover:shadow-marca">
         <LogoFornecedor logoUrl={loja.logoUrl} categoria={loja.categoria} tamanho="size-16" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-[15px] font-extrabold group-hover:underline">{loja.nome}</span>

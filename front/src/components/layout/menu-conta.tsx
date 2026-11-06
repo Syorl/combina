@@ -28,7 +28,7 @@ export function MenuConta({ atalhos = [], nome, email, fotoUrl, tema, sair }: { 
       <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" aria-label={`Menu da conta de ${nome}`} className="flex size-11 items-center justify-center rounded-full hover:bg-combina-background">
         <Avatar nome={nome} fotoUrl={fotoUrl} />
       </button>
-      <Folha aberta={aberto} aoFechar={() => setAberto(false)} titulo="Minha conta" voltarFecha>
+      <Folha aberta={aberto} aoFechar={() => setAberto(false)} titulo="Minha conta">
         <div className="flex items-center gap-3">
           <Avatar nome={nome} fotoUrl={fotoUrl} tamanho="size-12" />
           <div className="min-w-0">

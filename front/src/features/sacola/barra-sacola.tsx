@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Folha } from '@/components/ui/folha';
 import { Icone } from '@/components/ui/icones';
+import { prefetchAgora } from '@/lib/rotas-agora';
 import { useRodape } from '@/components/layout/estado-rodape';
 import { alterarQuantidade, formatarReais, lerSacola, limparSacola, restaurarSacola, totalItens, totalValor, useSacola } from './sacola';
 
@@ -129,12 +130,12 @@ export function PainelSacola() {
           </span>
           <p className="font-bold">A sacola está vazia</p>
           <p className="max-w-[32ch] text-sm text-combina-text-muted">Escolha itens num fornecedor do Combina Agora e eles aparecem aqui.</p>
-          <Link href="/agora" className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">Ver quem está aberto</Link>
+          <Link href="/agora" prefetch={prefetchAgora("/agora")} className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">Ver quem está aberto</Link>
         </div>
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
-            <Link href={sacola.fornecedor.href} className="flex min-h-11 min-w-0 items-center gap-2 font-extrabold hover:underline">
+            <Link href={sacola.fornecedor.href} prefetch={prefetchAgora(sacola.fornecedor.href)} className="flex min-h-11 min-w-0 items-center gap-2 font-extrabold hover:underline">
               <Icone nome="loja" tamanho={18} className="text-combina-primary" />
               <span className="truncate">{sacola.fornecedor.nome}</span>
             </Link>
@@ -184,7 +185,7 @@ export function PainelSacola() {
             <span className="text-lg font-extrabold tabular-nums">{formatarReais(totalValor(sacola))}</span>
           </div>
           <p className="text-xs text-combina-text-muted">Taxa de entrega e o total final aparecem na confirmação do pedido.</p>
-          <Link href={sacola.fornecedor.href} className="sticky bottom-0 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-6 font-extrabold text-white shadow-marca hover:bg-combina-primary-hover">
+          <Link href={sacola.fornecedor.href} prefetch={prefetchAgora(sacola.fornecedor.href)} className="sticky bottom-0 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-6 font-extrabold text-white shadow-marca hover:bg-combina-primary-hover">
             Continuar o pedido • {formatarReais(totalValor(sacola))}
           </Link>
         </>

@@ -2,7 +2,7 @@ import { celular, email, entrar, expect, test } from './base';
 
 /** Sacola de exemplo gravada direto no aparelho (o cardápio do Agora chega em outra tarefa). */
 const SACOLA = {
-  fornecedor: { id: 'f-e2e', nome: 'Doces da Ana', href: '/agora' },
+  fornecedor: { id: 'f-e2e', nome: 'Doces da Ana', href: '/organizador/marketplace' },
   itens: [{ id: 'brigadeiro', nome: 'Brigadeiro gourmet', preco: 49.9, quantidade: 2 }],
 };
 
@@ -45,8 +45,8 @@ test.describe('navegação no estilo dos apps de entrega', () => {
     await expect(topo.getByRole('link', { name: /Notificações/ })).toBeVisible();
     await expect(topo.getByRole('button', { name: /Sacola/ })).toBeVisible();
     await expect(topo.getByRole('button', { name: /Menu da conta/ })).toBeVisible();
-    // A barra inferior existe só no celular.
-    await expect(page.getByRole('navigation', { name: 'Navegação principal' }).last()).toBeHidden();
+    // A barra inferior existe só no celular (getByRole ignora o que está oculto: procura pela classe).
+    await expect(page.locator('nav.barra-inferior')).toBeHidden();
 
     await topo.getByRole('button', { name: /Buscar fornecedor, evento ou contratação/ }).click();
     const busca = page.getByRole('dialog', { name: 'Buscar no Combina' });
@@ -84,22 +84,26 @@ test.describe('navegação no estilo dos apps de entrega', () => {
     else await expect(page.getByRole('banner').getByRole('button', { name: 'Sacola vazia' })).toBeVisible();
   });
 
-  test('o voltar do aparelho fecha a folha sem sair da tela', async ({ page }) => {
+  test('o voltar do aparelho fecha a folha sem sair da tela', async ({ page }, info) => {
     await entrar(page, email('juliana.costa'));
-    await page.getByRole('button', { name: /Menu da conta/ }).click();
-    const menu = page.getByRole('dialog', { name: 'Minha conta' });
-    await expect(menu).toBeVisible();
+    await page.evaluate((s) => localStorage.setItem('combina:sacola-v1', JSON.stringify(s)), SACOLA);
+    await page.reload();
+    const painel = page.getByRole('dialog', { name: 'Sua sacola' });
+    const abrirSacola = () => (celular(info) ? page.getByRole('button', { name: /Ver sacola/ }) : page.getByRole('banner').getByRole('button', { name: /Sacola, 2 itens/ })).click();
+
+    await abrirSacola();
+    await expect(painel).toBeVisible();
     await page.goBack();
-    await expect(menu).toBeHidden();
+    await expect(painel).toBeHidden();
     await expect(page).toHaveURL(/\/painel/);
 
     // Link dentro da folha navega normalmente e o voltar não reabre a folha.
-    await page.getByRole('button', { name: /Menu da conta/ }).click();
-    await menu.getByRole('link', { name: 'Meu perfil' }).click();
-    await expect(page).toHaveURL(/\/conta$/);
-    await expect(page.getByRole('heading', { name: 'Perfil', level: 1 })).toBeVisible();
+    await abrirSacola();
+    await painel.getByRole('link', { name: /Continuar o pedido/ }).click();
+    await expect(page).toHaveURL(/\/organizador\/marketplace/);
+    await expect(painel).toBeHidden();
     await page.goBack();
     await expect(page).toHaveURL(/\/painel/);
-    await expect(menu).toBeHidden();
+    await expect(painel).toBeHidden();
   });
 });

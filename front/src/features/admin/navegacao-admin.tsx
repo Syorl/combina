@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Folha } from '@/components/ui/folha';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
+import { prefetchAgora } from '@/lib/rotas-agora';
 import { BarraInferior, itemAtivo, type ItemNavegacao } from '@/components/layout/navegacao';
 
 export interface ItemAdmin {
@@ -26,6 +27,7 @@ function Lista({ itens, aoNavegar }: { itens: ItemAdmin[]; aoNavegar?: () => voi
           <li key={i.href}>
             <Link
               href={i.href}
+              prefetch={prefetchAgora(i.href)}
               onClick={aoNavegar}
               aria-current={atual ? 'page' : undefined}
               className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-combina-primary ${atual ? 'bg-combina-primary-light font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-dark'}`}
