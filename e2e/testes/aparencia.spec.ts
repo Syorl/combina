@@ -7,6 +7,9 @@ test.describe('conta: aparência e dispositivos', () => {
     await page.getByRole('radio', { name: 'Escuro' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
     await page.keyboard.press('Escape');
+    // O voltar do aparelho fecha o menu: a entrada dele no histórico é desfeita ao fechar; espera assentar antes de recarregar.
+    await expect(page.getByRole('dialog', { name: 'Minha conta' })).toBeHidden();
+    await page.waitForFunction(() => !window.history.state?.combinaFolha);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
 
