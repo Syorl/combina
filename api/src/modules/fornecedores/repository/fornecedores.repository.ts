@@ -3,6 +3,8 @@ import {
   CategoriaServico,
   PapelAvaliacao,
   PapelCancelamento,
+  PapelCancelamentoAgora,
+  PerfilUsuario,
   Prisma,
   StatusAprovacaoFornecedor,
   StatusContratacao,
@@ -39,8 +41,11 @@ export interface FornecedorPublico {
   capaUrl: string | null;
   favorito: boolean;
   cancelamentosPeloFornecedor: number;
+  cancelamentosEmCimaDaHora?: number;
   notaMedia: number | null;
   totalAvaliacoes: number;
+  superFornecedor?: boolean;
+  selos?: string[];
   precoAPartirDe?: number | null;
   servicos: Array<{
     id: string;
@@ -847,7 +852,7 @@ export class FornecedoresRepository {
       return null;
     }
 
-    const [cancelamentosCount, avaliacoesAgg, favorito, menorPacote, solicitacoesRecentes] = await Promise.all([
+    const [cancelamentosCount, cancelamentosAgora, avaliacoesAgg, avaliacoesAgora, favorito, menorPacote, solicitacoesRecentes] = await Promise.all([
       this.prisma.contratacao.count({
         where: {
           perfilFornecedorId: id,
@@ -855,6 +860,16 @@ export class FornecedoresRepository {
           canceladoPor: PapelCancelamento.FORNECEDOR,
         },
       }),
+      this.prisma.pedidoAgora?.count
+        ? this.prisma.pedidoAgora.count({
+            where: {
+              perfilFornecedorId: id,
+              canceladoPor: PapelCancelamentoAgora.FORNECEDOR,
+              cancelamentoEmCimaDaHora: true,
+              atualizadoEm: { gte: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000) },
+            },
+          })
+        : Promise.resolve(0),
       this.prisma.avaliacao.aggregate({
         where: {
           contratacao: { perfilFornecedorId: id },
@@ -864,6 +879,16 @@ export class FornecedoresRepository {
         _avg: { nota: true },
         _count: { nota: true },
       }),
+      this.prisma.avaliacaoAgora?.findMany
+        ? this.prisma.avaliacaoAgora.findMany({
+            where: {
+              pedido: { perfilFornecedorId: id },
+              autorPapel: PerfilUsuario.ORGANIZADOR,
+              revelada: true,
+            },
+            select: { nota: true },
+          })
+        : Promise.resolve([]),
       usuarioId
         ? this.prisma.favorito.findFirst({
             where: {
@@ -930,11 +955,31 @@ export class FornecedoresRepository {
       respondeRapido = mediana < 2 * 60 * 60 * 1000;
     }
 
-    const totalAvaliacoes = avaliacoesAgg._count.nota;
-    const notaMedia =
-      avaliacoesAgg._avg.nota !== null
-        ? Number(avaliacoesAgg._avg.nota.toFixed(1))
-        : null;
+    const notasContratacao = avaliacoesAgg._count.nota > 0 && avaliacoesAgg._avg.nota !== null
+      ? [Number(avaliacoesAgg._avg.nota)] // Usamos as contagens
+      : [];
+    const notasAgora = avaliacoesAgora.map((a) => a.nota);
+    const totalContratacao = avaliacoesAgg._count.nota;
+    const totalAgora = notasAgora.length;
+    const totalAvaliacoes = totalContratacao + totalAgora;
+
+    let notaMedia: number | null = null;
+    if (totalAvaliacoes > 0) {
+      const somaContratacao = (avaliacoesAgg._avg.nota ? Number(avaliacoesAgg._avg.nota) : 0) * totalContratacao;
+      const somaAgora = notasAgora.reduce((sum, n) => sum + n, 0);
+      notaMedia = Number(((somaContratacao + somaAgora) / totalAvaliacoes).toFixed(1));
+    }
+
+    const cancelamentosTotal = cancelamentosCount + cancelamentosAgora;
+    const superFornecedor =
+      notaMedia !== null &&
+      notaMedia >= 4.8 &&
+      totalAvaliacoes >= 10 &&
+      cancelamentosTotal === 0;
+
+    const selos: string[] = [];
+    if (respondeRapido) selos.push('RESPONDE_RAPIDO');
+    if (superFornecedor) selos.push('SUPER_FORNECEDOR');
 
     const precoAPartirDe = menorPacote._min.precoAPartirDe
       ? Number(menorPacote._min.precoAPartirDe)
@@ -955,11 +1000,14 @@ export class FornecedoresRepository {
       distanciaKm: null,
       verificado: fornecedor.verificado,
       respondeRapido,
+      superFornecedor,
+      selos,
       logoUrl: fornecedor.logoUrl,
       capaUrl: fornecedor.capaUrl,
       favorito: Boolean(favorito),
       servicos: fornecedor.servicos,
       cancelamentosPeloFornecedor: cancelamentosCount,
+      cancelamentosEmCimaDaHora: cancelamentosTotal,
       notaMedia,
       totalAvaliacoes,
       precoAPartirDe,
