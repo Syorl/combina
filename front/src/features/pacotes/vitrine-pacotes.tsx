@@ -20,7 +20,24 @@ export function VitrinePacotes({ pacotes, hrefPedido, rotuloPedido = 'Pedir orç
         return (
           <li key={p.id} className="relative flex w-[82%] shrink-0 snap-start flex-col gap-3 rounded-3xl border border-combina-border-base bg-combina-surface p-5 md:w-auto">
             <div className="flex flex-col gap-1">
-              <h3 className="text-lg font-extrabold leading-6 tracking-[-0.2px]">{p.nome}</h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h3 className="text-lg font-extrabold leading-6 tracking-[-0.2px]">{p.nome}</h3>
+                {p.favoritoGalera ? (
+                  <span className="rounded-full bg-combina-warning-bg px-2 py-0.5 text-[11px] font-extrabold text-combina-warning-text">
+                    ★ Favorito da galera
+                  </span>
+                ) : p.maisPedido ? (
+                  <span className="rounded-full bg-combina-primary-light px-2 py-0.5 text-[11px] font-extrabold text-combina-primary-dark">
+                    Mais pedido
+                  </span>
+                ) : null}
+              </div>
+              {p.notaMedia && p.totalAvaliacoes ? (
+                <div className="flex items-center gap-1 text-xs font-bold text-combina-primary">
+                  <span>★ {Number(p.notaMedia).toFixed(1)}</span>
+                  <span className="text-combina-text-muted">({p.totalAvaliacoes})</span>
+                </div>
+              ) : null}
               {f ? <p className="text-[13px] font-semibold text-combina-text-muted">{f}</p> : null}
             </div>
             <p className="flex flex-col">
@@ -37,6 +54,16 @@ export function VitrinePacotes({ pacotes, hrefPedido, rotuloPedido = 'Pedir orç
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {p.comentariosRecentes && p.comentariosRecentes.length > 0 ? (
+              <div className="flex flex-col gap-1.5 border-t border-combina-border-light pt-2.5 text-xs">
+                <span className="font-bold text-combina-text-subtle">Avaliações do pacote:</span>
+                {p.comentariosRecentes.slice(0, 3).map((c) => (
+                  <p key={c.id} className="text-combina-text-muted">
+                    <strong className="text-combina-dark">{c.autorNome}:</strong> &ldquo;{c.comentario}&rdquo;
+                  </p>
+                ))}
+              </div>
             ) : null}
             <Link href={hrefPedido(p)} className="mt-auto inline-flex min-h-12 items-center justify-center rounded-full bg-combina-dark px-5 text-center text-sm font-bold text-white transition-colors hover:bg-combina-dark-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary">
               {rotuloPedido}

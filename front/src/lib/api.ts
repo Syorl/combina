@@ -18,6 +18,8 @@ export interface OpcoesApi {
   token?: string;
   /** Parâmetros de query; valores vazios são ignorados. */
   query?: Record<string, string | number | undefined>;
+  /** Cabeçalhos adicionais (ex.: X-Participante). */
+  headers?: Record<string, string>;
 }
 
 function mensagemAmigavel(status: number, corpo: unknown): string {
@@ -62,6 +64,7 @@ export async function chamarApi<T>(caminho: string, opcoes: OpcoesApi = {}): Pro
         ...(opcoes.corpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(ip ? { 'X-Forwarded-For': ip } : {}),
+        ...opcoes.headers,
       },
       body: opcoes.corpo !== undefined ? JSON.stringify(opcoes.corpo) : undefined,
       cache: 'no-store',
