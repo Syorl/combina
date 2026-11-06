@@ -43,6 +43,37 @@ export async function avaliarContratacao(visao: Visao, id: string, _: EstadoForm
     'Você já avaliou esta contratação.',
   );
   if (!r.ok) return { ...r.estado, campos };
+
+  // Adendo f8-07: Avaliação dos itens (serviços e pacotes)
+  const itensParaEnviar: Array<{ alvoId: string; tipo: string; nota: number; comentario?: string }> = [];
+  for (const [chave, valor] of dados.entries()) {
+    if (chave.startsWith('item_nota_') && valor) {
+      const alvoId = chave.replace('item_nota_', '');
+      const notaItem = Number(valor);
+      if (ehUuid(alvoId) && Number.isInteger(notaItem) && notaItem >= 1 && notaItem <= 5) {
+        const tipo = String(dados.get(`item_tipo_${alvoId}`) || 'SERVICO');
+        const comentarioItem = (dados.get(`item_comentario_${alvoId}`) as string)?.trim().slice(0, 280);
+        itensParaEnviar.push({
+          alvoId,
+          tipo,
+          nota: notaItem,
+          comentario: comentarioItem || undefined,
+        });
+      }
+    }
+  }
+
+  if (itensParaEnviar.length > 0) {
+    try {
+      await enviar(`/contratacoes/${id}/avaliar-itens`, {
+        metodo: 'POST',
+        corpo: { itens: itensParaEnviar },
+      });
+    } catch {
+      // Ignora falha de itens se a API ainda não tiver a rota
+    }
+  }
+
   revalidatePath(`/${visao}/contratacoes/${id}`);
   return { mensagem: 'Avaliação enviada. Obrigado!' };
 }

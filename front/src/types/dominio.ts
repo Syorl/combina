@@ -37,6 +37,17 @@ export interface Servico {
   descricao: string;
   precoBase: Decimal | null;
   ativo?: boolean;
+  notaMedia?: number | null;
+  totalAvaliacoes?: number;
+  maisPedido?: boolean;
+  favoritoGalera?: boolean;
+  comentariosRecentes?: Array<{
+    id: string;
+    nota: number;
+    comentario: string;
+    autorNome: string;
+    criadoEm: string;
+  }>;
 }
 
 export interface FornecedorPublico {
@@ -754,6 +765,17 @@ export interface Pacote {
   itensInclusos: string[];
   ativo: boolean;
   ordem: number;
+  notaMedia?: number | null;
+  totalAvaliacoes?: number;
+  maisPedido?: boolean;
+  favoritoGalera?: boolean;
+  comentariosRecentes?: Array<{
+    id: string;
+    nota: number;
+    comentario: string;
+    autorNome: string;
+    criadoEm: string;
+  }>;
 }
 
 /** `GET /fornecedores/:id/disponibilidade?mes=AAAA-MM` (público, sem motivos). */
