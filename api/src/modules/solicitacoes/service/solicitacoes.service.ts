@@ -194,6 +194,7 @@ export class SolicitacoesService {
       titulo: 'Nova solicitação recebida',
       mensagem: `Você recebeu uma solicitação para o evento "${evento.nome}".`,
       link: `/fornecedor/solicitacoes/${solicitacao.id}`,
+      eventoId: evento.id,
     });
 
     return solicitacao;

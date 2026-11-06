@@ -5,7 +5,7 @@ import type { AnexoProcessado } from '../service/armazenamento-anexos.service';
 
 const SELECT_CONTEXTO = {
   id: true,
-  evento: { select: { nome: true, organizadorId: true, status: true, organizador: { select: { nome: true, fotoUrl: true } } } },
+  evento: { select: { id: true, nome: true, organizadorId: true, status: true, organizador: { select: { nome: true, fotoUrl: true } } } },
   perfilFornecedor: { select: { usuarioId: true, nomeComercial: true, logoUrl: true, usuario: { select: { fotoUrl: true } } } },
 } as const satisfies Prisma.SolicitacaoSelect;
 
