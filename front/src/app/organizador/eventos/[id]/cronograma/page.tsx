@@ -61,7 +61,7 @@ export default async function Cronograma({ params }: { params: Promise<{ id: str
                             {automatico ? <p className="text-xs text-combina-text-muted">Vem da contratação: muda junto com ela.</p> : null}
                             {!automatico && ativo ? (
                               <div className="flex flex-wrap items-center gap-3 text-sm">
-                                <Link href={`/organizador/eventos/${evento.id}/cronograma/${i.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>Editar</Link>
+                                <Link href={`/organizador/eventos/${evento.id}/cronograma/${i.id}`} className={`${classeLink} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5`}>Editar</Link>
                                 <AcaoConfirmada acao={excluirItem.bind(null, evento.id, i.id)} rotulo="Excluir" perigo confirmacao={`Excluir "${i.atividade}" do cronograma?`} />
                               </div>
                             ) : null}
