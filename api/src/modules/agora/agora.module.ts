@@ -7,6 +7,13 @@ import { NotificacoesModule } from '../notificacoes/notificacoes.module';
 import { AgoraArquivosController } from './controller/agora-arquivos.controller';
 import { AgoraClienteController } from './controller/agora-cliente.controller';
 import { AgoraFornecedorController } from './controller/agora-fornecedor.controller';
+import { AgoraExtrasClienteController } from './controller/agora-extras-cliente.controller';
+import { AgoraExtrasFornecedorController } from './controller/agora-extras-fornecedor.controller';
+import { OfertasAgoraRepository } from './repository/ofertas-agora.repository';
+import { CalculadoraAgoraService } from './service/calculadora-agora.service';
+import { InterpretadorAgoraService } from './service/interpretador-agora.service';
+import { ModoDemoService } from './service/modo-demo.service';
+import { OfertasAgoraService } from './service/ofertas-agora.service';
 import { AgoraRepository } from './repository/agora.repository';
 import { AgoraClienteService } from './service/agora-cliente.service';
 import { AgoraCronService } from './service/agora-cron.service';
@@ -20,6 +27,8 @@ import { ArmazenamentoAgoraService } from './service/armazenamento-agora.service
     AgoraFornecedorController,
     AgoraClienteController,
     AgoraArquivosController,
+    AgoraExtrasClienteController,
+    AgoraExtrasFornecedorController,
   ],
   providers: [
     AgoraRepository,
@@ -31,12 +40,21 @@ import { ArmazenamentoAgoraService } from './service/armazenamento-agora.service
     PerfisGuard,
     JwtAuthGuard,
     JwtOpcionalGuard,
+    CalculadoraAgoraService,
+    InterpretadorAgoraService,
+    OfertasAgoraRepository,
+    OfertasAgoraService,
+    ModoDemoService,
   ],
   exports: [
     AgoraRepository,
     AgoraFornecedorService,
     AgoraClienteService,
     AgoraEventosService,
+    CalculadoraAgoraService,
+    InterpretadorAgoraService,
+    OfertasAgoraService,
+    ModoDemoService,
   ],
 })
 export class AgoraModule {}
