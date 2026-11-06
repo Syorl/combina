@@ -327,6 +327,8 @@ model Evento {
   etapaAtual          Int          @default(5) @map("etapa_atual")
   publicado           Boolean      @default(true)
   status              StatusEvento @default(ATIVO)
+  conviteCodigo       String?      @unique @map("convite_codigo") @db.VarChar(16)
+  conviteMensagem     String?      @map("convite_mensagem") @db.VarChar(500)
   criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm        DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
@@ -343,6 +345,7 @@ model Evento {
   membros             MembroEvento[]
   favoritos           Favorito[]
   solicitacoesMudanca SolicitacaoMudancaData[]
+  convidados          Convidado[]
 
   @@index([organizadorId])
   @@index([municipioId])
@@ -1730,4 +1733,51 @@ model ModeloProposta {
 
   @@index([perfilFornecedorId])
   @@map("modelos_proposta")
+}
+
+// ---- Lista de convidados, convite digital com RSVP e check-in (f9-01) ----------------------------------------------
+
+enum RespostaConvidado {
+  PENDENTE
+  CONFIRMADO
+  TALVEZ
+  RECUSADO
+}
+
+model Convidado {
+  id                      String            @id @default(uuid()) @db.Uuid
+  eventoId                String            @map("evento_id") @db.Uuid
+  nome                    String            @db.VarChar(120)
+  /// E-mail ou telefone: visível só ao organizador e à equipe do evento.
+  contato                 String?           @db.VarChar(254)
+  grupo                   String?           @db.VarChar(40)
+  acompanhantesPermitidos Int               @default(0) @map("acompanhantes_permitidos")
+  acompanhantes           Int               @default(0)
+  restricaoAlimentar      String?           @map("restricao_alimentar") @db.VarChar(200)
+  resposta                RespostaConvidado @default(PENDENTE)
+  respondidoEm            DateTime?         @map("respondido_em") @db.Timestamptz(3)
+  checkinEm               DateTime?         @map("checkin_em") @db.Timestamptz(3)
+  checkinPorId            String?           @map("checkin_por_id") @db.Uuid
+  lembreteEnviadoEm       DateTime?         @map("lembrete_enviado_em") @db.Timestamptz(3)
+  criadoEm                DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm            DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  evento Evento           @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  tokens TokenConvidado[]
+
+  @@index([eventoId, resposta])
+  @@map("convidados")
+}
+
+/// Links individuais do convite: só o hash SHA-256 do token fica no banco. Cada link gerado continua valendo.
+model TokenConvidado {
+  id          String   @id @default(uuid()) @db.Uuid
+  convidadoId String   @map("convidado_id") @db.Uuid
+  tokenHash   String   @unique @map("token_hash") @db.Char(64)
+  criadoEm    DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  convidado Convidado @relation(fields: [convidadoId], references: [id], onDelete: Cascade)
+
+  @@index([convidadoId])
+  @@map("tokens_convidado")
 }
