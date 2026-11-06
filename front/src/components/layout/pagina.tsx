@@ -65,7 +65,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
           <NavegacaoDesktop itens={itens} conversasNaoLidas={conversasNaoLidas} />
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             {usuario.perfil === 'ORGANIZADOR' ? <SeletorLocal rotulo={local?.rotulo ?? null} /> : null}
-            {usuario.perfil !== 'ADMIN' ? <BuscaGlobal /> : null}
+            <BuscaGlobal perfil={usuario.perfil} />
             <Link
               href="/notificacoes"
               aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Notificações'}

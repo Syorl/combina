@@ -1,56 +1,50 @@
 'use server';
 
 import { chamarApi } from '@/lib/api';
-import { CATEGORIAS, formatarData } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
-import type { Contratacao, Evento, FornecedorPublico, Pagina, Solicitacao } from '@/types/dominio';
+
+export type GrupoBusca = 'Fornecedores' | 'Pra agora' | 'Eventos' | 'Pedidos' | 'Conversas';
 
 export interface ResultadoBusca {
-  grupo: 'Fornecedores' | 'Eventos' | 'Contratações' | 'Pedidos';
+  grupo: GrupoBusca;
   titulo: string;
   detalhe: string;
   href: string;
 }
 
-const contem = (texto: string, termo: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes(termo);
+interface Linha {
+  id: string;
+  titulo: string;
+  detalhe: string;
+  fornecedorId?: string;
+}
+
+interface RespostaBusca {
+  fornecedores?: Linha[];
+  agora?: Linha[];
+  eventos?: Linha[];
+  pedidos?: Linha[];
+  conversas?: Linha[];
+}
 
 /**
- * Busca global do cabeçalho. Cada perfil só pesquisa o que já pode ver: organizador acha fornecedores, eventos e
- * contratações; fornecedor acha pedidos e contratações. Eventos e contratações são filtrados aqui (a API não busca por texto).
+ * Busca global (Ctrl+K). A API já devolve só o que o perfil pode ver, no máximo 5 por grupo; aqui só se monta o
+ * endereço de cada resultado conforme o perfil. O grupo "Pra agora" fica vazio até a API do Agora existir.
  */
 export async function buscarGlobal(termoBruto: string): Promise<ResultadoBusca[]> {
   const usuario = await exigirUsuario();
-  const termo = termoBruto.trim().slice(0, 80);
+  const termo = termoBruto.trim().slice(0, 60);
   if (termo.length < 2) return [];
-  const alvo = termo.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const r = await chamarApi<RespostaBusca>('/busca', { query: { q: termo } });
+  if (!r.ok || !r.dados) return [];
+  const d = r.dados;
+  const organizador = usuario.perfil === 'ORGANIZADOR';
+  const pasta = organizador ? 'organizador' : 'fornecedor';
   const saida: ResultadoBusca[] = [];
-
-  if (usuario.perfil === 'ORGANIZADOR') {
-    const [f, e, c] = await Promise.all([
-      chamarApi<Pagina<FornecedorPublico>>('/fornecedores', { query: { busca: termo, porPagina: 5 } }),
-      chamarApi<Pagina<Evento>>('/eventos', { query: { porPagina: 50 } }),
-      chamarApi<Pagina<Contratacao>>('/contratacoes', { query: { porPagina: 50 } }),
-    ]);
-    for (const x of f.ok ? (f.dados?.dados ?? []) : []) {
-      saida.push({ grupo: 'Fornecedores', titulo: x.nomeComercial, detalhe: `${x.cidade}/${x.uf}${x.servicos[0] ? ` · ${CATEGORIAS[x.servicos[0].categoria]}` : ''}`, href: `/organizador/marketplace/${x.id}` });
-    }
-    for (const x of (e.ok ? (e.dados?.dados ?? []) : []).filter((v) => contem(v.nome, alvo)).slice(0, 5)) {
-      saida.push({ grupo: 'Eventos', titulo: x.nome, detalhe: `${formatarData(x.data, false)} · ${x.cidade}/${x.uf}`, href: `/organizador/eventos/${x.id}` });
-    }
-    for (const x of (c.ok ? (c.dados?.dados ?? []) : []).filter((v) => contem(v.evento.nome, alvo) || contem(v.perfilFornecedor.nomeComercial, alvo)).slice(0, 5)) {
-      saida.push({ grupo: 'Contratações', titulo: `${x.evento.nome} · ${x.perfilFornecedor.nomeComercial}`, detalhe: `${formatarData(x.evento.data, false)}`, href: `/organizador/contratacoes/${x.id}` });
-    }
-  } else if (usuario.perfil === 'FORNECEDOR') {
-    const [s, c] = await Promise.all([
-      chamarApi<Pagina<Solicitacao>>('/solicitacoes/recebidas', { query: { porPagina: 50 } }),
-      chamarApi<Pagina<Contratacao>>('/contratacoes', { query: { porPagina: 50 } }),
-    ]);
-    for (const x of (s.ok ? (s.dados?.dados ?? []) : []).filter((v) => contem(v.evento.nome, alvo)).slice(0, 5)) {
-      saida.push({ grupo: 'Pedidos', titulo: x.evento.nome, detalhe: formatarData(x.evento.data, false), href: `/fornecedor/solicitacoes/${x.id}` });
-    }
-    for (const x of (c.ok ? (c.dados?.dados ?? []) : []).filter((v) => contem(v.evento.nome, alvo) || contem(v.evento.organizador.nome, alvo)).slice(0, 5)) {
-      saida.push({ grupo: 'Contratações', titulo: `${x.evento.nome} · ${x.evento.organizador.nome}`, detalhe: formatarData(x.evento.data, false), href: `/fornecedor/contratacoes/${x.id}` });
-    }
-  }
+  for (const x of d.fornecedores ?? []) saida.push({ grupo: 'Fornecedores', titulo: x.titulo, detalhe: x.detalhe, href: usuario.perfil === 'ADMIN' ? `/admin/fornecedores/${x.id}` : `/organizador/marketplace/${x.id}` });
+  for (const x of d.agora ?? []) saida.push({ grupo: 'Pra agora', titulo: x.titulo, detalhe: x.detalhe, href: `/organizador/marketplace/${x.fornecedorId ?? x.id}` });
+  for (const x of d.eventos ?? []) saida.push({ grupo: 'Eventos', titulo: x.titulo, detalhe: x.detalhe, href: `/organizador/eventos/${x.id}` });
+  for (const x of d.pedidos ?? []) saida.push({ grupo: 'Pedidos', titulo: x.titulo, detalhe: x.detalhe, href: `/${pasta}/solicitacoes/${x.id}` });
+  for (const x of d.conversas ?? []) saida.push({ grupo: 'Conversas', titulo: x.titulo, detalhe: x.detalhe, href: `/conversas/${x.id}` });
   return saida;
 }

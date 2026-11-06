@@ -12,6 +12,7 @@ import { AdminOperacaoModule } from './modules/admin-operacao/admin-operacao.mod
 import { AgendaModule } from './modules/agenda/agenda.module';
 import { AuditoriaModule } from './modules/auditoria/auditoria.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { BuscaModule } from './modules/busca/busca.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { ConversasModule } from './modules/conversas/conversas.module';
 import { DenunciasModule } from './modules/denuncias/denuncias.module';
@@ -68,6 +69,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     OcorrenciasModule,
     NotificacoesModule,
     ConversasModule,
+    BuscaModule,
     ChatModule,
     OrcamentoModule,
     TarefasModule,
