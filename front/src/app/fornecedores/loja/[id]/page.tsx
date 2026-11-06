@@ -12,7 +12,7 @@ import { CalendarioDisponibilidade } from '@/features/disponibilidade/calendario
 import { VitrinePacotes } from '@/features/pacotes/vitrine-pacotes';
 import { CATEGORIAS, ehUuid, formatarBRL, mesAtual } from '@/lib/formatar';
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ mes?: string; avaliacoes?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ mes?: string; avaliacoes?: string; ordem?: string }> };
 
 async function carregar(idBruto: string) {
   if (!ehUuid(idBruto)) notFound();
@@ -59,9 +59,18 @@ export default async function LojaPublica({ params, searchParams }: Props) {
   const pedido = busca.mes;
   const mes = pedido && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= hojeMes ? pedido : hojeMes;
   const paginaAvaliacoes = Math.min(50, Math.max(1, Number.parseInt(busca.avaliacoes ?? '1', 10) || 1));
-  const [pacotes, disp, avaliacoes] = f
+  const ordenarPorAvaliacoes = busca.ordem === 'avaliacoes';
+  const [pacotesBrutos, disp, avaliacoes] = f
     ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes), f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null])
     : [[], null, null];
+  const pacotes = ordenarPorAvaliacoes
+    ? [...pacotesBrutos].sort((a, b) => (Number(b.notaMedia ?? 0)) - (Number(a.notaMedia ?? 0)))
+    : pacotesBrutos;
+  const servicos = f
+    ? ordenarPorAvaliacoes
+      ? [...f.servicos].sort((a, b) => (Number(b.notaMedia ?? 0)) - (Number(a.notaMedia ?? 0)))
+      : f.servicos
+    : [];
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 
   if (!f) {
@@ -116,18 +125,63 @@ export default async function LojaPublica({ params, searchParams }: Props) {
           ) : null}
 
           <Secao titulo="Serviços e preços">
-            {f.servicos.length === 0 ? (
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="text-combina-text-muted">{servicos.length} serviços cadastrados</span>
+              <div className="flex gap-2">
+                <Link
+                  href={`${caminhoLoja(f.id)}?${new URLSearchParams({ ...Object.fromEntries(Object.entries(busca).filter(([k]) => k !== 'ordem')) }).toString()}`}
+                  className={`font-bold ${!ordenarPorAvaliacoes ? 'text-combina-primary' : 'text-combina-text-muted hover:underline'}`}
+                >
+                  Padrão
+                </Link>
+                <span>•</span>
+                <Link
+                  href={`${caminhoLoja(f.id)}?${new URLSearchParams({ ...Object.fromEntries(Object.entries(busca)), ordem: 'avaliacoes' }).toString()}`}
+                  className={`font-bold ${ordenarPorAvaliacoes ? 'text-combina-primary' : 'text-combina-text-muted hover:underline'}`}
+                >
+                  Mais bem avaliados
+                </Link>
+              </div>
+            </div>
+            {servicos.length === 0 ? (
               <p className="text-sm text-combina-text-muted">Os serviços aparecem aqui assim que o fornecedor cadastrar.</p>
             ) : (
               <ul className="flex flex-col">
-                {f.servicos.map((s) => (
+                {servicos.map((s) => (
                   <li key={s.id} className="flex flex-col gap-1 border-b border-combina-border-light py-3 first:pt-0 last:border-0 last:pb-0">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <h3 className="font-bold">{s.titulo}</h3>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="font-bold">{s.titulo}</h3>
+                        {s.favoritoGalera ? (
+                          <span className="rounded-full bg-combina-warning-bg px-2 py-0.5 text-[11px] font-extrabold text-combina-warning-text">
+                            ★ Favorito da galera
+                          </span>
+                        ) : s.maisPedido ? (
+                          <span className="rounded-full bg-combina-primary-light px-2 py-0.5 text-[11px] font-extrabold text-combina-primary-dark">
+                            Mais pedido
+                          </span>
+                        ) : null}
+                      </div>
                       <span className="text-sm font-bold">{s.precoBase ? `a partir de ${formatarBRL(s.precoBase)}` : 'sob consulta'}</span>
                     </div>
+                    {s.notaMedia && s.totalAvaliacoes ? (
+                      <div className="flex items-center gap-1 text-xs font-bold text-combina-primary">
+                        <span>★ {Number(s.notaMedia).toFixed(1)}</span>
+                        <span className="text-combina-text-muted">({s.totalAvaliacoes} avaliações)</span>
+                      </div>
+                    ) : null}
                     <p className="text-xs font-semibold text-combina-text-muted">{CATEGORIAS[s.categoria]}</p>
                     <p className="text-sm text-combina-text-subtle">{s.descricao}</p>
+                    {s.comentariosRecentes && s.comentariosRecentes.length > 0 ? (
+                      <div className="mt-1 flex flex-col gap-1 rounded-xl bg-combina-background p-2.5 text-xs">
+                        <span className="font-bold text-combina-text-subtle">Comentários sobre o serviço:</span>
+                        {s.comentariosRecentes.slice(0, 3).map((c) => (
+                          <p key={c.id} className="text-combina-text-muted">
+                            <strong className="text-combina-dark">{c.autorNome}:</strong> &ldquo;{c.comentario}&rdquo;
+                          </p>
+                        ))}
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>

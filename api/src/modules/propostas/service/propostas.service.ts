@@ -8,6 +8,7 @@ import {
 import {
   PapelAvaliacao,
   PapelCancelamento,
+  PerfilUsuario,
   StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusEvento,
@@ -405,7 +406,7 @@ export class PropostasService {
     for (const proposta of propostas) {
       const pf = proposta.solicitacao.perfilFornecedor;
 
-      const [cancelamentos, avaliacoes, disponibilidade] = await Promise.all([
+      const [cancelamentos, avaliacoes, avaliacoesAgora, disponibilidade] = await Promise.all([
         this.prisma.contratacao.count({
           where: {
             perfilFornecedorId: pf.id,
@@ -423,28 +424,30 @@ export class PropostasService {
           },
           select: { nota: true },
         }),
+        this.prisma.avaliacaoAgora?.findMany
+          ? this.prisma.avaliacaoAgora.findMany({
+              where: {
+                pedido: { perfilFornecedorId: pf.id },
+                autorPapel: PerfilUsuario.ORGANIZADOR,
+                revelada: true,
+              },
+              select: { nota: true },
+            })
+          : Promise.resolve([]),
         evento.data
           ? this.agenda.verificarDisponibilidade(pf.id, evento.data)
           : Promise.resolve({ disponivel: true, motivo: null }),
       ]);
 
-      const notas = avaliacoes.map((a) => Number(a.nota));
+      const notas = [
+        ...avaliacoes.map((a) => Number(a.nota)),
+        ...avaliacoesAgora.map((a) => a.nota),
+      ];
       const totalAvaliacoes = notas.length;
       const notaMedia =
         totalAvaliacoes > 0
           ? Number((notas.reduce((acc, curr) => acc + curr, 0) / totalAvaliacoes).toFixed(1))
           : null;
-
-      const dataVencimentoSaldo = evento.data
-        ? new Date(evento.data.getTime() - 30 * 24 * 60 * 60 * 1000)
-        : null;
-
-      const itensInclusos = proposta.descricao
-        ? proposta.descricao
-            .split('\n')
-            .map((s) => s.trim())
-            .filter((s) => s.length > 0)
-        : [];
 
       const respondeuEmMinutos =
         proposta.criadoEm && proposta.solicitacao?.criadoEm
@@ -457,6 +460,27 @@ export class PropostasService {
               ),
             )
           : 0;
+
+      const superFornecedor =
+        notaMedia !== null &&
+        notaMedia >= 4.8 &&
+        totalAvaliacoes >= 10 &&
+        cancelamentos === 0;
+
+      const selos: string[] = [];
+      if (respondeuEmMinutos <= 120) selos.push('RESPONDE_RAPIDO');
+      if (superFornecedor) selos.push('SUPER_FORNECEDOR');
+
+      const dataVencimentoSaldo = evento.data
+        ? new Date(evento.data.getTime() - 30 * 24 * 60 * 60 * 1000)
+        : null;
+
+      const itensInclusos = proposta.descricao
+        ? proposta.descricao
+            .split('\n')
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0)
+        : [];
 
       resultados.push({
         id: proposta.id,
@@ -482,6 +506,8 @@ export class PropostasService {
           categoria: pf.servicos?.[0]?.categoria ?? null,
           notaMedia,
           totalAvaliacoes,
+          superFornecedor,
+          selos,
           cancelamentos90Dias: cancelamentos,
           disponibilidadeNaData: disponibilidade.disponivel ? 'Livre' : 'Sob consulta',
         },
@@ -517,6 +543,8 @@ export interface PropostaComparada {
     categoria: string | null;
     notaMedia: number | null;
     totalAvaliacoes: number;
+    superFornecedor?: boolean;
+    selos?: string[];
     cancelamentos90Dias: number;
     disponibilidadeNaData: string;
   };

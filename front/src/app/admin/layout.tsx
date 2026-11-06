@@ -11,6 +11,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const c = r.ok ? r.dados?.contadores : undefined;
   const itens: ItemAdmin[] = [
     { href: '/admin/atencao', rotulo: 'Atenção', icone: 'alerta', contador: c?.total },
+    { href: '/admin/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/admin/financeiro', rotulo: 'Financeiro', icone: 'carteira', contador: c?.repassesALiberar },
     { href: '/admin/contratacoes', rotulo: 'Contratações', icone: 'documento', contador: c?.pagamentosVencidos },
     { href: '/admin/agenda', rotulo: 'Agenda', icone: 'calendario', contador: c?.eventosComPendencia },

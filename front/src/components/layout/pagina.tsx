@@ -27,6 +27,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
+    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
     { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
@@ -66,7 +67,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
           <NavegacaoDesktop itens={itens} conversasNaoLidas={conversasNaoLidas} />
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             {usuario.perfil === 'ORGANIZADOR' ? <SeletorLocal rotulo={local?.rotulo ?? null} /> : null}
-            {usuario.perfil !== 'ADMIN' ? <BuscaGlobal /> : null}
+            <BuscaGlobal perfil={usuario.perfil} />
             <Link
               href="/notificacoes"
               aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Notificações'}
@@ -128,7 +129,7 @@ const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
-    { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
+    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
     { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
   ],
@@ -149,6 +150,7 @@ const ATALHOS_CONTA: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ],
   FORNECEDOR: [
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
+    { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
     { href: '/fornecedor/pacotes', rotulo: 'Pacotes', icone: 'lista' },
     { href: '/fornecedor/cupons', rotulo: 'Cupons e fidelidade', icone: 'estrela' },

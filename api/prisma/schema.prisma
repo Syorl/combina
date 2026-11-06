@@ -401,6 +401,8 @@ model PerfilFornecedor {
   respostasChamadoAgora RespostaChamadoAgora[]
   opcoesGrupoAgora      OpcaoGrupoAgora[]
   ofertasAgora          OfertaAgora[]
+  respostasRapidas      RespostaRapida[]
+  modelosProposta       ModeloProposta[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -794,6 +796,11 @@ enum AcaoAuditoria {
   ADMIN_COMUNICADO_CANCELADO
   ADMIN_CATALOGO_ALTERADO
   ADMIN_SESSOES_ENCERRADAS
+  ADMIN_AGORA_FORNECEDOR_PAUSADO
+  ADMIN_AGORA_FORNECEDOR_ADVERTIDO
+  ADMIN_AGORA_OFERTA_ENCERRADA
+  ADMIN_AGORA_AVALIACAO_OCULTADA
+  ADMIN_AGORA_EXPORTACAO_CSV
 }
 
 /// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.
@@ -1458,6 +1465,9 @@ model PedidoAgora {
   subtotal                 Decimal                 @db.Decimal(10, 2)
   taxaEntrega              Decimal                 @default(0) @map("taxa_entrega") @db.Decimal(10, 2)
   total                    Decimal                 @db.Decimal(10, 2)
+  desconto                 Decimal                 @default(0) @db.Decimal(10, 2)
+  descontoFidelidade       Decimal                 @default(0) @map("desconto_fidelidade") @db.Decimal(10, 2)
+  cupomId                  String?                 @map("cupom_id") @db.Uuid
   expiraEm                 DateTime?               @map("expira_em") @db.Timestamptz(3)
   motivoRecusa             String?                 @map("motivo_recusa") @db.Text
   motivoCancelamento       String?                 @map("motivo_cancelamento") @db.Text
@@ -1467,6 +1477,7 @@ model PedidoAgora {
   atualizadoEm             DateTime                @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   cliente          Usuario                @relation("ClientePedidosAgora", fields: [clienteId], references: [id], onDelete: Restrict)
+  cupom            Cupom?                 @relation(fields: [cupomId], references: [id], onDelete: SetNull)
   perfilFornecedor PerfilFornecedor       @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
   bairro           Bairro?                @relation(fields: [bairroId], references: [id], onDelete: SetNull)
   chamadoOrigem    ChamadoAgora?          @relation("PedidoGeradoChamado", fields: [chamadoOrigemId], references: [id], onDelete: SetNull)
@@ -1734,6 +1745,7 @@ model Cupom {
   perfilFornecedor PerfilFornecedor? @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   dono             Usuario?          @relation("CuponsDoUsuario", fields: [donoUsuarioId], references: [id], onDelete: Cascade)
   usos             UsoCupom[]
+  pedidoAgoras     PedidoAgora[]
 
   @@index([perfilFornecedorId, ativo])
   @@index([donoUsuarioId])
@@ -1785,4 +1797,36 @@ model ResgateFidelidade {
 
   @@index([perfilFornecedorId, clienteId])
   @@map("resgates_fidelidade")
+}
+
+model RespostaRapida {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  titulo             String   @db.VarChar(40)
+  texto              String   @db.VarChar(1000)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId])
+  @@map("respostas_rapidas")
+}
+
+model ModeloProposta {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  nome               String   @db.VarChar(80)
+  itensInclusos      String   @map("itens_inclusos") @db.Text
+  valorBase          Decimal  @map("valor_base") @db.Decimal(12, 2)
+  percentualSinal    Int      @map("percentual_sinal")
+  validadeDias       Int      @default(7) @map("validade_dias")
+  observacoes        String?  @db.VarChar(1000)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId])
+  @@map("modelos_proposta")
 }

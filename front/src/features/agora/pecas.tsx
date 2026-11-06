@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { SeloAgora } from '@/types/agora';
+import type { SeloAgora } from '@/types/agora-cliente';
 import { SELOS_AGORA } from './rotulos';
 
 /* ===== Relógio compartilhado (um setInterval por aba, só enquanto alguém lê) ===== */

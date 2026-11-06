@@ -7,7 +7,7 @@ import { TopoAgora, type FiltrosAgora } from '@/features/agora/topo';
 import { AbertosPerto, FaixaOfertas } from '@/features/agora/vitrine';
 import { chamarApi } from '@/lib/api';
 import { lerLocal } from '@/lib/local';
-import type { ComboAgora, FornecedorAberto, OfertaRelampago, UltimoRepetivel } from '@/types/agora';
+import type { ComboAgora, FornecedorAberto, OfertaRelampago, UltimoRepetivel } from '@/types/agora-cliente';
 
 export const metadata: Metadata = { title: 'Pra agora' };
 

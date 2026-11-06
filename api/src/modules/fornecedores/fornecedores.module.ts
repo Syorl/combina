@@ -13,6 +13,12 @@ import { AgendaFornecedorController } from './controller/agenda-fornecedor.contr
 import { FornecedoresController } from './controller/fornecedores.controller';
 import { MeFornecedorController } from './controller/me-fornecedor.controller';
 import { PublicoController } from './controller/publico.controller';
+import { ModelosPropostaController } from './modelos-proposta/controller/modelos-proposta.controller';
+import { ModelosPropostaRepository } from './modelos-proposta/repository/modelos-proposta.repository';
+import { ModelosPropostaService } from './modelos-proposta/service/modelos-proposta.service';
+import { RespostasRapidasController } from './respostas-rapidas/controller/respostas-rapidas.controller';
+import { RespostasRapidasRepository } from './respostas-rapidas/repository/respostas-rapidas.repository';
+import { RespostasRapidasService } from './respostas-rapidas/service/respostas-rapidas.service';
 import { FornecedoresRepository } from './repository/fornecedores.repository';
 import { AgendaFornecedorService } from './service/agenda-fornecedor.service';
 import { FinanceiroFornecedorService } from './service/financeiro-fornecedor.service';
@@ -36,6 +42,8 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     AdminFornecedoresController,
     FornecedoresController,
     PublicoController,
+    RespostasRapidasController,
+    ModelosPropostaController,
   ],
   providers: [
     FornecedoresService,
@@ -45,6 +53,10 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     FinanceiroFornecedorService,
     MetricasFornecedorService,
     VerificacaoFornecedorService,
+    RespostasRapidasRepository,
+    RespostasRapidasService,
+    ModelosPropostaRepository,
+    ModelosPropostaService,
     PerfisGuard,
     JwtAuthGuard,
     JwtOpcionalGuard,
@@ -57,6 +69,8 @@ import { VerificacaoFornecedorService } from './service/verificacao-fornecedor.s
     FinanceiroFornecedorService,
     MetricasFornecedorService,
     VerificacaoFornecedorService,
+    RespostasRapidasService,
+    ModelosPropostaService,
   ],
 })
 export class FornecedoresModule {}

@@ -1,194 +1,192 @@
-/**
- * Combina Agora (modo "pra agora", estilo iFood): tipos do contrato em `docs/combina-agora.md`.
- * Valores monetários chegam como string decimal ("49.90") e datas como ISO.
- */
-type Decimal = string;
+import type { Decimal } from './dominio';
+
+/** Tipos do painel "Combina Agora" do fornecedor (contrato em docs/combina-agora.md). */
 
 export type CategoriaAgora = 'COMIDA' | 'BEBIDA' | 'GELO_CARVAO' | 'SOM_LUZ' | 'DOCES_BOLO' | 'RESERVA_BAR' | 'UTILIDADES' | 'OUTROS';
-export type ModoAgora = 'ENTREGA' | 'RETIRADA' | 'RESERVA';
 export type TipoItemAgora = 'PRODUTO' | 'RESERVA';
+export type ModoPedidoAgora = 'ENTREGA' | 'RETIRADA' | 'RESERVA';
 export type StatusPedidoAgora = 'AGUARDANDO' | 'ACEITO' | 'PREPARANDO' | 'A_CAMINHO' | 'PRONTO' | 'CONCLUIDO' | 'RECUSADO' | 'EXPIRADO' | 'CANCELADO';
-export type StatusChamadoAgora = 'ABERTO' | 'ATENDIDO' | 'EXPIRADO' | 'CANCELADO';
 export type SeloAgora = 'RESPONDE_RAPIDO' | 'SUPER_FORNECEDOR' | 'ORGANIZADOR_CONFIAVEL';
-export type EtiquetaAvaliacaoCliente = 'PONTUAL' | 'GELADA' | 'QUENTINHA' | 'BEM_EMBALADO' | 'ATENDIMENTO_TOP' | 'CAPRICHADO';
 
-/** Fornecedor aberto agora (`GET /agora/abertos`). */
-export interface FornecedorAberto {
-  id: string;
-  nomeComercial: string;
-  logoUrl: string | null;
-  capaUrl?: string | null;
-  categoria?: string | null;
-  categoriasAgora?: CategoriaAgora[];
-  bairro?: string | null;
-  distanciaKm: number | null;
-  notaMedia: number | null;
-  totalAvaliacoes?: number;
-  selos: SeloAgora[];
-  tempoPreparoMin: number | null;
-  taxaEntrega: Decimal;
-  pedidoMinimo: Decimal | null;
-  fechaEm: string;
+export interface DisponibilidadeAgora {
+  aberto: boolean;
+  abertoAte: string | null;
+  raioKm: number;
+  capacidadePedidosSimultaneos: number;
   entrega: boolean;
   retirada: boolean;
-  raioKm?: number;
-}
-
-export interface HorarioReserva {
-  horario: string; // "20:00"
-  vagas: number;
+  taxaEntrega: Decimal;
+  pedidoMinimo: Decimal | null;
+  /** Calculado pela API: aberto, dentro do prazo e com vaga na capacidade. */
+  abertoAgora?: boolean;
+  pedidosEmAndamento?: number;
 }
 
 export interface ItemAgora {
   id: string;
+  tipo: TipoItemAgora;
   nome: string;
   descricao: string | null;
   preco: Decimal;
   unidade: string;
-  fotoUrl: string | null;
   categoria: CategoriaAgora;
-  tempoPreparoMin: number | null;
-  estoque: number | null;
-  tipo: TipoItemAgora;
-  horarios?: HorarioReserva[];
-  /** Avaliação dos itens (f8-07): só aparece o que já foi revelado (duplo-cego). */
-  notaMedia?: number | null;
-  totalAvaliacoes?: number;
-  selos?: SeloItemAgora[];
-  comentarios?: ComentarioItem[];
+  tempoPreparoMin: number;
+  /** Nulo = sem limite. */
+  estoqueDia: number | null;
+  ativo: boolean;
+  fotoUrl: string | null;
+  /** Só em RESERVA. */
+  horarios?: string[];
+  vagasPorHorario?: number | null;
 }
 
-export type SeloItemAgora = 'MAIS_PEDIDO' | 'FAVORITO_GALERA';
-
-export interface ComentarioItem {
-  id?: string;
-  /** Só o primeiro nome e a inicial ("Marina A."). */
-  autor: string;
-  nota: number;
-  comentario: string | null;
-  resposta?: string | null;
-  criadoEm: string;
-}
-
-/** `GET /agora/fornecedores/:id/cardapio`. */
-export interface CardapioAgora {
-  fornecedor: FornecedorAberto & { descricao?: string | null; aberto?: boolean };
-  itens: ItemAgora[];
-}
-
-export interface OfertaRelampago {
-  id: string;
-  titulo: string;
-  descricao: string | null;
-  perfilFornecedorId: string;
-  nomeFornecedor: string;
-  logoUrl?: string | null;
-  itemId: string | null;
-  precoPromocional: Decimal | null;
-  percentualDesconto: number | null;
-  precoOriginal?: Decimal | null;
-  minimoPessoas: number | null;
-  validaAte: string;
-  distanciaKm?: number | null;
-}
-
-export interface ComboAgora {
+export interface ItemPedidoAgora {
   id: string;
   nome: string;
-  descricao?: string;
-  icone?: string;
-  categorias: CategoriaAgora[];
-}
-
-export interface LinhaCalculo {
-  chave: string;
-  rotulo: string;
   quantidade: number;
-  unidade: string;
-  categoria?: CategoriaAgora;
+  precoUnitario: Decimal;
+  observacao: string | null;
 }
 
-export interface ResultadoCalculo {
-  pessoas: number;
-  horas: number;
-  itens: LinhaCalculo[];
-}
-
-/** Rascunho de `POST /agora/interpretar`: sempre para o usuário confirmar. */
-export interface RascunhoAgora {
-  texto?: string;
-  pessoas: number | null;
-  categorias: CategoriaAgora[];
-  horario: string | null; // ISO
-  modo: ModoAgora | null;
-  combo?: string | null;
-  termos?: string[];
-}
-
-export interface HistoricoPedido {
+export interface HistoricoPedidoAgora {
   status: StatusPedidoAgora;
   em: string;
   por?: string | null;
 }
 
-export interface ItemDoPedido {
-  itemId: string | null;
-  nome: string;
-  quantidade: number;
-  precoUnitario: Decimal;
-  observacao?: string | null;
-}
-
 export interface PedidoAgora {
   id: string;
   status: StatusPedidoAgora;
-  modo: ModoAgora;
-  fornecedor: { id: string; nomeComercial: string; logoUrl: string | null };
-  itens: ItemDoPedido[];
-  subtotal?: Decimal;
-  taxaEntrega: Decimal;
+  modo: ModoPedidoAgora;
+  itens: ItemPedidoAgora[];
   total: Decimal;
-  pessoas: number | null;
-  horario: string | null;
-  endereco?: string | null;
+  taxaEntrega?: Decimal;
   bairro?: string | null;
-  observacao: string | null;
-  motivo?: string | null;
+  endereco?: string | null;
+  horario?: string | null;
+  pessoas?: number | null;
+  observacao?: string | null;
+  clienteNome?: string | null;
   criadoEm: string;
+  /** Prazo de 10 min para aceitar; só em AGUARDANDO. */
   expiraEm: string | null;
-  historico: HistoricoPedido[];
-  /** Já avaliei? (cliente) */
-  avaliado?: boolean;
-  chamadoId?: string | null;
-}
-
-export interface RespostaChamado {
-  perfilFornecedorId: string;
-  nomeComercial: string;
-  valor: Decimal | null;
-  respondidoEm: string | null;
-  visto?: boolean;
-  vencedor?: boolean;
+  historico?: HistoricoPedidoAgora[];
 }
 
 export interface ChamadoAgora {
   id: string;
-  status: StatusChamadoAgora;
   descricao: string;
   categorias: CategoriaAgora[];
   pessoas: number | null;
   horario: string | null;
+  bairro: string | null;
   orcamentoMaximo: Decimal | null;
-  criadoEm: string;
+  /** ABERTO (dá para responder), RESPONDIDO (já respondi), ATENDIDO_POR_OUTRO, EXPIRADO, CANCELADO. */
+  situacao: 'ABERTO' | 'RESPONDIDO' | 'ATENDIDO_POR_OUTRO' | 'ATENDIDO_POR_MIM' | 'EXPIRADO' | 'CANCELADO';
+  meuValor?: Decimal | null;
   expiraEm: string;
-  convidados: RespostaChamado[];
-  pedidoId: string | null;
 }
 
-export interface UltimoRepetivel {
-  pedidoOriginalId: string;
-  fornecedor: { id: string; nomeComercial: string; logoUrl: string | null; aberto?: boolean };
-  modo: ModoAgora;
-  itens: Array<{ itemId: string; nome: string; quantidade: number; preco: Decimal; ativo?: boolean }>;
-  total?: Decimal;
+export interface OfertaAgora {
+  id: string;
+  titulo: string;
+  descricao: string | null;
+  itemId: string | null;
+  precoPromocional: Decimal | null;
+  descontoPercentual: number | null;
+  minimoPessoas: number | null;
+  validaAte: string;
+}
+
+export interface ResumoAgora {
+  pedidosHoje: number;
+  concluidosHoje?: number;
+  faturamentoSimulado: Decimal;
+  tempoMedioAceiteSeg: number | null;
+  selos: SeloAgora[];
+  cancelamentosEmCimaDaHora?: number;
+}
+
+export interface FilaAgora {
+  pedidos: PedidoAgora[];
+  chamados: ChamadoAgora[];
+  ofertas: OfertaAgora[];
+}
+
+export const CATEGORIAS_AGORA: Record<CategoriaAgora, string> = {
+  COMIDA: 'Comida',
+  BEBIDA: 'Bebida',
+  GELO_CARVAO: 'Gelo e carvão',
+  SOM_LUZ: 'Som e luz',
+  DOCES_BOLO: 'Doces e bolo',
+  RESERVA_BAR: 'Reserva em bar',
+  UTILIDADES: 'Utilidades',
+  OUTROS: 'Outros',
+};
+
+export const STATUS_PEDIDO_AGORA: Record<StatusPedidoAgora, string> = {
+  AGUARDANDO: 'Aguardando você',
+  ACEITO: 'Aceito',
+  PREPARANDO: 'Preparando',
+  A_CAMINHO: 'A caminho',
+  PRONTO: 'Pronto',
+  CONCLUIDO: 'Concluído',
+  RECUSADO: 'Recusado',
+  EXPIRADO: 'Expirado',
+  CANCELADO: 'Cancelado',
+};
+
+export const MODO_PEDIDO_AGORA: Record<ModoPedidoAgora, string> = { ENTREGA: 'Entrega', RETIRADA: 'Retirada', RESERVA: 'Reserva de mesa' };
+
+/** Selos e como conquistar cada um (mesmas regras da especificação). */
+export const SELOS_AGORA: Record<SeloAgora, { nome: string; como: string }> = {
+  RESPONDE_RAPIDO: { nome: 'Responde rápido', como: 'Aceite ou recuse em menos de 5 minutos, em média, nos seus últimos 20 pedidos (mínimo de 5).' },
+  SUPER_FORNECEDOR: { nome: 'Super fornecedor', como: 'Nota 4,8 ou mais com pelo menos 10 avaliações e menos de 5% de cancelamentos seus nos últimos 90 dias.' },
+  ORGANIZADOR_CONFIAVEL: { nome: 'Organizador confiável', como: 'Selo dos clientes: nota 4,7 ou mais com 5 avaliações e nenhum cancelamento em cima da hora em 90 dias.' },
+};
+
+/** Próximo passo do pedido para quem prepara (entrega vai a caminho; retirada e reserva ficam prontas). */
+export function proximoStatus(pedido: Pick<PedidoAgora, 'status' | 'modo'>): { status: StatusPedidoAgora; rotulo: string } | null {
+  switch (pedido.status) {
+    case 'ACEITO':
+      return { status: 'PREPARANDO', rotulo: 'Começar a preparar' };
+    case 'PREPARANDO':
+      return pedido.modo === 'ENTREGA' ? { status: 'A_CAMINHO', rotulo: 'Saiu para entrega' } : { status: 'PRONTO', rotulo: pedido.modo === 'RESERVA' ? 'Mesa pronta' : 'Pronto para retirar' };
+    case 'A_CAMINHO':
+    case 'PRONTO':
+      return { status: 'CONCLUIDO', rotulo: 'Concluir pedido' };
+    default:
+      return null;
+  }
+}
+
+export const EM_ANDAMENTO: ReadonlySet<StatusPedidoAgora> = new Set(['ACEITO', 'PREPARANDO', 'A_CAMINHO', 'PRONTO']);
+
+/** Críticas e elogios por item (adendo f8-07). Vale para itens do Agora, serviços e pacotes do fornecedor. */
+export interface NotaItem {
+  alvoId: string;
+  tipo: 'ITEM_AGORA' | 'SERVICO' | 'PACOTE';
+  nome: string;
+  media: number | null;
+  total: number;
+  /** Média dos últimos 30 dias menos a dos 30 anteriores; nulo se não há base para comparar. */
+  tendencia: number | null;
+}
+
+export interface AvaliacaoDeItem {
+  id: string;
+  alvoId: string;
+  itemNome: string;
+  nota: number;
+  comentario: string | null;
+  /** Primeiro nome e inicial. */
+  autor: string;
+  criadoEm: string;
+  resposta: string | null;
+  respondidaEm: string | null;
+}
+
+export interface CriticasItens {
+  itens: NotaItem[];
+  avaliacoes: AvaliacaoDeItem[];
 }

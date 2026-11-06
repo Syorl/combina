@@ -27,6 +27,15 @@ function aplicar(tema: Tema) {
   else trocar();
 }
 
+/** Alterna entre claro e escuro a partir do que está valendo agora (inclusive quando o tema é "Sistema"). */
+export function alternarTema(): Tema {
+  const atual = document.documentElement.dataset.tema;
+  const escuroAgora = atual === 'escuro' || (atual !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const novo: Tema = escuroAgora ? 'claro' : 'escuro';
+  aplicar(novo);
+  return novo;
+}
+
 /** Escolha entre Sistema, Claro e Escuro: grupo de opções com setas do teclado e estado em `aria-checked`. */
 export function SeletorTema({ inicial }: { inicial: Tema }) {
   const [tema, setTema] = useState<Tema>(inicial);

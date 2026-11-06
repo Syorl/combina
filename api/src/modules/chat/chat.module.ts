@@ -25,6 +25,6 @@ import { TicketsService } from './service/tickets.service';
     ChatGateway,
     JwtAuthGuard,
   ],
-  exports: [ChatService, ArmazenamentoAnexosService],
+  exports: [ChatService, ArmazenamentoAnexosService, ChatGateway],
 })
 export class ChatModule {}

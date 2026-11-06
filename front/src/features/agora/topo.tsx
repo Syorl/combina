@@ -9,7 +9,7 @@ import { Icone } from '@/components/ui/icones';
 import { MOLA } from '@/components/ui/movimento';
 import { Selecao } from '@/components/ui/selecao';
 import { toast } from '@/components/ui/toasts';
-import type { CategoriaAgora, ComboAgora, LinhaCalculo, ModoAgora, RascunhoAgora } from '@/types/agora';
+import type { CategoriaAgora, ComboAgora, LinhaCalculo, ModoAgora, RascunhoAgora } from '@/types/agora-cliente';
 import { calcularQuantidades, interpretarFrase } from './actions';
 import { horaCurta } from './pecas';
 import { calcularLocal, CATEGORIAS_AGORA, emojiDoCombo, horarioDaFrase, LISTA_CATEGORIAS, MODOS_AGORA } from './rotulos';

@@ -4,7 +4,7 @@ import { Cardapio } from '@/features/agora/cardapio';
 import { ehModo } from '@/features/agora/rotulos';
 import { lerLocal } from '@/lib/local';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { CardapioAgora } from '@/types/agora';
+import type { CardapioAgora } from '@/types/agora-cliente';
 
 export const metadata: Metadata = { title: 'Cardápio de hoje' };
 

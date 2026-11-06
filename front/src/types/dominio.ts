@@ -37,6 +37,17 @@ export interface Servico {
   descricao: string;
   precoBase: Decimal | null;
   ativo?: boolean;
+  notaMedia?: number | null;
+  totalAvaliacoes?: number;
+  maisPedido?: boolean;
+  favoritoGalera?: boolean;
+  comentariosRecentes?: Array<{
+    id: string;
+    nota: number;
+    comentario: string;
+    autorNome: string;
+    criadoEm: string;
+  }>;
 }
 
 export interface FornecedorPublico {
@@ -754,6 +765,17 @@ export interface Pacote {
   itensInclusos: string[];
   ativo: boolean;
   ordem: number;
+  notaMedia?: number | null;
+  totalAvaliacoes?: number;
+  maisPedido?: boolean;
+  favoritoGalera?: boolean;
+  comentariosRecentes?: Array<{
+    id: string;
+    nota: number;
+    comentario: string;
+    autorNome: string;
+    criadoEm: string;
+  }>;
 }
 
 /** `GET /fornecedores/:id/disponibilidade?mes=AAAA-MM` (público, sem motivos). */
@@ -815,3 +837,25 @@ export interface MetricasAdmin {
 
 // Combina Agora (f8): tipos em arquivo próprio para não disputar este arquivo entre as tarefas do Agora.
 export * from './agora';
+export interface RespostaRapida {
+  id: string;
+  perfilFornecedorId: string;
+  titulo: string;
+  texto: string;
+  textoProcessado?: string;
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface ModeloProposta {
+  id: string;
+  perfilFornecedorId: string;
+  nome: string;
+  itensInclusos: string;
+  valorBase: Decimal | number;
+  percentualSinal: number;
+  validadeDias: number;
+  observacoes?: string | null;
+  criadoEm: string;
+  atualizadoEm: string;
+}

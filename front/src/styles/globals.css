@@ -470,3 +470,21 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   .agora-pulso { opacity: 0; }
   .agora-anel { transition: none; }
 }
+
+/* Paleta de comandos (Ctrl+K): tela cheia no celular, painel centrado no computador. */
+dialog.paleta {
+  margin: 0;
+  width: 100dvw;
+  max-width: 100dvw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  padding: 0;
+  background: var(--color-combina-surface);
+  color: var(--color-combina-dark);
+  overflow: hidden;
+}
+dialog.paleta::backdrop { background: var(--vidro-cortina); }
+@media (min-width: 768px) {
+  dialog.paleta { margin: 12vh auto auto; width: 40rem; max-width: calc(100dvw - 2rem); height: auto; max-height: 70dvh; border-radius: 24px; box-shadow: var(--shadow-folha); }
+}

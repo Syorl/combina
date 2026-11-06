@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Pagina } from '@/components/layout/pagina';
 import { Acompanhamento } from '@/features/agora/acompanhamento';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { PedidoAgora } from '@/types/agora';
+import type { PedidoAgora } from '@/types/agora-cliente';
 
 export const metadata: Metadata = { title: 'Seu pedido' };
 

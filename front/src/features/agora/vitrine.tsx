@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { MOLA } from '@/components/ui/movimento';
 import { formatarBRL, rotuloDistancia } from '@/lib/formatar';
-import type { FornecedorAberto, OfertaRelampago } from '@/types/agora';
+import type { FornecedorAberto, OfertaRelampago } from '@/types/agora-cliente';
 import { fechaAs, mmss, Nota, SelosAgora, useAgora } from './pecas';
 import { CATEGORIAS_AGORA, LISTA_CATEGORIAS, MODOS_AGORA } from './rotulos';
 import { urlAgora, type FiltrosAgora } from './topo';

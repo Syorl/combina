@@ -4,7 +4,7 @@ import { NovoChamado } from '@/features/agora/chamado';
 import { ehCategoria } from '@/features/agora/rotulos';
 import { chamarApi } from '@/lib/api';
 import { lerLocal } from '@/lib/local';
-import type { FornecedorAberto } from '@/types/agora';
+import type { FornecedorAberto } from '@/types/agora-cliente';
 
 export const metadata: Metadata = { title: 'Pedido aberto' };
 

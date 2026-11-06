@@ -13,7 +13,7 @@ import { Selecao } from '@/components/ui/selecao';
 import { toast } from '@/components/ui/toasts';
 import { formatarBRL, rotuloDistancia } from '@/lib/formatar';
 import { vibrar } from '@/lib/vibrar';
-import type { CardapioAgora, CategoriaAgora, ItemAgora, ModoAgora } from '@/types/agora';
+import type { CardapioAgora, CategoriaAgora, ItemAgora, ModoAgora } from '@/types/agora-cliente';
 import { criarPedido } from './actions';
 import { CampoCupom } from '@/features/cupons/campo-cupom';
 import { CartaoFidelidadeAgora } from '@/features/cupons/cartao-fidelidade';

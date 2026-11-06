@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { formatarBRL } from '@/lib/formatar';
-import type { UltimoRepetivel } from '@/types/agora';
+import type { UltimoRepetivel } from '@/types/agora-cliente';
 import { gravarCarrinho } from './carrinho';
 
 /** "Repetir o último": põe no carrinho os itens ainda ativos (com o preço de hoje) e abre o cardápio. */

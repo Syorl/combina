@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Pagina } from '@/components/layout/pagina';
 import { AcompanharChamado } from '@/features/agora/chamado';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { ChamadoAgora } from '@/types/agora';
+import type { ChamadoAgora } from '@/types/agora-cliente';
 
 export const metadata: Metadata = { title: 'Pedido aberto' };
 

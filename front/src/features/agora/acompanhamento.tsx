@@ -11,7 +11,7 @@ import { MOLA } from '@/components/ui/movimento';
 import { toast } from '@/components/ui/toasts';
 import { formatarBRL } from '@/lib/formatar';
 import { vibrar } from '@/lib/vibrar';
-import type { PedidoAgora, StatusPedidoAgora } from '@/types/agora';
+import type { PedidoAgora, StatusPedidoAgora } from '@/types/agora-cliente';
 import { avaliarItens, avaliarPedido, cancelarPedido, lerPedido } from './actions';
 import { useAgoraAoVivo } from './ao-vivo';
 import { Anel, horaCurta, mmss, useAgora } from './pecas';
@@ -376,6 +376,18 @@ export function Acompanhamento({ inicial }: { inicial: PedidoAgora }) {
             <li className="flex justify-between text-combina-text-muted">
               <span>Taxa de entrega</span>
               <span className="tabular-nums">{formatarBRL(p.taxaEntrega)}</span>
+            </li>
+          ) : null}
+          {Number(p.desconto) > 0 ? (
+            <li className="flex justify-between font-semibold text-combina-success-text">
+              <span>Cupom</span>
+              <span className="tabular-nums">−{formatarBRL(p.desconto)}</span>
+            </li>
+          ) : null}
+          {Number(p.descontoFidelidade) > 0 ? (
+            <li className="flex justify-between font-semibold text-combina-success-text">
+              <span>Prêmio do cartão fidelidade</span>
+              <span className="tabular-nums">−{formatarBRL(p.descontoFidelidade)}</span>
             </li>
           ) : null}
           <li className="flex justify-between border-t border-combina-border-light pt-2 font-extrabold">

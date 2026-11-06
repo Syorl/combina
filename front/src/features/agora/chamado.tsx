@@ -11,7 +11,7 @@ import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { MOLA } from '@/components/ui/movimento';
 import { toast } from '@/components/ui/toasts';
 import { formatarBRL, lerValorBRL, rotuloDistancia } from '@/lib/formatar';
-import type { CategoriaAgora, ChamadoAgora, FornecedorAberto } from '@/types/agora';
+import type { CategoriaAgora, ChamadoAgora, FornecedorAberto } from '@/types/agora-cliente';
 import { cancelarChamado, criarChamado, lerChamado } from './actions';
 import { useAgoraAoVivo } from './ao-vivo';
 import { Anel, mmss, Nota, useAgora } from './pecas';

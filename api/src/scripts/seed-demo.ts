@@ -33,6 +33,7 @@ import { VERSAO_TERMOS_ATUAL } from '../config/termos.config';
 import { formatarCnpj } from '../shared/utils/cnpj.util';
 import { gerarHashSenha } from '../shared/utils/senha';
 import { normalizarNomeBusca } from '../modules/localidades/utils/localizacao.util';
+import { limparCombinaAgora, popularCombinaAgora } from './seed-agora';
 import { apagarFotosPerfil, apagarMarcas, gerarFotoPerfilDemo, gerarMarcaDemo } from './imagens-demo';
 
 function calcularCnpjValido(base12: string): string {
@@ -221,6 +222,9 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       });
       await apagarMarcas(fornecedoresDemo.flatMap((f) => [f.logoUrl, f.capaUrl]));
       const fornecedorIds = fornecedoresDemo.map((f) => f.id);
+
+      // Limpa registros do Combina Agora para idempotência
+      await limparCombinaAgora(prisma);
 
       // Denúncias
       await prisma.denuncia.deleteMany({
@@ -436,6 +440,12 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       await prisma.servico.deleteMany({
         where: { perfilFornecedorId: { in: fornecedorIds } },
       });
+      await prisma.respostaRapida.deleteMany({
+        where: { perfilFornecedorId: { in: fornecedorIds } },
+      });
+      await prisma.modeloProposta.deleteMany({
+        where: { perfilFornecedorId: { in: fornecedorIds } },
+      });
 
       // Perfis Fornecedor
       await prisma.perfilFornecedor.deleteMany({
@@ -642,6 +652,32 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       });
 
       perfisFornecedorCriados.push(perfil);
+
+      // 4 respostas rápidas de exemplo para cada fornecedor do seed (f9-08)
+      await prisma.respostaRapida.createMany({
+        data: [
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Obrigado pelo contato',
+            texto: 'Olá, {nome}! Obrigado pelo contato para o seu evento "{evento}". Como posso te ajudar?',
+          },
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Disponibilidade',
+            texto: 'Olá, {nome}! Verifiquei a data {data} para {convidados} convidados e tenho disponibilidade na agenda para o seu evento.',
+          },
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Formas de pagamento',
+            texto: 'Olá, {nome}! Trabalhamos com sinal na contratação e saldo antes do evento, com opções via PIX ou cartão de crédito em parcelas.',
+          },
+          {
+            perfilFornecedorId: perfil.id,
+            titulo: 'Pedir mais detalhes',
+            texto: 'Olá, {nome}! Para montar uma proposta sob medida para {evento}, você poderia me contar mais sobre o horário, local e preferências do seu evento?',
+          },
+        ],
+      });
 
       // Verificação de fornecedores:
       // 1 a 15: já aprovados e verificados (incluindo o fornecedor001)
@@ -2203,6 +2239,9 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         },
       });
     }
+
+    // 12. Carga do Combina Agora
+    await popularCombinaAgora(prisma, senhaSeed);
 
     console.log('\n======================================================');
     console.log('  CARGA DE DEMONSTRAÇÃO DO VÍDEO CONCLUÍDA COM SUCESSO');

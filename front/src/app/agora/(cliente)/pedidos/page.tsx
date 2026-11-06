@@ -6,7 +6,7 @@ import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { MODOS_AGORA, STATUS_PEDIDO_AGORA } from '@/features/agora/rotulos';
 import { chamarApi } from '@/lib/api';
 import { formatarBRL, formatarData } from '@/lib/formatar';
-import type { PedidoAgora, StatusPedidoAgora } from '@/types/agora';
+import type { PedidoAgora, StatusPedidoAgora } from '@/types/agora-cliente';
 
 export const metadata: Metadata = { title: 'Meus pedidos Agora' };
 

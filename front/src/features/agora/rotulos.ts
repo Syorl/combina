@@ -1,4 +1,4 @@
-import type { CategoriaAgora, ComboAgora, EtiquetaAvaliacaoCliente, LinhaCalculo, ModoAgora, SeloAgora, StatusPedidoAgora } from '@/types/agora';
+import type { CategoriaAgora, ComboAgora, EtiquetaAvaliacaoCliente, LinhaCalculo, ModoAgora, SeloAgora, StatusPedidoAgora } from '@/types/agora-cliente';
 
 export const CATEGORIAS_AGORA: Record<CategoriaAgora, { rotulo: string; emoji: string }> = {
   COMIDA: { rotulo: 'Comida', emoji: '🍕' },
