@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FotoPublica } from '@/types/dominio';
 import { Carrossel } from '@/components/ui/carrossel';
 import { Icone } from '@/components/ui/icones';
+import { useVoltarFecha } from '@/components/ui/voltar-fecha';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 const botaoRedondo = `flex size-11 items-center justify-center rounded-full bg-white text-combina-dark shadow-dropdown hover:bg-combina-background ${foco}`;
@@ -34,6 +35,8 @@ export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
     setAtual(null);
     origem.current?.focus();
   };
+  // Voltar do aparelho fecha a foto ampliada em vez de sair da loja.
+  useVoltarFecha(atual !== null, fechar);
   const foto = atual === null ? null : fotos[atual];
 
   return (

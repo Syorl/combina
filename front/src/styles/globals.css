@@ -290,6 +290,16 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
 /* Abas de seção presas no topo (logo abaixo do cabeçalho fixo). */
 .abas-secao { top: var(--altura-topo, 3.75rem); }
 html[data-sem-rede] .abas-secao { top: calc(var(--altura-topo, 3.75rem) + var(--altura-faixa)); }
+/* Página secundária no celular: o cabeçalho com ← toma o lugar do cabeçalho global (a navegação segue na barra de baixo).
+   O título dele aparece com um fade quando o h1 da página sai da tela. */
+@media (max-width: 767px) {
+  html:has(.cabecalho-secundario) .cabecalho-global { display: none; }
+  .abas-secao { --altura-topo: 3.5rem; }
+}
+.titulo-secundario { transition: opacity var(--mov-150) var(--ease-saida); }
+@media (prefers-reduced-motion: reduce) {
+  .titulo-secundario { transition: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .barra-inferior, .sobre-barra { transition: none; }
   .barra-inferior[data-oculta]:not(:focus-within), .sobre-barra[data-barra-oculta] { transform: none; }

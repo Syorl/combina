@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Celebracao } from '@/components/ui/celebracao';
 import { Icone } from '@/components/ui/icones';
-import { classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
+import { LinkVoltar, classeBotaoSecundario } from '@/components/ui/blocos';
 import { formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import type { Contratacao, ContratoDigital } from '@/types/dominio';
@@ -222,7 +222,7 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
         </article>
       </div>
 
-      <Link href={`/${visao}/contratacoes/${id}`} className={classeLink}>← Voltar à contratação</Link>
+      <LinkVoltar href={`/${visao}/contratacoes/${id}`}>Voltar à contratação</LinkVoltar>
     </Pagina>
   );
 }
