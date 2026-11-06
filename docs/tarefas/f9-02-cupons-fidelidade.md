@@ -1,8 +1,8 @@
 # Tarefa f9-02 — Cupons do fornecedor e cartão fidelidade (sem pagamento real)
 
-Executor: (definido no despacho)
+Executor: Sonnet
 
-Branch: `tarefa/f9-02-cupons-fidelidade` (a partir da `main`, **depois** do merge das f8)
+Branch: `tarefa/f9-02-cupons-fidelidade` (a partir da `main`; faça `git merge` de `tarefa/f8-01-api-agora-nucleo` já no início — sua migration tem de vir DEPOIS das do Agora; e de `tarefa/f8-04-front-agora-cliente` quando tiver relatório, para o carrinho)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f9-02-cupons-fidelidade-relatorio.md`. API e front.
 
 **Cupons do fornecedor**
