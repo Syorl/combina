@@ -23,9 +23,11 @@ test.describe('navegação no estilo dos apps de entrega', () => {
     await expect(page.getByRole('link', { name: /Escolher cidade|Local:/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /Buscar fornecedor, evento ou contratação/ }).first()).toBeVisible();
 
-    await page.mouse.wheel(0, 900);
+    // Página longa o bastante para não chegar ao fim (no fim a barra volta de propósito).
+    await page.evaluate(() => (document.body.style.minHeight = '4000px'));
+    await page.evaluate(() => window.scrollBy(0, 600));
     await expect(barra).toHaveAttribute('data-oculta', '');
-    await page.mouse.wheel(0, -300);
+    await page.evaluate(() => window.scrollBy(0, -300));
     await expect(barra).not.toHaveAttribute('data-oculta', '');
 
     await barra.getByRole('link', { name: /Pedidos/ }).click();

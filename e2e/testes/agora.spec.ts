@@ -10,7 +10,8 @@ test('cliente pede pelo Agora e acompanha até concluir', async ({ page }) => {
   await entrar(page, email('marina.alves'));
 
   // Entrada pelo início logado.
-  await page.getByRole('link', { name: /Pra agora/ }).first().click();
+  // Início no formato da f9-07: a categoria redonda "Agora" abre o Combina Agora.
+  await page.getByRole('list', { name: 'Categorias' }).getByRole('link', { name: 'Agora', exact: true }).click();
   await expect(page).toHaveURL(/\/agora/);
   await expect(page.getByRole('heading', { level: 1, name: 'Pra agora.' })).toBeVisible();
 

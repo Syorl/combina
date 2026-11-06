@@ -37,3 +37,15 @@ Status: concluído
 - Integração: o cardápio do Agora (f8-04) deve chamar `adicionarNaSacola` / usar `FolhaItem` e `AcaoPrincipalFixa`; o carrinho por fornecedor em sessionStorage da f8-04 pode ser trocado pela sacola única. Ícone `raio` foi adicionado igual ao da f8-04/f8-05 (mesma linha).
 - `/admin/agora` e `/agora` ainda não existem na `main` (chegam com f9-04 e f8-04).
 - As stacks de e2e dos workers usam o mesmo nome de projeto e as mesmas portas; rodando ao mesmo tempo, uma derruba a outra.
+
+## Correções (f9-07-correcoes)
+- `git merge main`: conflitos em `painel/page.tsx`, `navegacao.tsx`, `pagina.tsx` e `busca-global.tsx`. Fiquei com a navegação nova e mantive das outras tarefas: Agora e admin do Agora nos menus, Cupons (admin e fornecedor) e a paleta da f9-03 (`BuscaGlobal perfil`, agora também no admin), que abre pela busca grande e pelo campo do topo. Ícones `raio`/`relogio` deduplicados.
+- Sacola única no cardápio do Agora: o + abre a `FolhaItem`, − / + ajusta, reserva com horário vai para a sacola, "Revisar e pedir" é `AcaoPrincipalFixa` no celular, observações vão no pedido. O "Repetir o último" usa a sacola (com Desfazer). `carrinho.ts` removido. O cupom continua no "Finalizar pedido", e o "Continuar o pedido" da sacola abre direto essa revisão (`?finalizar=1`).
+- Removidos `prefetchAgora`/`lib/rotas-agora.ts`; `AGORA_PRONTO = true`, ícone `raio`, item "Pra agora" da busca vai para `/agora/fornecedores/:id`.
+- Cupons no Perfil: organizador → `/conta/cupons` (nova, `GET /cupons/meus`), fornecedor → `/fornecedor/cupons`, admin → `/admin/cupons`.
+- Chamado do Agora: o botão principal passou a ser `AcaoPrincipalFixa`.
+- Verificação: build e lint ok. E2E na stack própria `combina-e2e-opus3` (portas 3310/4310, sub-rede 172.29.79.0/24, override fora do repo): 23 passando — fluxo 8/8, aparencia 4/4, navegacao 6/6 e navegacao-inferior 5/6.
+- Três falhas eram dos testes e foram corrigidas:
+  - `agora.spec` (nos dois tamanhos) procurava o cartão antigo "Pra agora" do Início; agora entra pela categoria "Agora".
+  - O teste de rolagem da barra no celular usava uma página curta demais, e no fim dela a barra volta de propósito.
+  - A nova rodada desses dois specs foi encerrada pelo sistema por falta de memória antes de começar. **Falta rodar `agora` e `navegacao-inferior` de novo.**
