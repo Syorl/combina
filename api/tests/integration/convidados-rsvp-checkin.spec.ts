@@ -120,7 +120,7 @@ describe('Convidados, RSVP e check-in (f9-01)', () => {
       const lista = await http().get(`/eventos/${eventoId}/convidados`).set(auth(tokenDono)).expect(200);
       expect(lista.body.contadores).toMatchObject({ convidados: 3, confirmados: 0, pendentes: 3, recusados: 0 });
       expect(lista.body.convidados.find((c: { nome: string }) => c.nome === 'Ana Paula').grupo).toBe('família');
-      expect(lista.body.evento.conviteCodigo).toMatch(/^[A-Za-z0-9_-]{12}$/);
+      expect(lista.body.evento.conviteCodigo).toMatch(/^[A-Za-z0-9_-]{22}$/);
 
       const daEquipe = await http().get(`/eventos/${eventoId}/convidados`).set(auth(tokenMembro)).expect(200);
       expect(daEquipe.body.souDono).toBe(false);

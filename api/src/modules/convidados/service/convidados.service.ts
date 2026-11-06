@@ -383,7 +383,7 @@ export class ConvidadosService {
     const atual = await this.repo.buscarEventoConvite(eventoId);
     if (atual?.conviteCodigo) return atual.conviteCodigo;
     if (status === StatusEvento.CANCELADO) return null;
-    await this.repo.definirCodigo(eventoId, randomBytes(9).toString('base64url'));
+    await this.repo.definirCodigo(eventoId, randomBytes(16).toString('base64url'));
     return (await this.repo.buscarEventoConvite(eventoId))?.conviteCodigo ?? null;
   }
 

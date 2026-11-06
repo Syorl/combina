@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   BadRequestException,
   ForbiddenException,
   Injectable,
@@ -21,6 +22,9 @@ import {
   verificarPrazoVotacaoExpirado,
   verificarTokenParticipanteExpirado,
 } from './utils/tokens-convite';
+
+/** Teto de participantes por grupo (a entrada por link é pública). */
+export const MAX_PARTICIPANTES_GRUPO = 100;
 
 @Injectable()
 export class GruposService {
@@ -383,6 +387,12 @@ export class GruposService {
       throw new NotFoundException('Convite não encontrado.');
     }
 
+    // Rota pública: sem limite, qualquer pessoa com o link encheria o grupo (e o banco) de participantes.
+    const jaNoGrupo = await this.prisma.participanteGrupoAgora.count({ where: { grupoId: grupo.id } });
+    if (jaNoGrupo >= MAX_PARTICIPANTES_GRUPO) {
+      throw new ConflictException('Este grupo já está cheio.');
+    }
+
     const apelidoLimpo = apelido.replace(/<[^>]*>?/gm, '').trim();
     if (apelidoLimpo.length < 2 || apelidoLimpo.length > 40) {
       throw new BadRequestException('O apelido deve ter entre 2 e 40 caracteres.');
@@ -468,11 +478,12 @@ export class GruposService {
       (op) => op.id === opcaoIdOuPerfilId || op.perfilFornecedorId === opcaoIdOuPerfilId,
     );
 
-    if (!opcaoValida && opcoes.length > 0) {
+    // Só vale voto numa opção que existe neste grupo (nunca grava um id qualquer vindo do cliente).
+    if (!opcaoValida) {
       throw new BadRequestException('Opção de voto inválida para este grupo.');
     }
 
-    const opcaoId = opcaoValida ? opcaoValida.id : opcaoIdOuPerfilId;
+    const opcaoId = opcaoValida.id;
 
     await this.prisma.participanteGrupoAgora.update({
       where: { id: participante.id },
