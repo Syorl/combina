@@ -1,8 +1,8 @@
 # Tarefa f9-03 — Busca global (Ctrl+K) e atalhos
 
-Executor: (definido no despacho)
+Executor: Sonnet
 
-Branch: `tarefa/f9-03-busca-global-atalhos` (a partir da `main`, **depois** do merge das f8)
+Branch: `tarefa/f9-03-busca-global-atalhos` (a partir da `main`; a busca no Agora entra quando as f8 forem juntadas — deixe o grupo "Agora" pronto atrás de uma checagem simples)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f9-03-busca-global-atalhos-relatorio.md`.
 
 **Paleta de comandos**
