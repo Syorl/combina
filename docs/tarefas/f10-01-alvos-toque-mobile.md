@@ -1,6 +1,6 @@
 # Tarefa f10-01 — Alvos de toque no celular (mínimo 44 px) e seletores
 
-Executor: (definido no despacho)
+Executor: Argon
 
 Branch: `tarefa/f10-01-alvos-toque-mobile` (a partir da `main`)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f10-01-alvos-toque-mobile-relatorio.md`. **Só `front/`.**
