@@ -4,9 +4,10 @@ import { useRouter } from 'next/navigation';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { formatarBRL } from '@/lib/formatar';
 import type { UltimoRepetivel } from '@/types/agora-cliente';
-import { gravarCarrinho } from './carrinho';
+import { toast } from '@/components/ui/toasts';
+import { lerSacola, restaurarSacola, totalItens } from '@/features/sacola/sacola';
 
-/** "Repetir o último": põe no carrinho os itens ainda ativos (com o preço de hoje) e abre o cardápio. */
+/** "Repetir o último": troca a sacola pelos itens ainda ativos (com o preço de hoje) e abre o cardápio, com "Desfazer". */
 export function RepetirUltimo({ ultimo }: { ultimo: UltimoRepetivel }) {
   const router = useRouter();
   const ativos = ultimo.itens.filter((i) => i.ativo !== false);
@@ -17,7 +18,12 @@ export function RepetirUltimo({ ultimo }: { ultimo: UltimoRepetivel }) {
     <button
       type="button"
       onClick={() => {
-        gravarCarrinho(ultimo.fornecedor.id, { itens: Object.fromEntries(ativos.map((i) => [i.itemId, i.quantidade])) });
+        const anterior = lerSacola();
+        restaurarSacola({
+          fornecedor: { id: ultimo.fornecedor.id, nome: ultimo.fornecedor.nomeComercial, href: `/agora/fornecedores/${ultimo.fornecedor.id}` },
+          itens: ativos.map((i) => ({ id: i.itemId, nome: i.nome, preco: Number(i.preco), quantidade: i.quantidade })),
+        });
+        if (totalItens(anterior) > 0) toast('O pedido anterior foi para a sacola.', { tipo: 'info', acao: { rotulo: 'Desfazer', aoClicar: () => restaurarSacola(anterior) } });
         router.push(`/agora/fornecedores/${ultimo.fornecedor.id}?modo=${ultimo.modo}`);
       }}
       className="sem-pilula comprime group flex w-full items-center gap-3 rounded-[22px] border border-combina-border-base bg-combina-surface p-3 text-left transition-colors hover:border-combina-primary"

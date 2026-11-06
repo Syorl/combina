@@ -13,26 +13,25 @@ import { Trilha } from './trilha';
 import { PuxarParaAtualizar } from './puxar-atualizar';
 import { ConversasAoVivo } from './conversas-ao-vivo';
 import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
+import { CampoBusca } from './campo-busca';
+import { BarraSacola, BotaoSacola, PainelSacola } from '@/features/sacola/barra-sacola';
 
+/** Navegação do computador (o perfil fica no avatar e a busca no campo do centro). */
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/agora', rotulo: 'Agora', icone: 'raio' },
-    { href: '/organizador/eventos', rotulo: 'Meus eventos', icone: 'calendario' },
-    { href: '/organizador/marketplace', rotulo: 'Fornecedores', icone: 'busca' },
-    { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'estrela' },
-    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
-    { href: '/organizador/contratacoes', rotulo: 'Contratações', icone: 'documento' },
+    { href: '/organizador/eventos', rotulo: 'Eventos', icone: 'calendario' },
+    { href: '/organizador/pedidos', rotulo: 'Pedidos', icone: 'documento', tambem: ['/organizador/contratacoes', '/organizador/solicitacoes'] },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
   ],
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
-    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio' },
-    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
-    { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
-    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
+    { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
-    { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
+    { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
   ],
   // O admin tem barra lateral própria (features/admin/navegacao-admin.tsx); o cabeçalho fica só com a marca.
   ADMIN: [],
@@ -41,33 +40,58 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
 const botaoIcone =
   'relative flex size-11 items-center justify-center rounded-full text-combina-dark transition-colors hover:bg-combina-background';
 
+/** Quantos pedidos do Agora esperam o aceite do fornecedor (falha ou rota ausente: 0). */
+async function filaAgora(): Promise<number> {
+  const r = await chamarApi<unknown>('/agora/fornecedor/pedidos', { query: { status: 'AGUARDANDO' } });
+  if (!r.ok || !r.dados) return 0;
+  const d = r.dados as { total?: number; dados?: unknown[] } | unknown[];
+  return Array.isArray(d) ? d.length : (d.total ?? d.dados?.length ?? 0);
+}
+
 /**
- * Cabeçalho (logo, navegação, notificações, conta e sair) e, no celular, barra inferior.
- * Para o organizador inclui o seletor de local (cidade escolhida, em cookie).
+ * Cabeçalho e, no celular, a barra inferior.
+ * - Computador: logo, bairro (organizador), navegação, busca no centro, sino, sacola (organizador) e avatar.
+ * - Celular: logo (ou, no Início do organizador, o endereço com seta), sino e avatar; a navegação vai para a barra de baixo.
+ * `inicio`: o Início do organizador, que traz a busca grande logo abaixo do topo.
+ * `barraInferior`: substitui a barra padrão (o admin usa a sua, com o "Mais").
  */
-export async function Cabecalho({ usuario }: { usuario: Usuario }) {
-  // Falha no contador não deve derrubar a página: cai para 0.
-  const contagem = await chamarApi<{ naoLidas: number }>('/notificacoes/contagem');
+export async function Cabecalho({ usuario, inicio = false, barraInferior }: { usuario: Usuario; inicio?: boolean; barraInferior?: React.ReactNode }) {
+  // Falha nos contadores não deve derrubar a página: cai para 0.
+  const ehOrganizador = usuario.perfil === 'ORGANIZADOR';
+  const [contagem, conversas, conta, fila, local] = await Promise.all([
+    chamarApi<{ naoLidas: number }>('/notificacoes/contagem'),
+    usuario.perfil === 'ADMIN' ? null : chamarApi<{ total: number }>('/conversas/nao-lidas'),
+    chamarApi<{ fotoUrl: string | null }>('/conta'),
+    usuario.perfil === 'FORNECEDOR' ? filaAgora() : 0,
+    // O organizador escolhe a cidade/bairro do evento; o fornecedor tem a cidade-base no perfil da loja.
+    ehOrganizador ? lerLocal() : null,
+  ]);
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
-  const itens = MENUS[usuario.perfil];
-  const itensCelular = MENUS_CELULAR[usuario.perfil];
-  const conversas = usuario.perfil === 'ADMIN' ? null : await chamarApi<{ total: number }>('/conversas/nao-lidas');
   const conversasNaoLidas = conversas?.ok ? (conversas.dados?.total ?? 0) : 0;
-  const conta = await chamarApi<{ fotoUrl: string | null }>('/conta');
   const fotoUrl = conta.ok ? (conta.dados?.fotoUrl ?? null) : null;
-  // O organizador escolhe a cidade para a busca; o fornecedor tem a cidade-base no perfil da loja.
-  const local = usuario.perfil === 'ORGANIZADOR' ? await lerLocal() : null;
+  const comContadores = (lista: ItemNavegacao[]) =>
+    lista.map((i) => (i.aoVivo === 'conversas' ? { ...i, contador: conversasNaoLidas } : i.href === '/fornecedor/agora' ? { ...i, contador: fila } : i));
+  const itens = comContadores(MENUS[usuario.perfil]);
+  const itensCelular = comContadores(MENUS_CELULAR[usuario.perfil]);
+  const rotuloLocal = local ? (local.bairro ? `${local.bairro.nome}, ${local.rotulo}` : local.rotulo) : null;
+  const inicioOrganizador = inicio && ehOrganizador;
   return (
     <>
       <header className="vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
-        <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-5 md:px-8">
-          <Link href="/painel" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-4 md:px-8">
+          <Link href="/painel" aria-label="Combina, ir para o início" className={`min-h-11 shrink-0 items-center ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}>
             <Logo textoSoDesktop />
           </Link>
-          <NavegacaoDesktop itens={itens} conversasNaoLidas={conversasNaoLidas} />
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
-            {usuario.perfil === 'ORGANIZADOR' ? <SeletorLocal rotulo={local?.rotulo ?? null} /> : null}
-            <BuscaGlobal perfil={usuario.perfil} />
+          {ehOrganizador ? <SeletorLocal rotulo={rotuloLocal} variante={inicioOrganizador ? 'endereco' : 'pilula'} /> : null}
+          <NavegacaoDesktop itens={itens} />
+          <div className="ml-auto flex min-w-0 items-center md:mx-auto md:max-w-md md:flex-1">
+            <CampoBusca />
+            {/* A lupa da busca global (f9-03) só aparece no celular; no Início ela dá lugar à busca grande. */}
+            <span className={inicioOrganizador ? '[&>button]:hidden' : 'md:[&>button]:hidden'}>
+              <BuscaGlobal perfil={usuario.perfil} />
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
             <Link
               href="/notificacoes"
               aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Notificações'}
@@ -78,18 +102,25 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
                 <span
                   key={naoLidas}
                   aria-hidden="true"
-                  className="anim-salto absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-combina-primary px-1 text-[10px] font-extrabold leading-4 text-white"
+                  className="anim-salto absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full border-2 border-combina-surface bg-combina-primary px-1 text-[10px] font-extrabold leading-4 text-white"
                 >
                   {naoLidas > 99 ? '99+' : naoLidas}
                 </span>
               ) : null}
             </Link>
+            {ehOrganizador ? <BotaoSacola /> : null}
             <MenuConta atalhos={ATALHOS_CONTA[usuario.perfil]} nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} tema={lerTema((await cookies()).get('tema')?.value)} sair={sair} />
           </div>
         </div>
       </header>
       {usuario.perfil !== 'ADMIN' ? <ConversasAoVivo inicial={conversasNaoLidas} /> : null}
-      <BarraInferior itens={itensCelular} conversasNaoLidas={conversasNaoLidas} />
+      {barraInferior ?? <BarraInferior itens={itensCelular} />}
+      {ehOrganizador ? (
+        <>
+          <BarraSacola />
+          <PainelSacola />
+        </>
+      ) : null}
       <PuxarParaAtualizar />
     </>
   );
@@ -102,7 +133,7 @@ export async function Cabecalho({ usuario }: { usuario: Usuario }) {
  */
 export function Pagina({ titulo, descricao, children, acoes, tituloOculto }: { titulo: string; descricao?: React.ReactNode; children: React.ReactNode; acoes?: React.ReactNode; tituloOculto?: boolean }) {
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-28 pt-5 md:gap-6 md:px-8 md:pb-14 md:pt-8">
+    <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-36 pt-5 md:gap-6 md:px-8 md:pb-14 md:pt-8">
       <Trilha titulo={titulo} />
       <header className={tituloOculto && !acoes ? 'sr-only' : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3'}>
         <div className="flex min-w-0 flex-col gap-1.5">
@@ -116,44 +147,40 @@ export function Pagina({ titulo, descricao, children, acoes, tituloOculto }: { t
   );
 }
 
-/** Barra de abas do celular: 5 abas (o organizador tem 6, com o "Agora" no meio). O que não cabe fica dentro de Conta. */
+/** Barra inferior do celular: 5 itens por perfil (o admin monta a sua no layout, com o "Mais"). O resto mora no Perfil. */
 const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
-    { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/organizador/eventos', rotulo: 'Eventos', icone: 'calendario' },
+    { href: '/painel', rotulo: 'Início', icone: 'casa', tambem: ['/organizador/eventos'] },
     { href: '/agora', rotulo: 'Agora', icone: 'raio' },
-    { href: '/organizador/marketplace', rotulo: 'Buscar', icone: 'busca' },
-    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
-    { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
+    { href: '/organizador/marketplace', rotulo: 'Busca', icone: 'busca' },
+    // Conversas são de pedidos: o selo de não lidas fica em Pedidos.
+    { href: '/organizador/pedidos', rotulo: 'Pedidos', icone: 'documento', aoVivo: 'conversas', tambem: ['/organizador/contratacoes', '/organizador/solicitacoes', '/conversas'] },
+    { href: '/conta', rotulo: 'Perfil', icone: 'usuario', tambem: ['/organizador/favoritos', '/notificacoes', '/suporte'] },
   ],
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
-    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio' },
-    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
-    { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
+    { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
+    { href: '/conta', rotulo: 'Perfil', icone: 'usuario', tambem: ['/fornecedor/perfil', '/fornecedor/agenda', '/notificacoes', '/suporte'] },
   ],
-  ADMIN: [
-    { href: '/admin/atencao', rotulo: 'Atenção', icone: 'alerta' },
-    { href: '/admin/financeiro', rotulo: 'Financeiro', icone: 'carteira' },
-    { href: '/admin/contratacoes', rotulo: 'Contratações', icone: 'documento' },
-    { href: '/admin/agenda', rotulo: 'Agenda', icone: 'calendario' },
-    { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
-  ],
+  ADMIN: [],
 };
 
-/** O que saiu da barra do celular e mora em Conta (menu da conta e página /conta). */
+/** O que não está na barra do celular e mora no Perfil (menu da conta e página /conta). */
 const ATALHOS_CONTA: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
-    { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'estrela' },
-    { href: '/organizador/contratacoes', rotulo: 'Contratações', icone: 'documento' },
+    { href: '/organizador/eventos', rotulo: 'Meus eventos', icone: 'calendario' },
+    { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'coracao' },
+    { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
+    { href: '/organizador/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
   FORNECEDOR: [
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
+    { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos de orçamento', icone: 'documento' },
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
-    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
     { href: '/fornecedor/pacotes', rotulo: 'Pacotes', icone: 'lista' },
-    { href: '/fornecedor/cupons', rotulo: 'Cupons e fidelidade', icone: 'estrela' },
+    { href: '/fornecedor/cupons', rotulo: 'Cupons e fidelidade', icone: 'cupom' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
   ADMIN: [

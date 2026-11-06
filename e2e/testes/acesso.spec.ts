@@ -53,7 +53,7 @@ test.describe('cadastro, login e sair', () => {
     if (celular(info)) {
       const barra = nav.last();
       await expect(barra.getByRole('link')).toHaveCount(5);
-      for (const nome of ['Início', 'Eventos', 'Buscar', 'Conversas', 'Conta']) await expect(barra.getByRole('link', { name: new RegExp(nome) })).toBeVisible();
+      for (const nome of ['Início', 'Agora', 'Busca', 'Pedidos', 'Perfil']) await expect(barra.getByRole('link', { name: new RegExp(nome) })).toBeVisible();
     } else {
       await expect(nav.first().getByRole('link', { name: /Conversas/ })).toBeVisible();
     }

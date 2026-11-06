@@ -17,7 +17,7 @@ const ouvintes = new Set<(t: Toast) => void>();
 
 /**
  * Mostra um aviso rápido (toast). Sucesso e info somem sozinhos; erro fica mais tempo.
- * Com `acao` (ex.: "Desfazer") o aviso dura mais para dar tempo de tocar.
+ * Com `acao` (ex.: "Desfazer") o aviso dura 5 s: é o "desfazer em vez de confirmar" das ações reversíveis.
  */
 export function toast(mensagem: string, opcoes: { tipo?: Tipo; acao?: Toast['acao'] } = {}): void {
   const t: Toast = { id: proximo++, mensagem, tipo: opcoes.tipo ?? 'sucesso', acao: opcoes.acao };
@@ -32,7 +32,7 @@ export function Toaster() {
   useEffect(() => {
     const ouvir = (t: Toast) => {
       setItens((a) => [...a.slice(-2), t]);
-      const ms = t.acao ? 9000 : t.tipo === 'erro' ? 7000 : 4500;
+      const ms = t.acao ? 5000 : t.tipo === 'erro' ? 7000 : 4500;
       setTimeout(() => {
         setItens((a) => a.map((x) => (x.id === t.id ? { ...x, saindo: true } : x)));
         setTimeout(() => setItens((a) => a.filter((x) => x.id !== t.id)), 150);
@@ -51,7 +51,7 @@ export function Toaster() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-[70] mx-auto flex max-w-md flex-col gap-2 md:bottom-6">
+    <div className="pilha-toasts sobre-barra pointer-events-none fixed inset-x-4 z-[70] mx-auto flex max-w-md flex-col gap-2">
       {itens.map((t) => (
         <div key={t.id} role={t.tipo === 'erro' ? 'alert' : 'status'} data-tipo={t.tipo} data-saindo={t.saindo ? '' : undefined} className="toast pointer-events-auto flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold text-white">
           <Icone nome={t.tipo === 'erro' ? 'alerta' : 'check'} tamanho={18} />

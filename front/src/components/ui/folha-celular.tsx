@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
+import { AcaoPrincipalFixa } from './acao-principal-fixa';
 import { Folha } from './folha';
 
 const CONSULTA = '(min-width: 768px)';
@@ -15,7 +16,7 @@ interface Props {
   /** Texto do botão que abre a folha no celular. */
   rotulo: string;
   titulo: string;
-  /** `fixo` = botão flutuante na base da tela (ex.: "Pedir orçamento"); `inline` = botão comum na página. */
+  /** `fixo` = ação principal fixa embaixo, de largura cheia (ex.: "Pedir orçamento"); `inline` = botão comum na página. */
   botao?: 'inline' | 'fixo';
   children: React.ReactNode;
 }
@@ -34,17 +35,18 @@ export function FolhaNoCelular({ rotulo, titulo, botao = 'inline', children }: P
   const [aberta, setAberta] = useState(false);
 
   if (desktop) return <>{children}</>;
+  const abrir = (
+    <button
+      type="button"
+      onClick={() => setAberta(true)}
+      className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-combina-primary px-6 font-bold text-white shadow-marca hover:bg-combina-primary-hover"
+    >
+      {rotulo}
+    </button>
+  );
   return (
     <>
-      <div className={botao === 'fixo' ? 'fixed inset-x-4 bottom-20 z-30' : ''}>
-        <button
-          type="button"
-          onClick={() => setAberta(true)}
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-combina-primary px-6 font-bold text-white shadow-marca hover:bg-combina-primary-hover"
-        >
-          {rotulo}
-        </button>
-      </div>
+      {botao === 'fixo' ? <AcaoPrincipalFixa>{abrir}</AcaoPrincipalFixa> : abrir}
       <Folha aberta={aberta} aoFechar={() => setAberta(false)} titulo={titulo}>
         {children}
       </Folha>

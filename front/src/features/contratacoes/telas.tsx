@@ -279,7 +279,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
       ) : null}
 
       {ativa || c.avaliacoes.length > 0 ? (
-        <Secao titulo="Avaliações">
+        <Secao titulo="Avaliações" id="avaliacao">
           {c.avaliacoes.length === 0 ? (
             <Vazio icone="estrela">
               {eventoPassou ? 'Ainda não há avaliações para esta contratação.' : 'As avaliações ficam disponíveis depois da data do evento.'}
