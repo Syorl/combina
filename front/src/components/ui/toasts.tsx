@@ -32,7 +32,7 @@ export function Toaster() {
   useEffect(() => {
     const ouvir = (t: Toast) => {
       setItens((a) => [...a.slice(-2), t]);
-      const ms = t.acao ? 9000 : t.tipo === 'erro' ? 7000 : 4500;
+      const ms = t.acao ? 6000 : t.tipo === 'erro' ? 7000 : 4500;
       setTimeout(() => {
         setItens((a) => a.map((x) => (x.id === t.id ? { ...x, saindo: true } : x)));
         setTimeout(() => setItens((a) => a.filter((x) => x.id !== t.id)), 150);
