@@ -80,6 +80,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     FavoritosModule,
     ContaModule,
     PublicoModule,
+    AgoraModule,
     EmailsModule,
     AdminOperacaoModule,
     AdminGestaoModule,

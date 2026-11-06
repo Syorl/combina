@@ -27,13 +27,18 @@ import { AtualizarDisponibilidadeDto } from '../dto/disponibilidade.dto';
 import { AtualizarItemAgoraDto, CriarItemAgoraDto } from '../dto/item-agora.dto';
 import { CancelarPedidoAgoraDto, RecusarPedidoAgoraDto } from '../dto/pedido-agora.dto';
 import { AgoraFornecedorService } from '../service/agora-fornecedor.service';
+import { CriarOfertaAgoraDto } from '../dto/criar-oferta-agora.dto';
+import { type OfertaAgoraResposta, OfertasAgoraService } from '../service/ofertas-agora.service';
 import { TAMANHO_MAXIMO_FOTO_AGORA } from '../service/armazenamento-agora.service';
 
 @Controller('agora/fornecedor')
 @UseGuards(JwtAuthGuard, PerfisGuard)
 @Perfis(PerfilUsuario.FORNECEDOR)
 export class AgoraFornecedorController {
-  constructor(private readonly fornecedorService: AgoraFornecedorService) {}
+  constructor(
+    private readonly fornecedorService: AgoraFornecedorService,
+    private readonly ofertasService: OfertasAgoraService,
+  ) {}
 
   // ---------------------------------------------------------------------------
   // Disponibilidade
@@ -147,5 +152,27 @@ export class AgoraFornecedorController {
     @Body() dto: CancelarPedidoAgoraDto,
   ) {
     return this.fornecedorService.cancelarPedido(req.usuario.id, id, dto);
+  }
+
+  @Get('ofertas')
+  listarMinhasOfertas(@Req() req: RequestAutenticada): Promise<OfertaAgoraResposta[]> {
+    return this.ofertasService.listarOfertasDoFornecedor(req.usuario.id);
+  }
+
+  @Post('ofertas')
+  criarOferta(
+    @Req() req: RequestAutenticada,
+    @Body() dto: CriarOfertaAgoraDto,
+  ): Promise<OfertaAgoraResposta> {
+    return this.ofertasService.criarOferta(req.usuario.id, dto);
+  }
+
+  @Delete('ofertas/:id')
+  @HttpCode(HttpStatus.OK)
+  removerOferta(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ mensagem: string }> {
+    return this.ofertasService.removerOferta(req.usuario.id, id);
   }
 }

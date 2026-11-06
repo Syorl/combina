@@ -33,6 +33,7 @@ import { VERSAO_TERMOS_ATUAL } from '../config/termos.config';
 import { formatarCnpj } from '../shared/utils/cnpj.util';
 import { gerarHashSenha } from '../shared/utils/senha';
 import { normalizarNomeBusca } from '../modules/localidades/utils/localizacao.util';
+import { limparCombinaAgora, popularCombinaAgora } from './seed-agora';
 import { apagarFotosPerfil, apagarMarcas, gerarFotoPerfilDemo, gerarMarcaDemo } from './imagens-demo';
 
 function calcularCnpjValido(base12: string): string {
@@ -221,6 +222,9 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       });
       await apagarMarcas(fornecedoresDemo.flatMap((f) => [f.logoUrl, f.capaUrl]));
       const fornecedorIds = fornecedoresDemo.map((f) => f.id);
+
+      // Limpa registros do Combina Agora para idempotência
+      await limparCombinaAgora(prisma);
 
       // Denúncias
       await prisma.denuncia.deleteMany({
@@ -2203,6 +2207,9 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         },
       });
     }
+
+    // 12. Carga do Combina Agora
+    await popularCombinaAgora(prisma, senhaSeed);
 
     console.log('\n======================================================');
     console.log('  CARGA DE DEMONSTRAÇÃO DO VÍDEO CONCLUÍDA COM SUCESSO');

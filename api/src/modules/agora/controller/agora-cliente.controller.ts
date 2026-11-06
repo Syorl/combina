@@ -18,11 +18,54 @@ import { Perfis } from '../../../shared/guards/perfis.decorator';
 import { PerfisGuard } from '../../../shared/guards/perfis.guard';
 import { ConsultaAbertosAgoraDto } from '../dto/abertos-agora.dto';
 import { CancelarPedidoAgoraDto, CriarPedidoAgoraDto } from '../dto/pedido-agora.dto';
+import { ComboAgora } from '../agora.constants';
+import { CalcularAgoraDto } from '../dto/calcular-agora.dto';
+import { InterpretarFraseDto } from '../dto/interpretar-frase.dto';
+import { ListarOfertasFiltroDto } from '../dto/listar-ofertas-filtro.dto';
 import { AgoraClienteService } from '../service/agora-cliente.service';
+import { CalculadoraAgoraService, type ResultadoCalculadora } from '../service/calculadora-agora.service';
+import { InterpretadorAgoraService, type RascunhoFraseAgora } from '../service/interpretador-agora.service';
+import { type OfertaAgoraResposta, OfertasAgoraService } from '../service/ofertas-agora.service';
 
 @Controller('agora')
 export class AgoraClienteController {
-  constructor(private readonly clienteService: AgoraClienteService) {}
+  constructor(
+    private readonly clienteService: AgoraClienteService,
+    private readonly calculadoraService: CalculadoraAgoraService,
+    private readonly interpretadorService: InterpretadorAgoraService,
+    private readonly ofertasService: OfertasAgoraService,
+  ) {}
+
+  // Combos, calculadora, frase e ofertas (f8-03): só organizador.
+  @Get('combos')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.ORGANIZADOR)
+  listarCombos(): ComboAgora[] {
+    return this.calculadoraService.listarCombos();
+  }
+
+  @Post('calcular')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.ORGANIZADOR)
+  calcular(@Body() dto: CalcularAgoraDto): ResultadoCalculadora {
+    return this.calculadoraService.calcular(dto);
+  }
+
+  @Post('interpretar')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.ORGANIZADOR)
+  interpretar(@Body() dto: InterpretarFraseDto): RascunhoFraseAgora {
+    return this.interpretadorService.interpretar(dto);
+  }
+
+  @Get('ofertas')
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.ORGANIZADOR)
+  listarOfertas(@Query() filtro: ListarOfertasFiltroDto): Promise<OfertaAgoraResposta[]> {
+    return this.ofertasService.listarOfertasNoRaio(filtro);
+  }
 
   // ---------------------------------------------------------------------------
   // Abertos Agora e Cardápio (Consulta pública / cliente)
