@@ -1,7 +1,9 @@
 # Stack isolada para os testes de ponta a ponta: nome de projeto, portas, rede e banco próprios,
 # para nunca encostar no compose de desenvolvimento nem na carga de demonstração de ninguém.
 # Variáveis de teste geradas na hora (E2E_JWT_SECRET, E2E_SENHA), sem segredo real.
-name: combina-e2e
+# O projeto, as portas e a sub-rede vêm de e2e/scripts/ambiente.cjs (uma stack por worktree); os padrões abaixo só
+# valem se alguém rodar `docker compose` na mão sem passar pelos scripts.
+name: ${E2E_PROJETO:-combina-e2e}
 services:
   database:
     build: ../database
@@ -22,13 +24,13 @@ services:
       DATABASE_URL: postgresql://e2e:e2e@database:5432/e2e
       JWT_SECRET: ${E2E_JWT_SECRET:?defina E2E_JWT_SECRET}
       JWT_EXPIRES_IN: 1d
-      FRONT_URL: http://localhost:3300
+      FRONT_URL: http://localhost:${E2E_PORTA_FRONT:-3300}
       EMAIL_MODO: simulado
       PAGAMENTO_MODO: simulado
       GEOCODIFICACAO_ATIVA: "false"
       # Muitos logins no mesmo IP durante a suíte.
       THROTTLE_AUTH_LIMITE: "100"
-      TRUST_PROXY: 172.29.78.10
+      TRUST_PROXY: 172.29.${E2E_SUBREDE:-78}.10
       INTERNO_SEGREDO: segredo-interno-do-e2e-123
       # "Modo apresentação" (docs/deploy.md): a turma toda sai do mesmo IP.
       THROTTLE_GLOBAL_LIMITE: "2000"
@@ -38,7 +40,7 @@ services:
       # que só existe neste arquivo. Nunca copie estas duas linhas para outro compose.
       AGORA_DEMO: "1"
       AGORA_DEMO_E2E: "1"
-    ports: ["4300:4000"]
+    ports: ["${E2E_PORTA_API:-4300}:4000"]
     depends_on:
       database:
         condition: service_healthy
@@ -47,11 +49,11 @@ services:
     environment:
       API_URL_INTERNA: http://api:4000
       INTERNO_SEGREDO: segredo-interno-do-e2e-123
-      SOCKET_URL_PUBLICA: http://localhost:4300
+      SOCKET_URL_PUBLICA: http://localhost:${E2E_PORTA_API:-4300}
     networks:
       default:
-        ipv4_address: 172.29.78.10
-    ports: ["3300:3000"]
+        ipv4_address: 172.29.${E2E_SUBREDE:-78}.10
+    ports: ["${E2E_PORTA_FRONT:-3300}:3000"]
     depends_on:
       api:
         condition: service_healthy
@@ -59,4 +61,4 @@ networks:
   default:
     ipam:
       config:
-        - subnet: 172.29.78.0/24
+        - subnet: 172.29.${E2E_SUBREDE:-78}.0/24

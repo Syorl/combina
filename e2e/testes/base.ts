@@ -73,7 +73,9 @@ export async function criarOrganizador(page: Page, rotulo: string): Promise<stri
 }
 
 /** API direta (porta publicada da stack do e2e), para preparar estado e conferir dados sem passar pela tela. */
-export const API = process.env.E2E_API ?? 'http://localhost:4300';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const ambiente = require('../scripts/ambiente.cjs').resolver() as { urlFront: string; urlApi: string };
+export const API = process.env.E2E_API ?? ambiente.urlApi;
 export const CONTAS = {
   admin: email('admin'),
   organizador: { email: email('marina.alves'), senha: SENHA },

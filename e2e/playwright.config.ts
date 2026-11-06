@@ -2,6 +2,10 @@ import { defineConfig } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// Projeto, portas e URLs desta worktree (mesma regra dos scripts de stack).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const ambiente = require('./scripts/ambiente.cjs').resolver() as { urlFront: string; urlApi: string };
+
 // A senha das contas de exemplo vem de E2E_SENHA ou do arquivo gerado por `npm run stack:subir` (fora do git).
 const estado = join(__dirname, '.estado', 'env.json');
 if (!process.env.E2E_SENHA && existsSync(estado)) process.env.E2E_SENHA = JSON.parse(readFileSync(estado, 'utf8')).senha;
@@ -18,7 +22,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: process.env.E2E_URL ?? 'http://localhost:3300',
+    baseURL: process.env.E2E_URL ?? ambiente.urlFront,
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
     trace: 'retain-on-failure',
