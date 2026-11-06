@@ -812,3 +812,26 @@ export interface MetricasAdmin {
   }>;
   series: PontoSerieAdmin[];
 }
+
+export interface RespostaRapida {
+  id: string;
+  perfilFornecedorId: string;
+  titulo: string;
+  texto: string;
+  textoProcessado?: string;
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface ModeloProposta {
+  id: string;
+  perfilFornecedorId: string;
+  nome: string;
+  itensInclusos: string;
+  valorBase: Decimal | number;
+  percentualSinal: number;
+  validadeDias: number;
+  observacoes?: string | null;
+  criadoEm: string;
+  atualizadoEm: string;
+}

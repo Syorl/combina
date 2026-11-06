@@ -10,6 +10,10 @@ import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
 import { CampoLocal } from '@/features/localizacao/campo-local';
 import { CATEGORIAS, calcularSinal, formatarBRL, lerValorBRL } from '@/lib/formatar';
 import type { EstadoForm } from '@/types/auth';
+import { Icone } from '@/components/ui/icones';
+import { toast } from '@/components/ui/toasts';
+import type { ModeloProposta } from '@/types/dominio';
+import { FolhaSalvarModelo, FolhaUsarModelo } from './folha-modelos-proposta';
 
 type Acao = (estado: EstadoForm, dados: FormData) => Promise<EstadoForm>;
 
@@ -108,11 +112,56 @@ export function FormProposta({ acao }: { acao: Acao }) {
 function CamposProposta({ campos }: { campos?: Record<string, string> }) {
   const [valor, setValor] = useState(campos?.valor ?? '');
   const [percentual, setPercentual] = useState(campos?.percentualSinal ?? '40');
+  const [descricao, setDescricao] = useState(campos?.descricao ?? '');
+  const [validaAte, setValidaAte] = useState(campos?.validaAte ?? '');
+  const [folhaUsarAberta, setFolhaUsarAberta] = useState(false);
+  const [folhaSalvarAberta, setFolhaSalvarAberta] = useState(false);
+
   const total = lerValorBRL(valor);
   const pct = Number(percentual);
   const previa = total && Number(total) > 0 && Number.isInteger(pct) && pct >= 30 && pct <= 50 ? calcularSinal(total, pct) : null;
+
+  const aplicarModelo = (modelo: ModeloProposta) => {
+    const valStr = formatarBRL(String(modelo.valorBase)).replace(/^R\$\s*/, '');
+    setValor(valStr);
+    setPercentual(String(modelo.percentualSinal));
+    const desc = modelo.observacoes
+      ? `${modelo.itensInclusos}\n\nObservações:\n${modelo.observacoes}`
+      : modelo.itensInclusos;
+    setDescricao(desc);
+    const d = new Date();
+    d.setDate(d.getDate() + (modelo.validadeDias || 15));
+    const isoData = d.toISOString().split('T')[0];
+    setValidaAte(isoData);
+    toast(`Modelo "${modelo.nome}" aplicado!`);
+  };
+
   return (
     <>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-combina-border-focus/40 pb-3">
+        <span className="text-xs font-semibold text-combina-text-muted">
+          Modelos de proposta
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFolhaUsarAberta(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-combina-border-focus bg-combina-surface px-3 py-1.5 text-xs font-bold text-combina-dark transition-colors hover:border-combina-primary hover:text-combina-primary"
+          >
+            <Icone nome="documento" tamanho={15} />
+            <span>Usar modelo</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFolhaSalvarAberta(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-combina-border-focus bg-combina-surface px-3 py-1.5 text-xs font-bold text-combina-dark transition-colors hover:border-combina-primary hover:text-combina-primary"
+          >
+            <Icone nome="mais" tamanho={15} />
+            <span>Salvar como modelo</span>
+          </button>
+        </div>
+      </div>
+
       <CampoMoeda rotulo="Valor total em R$" id="valor" required value={valor} onChange={(e) => setValor(e.target.value)} />
       <CampoNumero
         rotulo="Sinal (% do valor)"
@@ -135,8 +184,33 @@ function CamposProposta({ campos }: { campos?: Record<string, string> }) {
           'Informe o valor e um sinal de 30% a 50% para ver os valores.'
         )}
       </p>
-      <AreaTexto rotulo="Descrição da proposta" id="descricao" required minLength={5} maxLength={3000} defaultValue={campos?.descricao} />
-      <CampoData rotulo="Válida até" id="validaAte" required defaultValue={campos?.validaAte} />
+      <AreaTexto
+        rotulo="Descrição da proposta"
+        id="descricao"
+        required
+        minLength={5}
+        maxLength={3000}
+        value={descricao}
+        onChange={(e) => setDescricao(e.target.value)}
+      />
+      <CampoData
+        rotulo="Válida até"
+        id="validaAte"
+        required
+        value={validaAte}
+        onChange={(iso) => setValidaAte(iso)}
+      />
+
+      <FolhaUsarModelo
+        aberta={folhaUsarAberta}
+        aoFechar={() => setFolhaUsarAberta(false)}
+        aoAplicar={aplicarModelo}
+      />
+      <FolhaSalvarModelo
+        aberta={folhaSalvarAberta}
+        aoFechar={() => setFolhaSalvarAberta(false)}
+        dadosAtuais={{ valor, percentual, descricao, validaAte }}
+      />
     </>
   );
 }
