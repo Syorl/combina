@@ -860,6 +860,8 @@ export interface ModeloProposta {
   observacoes?: string | null;
   criadoEm: string;
   atualizadoEm: string;
+}
+
 // ---- Lista de convidados, RSVP e check-in (f9-01) ---------------------------------------------------------------------
 
 export type RespostaConvidado = 'PENDENTE' | 'CONFIRMADO' | 'TALVEZ' | 'RECUSADO';
