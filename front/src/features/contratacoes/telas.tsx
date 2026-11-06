@@ -191,7 +191,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
               : 'O organizador não pagou o sinal em 48 horas. A data voltou para a sua agenda.'}
           </p>
           {visao === 'organizador' ? (
-            <Link href={`/organizador/solicitacoes/${c.proposta.solicitacaoId}`} className={classeLink}>Ver a solicitação</Link>
+            <Link href={`/organizador/solicitacoes/${c.proposta.solicitacaoId}`} className={classeLink}>Ver o pedido de orçamento</Link>
           ) : null}
         </section>
       ) : null}
