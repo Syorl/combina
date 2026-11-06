@@ -33,9 +33,9 @@ export async function contextoEvento(idBruto: string): Promise<ContextoEvento> {
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
-type Aba = 'resumo' | 'orcamento' | 'tarefas' | 'cronograma' | 'equipe';
+type Aba = 'resumo' | 'orcamento' | 'tarefas' | 'cronograma' | 'convidados' | 'checkin' | 'equipe';
 
-/** Abas do evento: o dono vê todas; o membro vê só Tarefas e Cronograma. */
+/** Abas do evento: o dono vê todas; o membro vê Tarefas, Cronograma, Convidados e Check-in. */
 export function AbasEvento({ evento, atual }: { evento: ContextoEvento; atual: Aba }) {
   const abas: Array<[Aba, string, string]> = evento.souDono
     ? [
@@ -43,11 +43,15 @@ export function AbasEvento({ evento, atual }: { evento: ContextoEvento; atual: A
         ['orcamento', 'Orçamento', '/orcamento'],
         ['tarefas', 'Tarefas', '/tarefas'],
         ['cronograma', 'Cronograma', '/cronograma'],
+        ['convidados', 'Convidados', '/convidados'],
+        ['checkin', 'Check-in', '/checkin'],
         ['equipe', 'Equipe', '/equipe'],
       ]
     : [
         ['tarefas', 'Tarefas', '/tarefas'],
         ['cronograma', 'Cronograma', '/cronograma'],
+        ['convidados', 'Convidados', '/convidados'],
+        ['checkin', 'Check-in', '/checkin'],
       ];
   return (
     <nav aria-label={`Seções do evento ${evento.nome}`} className="flex flex-wrap gap-2">
