@@ -7,6 +7,7 @@ import type {
   CategoriaAgora,
   ChamadoAgora,
   EtiquetaAvaliacaoCliente,
+  LinhaCalculo,
   ModoAgora,
   PedidoAgora,
   RascunhoAgora,
@@ -26,21 +27,40 @@ export async function interpretarFrase(texto: string): Promise<Resultado<Rascunh
   await exigirUsuario('ORGANIZADOR');
   const limpo = String(texto ?? '').trim().slice(0, 300);
   if (limpo.length < 3) return falha('Escreva o que você quer, por exemplo "pizza e cerveja pra 8 em 1 hora".');
-  const r = await chamarApi<RascunhoAgora>('/agora/interpretar', { metodo: 'POST', corpo: { texto: limpo } });
+  const r = await chamarApi<RascunhoAgora & { textoOriginal?: string }>('/agora/interpretar', { metodo: 'POST', corpo: { texto: limpo } });
   if (!r.ok || !r.dados) return falha(r.erro);
-  return { ok: true, dados: r.dados };
+  const d = r.dados;
+  return {
+    ok: true,
+    dados: {
+      texto: d.texto ?? d.textoOriginal ?? limpo,
+      pessoas: typeof d.pessoas === 'number' ? d.pessoas : null,
+      categorias: Array.isArray(d.categorias) ? d.categorias.filter(ehCategoria) : [],
+      // Trecho da frase ("em 1 hora"); o navegador converte para ISO no fuso de quem pediu.
+      horario: typeof d.horario === 'string' ? d.horario : null,
+      modo: ehModo(d.modo) ? d.modo : null,
+      combo: d.combo ?? null,
+    },
+  };
 }
 
 export async function calcularQuantidades(pessoas: number, horas: number, combo?: string): Promise<Resultado<ResultadoCalculo>> {
   await exigirUsuario('ORGANIZADOR');
   const p = Math.min(500, Math.max(1, Math.round(Number(pessoas) || 1)));
   const h = Math.min(24, Math.max(1, Math.round(Number(horas) || 1)));
-  const r = await chamarApi<ResultadoCalculo>('/agora/calcular', {
+  const r = await chamarApi<{ pessoas: number; horas: number; itens: Array<Partial<LinhaCalculo> & { id?: string; nome?: string }> }>('/agora/calcular', {
     metodo: 'POST',
     corpo: { pessoas: p, horas: h, ...(combo && /^[a-z0-9-]{1,40}$/.test(combo) ? { combo } : {}) },
   });
-  if (!r.ok || !r.dados) return falha(r.erro);
-  return { ok: true, dados: r.dados };
+  if (!r.ok || !r.dados || !Array.isArray(r.dados.itens)) return falha(r.erro);
+  const itens: LinhaCalculo[] = r.dados.itens.map((i, k) => ({
+    chave: String(i.chave ?? i.id ?? k),
+    rotulo: String(i.rotulo ?? i.nome ?? ''),
+    quantidade: Number(i.quantidade) || 0,
+    unidade: String(i.unidade ?? ''),
+    categoria: ehCategoria(i.categoria) ? i.categoria : undefined,
+  }));
+  return { ok: true, dados: { pessoas: r.dados.pessoas, horas: r.dados.horas, itens } };
 }
 
 export interface NovoPedido {

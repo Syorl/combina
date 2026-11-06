@@ -12,7 +12,7 @@ import { toast } from '@/components/ui/toasts';
 import type { CategoriaAgora, ComboAgora, LinhaCalculo, ModoAgora, RascunhoAgora } from '@/types/agora';
 import { calcularQuantidades, interpretarFrase } from './actions';
 import { horaCurta } from './pecas';
-import { calcularLocal, CATEGORIAS_AGORA, emojiDoCombo, LISTA_CATEGORIAS, MODOS_AGORA } from './rotulos';
+import { calcularLocal, CATEGORIAS_AGORA, emojiDoCombo, horarioDaFrase, LISTA_CATEGORIAS, MODOS_AGORA } from './rotulos';
 
 export interface FiltrosAgora {
   categoria?: CategoriaAgora;
@@ -120,7 +120,7 @@ function Frase({ filtros }: { filtros: FiltrosAgora }) {
         toast(r.erro, { tipo: 'erro' });
         return;
       }
-      setRascunho({ ...r.dados, categorias: (r.dados.categorias ?? []).filter((c) => c in CATEGORIAS_AGORA) });
+      setRascunho({ ...r.dados, horario: horarioDaFrase(r.dados.horario) });
     });
   };
 

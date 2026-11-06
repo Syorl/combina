@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icone } from '@/components/ui/icones';
 import { RepetirUltimo } from '@/features/agora/repetir';
-import { COMBOS_PADRAO, ehCategoria, ehModo } from '@/features/agora/rotulos';
+import { COMBOS_PADRAO, ehCategoria, ehModo, normalizarCombo } from '@/features/agora/rotulos';
 import { TopoAgora, type FiltrosAgora } from '@/features/agora/topo';
 import { AbertosPerto, FaixaOfertas } from '@/features/agora/vitrine';
 import { chamarApi } from '@/lib/api';
@@ -37,7 +37,7 @@ export default async function Agora({ searchParams }: { searchParams: Promise<Bu
   ]);
   const abertos = lista<FornecedorAberto>(abertosR.dados);
   const ofertas = lista<OfertaRelampago>(ofertasR.dados);
-  const combosApi = lista<ComboAgora>(combosR.dados);
+  const combosApi = lista<ComboAgora>(combosR.dados).map(normalizarCombo).filter((c): c is ComboAgora => c !== null);
   const combos = combosApi.length > 0 ? combosApi : COMBOS_PADRAO;
   const ultimo = ultimoR.ok && ultimoR.dados && Array.isArray(ultimoR.dados.itens) ? ultimoR.dados : null;
   const falhou = !abertosR.ok && abertosR.status !== 404;
