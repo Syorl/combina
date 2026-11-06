@@ -2,6 +2,7 @@ import type { SVGProps } from 'react';
 
 /** Ícones de traço (estilo Lucide/Feather: 2 px, pontas arredondadas, `currentColor`), inline e sem biblioteca. */
 export const CAMINHOS = {
+  raio: ['M13 2 3 14h9l-1 8 10-12h-9z'],
   casa: ['m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
   calendario: ['M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M16 2v4M8 2v4M3 10h18'],
   documento: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6M8 13h8M8 17h5'],
