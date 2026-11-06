@@ -26,6 +26,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
+    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
     { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
@@ -126,7 +127,7 @@ const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos', icone: 'documento' },
-    { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
+    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
     { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
   ],
@@ -147,6 +148,7 @@ const ATALHOS_CONTA: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ],
   FORNECEDOR: [
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
+    { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa' },
     { href: '/fornecedor/pacotes', rotulo: 'Pacotes', icone: 'lista' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
