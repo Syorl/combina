@@ -184,7 +184,7 @@ export function PainelSacola() {
             <span className="text-lg font-extrabold tabular-nums">{formatarReais(totalValor(sacola))}</span>
           </div>
           <p className="text-xs text-combina-text-muted">Taxa de entrega e o total final aparecem na confirmação do pedido.</p>
-          <Link href={sacola.fornecedor.href} className="sticky bottom-0 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-6 font-extrabold text-white shadow-marca hover:bg-combina-primary-hover">
+          <Link href={`${sacola.fornecedor.href}${sacola.fornecedor.href.includes('?') ? '&' : '?'}finalizar=1`} className="sticky bottom-0 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-6 font-extrabold text-white shadow-marca hover:bg-combina-primary-hover">
             Continuar o pedido • {formatarReais(totalValor(sacola))}
           </Link>
         </>

@@ -14,6 +14,8 @@ export interface ItemCardapio {
   fotoUrl?: string | null;
   /** Ex.: "Serve 10 pessoas". */
   detalhe?: string | null;
+  /** Estoque do dia (padrão 99). */
+  max?: number;
 }
 
 const botaoQtd = 'sem-pilula flex size-12 items-center justify-center rounded-full text-combina-primary-dark hover:bg-combina-primary-light disabled:opacity-40';
@@ -59,7 +61,7 @@ function Conteudo({ item, fornecedor, aoFechar, aoAdicionar }: { item: ItemCarda
         <textarea
           id={`obs-${item.id}`}
           value={observacao}
-          maxLength={300}
+          maxLength={200}
           rows={2}
           onChange={(e) => setObservacao(e.target.value)}
           placeholder="Ex.: sem cebola, entregar na portaria"
@@ -73,7 +75,7 @@ function Conteudo({ item, fornecedor, aoFechar, aoAdicionar }: { item: ItemCarda
             <Icone nome="menos" tamanho={18} />
           </button>
           <span aria-live="polite" className="w-7 text-center font-extrabold tabular-nums">{quantidade}</span>
-          <button type="button" aria-label="Mais um" onClick={() => setQuantidade((q) => Math.min(99, q + 1))} disabled={quantidade >= 99} className={botaoQtd}>
+          <button type="button" aria-label="Mais um" onClick={() => setQuantidade((q) => Math.min(item.max ?? 99, q + 1))} disabled={quantidade >= (item.max ?? 99)} className={botaoQtd}>
             <Icone nome="mais" tamanho={18} />
           </button>
         </span>

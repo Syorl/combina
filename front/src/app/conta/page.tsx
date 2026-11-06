@@ -79,12 +79,17 @@ export default async function Perfil() {
     { href: '#meus-dados', rotulo: 'Meus dados', texto: 'Nome, telefone, bio e foto.', icone: 'usuario' },
     ...(organizador ? [{ href: '/localizacao?voltar=/conta', rotulo: 'Endereços e bairros', texto: 'Onde será o seu evento: cidade e bairro.', icone: 'pino' as const }] : []),
     ...(organizador ? [{ href: '/organizador/favoritos', rotulo: 'Favoritos', texto: 'Fornecedores que você guardou.', icone: 'coracao' as const }] : []),
-    { rotulo: 'Cupons', texto: 'Seus cupons de desconto aparecem aqui em breve.', icone: 'cupom' },
+    // Cupons da f9-02: o organizador vê os que ganhou; o fornecedor cria os dele; o admin modera.
+    usuario.perfil === 'FORNECEDOR'
+      ? { href: '/fornecedor/cupons', rotulo: 'Cupons e fidelidade', texto: 'Crie cupons e o cartão fidelidade da loja.', icone: 'cupom' }
+      : usuario.perfil === 'ADMIN'
+        ? { href: '/admin/cupons', rotulo: 'Cupons', texto: 'Cupons das lojas, com desativação.', icone: 'cupom' }
+        : { href: '/conta/cupons', rotulo: 'Cupons', texto: 'Seus códigos de desconto para o Agora e propostas.', icone: 'cupom' },
     { href: '/conta/notificacoes', rotulo: 'Notificações', texto: 'O que chega por e-mail, push e no sino.', icone: 'sino' },
     { href: '/suporte', rotulo: 'Ajuda', texto: 'Dúvidas, ocorrências e contato com a equipe.', icone: 'ajuda' },
   ];
   const outras: Linha[] = [
-    ...atalhos.filter((x) => x.href !== '/organizador/favoritos').map((x) => ({ href: x.href, rotulo: x.rotulo, icone: x.icone })),
+    ...atalhos.filter((x) => x.href !== '/organizador/favoritos' && x.href !== '/fornecedor/cupons').map((x) => ({ href: x.href, rotulo: x.rotulo, icone: x.icone })),
     { href: '/conta/seguranca', rotulo: 'Segurança', texto: 'Senha, e-mail de acesso e aparelhos conectados.', icone: 'chave' },
     { href: '/conta/pagamentos', rotulo: 'Pagamentos', texto: 'Sinais, saldos e créditos recebidos.', icone: 'carteira' },
     { href: '/conta/privacidade', rotulo: 'Privacidade e dados', texto: 'Baixar seus dados ou excluir a conta (LGPD).', icone: 'escudo' },
