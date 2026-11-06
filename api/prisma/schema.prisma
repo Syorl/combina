@@ -138,6 +138,7 @@ enum TipoNotificacao {
   AGORA_CHAMADO_RECEBIDO
   AGORA_CHAMADO_ATENDIDO
   AGORA_OFERTA_PERTO
+  AVALIACAO_ITEM_CRITICA
 }
 
 enum StatusMudancaData {
@@ -245,6 +246,7 @@ model Usuario {
   chamadosAgora           ChamadoAgora[]           @relation("ClienteChamadosAgora")
   gruposAgora             GrupoAgora[]             @relation("OrganizadorGruposAgora")
   avaliacoesAgora         AvaliacaoAgora[]         @relation("AutorAvaliacoesAgora")
+  avaliacoesItensFeitas   AvaliacaoItem[]          @relation("AutorAvaliacoesItens")
 
   @@map("usuarios")
 }
@@ -413,6 +415,7 @@ model Servico {
 
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   solicitacoes     Solicitacao[]
+  avaliacoesItens  AvaliacaoItem[]
 
   @@index([categoria, ativo])
   @@map("servicos")
@@ -501,6 +504,7 @@ model Contratacao {
   ocorrencias       Ocorrencia[]
   bloqueiosAgenda   BloqueioAgenda[]
   contrato          Contrato?
+  avaliacoesItens   AvaliacaoItem[]
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
@@ -899,6 +903,7 @@ model Pacote {
 
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   solicitacoes     Solicitacao[]
+  avaliacoesItens  AvaliacaoItem[]
 
   @@index([perfilFornecedorId, ativo, ordem])
   @@map("pacotes")
@@ -1422,6 +1427,7 @@ model ItemAgora {
   perfilFornecedor PerfilFornecedor   @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   itensPedido      ItemPedidoAgora[]
   ofertas          OfertaAgora[]
+  avaliacoesItens  AvaliacaoItem[]
 
   @@index([perfilFornecedorId, ativo])
   @@index([categoria, ativo])
@@ -1460,6 +1466,7 @@ model PedidoAgora {
   historico        HistoricoPedidoAgora[]
   avaliacoes       AvaliacaoAgora[]
   grupos           GrupoAgora[]
+  avaliacoesItens  AvaliacaoItem[]
 
   @@index([clienteId, status])
   @@index([perfilFornecedorId, status])
@@ -1649,4 +1656,39 @@ model OfertaAgora {
 
   @@index([perfilFornecedorId, ativa, validaAte])
   @@map("ofertas_agora")
+}
+
+model AvaliacaoItem {
+  id            String       @id @default(uuid()) @db.Uuid
+  itemAgoraId   String?      @map("item_agora_id") @db.Uuid
+  servicoId     String?      @map("servico_id") @db.Uuid
+  pacoteId      String?      @map("pacote_id") @db.Uuid
+  pedidoAgoraId String?      @map("pedido_agora_id") @db.Uuid
+  contratacaoId String?      @map("contratacao_id") @db.Uuid
+  autorId       String       @map("autor_id") @db.Uuid
+  nota          Int
+  comentario    String?      @db.VarChar(280)
+  resposta      String?      @db.VarChar(500)
+  respondidaEm  DateTime?    @map("respondida_em") @db.Timestamptz(3)
+  ocultadaEm    DateTime?    @map("ocultada_em") @db.Timestamptz(3)
+  criadoEm      DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  itemAgora     ItemAgora?   @relation(fields: [itemAgoraId], references: [id], onDelete: Cascade)
+  servico       Servico?     @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+  pacote        Pacote?      @relation(fields: [pacoteId], references: [id], onDelete: Cascade)
+  pedidoAgora   PedidoAgora? @relation(fields: [pedidoAgoraId], references: [id], onDelete: Cascade)
+  contratacao   Contratacao? @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
+  autor         Usuario      @relation("AutorAvaliacoesItens", fields: [autorId], references: [id], onDelete: Cascade)
+
+  @@unique([pedidoAgoraId, itemAgoraId])
+  @@unique([contratacaoId, servicoId])
+  @@unique([contratacaoId, pacoteId])
+  @@index([itemAgoraId])
+  @@index([servicoId])
+  @@index([pacoteId])
+  @@index([pedidoAgoraId])
+  @@index([contratacaoId])
+  @@index([autorId])
+  @@map("avaliacoes_itens")
 }
