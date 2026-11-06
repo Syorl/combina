@@ -395,6 +395,8 @@ model PerfilFornecedor {
   respostasChamadoAgora RespostaChamadoAgora[]
   opcoesGrupoAgora     OpcaoGrupoAgora[]
   ofertasAgora         OfertaAgora[]
+  respostasRapidas     RespostaRapida[]
+  modelosProposta      ModeloProposta[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -1696,4 +1698,36 @@ model AvaliacaoItem {
   @@index([contratacaoId])
   @@index([autorId])
   @@map("avaliacoes_itens")
+}
+
+model RespostaRapida {
+  id                 String           @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String           @map("perfil_fornecedor_id") @db.Uuid
+  titulo             String           @db.VarChar(40)
+  texto              String           @db.VarChar(1000)
+  criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor   PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId])
+  @@map("respostas_rapidas")
+}
+
+model ModeloProposta {
+  id                 String           @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String           @map("perfil_fornecedor_id") @db.Uuid
+  nome               String           @db.VarChar(80)
+  itensInclusos      String           @map("itens_inclusos") @db.Text
+  valorBase          Decimal          @map("valor_base") @db.Decimal(12, 2)
+  percentualSinal    Int              @map("percentual_sinal")
+  validadeDias       Int              @default(7) @map("validade_dias")
+  observacoes        String?          @db.VarChar(1000)
+  criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor   PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId])
+  @@map("modelos_proposta")
 }
