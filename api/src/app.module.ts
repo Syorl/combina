@@ -8,6 +8,7 @@ import { ThrottlerTurmaGuard } from './shared/guards/throttler-turma.guard';
 import { validarEnv } from './config/env.validation';
 import { HealthController } from './health.controller';
 import { EmailsModule } from './modules/emails/emails.module';
+import { DemoModule } from './modules/demo/demo.module';
 import { AgoraGrupoModule } from './modules/agora/agora-grupo.module';
 import { AdminOperacaoModule } from './modules/admin-operacao/admin-operacao.module';
 import { AgendaModule } from './modules/agenda/agenda.module';
@@ -87,6 +88,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     AgoraModule,
     AdminAgoraModule,
     EmailsModule,
+    DemoModule,
     AgoraGrupoModule,
     AdminOperacaoModule,
     AdminGestaoModule,

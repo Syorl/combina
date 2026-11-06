@@ -20,9 +20,19 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
 
   validarEmail(config);
   validarAgoraDemo(config);
+  validarDemoHabilitada(config);
   validarLimiteAuth(config);
   validarLimitesTurma(config);
   return config;
+}
+
+function validarDemoHabilitada(config: Record<string, unknown>): void {
+  if (config.DEMO_HABILITADA === '1' && config.NODE_ENV === 'production') {
+    // eslint-disable-next-line no-console
+    console.warn(
+      '[SEGURANÇA] DEMO_HABILITADA=1 foi ignorado porque NODE_ENV=production. Rota /demo e endpoints /dev/demo não podem ser ativados em produção.',
+    );
+  }
 }
 
 function validarAgoraDemo(config: Record<string, unknown>): void {
