@@ -43,7 +43,7 @@ test.describe('entrar e criar conta em popup', () => {
       await page.getByLabel('E-mail').fill(email('carlos.mendonca'));
       await page.getByLabel('Senha', { exact: true }).fill(SENHA);
       await page.getByRole('button', { name: 'Entrar', exact: true }).last().click();
-      await expect(page).toHaveURL(new RegExp('^http://localhost:3300/painel$'));
+      await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/painel$/);
       await page.context().clearCookies();
     }
   });
