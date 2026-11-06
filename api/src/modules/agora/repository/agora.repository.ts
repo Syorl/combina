@@ -350,23 +350,28 @@ export class AgoraRepository {
         throw new Error('CAPACIDADE_EXCEDIDA');
       }
 
-      // Reserva de estoque com checagem rigorosa
+      // Trava o pedido: só um aceite vence, mesmo com dois cliques simultâneos.
+      const travado = await tx.pedidoAgora.updateMany({
+        where: { id: pedidoId, status: StatusPedidoAgora.AGUARDANDO },
+        data: { status: StatusPedidoAgora.AGUARDANDO },
+      });
+      if (travado.count === 0) {
+        throw new Error('STATUS_INVALIDO');
+      }
+
+      // Reserva de estoque atômica: o decremento só acontece se ainda houver estoque (nunca fica negativo).
       for (const itemPedido of pedido.itens) {
         if (itemPedido.itemAgoraId) {
-          const itemOriginal = await tx.itemAgora.findUnique({
-            where: { id: itemPedido.itemAgoraId },
+          const reservado = await tx.itemAgora.updateMany({
+            where: { id: itemPedido.itemAgoraId, estoqueDia: { gte: itemPedido.quantidade } },
+            data: { estoqueDia: { decrement: itemPedido.quantidade } },
           });
-
-          if (itemOriginal && itemOriginal.estoqueDia !== null) {
-            if (itemOriginal.estoqueDia < itemPedido.quantidade) {
+          if (reservado.count === 0) {
+            const itemOriginal = await tx.itemAgora.findUnique({ where: { id: itemPedido.itemAgoraId } });
+            // estoqueDia nulo = sem limite; qualquer outro caso é falta de estoque.
+            if (itemOriginal && itemOriginal.estoqueDia !== null) {
               throw new Error(`ESTOQUE_INSUFICIENTE:${itemOriginal.nome}`);
             }
-            await tx.itemAgora.update({
-              where: { id: itemOriginal.id },
-              data: {
-                estoqueDia: itemOriginal.estoqueDia - itemPedido.quantidade,
-              },
-            });
           }
         }
       }
@@ -463,17 +468,11 @@ export class AgoraRepository {
       if (devolverEstoque) {
         for (const itemPedido of pedido.itens) {
           if (itemPedido.itemAgoraId) {
-            const itemOriginal = await tx.itemAgora.findUnique({
-              where: { id: itemPedido.itemAgoraId },
+            // Incremento atômico; itens sem limite (estoqueDia nulo) ficam como estão.
+            await tx.itemAgora.updateMany({
+              where: { id: itemPedido.itemAgoraId, estoqueDia: { not: null } },
+              data: { estoqueDia: { increment: itemPedido.quantidade } },
             });
-            if (itemOriginal && itemOriginal.estoqueDia !== null) {
-              await tx.itemAgora.update({
-                where: { id: itemOriginal.id },
-                data: {
-                  estoqueDia: itemOriginal.estoqueDia + itemPedido.quantidade,
-                },
-              });
-            }
           }
         }
       }
