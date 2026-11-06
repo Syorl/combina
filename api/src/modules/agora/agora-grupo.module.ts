@@ -4,6 +4,7 @@ import { NotificacoesModule } from '../notificacoes/notificacoes.module';
 import { AvaliacoesAgoraController } from './avaliacoes/avaliacoes-agora.controller';
 import { AvaliacoesAgoraService } from './avaliacoes/avaliacoes-agora.service';
 import { AvaliarItensController } from './avaliacoes/avaliar-itens.controller';
+import { AdminAvaliacoesItensController } from './avaliacoes/admin-avaliacoes-itens.controller';
 import { AvaliacoesItensFornecedorController } from './avaliacoes/avaliacoes-itens-fornecedor.controller';
 import { ItensAgregadosController } from './avaliacoes/itens-agregados.controller';
 import { AvaliacoesItensService } from './avaliacoes/avaliacoes-itens.service';
@@ -26,6 +27,7 @@ import { AgoraGateway } from './socket/agora.gateway';
     ConvitePublicoController,
     AvaliacoesAgoraController,
     AvaliarItensController,
+    AdminAvaliacoesItensController,
     AvaliacoesItensFornecedorController,
     ItensAgregadosController,
   ],

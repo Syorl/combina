@@ -617,4 +617,102 @@ export class AvaliacoesItensService {
       comentariosRecentes,
     };
   }
+
+  /**
+   * Admin: oculta uma avaliação de item abusiva.
+   */
+  async ocultarAvaliacaoItem(id: string) {
+    const avaliacao = await this.prisma.avaliacaoItem.findUnique({
+      where: { id },
+    });
+
+    if (!avaliacao) {
+      throw new NotFoundException('Avaliação não encontrada.');
+    }
+
+    const agora = new Date();
+    const atualizada = await this.prisma.avaliacaoItem.update({
+      where: { id },
+      data: { ocultadaEm: agora },
+    });
+
+    return {
+      sucesso: true,
+      mensagem: 'Avaliação de item ocultada com sucesso pela moderação.',
+      ocultadaEm: atualizada.ocultadaEm,
+    };
+  }
+
+  /**
+   * Admin: desoculta uma avaliação de item.
+   */
+  async desocultarAvaliacaoItem(id: string) {
+    const avaliacao = await this.prisma.avaliacaoItem.findUnique({
+      where: { id },
+    });
+
+    if (!avaliacao) {
+      throw new NotFoundException('Avaliação não encontrada.');
+    }
+
+    await this.prisma.avaliacaoItem.update({
+      where: { id },
+      data: { ocultadaEm: null },
+    });
+
+    return {
+      sucesso: true,
+      mensagem: 'Avaliação de item desocultada com sucesso.',
+    };
+  }
+
+  /**
+   * Retorna o cardápio do fornecedor com todos os itens ativos e seus agregados,
+   * permitindo ordenação por "mais_bem_avaliados".
+   */
+  async obterCardapioComAgregados(perfilFornecedorId: string, ordenacao?: string) {
+    const itens = await this.prisma.itemAgora.findMany({
+      where: {
+        perfilFornecedorId,
+        ativo: true,
+      },
+      orderBy: { nome: 'asc' },
+    });
+
+    const itensComAgregados = await Promise.all(
+      itens.map(async (item) => {
+        const agregados = await this.obterAgregadosItem(item.id);
+        return {
+          id: item.id,
+          nome: item.nome,
+          descricao: item.descricao,
+          preco: item.preco.toString(),
+          categoria: item.categoria,
+          tipo: item.tipo,
+          unidade: item.unidade,
+          fotoUrl: item.fotoUrl,
+          tempoPreparoMin: item.tempoPreparoMin,
+          estoqueDia: item.estoqueDia,
+          horarios: item.horarios,
+          vagasPorHorario: item.vagasPorHorario,
+          notaMedia: agregados.notaMedia,
+          totalAvaliacoes: agregados.totalAvaliacoes,
+          seloMaisPedido: agregados.seloMaisPedido,
+          seloFavoritoDaGalera: agregados.seloFavoritoDaGalera,
+          comentariosRecentes: agregados.comentariosRecentes,
+        };
+      }),
+    );
+
+    if (ordenacao === 'mais_bem_avaliados') {
+      itensComAgregados.sort((a, b) => {
+        const notaA = a.notaMedia ?? 0;
+        const notaB = b.notaMedia ?? 0;
+        if (notaB !== notaA) return notaB - notaA;
+        return b.totalAvaliacoes - a.totalAvaliacoes;
+      });
+    }
+
+    return itensComAgregados;
+  }
 }

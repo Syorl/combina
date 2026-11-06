@@ -11,6 +11,7 @@ import {
   StatusPedidoAgora,
 } from '../../src/generated/prisma/client';
 import { PrismaService } from '../../src/shared/prisma/prisma.service';
+import { gerarHashSenha } from '../../src/shared/utils/senha';
 
 describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (Integração HTTP)', () => {
   let app: INestApplication;
@@ -86,14 +87,20 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
 
     // 2. Admin
     const emailAdm = `adm-${ts}@teste.com`;
-    const userAdm = await prisma.usuario.create({
+    const senhaHashAdmin = await gerarHashSenha('SenhaAdminForte123!');
+    await prisma.usuario.create({
       data: {
         nome: 'Admin Master',
         email: emailAdm,
-        senhaHash: 'hash-fake-senha',
+        senhaHash: senhaHashAdmin,
         perfil: 'ADMIN',
       },
     });
+    const resLoginAdm = await request(app.getHttpServer()).post('/auth/login').send({
+      email: emailAdm,
+      senha: 'SenhaAdminForte123!',
+    });
+    tokenAdmin = resLoginAdm.body.accessToken;
 
     // 3. Fornecedor 1
     const emailForn1 = `forn1-${ts}@teste.com`;
@@ -609,7 +616,16 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
       expect(com.comentario).toBe('Massa um pouco crua por dentro.');
       expect(com.autorNome).toBe('Cliente A.');
 
-      // 9. Fornecedor responde publicamente ao comentário
+      // 9. IDOR: Fornecedor 2 tenta responder comentário de item do Fornecedor 1 -> 403 Forbidden
+      const resResponderIdor = await request(app.getHttpServer())
+        .post(`/fornecedor/avaliacoes-itens/${com.id}/responder`)
+        .set('Authorization', `Bearer ${tokenFornecedor2}`)
+        .send({ resposta: 'Tentativa indevida de outro fornecedor responder.' });
+
+      expect(resResponderIdor.status).toBe(403);
+      expect(JSON.stringify(resResponderIdor.body)).toContain('não tem permissão');
+
+      // 10. Fornecedor 1 responde publicamente ao comentário com sucesso
       const resResponder = await request(app.getHttpServer())
         .post(`/fornecedor/avaliacoes-itens/${com.id}/responder`)
         .set('Authorization', `Bearer ${tokenFornecedor1}`)
@@ -626,7 +642,7 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
 
       expect(resResponderRepetido.status).toBe(409);
 
-      // 10. Agregados públicos do item (para cardápio e vitrine)
+      // 11. Agregados públicos do item (para cardápio e vitrine)
       const resAgregados = await request(app.getHttpServer())
         .get(`/agora/itens/${itemF1A.id}/avaliacoes`);
 
@@ -636,6 +652,37 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
       expect(resAgregados.body.notaMedia).toBe(2.0);
       expect(resAgregados.body.comentariosRecentes).toHaveLength(1);
       expect(resAgregados.body.comentariosRecentes[0].resposta).toContain('tempo de forno');
+
+      // 12. Cardápio do Agora com agregados e ordenação por mais bem avaliados
+      const resCardapio = await request(app.getHttpServer())
+        .get(`/agora/fornecedores/${fornecedor1PerfilId}/cardapio?ordenacao=mais_bem_avaliados`);
+
+      expect(resCardapio.status).toBe(200);
+      expect(resCardapio.body).toBeInstanceOf(Array);
+      expect(resCardapio.body.length).toBeGreaterThanOrEqual(2);
+
+      // 13. Admin: Moderação pode ocultar avaliação de item abusiva
+      const resOcultar = await request(app.getHttpServer())
+        .post(`/admin/avaliacoes-itens/${com.id}/ocultar`)
+        .set('Authorization', `Bearer ${tokenAdmin}`);
+
+      expect(resOcultar.status).toBe(200);
+      expect(resOcultar.body.sucesso).toBe(true);
+
+      // Com a avaliação ocultada, ela não aparece mais nos agregados públicos
+      const resAgregadosAposOcultar = await request(app.getHttpServer())
+        .get(`/agora/itens/${itemF1A.id}/avaliacoes`);
+
+      expect(resAgregadosAposOcultar.status).toBe(200);
+      expect(resAgregadosAposOcultar.body.totalAvaliacoes).toBe(0);
+
+      // Admin desoculta
+      const resDesocultar = await request(app.getHttpServer())
+        .post(`/admin/avaliacoes-itens/${com.id}/desocultar`)
+        .set('Authorization', `Bearer ${tokenAdmin}`);
+
+      expect(resDesocultar.status).toBe(200);
+      expect(resDesocultar.body.sucesso).toBe(true);
     });
   });
 });
