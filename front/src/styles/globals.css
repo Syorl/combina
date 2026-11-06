@@ -263,6 +263,40 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
   dialog.folha { margin: auto; max-width: 28rem; border-radius: 28px; }
   dialog.folha[open] { animation: folha-surge var(--mov-200) var(--ease-saida); }
   dialog.folha[data-saindo] { animation: folha-some var(--mov-150) var(--ease-entrada) both; }
+  /* Painel lateral (sacola): no computador encosta à direita, na altura toda. */
+  dialog.folha[data-lado='direita'] { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; max-width: 26rem; border-radius: 28px 0 0 28px; }
+  dialog.folha[data-lado='direita'][open] { animation: painel-entra var(--mov-300) var(--ease-saida); }
+}
+@keyframes painel-entra { from { transform: translateX(100%); } to { transform: none; } }
+
+/* ===== Rodapé do celular: barra inferior, barra da sacola e ação principal fixa =====
+   A barra some ao rolar para baixo (só transform); o que flutua acima dela desce junto. */
+:root { --altura-barra: 4.25rem; }
+.barra-inferior { transition: transform var(--mov-200) var(--ease-saida); }
+.barra-inferior[data-oculta]:not(:focus-within) { transform: translateY(100%); transition-timing-function: var(--ease-entrada); }
+.sobre-barra {
+  bottom: calc(var(--altura-barra) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  transition: transform var(--mov-200) var(--ease-saida), opacity var(--mov-150) var(--ease-saida);
+}
+.sobre-barra[data-barra-oculta] { transform: translateY(calc(var(--altura-barra) + 0.25rem)); }
+@media (min-width: 768px) {
+  .sobre-barra { bottom: 1.5rem; }
+  .sobre-barra[data-barra-oculta] { transform: none; }
+}
+@keyframes sacola-entra { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+/* Toasts sobem acima da barra da sacola quando ela está na tela (celular). */
+@media (max-width: 767px) { html:has(.barra-sacola) .pilha-toasts { translate: 0 -4.25rem; } }
+.anim-sacola { animation: sacola-entra var(--mov-300) var(--ease-saida) both; }
+/* Abas de seção presas no topo (logo abaixo do cabeçalho fixo). */
+.abas-secao { top: var(--altura-topo, 3.75rem); }
+html[data-sem-rede] .abas-secao { top: calc(var(--altura-topo, 3.75rem) + var(--altura-faixa)); }
+@media (prefers-reduced-motion: reduce) {
+  .barra-inferior, .sobre-barra { transition: none; }
+  .barra-inferior[data-oculta]:not(:focus-within), .sobre-barra[data-barra-oculta] { transform: none; }
+  /* Toasts sobem acima da barra da sacola quando ela está na tela (celular). */
+@media (max-width: 767px) { html:has(.barra-sacola) .pilha-toasts { translate: 0 -4.25rem; } }
+.anim-sacola { animation: fade-entra var(--mov-100) linear both; }
+  dialog.folha[data-lado='direita'][open] { animation: fade-entra var(--mov-100) linear both; }
 }
 
 /* Transições de página (View Transitions): fade + leve deslize, 150–250 ms. */
