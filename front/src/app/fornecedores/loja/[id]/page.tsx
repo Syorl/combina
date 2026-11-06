@@ -60,8 +60,8 @@ export default async function LojaPublica({ params, searchParams }: Props) {
   const mes = pedido && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= hojeMes ? pedido : hojeMes;
   const paginaAvaliacoes = Math.min(50, Math.max(1, Number.parseInt(busca.avaliacoes ?? '1', 10) || 1));
   const ordenarPorAvaliacoes = busca.ordem === 'avaliacoes';
-  const [pacotesBrutos, disp, avaliacoes] = f
-    ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes), f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null])
+  const [pacotesBrutos, disp, avaliacoes, combos] = f
+    ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes), f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null, buscarCombos(f.id)])
     : [[], null, null];
   const pacotes = ordenarPorAvaliacoes
     ? [...pacotesBrutos].sort((a, b) => (Number(b.notaMedia ?? 0)) - (Number(a.notaMedia ?? 0)))

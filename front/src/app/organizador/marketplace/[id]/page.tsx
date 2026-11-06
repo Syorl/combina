@@ -10,6 +10,7 @@ import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
+import { ListaCombos } from '@/features/combos/cartao-combo';
 import { FormSolicitacao } from '@/features/solicitacoes/form-solicitacao';
 import { CalendarioDisponibilidade } from '@/features/disponibilidade/calendario-disponibilidade';
 import { VitrinePacotes } from '@/features/pacotes/vitrine-pacotes';
@@ -18,7 +19,7 @@ import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import { Indicadores } from '@/features/avaliacoes/indicadores';
 import { ROTULO_CRITERIO, formatarNota } from '@/features/avaliacoes/rotulos';
-import { CRITERIOS, type DisponibilidadeMes, type Evento, type FornecedorPublico, type Pacote, type Pagina as PaginaApi, type RespostaAvaliacoes } from '@/types/dominio';
+import { CRITERIOS, type DisponibilidadeMes, type Evento, type FornecedorPublico, type Pacote, type Pagina as PaginaApi, type RespostaAvaliacoes, type Combo, type FotoSalva } from '@/types/dominio';
 
 export default async function PaginaFornecedor({
   params,
@@ -40,6 +41,12 @@ export default async function PaginaFornecedor({
     chamarApi<Pacote[]>(`/fornecedores/${id}/pacotes`),
     chamarApi<DisponibilidadeMes>(`/fornecedores/${id}/disponibilidade`, { query: { mes } }),
   ]);
+  const [salvasResp, combosResp] = await Promise.all([
+    chamarApi<FotoSalva[]>('/moodboard/salvas'),
+    chamarApi<Combo[]>('/combos', { query: { fornecedorId: id, limite: 6 } }),
+  ]);
+  const salvas = salvasResp.ok && Array.isArray(salvasResp.dados) ? salvasResp.dados : [];
+  const combos = combosResp.ok && Array.isArray(combosResp.dados) ? combosResp.dados : [];
   const pacotes = pacotesResp.dados ?? [];
   const pacoteInicial = sp.pacote && ehUuid(sp.pacote) && pacotes.some((p) => p.id === sp.pacote) ? sp.pacote : undefined;
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -61,6 +68,7 @@ export default async function PaginaFornecedor({
   const secoes: Array<[string, string, boolean]> = [
     ['sobre', 'Sobre', true],
     ['portfolio', 'Portfólio', temFotos],
+    ['combos', 'Combos', combos.length > 0],
     ['pacotes', 'Pacotes', pacotes.length > 0],
     ['servicos', 'Serviços', true],
     ['avaliacoes', 'Avaliações', true],
@@ -109,8 +117,14 @@ export default async function PaginaFornecedor({
           </Secao>
 
           {temFotos ? (
-            <Secao titulo="Portfólio" id="portfolio" descricao="Trabalhos reais, descritos pelo fornecedor.">
-              <GaleriaPortfolio fotos={fornecedor.fotos ?? []} />
+            <Secao titulo="Portfólio" id="portfolio" descricao={ativos.length > 0 ? 'Toque no coração para guardar a foto no moodboard do seu evento.' : 'Trabalhos reais, descritos pelo fornecedor.'}>
+              <GaleriaPortfolio fotos={fornecedor.fotos ?? []} moodboard={{ eventos: ativos.map((e) => ({ id: e.id, nome: e.nome })), salvas }} />
+            </Secao>
+          ) : null}
+
+          {combos.length > 0 ? (
+            <Secao titulo="Combos com parceiros" id="combos" descricao="Pacotes montados junto com outras lojas, com desconto. Um pedido só chega a todos.">
+              <ListaCombos combos={combos} />
             </Secao>
           ) : null}
 
@@ -183,6 +197,7 @@ export default async function PaginaFornecedor({
                   pacotes={pacotes.map((p) => [p.id, `${p.nome} · a partir de ${formatarBRL(p.precoAPartirDe)}`])}
                   pacoteInicial={pacoteInicial}
                   indisponiveis={indisponiveis}
+                  moodboards={salvas.reduce<Record<string, number>>((acc, x) => ({ ...acc, [x.eventoId]: (acc[x.eventoId] ?? 0) + 1 }), {})}
                 />
               </FolhaNoCelular>
             )}

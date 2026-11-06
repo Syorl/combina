@@ -12,6 +12,7 @@ import { Icone } from '@/components/ui/icones';
 import { ContinuarDeOndeParou } from '@/components/layout/continuar';
 import { BoasVindas } from '@/components/layout/boas-vindas';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
+import { CartaoCombo } from '@/features/combos/cartao-combo';
 import { diasAte } from '@/features/eventos/jornada';
 import { lerLocal } from '@/lib/local';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
@@ -32,6 +33,7 @@ import type {
   Solicitacao,
   BloqueioAgendaFornecedor,
   Pacote,
+  Combo,
 } from '@/types/dominio';
 
 const COR_APROVACAO = { PENDENTE: 'amarelo', APROVADO: 'verde', REJEITADO: 'vermelho', SUSPENSO: 'vermelho' } as const;
@@ -132,6 +134,8 @@ async function InicioOrganizador() {
   const local = await lerLocal();
   const pertoDeVoce = local ? await chamarApi<PaginaApi<FornecedorPublico>>('/fornecedores', { query: { municipioId: local.codigo, porPagina: 8 } }) : null;
   const perto = pertoDeVoce?.ok ? (pertoDeVoce.dados?.dados ?? []) : [];
+  const combosR = await chamarApi<Combo[]>('/combos', { query: { municipioId: local?.codigo, limite: 8 } });
+  const combos = combosR.ok && Array.isArray(combosR.dados) ? combosR.dados : [];
   const principal = (eventos.ok ? (eventos.dados?.dados ?? []) : []).filter((e) => e.status === 'ATIVO' && new Date(e.data) > new Date()).sort((a, b) => a.data.localeCompare(b.data))[0];
   const respondidas = (enviadas.ok ? (enviadas.dados?.dados ?? []) : []).filter((x) => x.status === 'RESPONDIDA');
   const totalPedidos = enviadas.ok ? (enviadas.dados?.total ?? 0) : 0;
@@ -184,6 +188,22 @@ async function InicioOrganizador() {
           ))}
         </Carrossel>
       </section>
+
+      {combos.length > 0 ? (
+        <section aria-labelledby="titulo-combos-home" className="flex flex-col gap-3">
+          <div className="flex items-end justify-between gap-3">
+            <h2 id="titulo-combos-home" className="text-xl font-extrabold tracking-[-0.3px]">Combos de parceiros</h2>
+            <p className="hidden text-sm text-combina-text-muted sm:block">Lojas que se juntaram, com desconto. Um pedido chega a todas.</p>
+          </div>
+          <Carrossel rotulo="Combos de parceiros" classe="-mx-4 md:mx-0" classeLista="px-4 pb-2 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+            {combos.slice(0, 6).map((c, i) => (
+              <li key={c.id} className="anim-entrar w-[82%] sm:w-[48%] md:w-auto" style={{ ['--i' as string]: i }}>
+                <CartaoCombo combo={c} />
+              </li>
+            ))}
+          </Carrossel>
+        </section>
+      ) : null}
 
       {local ? (
         <section aria-label={`Perto de você: ${local.rotulo}`} className="flex flex-col gap-3">

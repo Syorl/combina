@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AreaTexto, FormAcao, Seletor } from '@/components/ui/form-acao';
+import { CaixaMarcar } from '@/components/ui/controles';
 import { criarSolicitacao } from './actions';
 
 interface Props {
@@ -13,9 +14,11 @@ interface Props {
   pacoteInicial?: string;
   /** Motivo de indisponibilidade do fornecedor na data de cada evento (só os eventos indisponíveis têm entrada). */
   indisponiveis?: Record<string, string>;
+  /** Fotos no moodboard de cada evento (f9-14): com fotos, dá para anexar o moodboard ao pedido. */
+  moodboards?: Record<string, number>;
 }
 
-export function FormSolicitacao({ fornecedorId, eventos, servicos, pacotes = [], pacoteInicial, indisponiveis = {} }: Props) {
+export function FormSolicitacao({ fornecedorId, eventos, servicos, pacotes = [], pacoteInicial, indisponiveis = {}, moodboards = {} }: Props) {
   const [eventoId, setEventoId] = useState<string | null>(null);
 
   return (
@@ -46,6 +49,15 @@ export function FormSolicitacao({ fornecedorId, eventos, servicos, pacotes = [],
             ) : null}
             <Seletor id="servicoId" rotulo="Serviço (opcional)" opcoes={servicos} vazio="Nenhum em especial" defaultValue={estado.campos?.servicoId ?? ''} />
             <AreaTexto id="mensagem" rotulo="Mensagem para o fornecedor" required minLength={5} maxLength={3000} defaultValue={estado.campos?.mensagem} />
+            {escolhido && (moodboards[escolhido] ?? 0) > 0 ? (
+              <CaixaMarcar
+                name="anexarMoodboard"
+                value="1"
+                defaultChecked
+                rotulo="Anexar moodboard"
+                descricao={`O fornecedor vê as ${moodboards[escolhido]} ${moodboards[escolhido] === 1 ? 'foto' : 'fotos'} de referência do evento, só para leitura.`}
+              />
+            ) : null}
           </>
         );
       }}

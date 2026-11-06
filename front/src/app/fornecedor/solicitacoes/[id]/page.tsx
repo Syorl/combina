@@ -5,13 +5,18 @@ import { Conversa } from '@/features/chat/conversa';
 import { FormProposta } from '@/features/fornecedores/formularios';
 import { enviarProposta, recusarSolicitacao } from '@/features/solicitacoes/actions';
 import { STATUS_PROPOSTA, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
+import { Mural } from '@/features/moodboard/mural';
+import { SeloCombo } from '@/features/combos/cartao-combo';
+import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
-import type { Solicitacao } from '@/types/dominio';
+import type { Moodboard, Solicitacao } from '@/types/dominio';
 
 export default async function DetalheSolicitacaoRecebida({ params }: { params: Promise<{ id: string }> }) {
   const id = exigirUuid((await params).id);
   const s = await buscar<Solicitacao>(`/solicitacoes/${id}`);
   const emAberto = s.status === 'PENDENTE' || s.status === 'RESPONDIDA';
+  // Moodboard anexado pelo organizador: só para leitura (a API confere que a solicitação é deste fornecedor).
+  const moodboard = s.moodboardAnexado ? await chamarApi<Moodboard>(`/solicitacoes/${id}/moodboard`) : null;
 
   return (
     <Pagina
@@ -21,6 +26,14 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-5 md:gap-6">
+      {s.combo ? (
+        <section className="flex flex-wrap items-center gap-3 rounded-[24px] bg-combina-primary-light p-4 text-combina-primary-dark md:p-5">
+          <SeloCombo />
+          <p className="min-w-0 flex-1 text-sm">
+            Pedido do combo <strong>{s.combo.nome}</strong>. O cliente pediu a todas as lojas do combo de uma vez; mande a sua proposta já com <strong>{s.combo.descontoPercentual}% de desconto</strong>.
+          </p>
+        </section>
+      ) : null}
       <Secao titulo="O pedido">
         <blockquote className="rounded-2xl border-l-4 border-combina-primary bg-combina-background px-4 py-3 text-[15px] leading-[23px] text-combina-text-subtle">
           {s.mensagem}
@@ -46,6 +59,11 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
           />
         ) : null}
       </Secao>
+      {moodboard?.ok && moodboard.dados ? (
+        <Secao titulo="Moodboard do cliente" descricao="As referências que o organizador juntou para o evento. Só para leitura.">
+          <Mural inicial={moodboard.dados} />
+        </Secao>
+      ) : null}
       <Conversa solicitacaoId={id} papel="FORNECEDOR" />
       </div>
 
@@ -70,6 +88,7 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
                   <p className="font-semibold">{formatarBRL(p.valor)}</p>
                   <Selo cor={p.status === 'ENVIADA' ? 'amarelo' : p.status === 'ACEITA' ? 'verde' : 'cinza'}>{STATUS_PROPOSTA[p.status]}</Selo>
                 </div>
+                {p.descontoComboPercentual ? <p className="text-xs font-bold text-combina-primary-dark">Com {p.descontoComboPercentual}% de desconto do combo</p> : null}
                 <p className="text-sm">{p.descricao}</p>
                 <p className="text-sm">Sinal de {p.percentualSinal}%: <strong>{formatarBRL(p.valorSinal)}</strong> · Saldo: <strong>{formatarBRL(p.saldoRestante)}</strong></p>
                 <p className="text-sm text-combina-text-muted">Válida até {formatarData(p.validaAte, false)}</p>
