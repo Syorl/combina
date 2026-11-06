@@ -7,11 +7,12 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ModoPedidoAgora, StatusPedidoAgora } from '../../../generated/prisma/client';
 
 export class ItemPedidoEntradaDto {
@@ -66,6 +67,12 @@ export class CriarPedidoAgoraDto {
   @IsString()
   @MaxLength(500)
   observacao?: string;
+
+  /** Cupom do carrinho. O desconto é calculado no servidor; o front só manda o código. */
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Matches(/^[A-Z0-9]{4,16}$/, { message: 'Cupom inválido ou expirado.' })
+  codigoCupom?: string;
 }
 
 export class RecusarPedidoAgoraDto {

@@ -165,7 +165,7 @@ export class ChamadosService {
       where: { id: chamadoId },
       include: {
         cliente: { select: { id: true, nome: true } },
-        bairro: { select: { id: true, nome: true, cidade: true, uf: true } },
+        bairro: { select: { id: true, nome: true, municipio: { select: { nome: true, uf: true } } } },
         respostas: {
           include: {
             perfilFornecedor: {
@@ -461,7 +461,7 @@ export class ChamadosService {
         tipo: TipoNotificacao.AGORA_CHAMADO_ATENDIDO,
         titulo: 'Seu chamado foi atendido!',
         mensagem: `${perfil.nomeComercial} aceitou seu chamado por R$ ${resultado.valor}. O pedido já foi iniciado!`,
-        link: `/cliente/agora/pedidos/${resultado.pedidoId}`,
+        link: `/agora/pedidos/${resultado.pedidoId}`,
       });
     }
 

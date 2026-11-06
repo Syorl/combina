@@ -148,6 +148,16 @@ async function InicioOrganizador() {
   return (
     <>
       <ProximoPasso passos={passos} />
+      <Link href="/agora" className="comprime agora-ceu group relative flex items-center gap-4 overflow-hidden rounded-3xl p-5 shadow-card transition-shadow hover:shadow-marca">
+        <span aria-hidden="true" className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-combina-primary text-2xl text-white shadow-marca transition-transform group-hover:-rotate-6">
+          ⚡
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-xl font-extrabold tracking-[-0.4px]">Pra agora</span>
+          <span className="text-sm text-combina-text-subtle">Pizza, cerveja, gelo ou mesa no bar de quem está aberto perto, ainda hoje.</span>
+        </span>
+        <Icone nome="seta" tamanho={20} className="shrink-0 text-combina-primary-dark transition-transform group-hover:translate-x-1" />
+      </Link>
       {principal ? (
         <ViewTransition name={`evento-${principal.id}`} share="morph" default="none">
           <Link href={`/organizador/eventos/${principal.id}`} className="comprime flex flex-col gap-1 rounded-3xl bg-combina-dark p-6 text-white shadow-marca transition-shadow hover:shadow-dropdown">

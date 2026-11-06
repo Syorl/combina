@@ -36,8 +36,8 @@ export class AgoraClienteController {
 
   @Get('fornecedores/:id/cardapio')
   @UseGuards(JwtOpcionalGuard)
-  obterCardapio(@Param('id', ParseUUIDPipe) id: string) {
-    return this.clienteService.obterCardapio(id);
+  obterCardapio(@Param('id', ParseUUIDPipe) id: string, @Query('ordenacao') ordenacao?: string) {
+    return this.clienteService.obterCardapio(id, ordenacao);
   }
 
   // ---------------------------------------------------------------------------
