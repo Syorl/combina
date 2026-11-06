@@ -15,6 +15,7 @@ import { modeloAvaliarEvento } from '../modelos/avaliar-evento.modelo';
 import { modeloNovaMensagem } from '../modelos/nova-mensagem.modelo';
 import { modeloComunicadoAdmin } from '../modelos/comunicado-admin.modelo';
 import { modeloNotificacaoGenerica } from '../modelos/notificacao-generica.modelo';
+import { modeloConviteEvento } from '../modelos/convite-evento.modelo';
 
 export const MODELOS_VALIDOS = [
   'boas-vindas',
@@ -29,6 +30,7 @@ export const MODELOS_VALIDOS = [
   'avaliar-evento',
   'nova-mensagem',
   'comunicado-admin',
+  'convite-evento',
 ] as const;
 
 export type TipoModeloValido = (typeof MODELOS_VALIDOS)[number];
@@ -89,6 +91,8 @@ export class EmailsService {
         return modeloNovaMensagem(dadosComSite as any);
       case 'comunicado-admin':
         return modeloComunicadoAdmin(dadosComSite as any);
+      case 'convite-evento':
+        return modeloConviteEvento(dadosComSite as any);
       case 'notificacao-generica':
         return modeloNotificacaoGenerica(dadosComSite as any);
       default:

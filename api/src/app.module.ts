@@ -19,6 +19,7 @@ import { ContaModule } from './modules/conta/conta.module';
 import { AvaliacoesModule } from './modules/avaliacoes/avaliacoes.module';
 import { CancelamentosModule } from './modules/cancelamentos/cancelamentos.module';
 import { ContratacoesModule } from './modules/contratacoes/contratacoes.module';
+import { ConvidadosModule } from './modules/convidados/convidados.module';
 import { EquipeModule } from './modules/equipe/equipe.module';
 import { EventosModule } from './modules/eventos/eventos.module';
 import { FavoritosModule } from './modules/favoritos/favoritos.module';
@@ -73,6 +74,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     TarefasModule,
     AgendaModule,
     EquipeModule,
+    ConvidadosModule,
     DenunciasModule,
     ModeracaoModule,
     LocalidadesModule,
