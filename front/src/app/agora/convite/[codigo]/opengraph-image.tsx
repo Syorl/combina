@@ -8,7 +8,12 @@ export const contentType = 'image/png';
 
 export default async function Image({ params }: { params: Promise<{ codigo: string }> }) {
   const { codigo } = await params;
-  const convite = await buscarConvitePublico(codigo);
+  let convite: any = null;
+  try {
+    convite = await buscarConvitePublico(codigo);
+  } catch {
+    convite = null;
+  }
 
   const titulo = convite?.titulo ?? 'Link da Galera';
   const subtitulo = convite?.empresa

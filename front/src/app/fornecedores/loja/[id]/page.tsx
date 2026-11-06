@@ -199,26 +199,26 @@ export default async function LojaPublica({ params, searchParams }: Props) {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="secao-quem-contratou">
                 {quemContratou.map((rec) => (
                   <Link
-                    key={rec.perfilFornecedor.id}
-                    href={caminhoLoja(rec.perfilFornecedor.id)}
+                    key={rec.id}
+                    href={caminhoLoja(rec.id)}
                     className="comprime flex items-center gap-3 rounded-2xl border border-combina-border-light bg-combina-surface p-3.5 shadow-card transition-shadow hover:shadow-marca"
                   >
                     <span
                       aria-hidden="true"
                       className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-combina-primary-light text-base font-extrabold text-combina-primary-dark"
                     >
-                      {rec.perfilFornecedor.nomeComercial.slice(0, 1)}
+                      {rec.nomeComercial.slice(0, 1)}
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-sm font-bold text-combina-dark">
-                        {rec.perfilFornecedor.nomeComercial}
+                        {rec.nomeComercial}
                       </span>
                       <span className="truncate text-xs text-combina-text-muted">
-                        {rec.perfilFornecedor.categorias.join(', ') || rec.categoria || 'Serviços para eventos'}
+                        {rec.categorias.join(', ') || 'Serviços para eventos'}
                       </span>
-                      {rec.perfilFornecedor.notaMedia ? (
+                      {rec.notaMedia ? (
                         <span className="mt-0.5 text-xs font-bold text-combina-primary">
-                          ★ {Number(rec.perfilFornecedor.notaMedia).toFixed(1)} ({rec.perfilFornecedor.totalAvaliacoes})
+                          ★ {Number(rec.notaMedia).toFixed(1)} ({rec.totalAvaliacoes})
                         </span>
                       ) : null}
                     </div>

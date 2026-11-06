@@ -42,15 +42,34 @@ export function BotaoCompartilhar({
     }
 
     // Fallback: cópia para o clipboard
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+    let copiou = false;
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
       try {
         await navigator.clipboard.writeText(urlFinal);
-        setCopiado(true);
-        setTimeout(() => setCopiado(false), 2500);
+        copiou = true;
       } catch {
-        // Ignora falhas silenciosas
+        copiou = false;
       }
     }
+
+    if (!copiou && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = urlFinal;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        // Ignora
+      }
+    }
+
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 2500);
   };
 
   const estiloBase =

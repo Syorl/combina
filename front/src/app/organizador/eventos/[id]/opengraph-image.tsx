@@ -9,8 +9,13 @@ export const contentType = 'image/png';
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const res = await chamarApi<Evento>(`/eventos/${id}`);
-  const evento = res.ok && res.dados ? res.dados : null;
+  let evento: Evento | null = null;
+  try {
+    const res = await chamarApi<Evento>(`/eventos/${id}`);
+    if (res.ok && res.dados) evento = res.dados;
+  } catch {
+    evento = null;
+  }
 
   const nome = evento?.nome ?? 'Evento Especial';
   const tipo = 'Evento no Combina';
