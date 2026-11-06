@@ -31,6 +31,7 @@ import { PublicoModule } from './modules/publico/publico.module';
 import { AdminGestaoModule } from './modules/admin/admin.module';
 import { AgoraModule } from './modules/agora/agora.module';
 import { AdminAgoraModule } from './modules/agora/admin/admin-agora.module';
+import { RecomendacoesModule } from './modules/recomendacoes/recomendacoes.module';
 import { LocalidadesModule } from './modules/localidades/localidades.module';
 import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
 import { OcorrenciasModule } from './modules/ocorrencias/ocorrencias.module';
@@ -90,7 +91,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     AgoraGrupoModule,
     AdminOperacaoModule,
     AdminGestaoModule,
-    AgoraModule,
+    RecomendacoesModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerTurmaGuard }],
