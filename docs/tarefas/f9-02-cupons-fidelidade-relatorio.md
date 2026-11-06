@@ -1,6 +1,6 @@
 # Relatório f9-02-cupons-fidelidade
 Branch: tarefa/f9-02-cupons-fidelidade
-Status: parcial (falta ligar cupom/fidelidade ao `POST /agora/pedidos`, que ainda não existe na f8-01)
+Status: concluído (correções aplicadas: cupom e fidelidade ligados ao `POST /agora/pedidos`)
 
 ## Feito
 - Merge de `f8-01` (schema do Agora) e `f8-04` (carrinho). Migration `20261106014859_cupons_fidelidade` vem depois das do Agora; inclui CHECKs (valor > 0, % ≤ 90, `usos_totais <= limite_total`) e a ação de auditoria `ADMIN_CUPOM_DESATIVADO`.
@@ -27,3 +27,13 @@ Status: parcial (falta ligar cupom/fidelidade ao `POST /agora/pedidos`, que aind
 
 ## Dúvidas
 - Cupom da plataforma de indicação fixo em R$ 10: valor simbólico, mudar se preferirem.
+
+## Correções (f9-02-correcoes)
+- `git merge main`: conflitos resolvidos. A migration dos cupons foi renomeada para `20261106030000_cupons_fidelidade` (depois das do Agora) e a nova `20261106030904_pedido_agora_desconto` acrescenta `desconto`, `descontoFidelidade` e `cupomId` ao `PedidoAgora`.
+- `POST /agora/pedidos` aceita `codigoCupom?` (campos desconhecidos como `total`/`desconto` continuam sendo rejeitados). Cupom e prêmio do cartão são aplicados na MESMA transação do pedido (`BeneficiosPedidoService`, chamado pelo repositório); o total sai do servidor: subtotal + taxa − cupom − prêmio. Cupom inválido ou sem estoque derruba o pedido inteiro.
+- Recusa, cancelamento e expiração (cron e leitura preguiçosa) devolvem o uso do cupom e o prêmio (`liberarBeneficiosDoPedido`, idempotente, dentro da transação da mudança de status).
+- Selo do cartão = pedidos CONCLUIDO menos resgates; conta sozinho ao concluir (testado até o prêmio e o novo ciclo).
+- Front: `codigoCupom` vai no pedido; o acompanhamento mostra as linhas de cupom e de prêmio. Tipos do cliente do Agora (f8-04) ficaram em `types/agora-cliente.ts` (o `types/agora.ts` da main é o do fornecedor, f8-05) e as ações do cliente foram unidas às da galera (f8-06) em `features/agora/actions.ts`.
+- Testes: `cupons-pedido-agora.spec.ts` (5): total do servidor, mass assignment, rollback, devolução em recusa/cancelamento/expiração, concorrência (2 pedidos, cupom de 1 uso) e fidelidade completa. Unit: 507 passando. Integração `cupons|agora|admin-agora`: 31 passando.
+- E2E no navegador: fornecedor criou o cupom na tela; o cliente abriu o cardápio, pôs 2 pizzas no carrinho, aplicou BEMVINDO10 (R$ 100 → R$ 90) e fez o pedido; banco: desconto 10,00, total 90,00, uso 1.
+- Pendência (não é da f9-02): a página de acompanhamento do pedido dá erro porque o front da f8-04 que está nesta branch espera `p.fornecedor` e a API real devolve `perfilFornecedor`. A `tarefa/f8-04` mais nova provavelmente já alinha isso; ela não pôde ser mesclada aqui por conflitos nos controllers do Agora.
