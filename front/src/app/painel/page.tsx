@@ -117,14 +117,18 @@ export default async function Painel() {
 }
 
 async function InicioOrganizador() {
-  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas] = await Promise.all([
+  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas, pecaDeNovoResp, favoritosPertoResp] = await Promise.all([
     chamarApi<ConvitePendente[]>('/convites'),
     chamarApi<EventoDaEquipe[]>('/eventos/equipe'),
     chamarApi<PaginaApi<Evento>>('/eventos', { query: { porPagina: 3 } }),
     chamarApi<MeusCreditos>('/contratacoes/meus-creditos'),
     chamarApi<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 20 } }),
     chamarApi<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { porPagina: 20 } }),
+    chamarApi<FornecedorPublico[]>('/recomendacoes/organizador/peca-de-novo'),
+    chamarApi<FornecedorPublico[]>('/recomendacoes/organizador/favoritos-perto'),
   ]);
+  const pecaDeNovo = pecaDeNovoResp.ok && Array.isArray(pecaDeNovoResp.dados) ? pecaDeNovoResp.dados : [];
+  const favoritosPerto = favoritosPertoResp.ok && Array.isArray(favoritosPertoResp.dados) ? favoritosPertoResp.dados : [];
   const saldoCredito = creditos.ok ? creditos.dados?.saldoDisponivel : undefined;
   const aguardandoSinal = (contratacoes.ok ? (contratacoes.dados?.dados ?? []) : []).filter(
     (c) => c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm && new Date(c.preReservaExpiraEm) > new Date(),
@@ -211,6 +215,64 @@ async function InicioOrganizador() {
           <Icone nome="pino" className="text-combina-primary" /> Escolha a sua cidade para ver fornecedores perto de você
         </Link>
       )}
+
+      {pecaDeNovo.length > 0 ? (
+        <section aria-label="Peça de novo" className="flex flex-col gap-3">
+          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Peça de novo</h2>
+          <Carrossel rotulo="Fornecedores já contratados por você" classe="-mx-4 md:mx-0" classeLista="px-4 pb-2 md:px-0">
+            {pecaDeNovo.map((f, i) => (
+              <li key={f.id} className="anim-entrar w-60" style={{ ['--i' as string]: i }}>
+                <Link href={`/organizador/marketplace/${f.id}`} className="comprime flex h-full flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
+                  <span className="relative flex h-28 items-center justify-center bg-combina-primary-light">
+                    {f.capaUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={f.capaUrl} alt="" loading="lazy" width={1920} height={640} className="absolute inset-0 size-full object-cover" />
+                    ) : (
+                      <IlustracaoCategoria categoria={f.servicos?.[0]?.categoria ?? 'OUTROS'} className="size-20" />
+                    )}
+                  </span>
+                  <span className="flex flex-col gap-0.5 p-3">
+                    <span className="truncate font-extrabold">{f.nomeComercial}</span>
+                    <span className="text-xs text-combina-text-muted">
+                      {f.notaMedia === null || f.notaMedia === undefined ? 'Fornecedor parceiro' : `★ ${Number(f.notaMedia).toFixed(1).replace('.', ',')}`}
+                      {` · ${f.cidade}/${f.uf}`}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </Carrossel>
+        </section>
+      ) : null}
+
+      {favoritosPerto.length > 0 ? (
+        <section aria-label="Seus favoritos perto" className="flex flex-col gap-3">
+          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Seus favoritos perto</h2>
+          <Carrossel rotulo="Seus favoritos que atendem a sua região" classe="-mx-4 md:mx-0" classeLista="px-4 pb-2 md:px-0">
+            {favoritosPerto.map((f, i) => (
+              <li key={f.id} className="anim-entrar w-60" style={{ ['--i' as string]: i }}>
+                <Link href={`/organizador/marketplace/${f.id}`} className="comprime flex h-full flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
+                  <span className="relative flex h-28 items-center justify-center bg-combina-primary-light">
+                    {f.capaUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={f.capaUrl} alt="" loading="lazy" width={1920} height={640} className="absolute inset-0 size-full object-cover" />
+                    ) : (
+                      <IlustracaoCategoria categoria={f.servicos?.[0]?.categoria ?? 'OUTROS'} className="size-20" />
+                    )}
+                  </span>
+                  <span className="flex flex-col gap-0.5 p-3">
+                    <span className="truncate font-extrabold">{f.nomeComercial}</span>
+                    <span className="text-xs text-combina-text-muted">
+                      {f.notaMedia === null || f.notaMedia === undefined ? 'Favorito' : `★ ${Number(f.notaMedia).toFixed(1).replace('.', ',')}`}
+                      {` · ${f.cidade}/${f.uf}`}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </Carrossel>
+        </section>
+      ) : null}
 
       {aguardandoSinal.length > 0 ? (
         <section aria-label="Sinais a pagar" className="flex flex-col gap-3 rounded-2xl bg-combina-warning-bg p-5">

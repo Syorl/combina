@@ -5,28 +5,49 @@ import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Icone } from '@/components/ui/icones';
 import { CaixaMarcar } from '@/components/ui/controles';
 import { Dados, Secao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
+import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
 import { cancelarEvento } from '@/features/eventos/actions';
 import { AbasEvento } from '@/features/eventos/contexto';
 import { JornadaEvento } from '@/features/eventos/jornada';
-import { STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
+import { CATEGORIAS, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import { chamarApi } from '@/lib/api';
 import type { Contratacao, DashboardEvento, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
+
+interface RecomendacaoEventoResposta {
+  mensagem: string;
+  categoriasContratadas: string[];
+  categoriasFaltando: string[];
+  recomendacoes: Array<{
+    categoria: string;
+    fornecedores: Array<{
+      id: string;
+      nomeComercial: string;
+      cidade: string;
+      uf: string;
+      fotoUrl: string | null;
+      notaMedia: number | null;
+      totalAvaliacoes: number;
+    }>;
+  }>;
+}
 
 export default async function DetalheEvento({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ dataAlterada?: string; criado?: string }> }) {
   const id = exigirUuid((await params).id);
   const sp = await searchParams;
   const dataAlterada = sp.dataAlterada === '1';
   const criado = sp.criado === '1';
-  const [evento, solicitacoes, contratacoes, tarefas] = await Promise.all([
+  const [evento, solicitacoes, contratacoes, tarefas, recEventoResp] = await Promise.all([
     buscar<Evento>(`/eventos/${id}`),
     buscar<PaginaApi<Solicitacao>>('/solicitacoes/enviadas', { query: { eventoId: id, porPagina: 50 } }),
     buscar<PaginaApi<Contratacao>>('/contratacoes', { query: { porPagina: 50 } }),
     buscar<Tarefa[]>(`/eventos/${id}/tarefas`),
+    chamarApi<RecomendacaoEventoResposta>(`/recomendacoes/evento/${id}`),
   ]);
   // Resumo consolidado vindo da API; se falhar, a jornada continua com o que a página já carregou.
   const dashResp = await chamarApi<DashboardEvento>(`/eventos/${id}/dashboard`);
   const dash = dashResp.ok ? dashResp.dados : null;
+  const recEvento = recEventoResp.ok ? recEventoResp.dados : null;
   const doEvento = contratacoes.dados.filter((c) => c.eventoId === id);
   const ativo = evento.status === 'ATIVO';
   const comparaveis = solicitacoes.dados.flatMap((s) => s.propostas.filter((p) => p.status === 'ENVIADA').map((p) => ({ id: p.id, valor: p.valor, fornecedor: s.perfilFornecedor?.nomeComercial ?? 'Fornecedor' })));
@@ -41,6 +62,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
       ].filter(Boolean).join(', ')}
       acoes={ativo ? (
         <>
+          <BotaoCompartilhar titulo={evento.nome} texto={`Confira o evento ${evento.nome} no Combina!`} />
           <Link href={`/organizador/marketplace?eventoId=${id}`} className={classeBotao}>
             <Icone nome="busca" tamanho={18} /> Buscar fornecedores
           </Link>
@@ -53,6 +75,58 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
       {criado ? <Celebracao titulo="Evento criado!" texto="Agora é escolher os fornecedores: a jornada abaixo mostra o próximo passo." /> : null}
 
       {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} dash={dash} /> : null}
+
+      {ativo && recEvento && recEvento.categoriasFaltando.length > 0 ? (
+        <section aria-label="Recomendações para completar o evento" className="rounded-3xl border border-combina-border-focus bg-combina-primary-light/40 p-5 md:p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-combina-primary-dark">
+                Sugestão inteligente
+              </span>
+              <h2 className="text-lg font-extrabold text-combina-dark">
+                {recEvento.mensagem}
+              </h2>
+            </div>
+            <Link
+              href={`/organizador/marketplace?eventoId=${id}`}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-combina-surface px-4 py-1.5 text-xs font-bold text-combina-dark shadow-sm hover:bg-white"
+            >
+              Explorar categorias <Icone nome="seta" tamanho={14} />
+            </Link>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {recEvento.recomendacoes.flatMap((r) =>
+              r.fornecedores.map((f) => (
+                <Link
+                  key={f.id}
+                  href={`/organizador/marketplace/${f.id}`}
+                  className="comprime flex items-center gap-3 rounded-2xl bg-white p-3 shadow-card transition-shadow hover:shadow-marca"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-combina-primary-light text-sm font-extrabold text-combina-primary-dark"
+                  >
+                    {f.nomeComercial.slice(0, 1)}
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-xs font-bold text-combina-dark">{f.nomeComercial}</span>
+                    <span className="text-[11px] font-semibold text-combina-text-muted">
+                      {CATEGORIAS[r.categoria as keyof typeof CATEGORIAS] || r.categoria}
+                    </span>
+                    {f.notaMedia ? (
+                      <span className="text-[11px] font-bold text-combina-primary">
+                        ★ {Number(f.notaMedia).toFixed(1)} ({f.totalAvaliacoes})
+                      </span>
+                    ) : null}
+                  </div>
+                  <Icone nome="seta" tamanho={14} className="shrink-0 text-combina-text-muted" />
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-5 md:gap-6">

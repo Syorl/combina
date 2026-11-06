@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Secao, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
+import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { JsonLd, SemVitrine, TrilhaPublica, categoriasDe, negocioLocal, precoMinimo, trilhaJsonLd } from '@/features/publico/componentes';
-import { buscarDisponibilidade, buscarLoja, buscarPacotes, caminhoCidade, caminhoLoja, listarAvaliacoes, slugDaCategoria, type FornecedorVitrine } from '@/features/publico/dados';
+import { buscarDisponibilidade, buscarLoja, buscarPacotes, buscarQuemContratou, caminhoCidade, caminhoLoja, listarAvaliacoes, slugDaCategoria, type FornecedorVitrine } from '@/features/publico/dados';
 import { ComentariosPublicos } from '@/features/publico/comentarios';
 import { CalendarioDisponibilidade } from '@/features/disponibilidade/calendario-disponibilidade';
 import { VitrinePacotes } from '@/features/pacotes/vitrine-pacotes';
@@ -60,9 +61,14 @@ export default async function LojaPublica({ params, searchParams }: Props) {
   const mes = pedido && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= hojeMes ? pedido : hojeMes;
   const paginaAvaliacoes = Math.min(50, Math.max(1, Number.parseInt(busca.avaliacoes ?? '1', 10) || 1));
   const ordenarPorAvaliacoes = busca.ordem === 'avaliacoes';
-  const [pacotesBrutos, disp, avaliacoes] = f
-    ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes), f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null])
-    : [[], null, null];
+  const [pacotesBrutos, disp, avaliacoes, quemContratou] = f
+    ? await Promise.all([
+        buscarPacotes(f.id),
+        buscarDisponibilidade(f.id, mes),
+        f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null,
+        buscarQuemContratou(f.id),
+      ])
+    : [[], null, null, []];
   const pacotes = ordenarPorAvaliacoes
     ? [...pacotesBrutos].sort((a, b) => (Number(b.notaMedia ?? 0)) - (Number(a.notaMedia ?? 0)))
     : pacotesBrutos;
@@ -187,6 +193,41 @@ export default async function LojaPublica({ params, searchParams }: Props) {
               </ul>
             )}
           </Secao>
+
+          {quemContratou && quemContratou.length > 0 ? (
+            <Secao titulo={`Quem contratou ${f.nomeComercial} também contratou:`} id="recomendacoes">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="secao-quem-contratou">
+                {quemContratou.map((rec) => (
+                  <Link
+                    key={rec.perfilFornecedor.id}
+                    href={caminhoLoja(rec.perfilFornecedor.id)}
+                    className="comprime flex items-center gap-3 rounded-2xl border border-combina-border-light bg-combina-surface p-3.5 shadow-card transition-shadow hover:shadow-marca"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-combina-primary-light text-base font-extrabold text-combina-primary-dark"
+                    >
+                      {rec.perfilFornecedor.nomeComercial.slice(0, 1)}
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-sm font-bold text-combina-dark">
+                        {rec.perfilFornecedor.nomeComercial}
+                      </span>
+                      <span className="truncate text-xs text-combina-text-muted">
+                        {rec.perfilFornecedor.categorias.join(', ') || rec.categoria || 'Serviços para eventos'}
+                      </span>
+                      {rec.perfilFornecedor.notaMedia ? (
+                        <span className="mt-0.5 text-xs font-bold text-combina-primary">
+                          ★ {Number(rec.perfilFornecedor.notaMedia).toFixed(1)} ({rec.perfilFornecedor.totalAvaliacoes})
+                        </span>
+                      ) : null}
+                    </div>
+                    <Icone nome="seta" tamanho={16} className="shrink-0 text-combina-text-muted" />
+                  </Link>
+                ))}
+              </div>
+            </Secao>
+          ) : null}
         </div>
 
         <aside aria-label="Pedir proposta" className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card lg:sticky lg:top-6">
@@ -202,9 +243,7 @@ export default async function LojaPublica({ params, searchParams }: Props) {
             <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}?acao=favoritar`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white text-sm font-bold hover:bg-combina-background">
               <Icone nome="estrela" tamanho={16} /> Favoritar
             </Link>
-            <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white text-sm font-bold hover:bg-combina-background">
-              <Icone nome="mensagem" tamanho={16} /> Conversar
-            </Link>
+            <BotaoCompartilhar titulo={f.nomeComercial} texto={`Conheça ${f.nomeComercial} no Combina!`} />
           </div>
           {disp ? (
             <div id="datas" className="border-t border-combina-border-light pt-3">

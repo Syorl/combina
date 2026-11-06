@@ -118,6 +118,27 @@ export async function buscarLoja(id: string): Promise<{ status: number; loja: Fo
   return { status: r.status, loja: r.dados };
 }
 
+export interface RecomendacaoCoocorrencia {
+  perfilFornecedor: {
+    id: string;
+    nomeComercial: string;
+    cidade: string;
+    uf: string;
+    fotoUrl: string | null;
+    notaMedia: number | null;
+    totalAvaliacoes: number;
+    categorias: string[];
+  };
+  coocorrencias: number;
+  categoria: string | null;
+}
+
+/** Coocorrência de contratações: quem contratou este fornecedor também contratou... */
+export async function buscarQuemContratou(fornecedorId: string): Promise<RecomendacaoCoocorrencia[]> {
+  const r = await buscarPublica<RecomendacaoCoocorrencia[]>(`/recomendacoes/quem-contratou/${fornecedorId}`);
+  return r.dados ?? [];
+}
+
 export async function listarAvaliacoes(id: string, pagina = 1): Promise<Pagina<AvaliacaoPublica> | null> {
   return (await buscarPublica<Pagina<AvaliacaoPublica>>(`/publico/fornecedores/${id}/avaliacoes`, { pagina, porPagina: 6 })).dados;
 }
