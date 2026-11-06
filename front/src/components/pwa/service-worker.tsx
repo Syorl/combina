@@ -1,10 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { limparCacheOffline } from '@/lib/offline-cliente';
 
-/** Registra o service worker (só em produção) e avisa quando há uma versão nova esperando. */
-export function RegistrarServiceWorker() {
+/**
+ * Registra o service worker (só em produção) e avisa quando há uma versão nova esperando.
+ * `usuario` é o id offline de quem está logado (ou null): o SW apaga as páginas guardadas de qualquer outra pessoa.
+ */
+export function RegistrarServiceWorker({ usuario }: { usuario: string | null }) {
   const [nova, setNova] = useState<ServiceWorker | null>(null);
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    if (!usuario) {
+      void limparCacheOffline();
+      return;
+    }
+    void navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ tipo: 'USUARIO', usuario }));
+  }, [usuario]);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;

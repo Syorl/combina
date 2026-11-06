@@ -11,6 +11,8 @@ import { RastreadorRota } from '@/components/ui/rastreador-rota';
 import { Toaster } from '@/components/ui/toasts';
 import { SITE_URL } from '@/lib/site';
 import { lerTema } from '@/lib/tema';
+import { idOffline } from '@/lib/offline';
+import { obterUsuario } from '@/lib/sessao';
 import '../styles/globals.css';
 
 // Plus Jakarta Sans (variável, 200–800), servida do próprio site: sem pedido a terceiros e sem rede no build.
@@ -43,16 +45,20 @@ export async function generateViewport(): Promise<Viewport> {
 // O tema vem do cookie `tema`, lido aqui no servidor: a primeira pintura já sai no modo certo, sem piscar.
 export default async function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   const tema = lerTema((await cookies()).get('tema')?.value);
+  // Dono das páginas guardadas para leitura offline (hash do id, nunca o token): o service worker só guarda HTML com esta marca.
+  const usuario = await obterUsuario();
+  const donoOffline = usuario ? idOffline(usuario.id) : null;
   return (
     <html lang="pt-BR" data-tema={tema} className={jakarta.variable}>
       <body className="font-sans antialiased">
+        {donoOffline ? <meta name="combina-usuario" content={donoOffline} /> : null}
         {/* Transição de página: fade + leve deslize (CSS em globals.css); elementos com `name` fazem o morph entre telas. */}
         <Movimento>
           <ViewTransition default="auto">{children}</ViewTransition>
           {modal}
         </Movimento>
         <FaixaSemConexao />
-        <RegistrarServiceWorker />
+        <RegistrarServiceWorker usuario={donoOffline} />
         <InstalarApp />
         <Suspense fallback={null}>
           <RastreadorRota />
