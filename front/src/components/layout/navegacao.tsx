@@ -24,7 +24,7 @@ export function NavegacaoDesktop({ itens, conversasNaoLidas = 0 }: { itens: Item
   const caminho = usePathname();
   const grupo = useId();
   return (
-    <nav aria-label="Navegação principal" className="hidden flex-1 flex-wrap gap-1 md:flex">
+    <nav aria-label="Navegação principal" className="hidden flex-1 flex-wrap gap-0.5 md:flex">
       {itens.map((item) => {
         const atual = ativo(caminho, item.href);
         return (
@@ -32,7 +32,7 @@ export function NavegacaoDesktop({ itens, conversasNaoLidas = 0 }: { itens: Item
             key={item.href}
             href={item.href}
             aria-current={atual ? 'page' : undefined}
-            className={`relative rounded-xl px-3.5 py-3 text-sm transition-colors ${atual ? 'font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-primary-hover'}`}
+            className={`relative whitespace-nowrap rounded-xl px-2.5 py-3 text-sm transition-colors 2xl:px-3.5 ${atual ? 'font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-primary-hover'}`}
           >
             {atual ? <m.span layoutId={`aba-${grupo}`} transition={MOLA} aria-hidden="true" className="absolute inset-0 -z-0 rounded-xl bg-combina-primary-light" /> : null}
             <span className="relative inline-flex items-center gap-1.5">{item.rotulo}{item.href === '/conversas' ? <SeloNaoLidas inicial={conversasNaoLidas} /> : null}</span>

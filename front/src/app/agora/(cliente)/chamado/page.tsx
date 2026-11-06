@@ -4,7 +4,7 @@ import { NovoChamado } from '@/features/agora/chamado';
 import { ehCategoria } from '@/features/agora/rotulos';
 import { chamarApi } from '@/lib/api';
 import { lerLocal } from '@/lib/local';
-import type { FornecedorAberto } from '@/types/agora';
+import { normalizarAbertos } from '@/features/agora/normalizar';
 
 export const metadata: Metadata = { title: 'Pedido aberto' };
 
@@ -14,7 +14,7 @@ export default async function PaginaNovoChamado({ searchParams }: { searchParams
   const b = await searchParams;
   const local = await lerLocal();
   const r = await chamarApi<unknown>('/agora/abertos', { query: { municipioId: local?.codigo, bairroId: local?.bairro?.id } });
-  const abertos = (Array.isArray(r.dados) ? r.dados : ((r.dados as { itens?: FornecedorAberto[] } | null)?.itens ?? [])) as FornecedorAberto[];
+  const abertos = normalizarAbertos(r.dados);
   return (
     <Pagina titulo="Pedido aberto" descricao="Descreva o que quer e mande para vários fornecedores de uma vez. O primeiro que aceitar leva.">
       <NovoChamado

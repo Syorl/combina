@@ -75,7 +75,7 @@ function Contador({ qtd, max, nome, aoMudar }: { qtd: number; max: number; nome:
       </button>
     );
   return (
-    <m.div layout transition={MOLA} className="flex items-center gap-1 rounded-full bg-combina-dark p-1 text-combina-surface">
+    <m.div layout transition={MOLA} className="flex items-center gap-1 rounded-full bg-combina-dark p-1 text-white">
       <button type="button" onClick={() => aoMudar(qtd - 1)} aria-label={`Tirar um ${nome}`} className="grid size-8 place-items-center rounded-full text-lg font-extrabold hover:bg-white/10">
         −
       </button>
@@ -224,8 +224,8 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
         </div>
         <div className="relative mx-4 -mt-12 flex flex-col gap-3 rounded-[24px] bg-combina-surface p-4 shadow-hover md:mx-6 md:-mt-14 md:flex-row md:items-center md:p-5">
-          <span className="-mt-12 md:mt-0">
-            <span className="block rounded-[18px] border-4 border-combina-surface bg-combina-surface shadow-card">
+          <span className="-mt-12 w-fit md:mt-0">
+            <span className="block w-fit rounded-[18px] border-4 border-combina-surface bg-combina-surface shadow-card">
               <LogoFornecedor logoUrl={f.logoUrl} categoria={f.categoria} tamanho="size-20" />
             </span>
           </span>
@@ -262,13 +262,13 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
               ))}
             </nav>
           </div>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold">Cardápio de hoje</h2>
             <div role="radiogroup" aria-label="Ordenar" className="flex rounded-full bg-combina-background p-1 text-[13px]">
               {(['cardapio', 'avaliados'] as const).map((o) => (
-                <button key={o} type="button" role="radio" aria-checked={ordem === o} onClick={() => setOrdem(o)} className={`relative min-h-9 rounded-full px-3 font-bold ${ordem === o ? 'text-combina-dark' : 'text-combina-text-muted'}`}>
+                <button key={o} type="button" role="radio" aria-checked={ordem === o} onClick={() => setOrdem(o)} className={`relative min-h-9 whitespace-nowrap rounded-full px-3 font-bold ${ordem === o ? 'text-combina-dark' : 'text-combina-text-muted'}`}>
                   {ordem === o ? <m.span layoutId={`ordem-${grupo}`} transition={MOLA} className="absolute inset-0 rounded-full bg-combina-surface shadow-card" /> : null}
-                  <span className="relative">{o === 'cardapio' ? 'Do cardápio' : 'Mais bem avaliados'}</span>
+                  <span className="relative">{o === 'cardapio' ? 'Cardápio' : 'Mais bem avaliados'}</span>
                 </button>
               ))}
             </div>

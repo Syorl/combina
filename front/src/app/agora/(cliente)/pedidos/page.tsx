@@ -6,7 +6,8 @@ import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
 import { MODOS_AGORA, STATUS_PEDIDO_AGORA } from '@/features/agora/rotulos';
 import { chamarApi } from '@/lib/api';
 import { formatarBRL, formatarData } from '@/lib/formatar';
-import type { PedidoAgora, StatusPedidoAgora } from '@/types/agora';
+import { normalizarPedidos } from '@/features/agora/normalizar';
+import type { StatusPedidoAgora } from '@/types/agora';
 
 export const metadata: Metadata = { title: 'Meus pedidos Agora' };
 
@@ -24,7 +25,7 @@ const COR: Record<StatusPedidoAgora, string> = {
 
 export default async function MeusPedidosAgora() {
   const r = await chamarApi<unknown>('/agora/pedidos');
-  const pedidos = (Array.isArray(r.dados) ? r.dados : ((r.dados as { itens?: PedidoAgora[] } | null)?.itens ?? [])) as PedidoAgora[];
+  const pedidos = normalizarPedidos(r.dados);
   return (
     <Pagina
       titulo="Meus pedidos Agora"
