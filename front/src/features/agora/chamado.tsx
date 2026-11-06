@@ -67,7 +67,7 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
           {LISTA_CATEGORIAS.map((c) => {
             const on = categorias.includes(c);
             return (
-              <button key={c} type="button" aria-pressed={on} onClick={() => setCategorias((s) => (on ? s.filter((x) => x !== c) : [...s, c]))} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold ${on ? 'bg-combina-dark text-combina-surface' : 'bg-combina-background text-combina-text-subtle'}`}>
+              <button key={c} type="button" aria-pressed={on} onClick={() => setCategorias((s) => (on ? s.filter((x) => x !== c) : [...s, c]))} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold ${on ? 'bg-combina-dark text-white' : 'bg-combina-background text-combina-text-subtle'}`}>
                 <span aria-hidden="true">{CATEGORIAS_AGORA[c].emoji}</span>
                 {CATEGORIAS_AGORA[c].rotulo}
               </button>

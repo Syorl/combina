@@ -33,6 +33,11 @@ services:
       # "Modo apresentação" (docs/deploy.md): a turma toda sai do mesmo IP.
       THROTTLE_GLOBAL_LIMITE: "2000"
       THROTTLE_AUTH_IP_LIMITE: "600"
+      # Combina Agora em modo demo (fornecedores demo aceitam e avançam pedidos sozinhos). A imagem sobe com
+      # NODE_ENV=production, que sozinho bloquearia o demo; por isso a chave dupla AGORA_DEMO + AGORA_DEMO_E2E,
+      # que só existe neste arquivo. Nunca copie estas duas linhas para outro compose.
+      AGORA_DEMO: "1"
+      AGORA_DEMO_E2E: "1"
     ports: ["4300:4000"]
     depends_on:
       database:

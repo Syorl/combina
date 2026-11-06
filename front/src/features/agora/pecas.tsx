@@ -47,8 +47,13 @@ export function mmss(ms: number): string {
   return h > 0 ? `${h}:${dois(min)}:${dois(seg)}` : `${dois(min)}:${dois(seg)}`;
 }
 
-export const horaCurta = (iso: string | null | undefined) =>
-  iso ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '';
+/** "20:30" a partir de ISO ou de um horário já no formato "20:30"; outro texto volta como veio. */
+export function horaCurta(valor: string | null | undefined): string {
+  if (!valor) return '';
+  if (/^\d{1,2}:\d{2}$/.test(valor)) return valor.padStart(5, '0');
+  if (Number.isNaN(Date.parse(valor))) return valor;
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(new Date(valor));
+}
 
 /** Fecha às "23h" ou "22h30". */
 export function fechaAs(iso: string | null | undefined): string {

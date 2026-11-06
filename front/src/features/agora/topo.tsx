@@ -234,7 +234,7 @@ function Frase({ filtros }: { filtros: FiltrosAgora }) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => alternarCategoria(c)}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors ${on ? 'bg-combina-dark text-combina-surface' : 'bg-combina-background text-combina-text-subtle hover:bg-combina-primary-light'}`}
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors ${on ? 'bg-combina-dark text-white' : 'bg-combina-background text-combina-text-subtle hover:bg-combina-primary-light'}`}
                     >
                       <span aria-hidden="true">{CATEGORIAS_AGORA[c].emoji}</span>
                       {CATEGORIAS_AGORA[c].rotulo}
@@ -292,13 +292,13 @@ function Combos({ combos, filtros }: { combos: ComboAgora[]; filtros: FiltrosAgo
                 aria-pressed={ativo}
                 onClick={() => router.push(urlAgora(ativo ? { ...filtros, combo: undefined, categoria: undefined } : { ...filtros, combo: c.id, categoria: c.categorias[0] }))}
                 style={{ '--i': i } as React.CSSProperties}
-                className={`anim-cascata comprime group flex h-full w-full flex-col items-start gap-2 rounded-[22px] p-4 text-left transition-colors ${ativo ? 'bg-combina-dark text-combina-surface' : 'bg-combina-surface shadow-card hover:shadow-hover'}`}
+                className={`sem-pilula anim-cascata comprime group flex h-full w-full flex-col items-start gap-2 rounded-[22px] p-4 text-left transition-colors ${ativo ? 'bg-combina-dark text-white' : 'bg-combina-surface shadow-card hover:shadow-hover'}`}
               >
                 <span aria-hidden="true" className={`grid size-12 place-items-center rounded-2xl text-2xl transition-transform group-hover:-rotate-6 group-hover:scale-110 ${ativo ? 'bg-white/10' : 'bg-combina-primary-light'}`}>
                   {emojiDoCombo(c)}
                 </span>
                 <span className="text-[15px] font-extrabold leading-5">{c.nome}</span>
-                {c.descricao ? <span className={`text-xs leading-4 ${ativo ? 'opacity-75' : 'text-combina-text-muted'}`}>{c.descricao}</span> : null}
+                {c.descricao ? <span className={`line-clamp-2 text-xs leading-4 ${ativo ? 'opacity-75' : 'text-combina-text-muted'}`}>{c.descricao}</span> : null}
               </button>
             </li>
           );

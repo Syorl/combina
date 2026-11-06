@@ -150,15 +150,13 @@ export class AvaliacoesItensService {
         evento: { select: { organizadorId: true, data: true } },
         proposta: {
           include: {
-            solicitacao: { select: { servicoId: true } },
+            solicitacao: { select: { servicoId: true, pacoteId: true } },
           },
         },
         perfilFornecedor: {
           select: {
             id: true,
             usuarioId: true,
-            servicos: { select: { id: true } },
-            pacotes: { select: { id: true } },
           },
         },
       },
@@ -181,12 +179,10 @@ export class AvaliacoesItensService {
       throw new BadRequestException('Avaliações só podem ser feitas após a data do evento.');
     }
 
-    // Identifica alvos válidos para esta contratação
-    const servicosValidos = new Set([
-      ...(contratacao.proposta.solicitacao?.servicoId ? [contratacao.proposta.solicitacao.servicoId] : []),
-      ...contratacao.perfilFornecedor.servicos.map((s) => s.id),
-    ]);
-    const pacotesValidos = new Set(contratacao.perfilFornecedor.pacotes.map((p) => p.id));
+    // Só vale o serviço/pacote da solicitação que virou esta contratação (não qualquer item do fornecedor).
+    const solicitacao = contratacao.proposta.solicitacao;
+    const servicosValidos = new Set(solicitacao?.servicoId ? [solicitacao.servicoId] : []);
+    const pacotesValidos = new Set(solicitacao?.pacoteId ? [solicitacao.pacoteId] : []);
 
     let temNotaCritica = false;
 
@@ -686,7 +682,7 @@ export class AvaliacoesItensService {
           id: item.id,
           nome: item.nome,
           descricao: item.descricao,
-          preco: item.preco.toString(),
+          preco: item.preco.toFixed(2),
           categoria: item.categoria,
           tipo: item.tipo,
           unidade: item.unidade,

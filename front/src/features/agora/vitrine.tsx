@@ -31,7 +31,7 @@ function CartaoOferta({ o, agora, filtros, indice }: { o: OfertaRelampago; agora
       <Link
         href={urlCardapio(o.perfilFornecedorId, filtros)}
         aria-disabled={acabou}
-        className={`anim-cascata comprime relative flex h-full flex-col gap-3 overflow-hidden rounded-[22px] bg-combina-dark p-4 text-combina-surface ${acabou ? 'pointer-events-none opacity-50' : ''}`}
+        className={`anim-cascata comprime relative flex h-full flex-col gap-3 overflow-hidden rounded-[22px] bg-combina-dark p-4 text-white ${acabou ? 'pointer-events-none opacity-50' : ''}`}
       >
         <span aria-hidden="true" className="agora-faisca pointer-events-none absolute -right-8 -top-10 size-36 rounded-full" />
         <span className="relative flex items-center gap-2">
@@ -132,7 +132,10 @@ function Radar({ abertos, filtros }: { abertos: FornecedorAberto[]; filtros: Fil
   const maxKm = Math.max(3, ...abertos.map((f) => f.distanciaKm ?? 0));
   const aneis = [0.25, 0.5, 0.75, 1];
   const ativo = abertos.find((f) => f.id === foco);
-  const raioPonto = (f: FornecedorAberto) => (f.distanciaKm === null || f.distanciaKm === undefined ? 0.92 : 0.14 + 0.78 * Math.min(1, f.distanciaKm / maxKm));
+  // Sem bairro escolhido a API não sabe a distância: os pontos seguem a ordem da lista (o primeiro mais perto do centro).
+  const semDistancia = abertos.every((f) => f.distanciaKm === null || f.distanciaKm === undefined);
+  const raioPonto = (f: FornecedorAberto, i: number) =>
+    f.distanciaKm === null || f.distanciaKm === undefined ? 0.3 + (0.5 * i) / Math.max(1, abertos.length - 1) : 0.18 + 0.64 * Math.min(1, f.distanciaKm / maxKm);
   return (
     <div className="flex flex-col gap-3">
       <div className="agora-radar relative mx-auto aspect-square w-full max-w-[520px] overflow-hidden rounded-full">
@@ -144,7 +147,7 @@ function Radar({ abertos, filtros }: { abertos: FornecedorAberto[]; filtros: Fil
             <path d="M0 0 L0 -96 A96 96 0 0 1 67.9 -67.9 Z" className="fill-combina-primary" opacity="0.12" />
           </g>
         </svg>
-        {aneis.slice(0, 3).map((a) => (
+        {(semDistancia ? [] : aneis.slice(0, 3)).map((a) => (
           <span key={a} aria-hidden="true" className="absolute left-1/2 text-[10px] font-bold text-combina-text-muted" style={{ top: `${50 - a * 48 + 1}%`, transform: 'translateX(-50%)' }}>
             {(maxKm * a).toFixed(maxKm * a < 10 ? 1 : 0).replace('.', ',')} km
           </span>
@@ -155,8 +158,9 @@ function Radar({ abertos, filtros }: { abertos: FornecedorAberto[]; filtros: Fil
         </span>
         <ul>
           {abertos.map((f, i) => {
-            const r = raioPonto(f) * 48;
-            const a = angulo(f.id);
+            const r = raioPonto(f, i) * 48;
+            // Sem distância, espalha pelo ângulo de ouro para os pontos não se sobreporem.
+            const a = semDistancia ? i * 2.39996 + 0.6 : angulo(f.id);
             return (
               <li key={f.id} className="absolute" style={{ left: `${50 + Math.sin(a) * r}%`, top: `${50 - Math.cos(a) * r}%` }}>
                 <m.span initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...MOLA, delay: 0.08 * Math.min(i, 10) }} className="block -translate-x-1/2 -translate-y-1/2">
@@ -184,7 +188,9 @@ function Radar({ abertos, filtros }: { abertos: FornecedorAberto[]; filtros: Fil
               </ul>
             </m.div>
           ) : (
-            <p className="py-6 text-center text-sm text-combina-text-muted">Toque num ponto para ver o fornecedor. Quanto mais perto do centro, mais perto de você.</p>
+            <p className="py-6 text-center text-sm text-combina-text-muted">
+              Toque num ponto para ver o fornecedor. {semDistancia ? 'Escolha seu bairro no topo para ver as distâncias de verdade.' : 'Quanto mais perto do centro, mais perto de você.'}
+            </p>
           )}
         </AnimatePresence>
       </div>
@@ -196,7 +202,7 @@ export function AbertosPerto({ abertos, filtros, local }: { abertos: FornecedorA
   const [vista, setVista] = useState<'lista' | 'radar'>(filtros.vista ?? 'lista');
   const grupo = useId();
   const chip = (on: boolean) =>
-    `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors ${on ? 'bg-combina-dark text-combina-surface' : 'bg-combina-surface text-combina-text-subtle shadow-card hover:text-combina-primary-dark'}`;
+    `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors ${on ? 'bg-combina-dark text-white' : 'bg-combina-surface text-combina-text-subtle shadow-card hover:text-combina-primary-dark'}`;
   return (
     <section id="abertos" aria-labelledby="titulo-abertos" className="flex scroll-mt-20 flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">

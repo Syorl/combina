@@ -26,6 +26,7 @@ import type {
   RascunhoAgora,
   ResultadoCalculo,
 } from '@/types/agora-cliente';
+import { normalizarChamado, normalizarPedido } from './normalizar';
 import { ehCategoria, ehModo, ETIQUETAS_CLIENTE } from './rotulos';
 
 /**
@@ -116,8 +117,8 @@ export async function criarPedido(entrada: NovoPedido): Promise<Resultado<{ id: 
 export async function lerPedido(id: string): Promise<PedidoAgora | null> {
   await exigirUsuario('ORGANIZADOR');
   if (!ehUuid(id)) return null;
-  const r = await chamarApi<PedidoAgora>(`/agora/pedidos/${id}`);
-  return r.ok ? r.dados : null;
+  const r = await chamarApi<unknown>(`/agora/pedidos/${id}`);
+  return r.ok ? normalizarPedido(r.dados) : null;
 }
 
 export async function cancelarPedido(id: string): Promise<Resultado<null>> {
@@ -167,14 +168,16 @@ export async function criarChamado(entrada: NovoChamado): Promise<Resultado<{ id
   if (fornecedores.length < 2 || fornecedores.length > 8) return falha('Escolha de 2 a 8 fornecedores.');
   const descricao = String(entrada.descricao ?? '').trim().slice(0, 300);
   if (descricao.length < 3) return falha('Conte em poucas palavras o que você quer.');
+  const categorias = (entrada.categorias ?? []).filter(ehCategoria).slice(0, 8);
+  // Nomes de campo da API (f8-02): texto, numeroPessoas, horarioDesejado, fornecedorIds, orcamentoMaximo numérico.
   const corpo = {
-    descricao,
-    categorias: (entrada.categorias ?? []).filter(ehCategoria).slice(0, 8),
-    fornecedores,
-    ...(entrada.pessoas && Number.isInteger(entrada.pessoas) && entrada.pessoas > 0 ? { pessoas: Math.min(entrada.pessoas, 500) } : {}),
-    ...(entrada.horario && !Number.isNaN(Date.parse(entrada.horario)) ? { horario: new Date(entrada.horario).toISOString() } : {}),
+    texto: descricao,
+    categorias: categorias.length > 0 ? categorias : ['OUTROS'],
+    fornecedorIds: fornecedores,
+    ...(entrada.pessoas && Number.isInteger(entrada.pessoas) && entrada.pessoas > 0 ? { numeroPessoas: Math.min(entrada.pessoas, 500) } : {}),
+    ...(entrada.horario && !Number.isNaN(Date.parse(entrada.horario)) ? { horarioDesejado: new Date(entrada.horario).toISOString() } : {}),
     ...(entrada.bairroId && ehUuid(entrada.bairroId) ? { bairroId: entrada.bairroId } : {}),
-    ...(entrada.orcamentoMaximo && /^\d{1,7}(\.\d{1,2})?$/.test(entrada.orcamentoMaximo) ? { orcamentoMaximo: entrada.orcamentoMaximo } : {}),
+    ...(entrada.orcamentoMaximo && /^\d{1,7}(\.\d{1,2})?$/.test(entrada.orcamentoMaximo) ? { orcamentoMaximo: Number(entrada.orcamentoMaximo) } : {}),
   };
   const r = await chamarApi<{ id: string }>('/agora/chamados', { metodo: 'POST', corpo });
   if (!r.ok || !r.dados?.id) return falha(r.erro);
@@ -184,8 +187,8 @@ export async function criarChamado(entrada: NovoChamado): Promise<Resultado<{ id
 export async function lerChamado(id: string): Promise<ChamadoAgora | null> {
   await exigirUsuario('ORGANIZADOR');
   if (!ehUuid(id)) return null;
-  const r = await chamarApi<ChamadoAgora>(`/agora/chamados/${id}`);
-  return r.ok ? r.dados : null;
+  const r = await chamarApi<unknown>(`/agora/chamados/${id}`);
+  return r.ok ? normalizarChamado(r.dados) : null;
 }
 
 export async function cancelarChamado(id: string): Promise<Resultado<null>> {

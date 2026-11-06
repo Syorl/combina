@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { AvaliacoesItensService } from '../avaliacoes/avaliacoes-itens.service';
 import { BeneficiosPedidoService } from '../../cupons/service/beneficios-pedido';
 import { Prisma, StatusPedidoAgora } from '../../../generated/prisma/client';
 import { ConsultaAbertosAgoraDto } from '../dto/abertos-agora.dto';
@@ -18,6 +19,7 @@ export class AgoraClienteService {
     private readonly repo: AgoraRepository,
     private readonly eventos: AgoraEventosService,
     private readonly beneficios: BeneficiosPedidoService,
+    private readonly avaliacoesItens: AvaliacoesItensService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -144,14 +146,15 @@ export class AgoraClienteService {
   // Cardápio do Fornecedor
   // ---------------------------------------------------------------------------
 
-  async obterCardapio(perfilFornecedorId: string) {
+  /** Cardápio do fornecedor: `{ fornecedor, itens }`, com nota, selos e comentários recentes em cada item. */
+  async obterCardapio(perfilFornecedorId: string, ordenacao?: string) {
     const fornecedor = await this.repo.buscarPerfilPorId(perfilFornecedorId);
     if (!fornecedor) {
       throw new NotFoundException('Fornecedor não encontrado.');
     }
 
     const disp = fornecedor.disponibilidadeAgora;
-    const itens = await this.repo.listarItensAtivosDoFornecedor(perfilFornecedorId);
+    const itens = await this.avaliacoesItens.obterCardapioComAgregados(perfilFornecedorId, ordenacao);
     const metricas = await this.repo.calcularSelosFornecedor(perfilFornecedorId);
 
     const agora = new Date();
@@ -183,20 +186,7 @@ export class AgoraClienteService {
         notaMedia: metricas.notaMedia,
         totalAvaliacoes: metricas.totalAvaliacoes,
       },
-      itens: itens.map((i) => ({
-        id: i.id,
-        nome: i.nome,
-        descricao: i.descricao,
-        preco: i.preco.toFixed(2),
-        unidade: i.unidade,
-        fotoUrl: i.fotoUrl,
-        categoria: i.categoria,
-        tipo: i.tipo,
-        tempoPreparoMin: i.tempoPreparoMin,
-        estoqueDia: i.estoqueDia,
-        horarios: i.horarios,
-        vagasPorHorario: i.vagasPorHorario,
-      })),
+      itens,
     };
   }
 

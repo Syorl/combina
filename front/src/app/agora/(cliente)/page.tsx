@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icone } from '@/components/ui/icones';
 import { RepetirUltimo } from '@/features/agora/repetir';
+import { normalizarAbertos, normalizarOfertas, normalizarUltimo } from '@/features/agora/normalizar';
 import { COMBOS_PADRAO, ehCategoria, ehModo, normalizarCombo } from '@/features/agora/rotulos';
 import { TopoAgora, type FiltrosAgora } from '@/features/agora/topo';
 import { AbertosPerto, FaixaOfertas } from '@/features/agora/vitrine';
 import { chamarApi } from '@/lib/api';
 import { lerLocal } from '@/lib/local';
-import type { ComboAgora, FornecedorAberto, OfertaRelampago, UltimoRepetivel } from '@/types/agora-cliente';
+import type { ComboAgora } from '@/types/agora-cliente';
 
 export const metadata: Metadata = { title: 'Pra agora' };
 
@@ -33,13 +34,13 @@ export default async function Agora({ searchParams }: { searchParams: Promise<Bu
     chamarApi<unknown>('/agora/abertos', { query: { ...onde, categoria: filtros.categoria, modo: filtros.modo } }),
     chamarApi<unknown>('/agora/ofertas', { query: onde }),
     chamarApi<unknown>('/agora/combos'),
-    chamarApi<UltimoRepetivel>('/agora/pedidos/ultimo-repetivel'),
+    chamarApi<unknown>('/agora/pedidos/ultimo-repetivel'),
   ]);
-  const abertos = lista<FornecedorAberto>(abertosR.dados);
-  const ofertas = lista<OfertaRelampago>(ofertasR.dados);
+  const abertos = normalizarAbertos(abertosR.dados);
+  const ofertas = normalizarOfertas(ofertasR.dados);
   const combosApi = lista<ComboAgora>(combosR.dados).map(normalizarCombo).filter((c): c is ComboAgora => c !== null);
   const combos = combosApi.length > 0 ? combosApi : COMBOS_PADRAO;
-  const ultimo = ultimoR.ok && ultimoR.dados && Array.isArray(ultimoR.dados.itens) ? ultimoR.dados : null;
+  const ultimo = ultimoR.ok ? normalizarUltimo(ultimoR.dados) : null;
   const falhou = !abertosR.ok && abertosR.status !== 404;
 
   return (
@@ -76,7 +77,7 @@ export default async function Agora({ searchParams }: { searchParams: Promise<Bu
         <AbertosPerto abertos={abertos} filtros={filtros} local={local?.bairro?.nome ?? local?.rotulo ?? null} />
       )}
 
-      <section className="flex flex-col items-start gap-3 rounded-[28px] bg-combina-dark p-6 text-combina-surface md:flex-row md:items-center md:justify-between md:p-8">
+      <section className="flex flex-col items-start gap-3 rounded-[28px] bg-combina-dark p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
         <div>
           <h2 className="text-xl font-extrabold">Sem tempo de escolher?</h2>
           <p className="text-sm opacity-80">Mande um pedido aberto para até 8 fornecedores. O primeiro que aceitar leva.</p>

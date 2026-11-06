@@ -127,7 +127,7 @@ export class AvaliacoesAgoraService {
           tipo: TipoNotificacao.AVALIACOES_REVELADAS,
           titulo: 'Avaliações do pedido reveladas!',
           mensagem: `As avaliações do pedido #${pedido.id.slice(0, 8)} foram reveladas.`,
-          link: `/cliente/agora/pedidos/${pedido.id}`,
+          link: `/agora/pedidos/${pedido.id}`,
         });
 
         void this.notificacoes.notificar({
@@ -147,7 +147,7 @@ export class AvaliacoesAgoraService {
           link:
             autorPapel === PerfilUsuario.ORGANIZADOR
               ? `/fornecedor/agora/pedidos`
-              : `/cliente/agora/pedidos/${pedido.id}`,
+              : `/agora/pedidos/${pedido.id}`,
         });
       }
     }

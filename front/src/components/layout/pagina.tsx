@@ -17,7 +17,7 @@ import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/agora', rotulo: 'Pra agora', icone: 'raio' },
+    { href: '/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/organizador/eventos', rotulo: 'Meus eventos', icone: 'calendario' },
     { href: '/organizador/marketplace', rotulo: 'Fornecedores', icone: 'busca' },
     { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'estrela' },

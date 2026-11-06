@@ -53,7 +53,7 @@ describe('Agora (Unitário - Regras de Negócio)', () => {
     };
 
     fornecedorService = new AgoraFornecedorService(agoraRepoMock, agoraEventosMock, armazenamentoMock);
-    clienteService = new AgoraClienteService(agoraRepoMock, agoraEventosMock, { aplicar: jest.fn() } as never);
+    clienteService = new AgoraClienteService(agoraRepoMock, agoraEventosMock, { aplicar: jest.fn() } as never, { obterCardapioComAgregados: jest.fn().mockResolvedValue([]) } as never);
     cronService = new AgoraCronService(agoraRepoMock, agoraEventosMock);
   });
 

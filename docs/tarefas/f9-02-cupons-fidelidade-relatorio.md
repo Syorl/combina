@@ -37,3 +37,13 @@ Status: concluído (correções aplicadas: cupom e fidelidade ligados ao `POST /
 - Testes: `cupons-pedido-agora.spec.ts` (5): total do servidor, mass assignment, rollback, devolução em recusa/cancelamento/expiração, concorrência (2 pedidos, cupom de 1 uso) e fidelidade completa. Unit: 507 passando. Integração `cupons|agora|admin-agora`: 31 passando.
 - E2E no navegador: fornecedor criou o cupom na tela; o cliente abriu o cardápio, pôs 2 pizzas no carrinho, aplicou BEMVINDO10 (R$ 100 → R$ 90) e fez o pedido; banco: desconto 10,00, total 90,00, uso 1.
 - Pendência (não é da f9-02): a página de acompanhamento do pedido dá erro porque o front da f8-04 que está nesta branch espera `p.fornecedor` e a API real devolve `perfilFornecedor`. A `tarefa/f8-04` mais nova provavelmente já alinha isso; ela não pôde ser mesclada aqui por conflitos nos controllers do Agora.
+
+## Integração final do Agora (f8-08)
+- `git merge tarefa/f8-04-front-agora-cliente` (5c411f1+): API sempre a da minha branch (veio da `main`); front: tipos do cliente em `types/agora-cliente.ts`, do fornecedor em `types/agora.ts`, ações unidas (cliente + galera) em `features/agora/actions.ts`, `globals.css` e `dominio.ts` com os dois lados.
+- `GET /agora/chamados/:id` deixou de dar 500: o bairro agora traz `municipio { nome, uf }`.
+- Rota única `GET /agora/fornecedores/:id/cardapio` (a duplicata saiu do `ItensAgregadosController`): devolve `{ fornecedor, itens }` com nota, total, selos e comentários recentes em cada item, e aceita `?ordenacao=mais_bem_avaliados`. O front já lia esse formato.
+- Link da notificação de chamado atendido (e da avaliação) agora é `/agora/pedidos/:id`.
+- Acompanhamento do pedido: o normalizador do front já lê `perfilFornecedor`; só acrescentei `desconto`/`descontoFidelidade`.
+- Avaliação de itens da contratação: só vale o serviço e o pacote da solicitação que virou a contratação (antes valia qualquer serviço/pacote do fornecedor).
+- E2E/Docker: o modo demo liga com chave dupla `AGORA_DEMO=1` + `AGORA_DEMO_E2E=1`, só em `e2e/docker-compose.e2e.yml`. `NODE_ENV` da imagem não mudou; em produção qualquer uma das duas sozinha é ignorada (teste unitário `modo-demo.service.spec.ts`). Obs.: o arquivo está em `e2e/`, não na raiz.
+- Verificação: API build ok, unit 511 passando; integração `agora|cupons|admin-agora|avaliac` 69 passando (novo `agora-integracao.spec.ts`: chamado 200, link, cardápio único, avaliação da contratação); front build e lint ok; navegador: cupom no carrinho (R$ 100 → R$ 90) + pedido + acompanhamento com a linha do cupom. O Playwright de `e2e/` não foi rodado (memória).

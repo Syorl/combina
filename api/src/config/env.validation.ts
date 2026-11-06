@@ -26,7 +26,7 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
 }
 
 function validarAgoraDemo(config: Record<string, unknown>): void {
-  if (config.AGORA_DEMO === '1' && config.NODE_ENV === 'production') {
+  if (config.AGORA_DEMO === '1' && config.NODE_ENV === 'production' && config.AGORA_DEMO_E2E !== '1') {
     // eslint-disable-next-line no-console
     console.warn(
       '[SEGURANÇA] AGORA_DEMO=1 foi ignorado porque NODE_ENV=production. Modo demo não pode ser ativado em produção.',

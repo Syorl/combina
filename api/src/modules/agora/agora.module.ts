@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AgoraGrupoModule } from './agora-grupo.module';
 import { CuponsModule } from '../cupons/cupons.module';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { JwtOpcionalGuard } from '../../shared/guards/jwt-opcional.guard';
@@ -23,7 +24,7 @@ import { AgoraFornecedorService } from './service/agora-fornecedor.service';
 import { ArmazenamentoAgoraService } from './service/armazenamento-agora.service';
 
 @Module({
-  imports: [NotificacoesModule, ChatModule, CuponsModule],
+  imports: [NotificacoesModule, ChatModule, CuponsModule, AgoraGrupoModule],
   controllers: [
     AgoraFornecedorController,
     AgoraClienteController,
