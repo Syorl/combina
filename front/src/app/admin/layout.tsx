@@ -12,12 +12,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const c = r.ok ? r.dados?.contadores : undefined;
   const itens: ItemAdmin[] = [
     { href: '/admin/atencao', rotulo: 'Atenção', icone: 'alerta', contador: c?.total },
+    { href: '/admin/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/admin/financeiro', rotulo: 'Financeiro', icone: 'carteira', contador: c?.repassesALiberar },
     { href: '/admin/contratacoes', rotulo: 'Contratações', icone: 'documento', contador: c?.pagamentosVencidos },
     { href: '/admin/agenda', rotulo: 'Agenda', icone: 'calendario', contador: c?.eventosComPendencia },
     { href: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'loja', contador: c ? c.fornecedoresAguardando + c.verificacoesPendentes : undefined },
     { href: '/admin/fila', rotulo: 'Fila', icone: 'inbox' },
-    { href: '/admin/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
     { href: '/admin/denuncias', rotulo: 'Moderação', icone: 'escudo', contador: c?.denunciasAbertas },
     { href: '/admin/ocorrencias', rotulo: 'Ocorrências', icone: 'ajuda', contador: c?.ocorrenciasAbertas },
@@ -25,6 +25,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     { href: '/admin/metricas', rotulo: 'Métricas', icone: 'grafico' },
     { href: '/admin/auditoria', rotulo: 'Auditoria', icone: 'olho' },
     { href: '/admin/qualidade', rotulo: 'Qualidade', icone: 'estrela' },
+    { href: '/admin/cupons', rotulo: 'Cupons', icone: 'cupom' },
     { href: '/admin/comunicados', rotulo: 'Comunicados', icone: 'sino' },
     { href: '/admin/catalogo', rotulo: 'Catálogo', icone: 'caixa' },
     { href: '/admin/lgpd', rotulo: 'LGPD', icone: 'documento' },

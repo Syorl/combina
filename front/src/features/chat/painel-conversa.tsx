@@ -7,13 +7,15 @@ import { BotaoArquivo } from '@/components/ui/campo-arquivo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { Vazio } from '@/components/ui/blocos';
-import type { MensagemChat, PaginaMensagens } from '@/types/dominio';
+import type { MensagemChat, PaginaMensagens, RespostaRapida } from '@/types/dominio';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { carregarMensagens, enviarMensagemHttp, marcarLidasHttp, obterTicketChat } from './actions';
 import { GradeAnexos } from './grade-anexos';
 import { PreviaEnvio, type ItemAnexoPendente } from './previa-envio';
 import { enviarMensagemComAnexos } from './envio-anexos';
 import { MAX_ANEXOS, validarArquivo } from './util-anexos';
+import { FolhaRespostasRapidas } from './folha-respostas-rapidas';
+import { listarRespostasRapidas } from '@/features/fornecedores/respostas-e-modelos';
 
 type Papel = MensagemChat['autor'];
 type Conexao = 'conectando' | 'conectado' | 'reconectando';
@@ -54,6 +56,25 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
   const [arquivos, setArquivos] = useState<ItemAnexoPendente[]>([]);
   const [progressoEnvio, setProgressoEnvio] = useState<number | null>(null);
   const [arrastando, setArrastando] = useState(false);
+  const [respostasRapidas, setRespostasRapidas] = useState<RespostaRapida[]>([]);
+  const [folhaRespostasAberta, setFolhaRespostasAberta] = useState(false);
+  const [filtroRespostas, setFiltroRespostas] = useState('');
+
+  const recarregarRespostas = useCallback(async () => {
+    if (papel !== 'FORNECEDOR') return;
+    try {
+      const dados = await listarRespostasRapidas(solicitacaoId);
+      setRespostasRapidas(dados);
+    } catch {
+      // Falha silenciosa de carregamento prévio
+    }
+  }, [papel, solicitacaoId]);
+
+  useEffect(() => {
+    if (papel === 'FORNECEDOR') {
+      void recarregarRespostas(); // eslint-disable-line react-hooks/set-state-in-effect -- carrega respostas rápidas ao montar
+    }
+  }, [papel, recarregarRespostas]);
 
   const socketRef = useRef<Socket | null>(null);
   const listaRef = useRef<HTMLDivElement>(null);
@@ -481,10 +502,31 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
               onChange={aoSelecionarArquivos}
               className="!size-11 !min-h-11 shrink-0 !rounded-full !border-0 !p-0"
             />
+            {papel === 'FORNECEDOR' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setFiltroRespostas('');
+                  setFolhaRespostasAberta(true);
+                }}
+                title="Respostas rápidas (digite / ou clique no ⚡)"
+                aria-label="Respostas rápidas"
+                className="!size-11 !min-h-11 shrink-0 flex items-center justify-center rounded-full text-combina-text-muted transition-colors hover:text-combina-primary hover:bg-combina-background"
+              >
+                <span className="text-lg leading-none" aria-hidden="true">⚡</span>
+              </button>
+            ) : null}
             <textarea
               id={`msg-${solicitacaoId}`}
               value={texto}
-              onChange={(e) => setTexto(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setTexto(val);
+                if (papel === 'FORNECEDOR' && val.startsWith('/')) {
+                  setFiltroRespostas(val.slice(1));
+                  setFolhaRespostasAberta(true);
+                }
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
@@ -514,6 +556,25 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
       ) : (
         <p className="rounded-xl border border-combina-border-base bg-combina-background p-3 text-sm">Conversa encerrada: o evento foi cancelado. Você ainda pode ler o histórico.</p>
       )}
+
+      {papel === 'FORNECEDOR' ? (
+        <FolhaRespostasRapidas
+          aberta={folhaRespostasAberta}
+          aoFechar={() => {
+            setFolhaRespostasAberta(false);
+            if (texto === '/') {
+              setTexto('');
+            }
+          }}
+          aoSelecionar={(textoEscolhido) => {
+            setTexto(textoEscolhido);
+            setFolhaRespostasAberta(false);
+          }}
+          respostas={respostasRapidas}
+          termoInicial={filtroRespostas}
+          aoAtualizar={recarregarRespostas}
+        />
+      ) : null}
     </div>
   );
 }

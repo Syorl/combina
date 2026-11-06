@@ -8,6 +8,7 @@ import {
 import {
   PapelAvaliacao,
   PapelCancelamento,
+  PerfilUsuario,
   StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusEvento,
@@ -26,6 +27,7 @@ import { AgendaFornecedorService } from '../../fornecedores/service/agenda-forne
 import { ConfiguracoesPlataformaService } from '../../admin/service/configuracoes-plataforma.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
+import { CuponsService } from '../../cupons/service/cupons.service';
 import { PropostasRepository } from '../repository/propostas.repository';
 import { calcularSinalESaldo } from '../utils/sinal.util';
 
@@ -40,6 +42,7 @@ export class PropostasService {
     private readonly auditoria: AuditoriaService,
     private readonly prisma: PrismaService,
     @Optional() private readonly contratosService?: ContratosService,
+    @Optional() private readonly cupons?: CuponsService,
     @Optional() private readonly configuracoes?: ConfiguracoesPlataformaService,
   ) {}
 
@@ -193,7 +196,7 @@ export class PropostasService {
     });
   }
 
-  async aceitar(organizadorId: string, propostaId: string): Promise<ContratacaoProjetada> {
+  async aceitar(organizadorId: string, propostaId: string, codigoCupom?: string): Promise<ContratacaoProjetada> {
     const proposta = await this.propostas.buscarPorIdCompleta(propostaId);
     if (!proposta || proposta.solicitacao.evento.organizadorId !== organizadorId) {
       throw new NotFoundException('Proposta não encontrada');
@@ -271,15 +274,33 @@ export class PropostasService {
         dataEventoContratacao.getTime() - 30 * 24 * 60 * 60 * 1000,
       );
 
+      // Cupom: o desconto sai do valor da proposta, calculado aqui no servidor; o uso é registrado na mesma transação.
+      let valorContratado = proposta.valor;
+      let valorSinal = proposta.valorSinal;
+      let saldoRestante = proposta.saldoRestante;
+      let descontoCupom: string | undefined;
+      if (codigoCupom && this.cupons) {
+        const uso = await this.cupons.consumir(tx, organizadorId, {
+          codigo: codigoCupom,
+          contexto: 'PROPOSTAS',
+          perfilFornecedorId: proposta.solicitacao.perfilFornecedorId,
+          base: proposta.valor,
+          propostaId: proposta.id,
+        });
+        valorContratado = proposta.valor.sub(uso.valorDesconto);
+        ({ valorSinal, saldoRestante } = calcularSinalESaldo(valorContratado, proposta.percentualSinal));
+        descontoCupom = uso.valorDesconto.toFixed(2);
+      }
+
       const contratacao = await tx.contratacao.create({
         data: {
           propostaId: proposta.id,
           eventoId: proposta.solicitacao.eventoId,
           perfilFornecedorId: proposta.solicitacao.perfilFornecedorId,
-          valor: proposta.valor,
+          valor: valorContratado,
           percentualSinal: proposta.percentualSinal,
-          valorSinal: proposta.valorSinal,
-          saldoRestante: proposta.saldoRestante,
+          valorSinal,
+          saldoRestante,
           status: StatusContratacao.PRE_RESERVADA,
           preReservaExpiraEm,
           saldoVenceEm,
@@ -302,7 +323,7 @@ export class PropostasService {
         atorId: organizadorId,
         alvoTipo: 'contratacao',
         alvoId: contratacao.id,
-        detalhes: { propostaId: proposta.id, preReservaExpiraEm },
+        detalhes: { propostaId: proposta.id, preReservaExpiraEm, ...(descontoCupom ? { descontoCupom } : {}) },
       });
 
       if (this.contratosService) {
@@ -385,7 +406,7 @@ export class PropostasService {
     for (const proposta of propostas) {
       const pf = proposta.solicitacao.perfilFornecedor;
 
-      const [cancelamentos, avaliacoes, disponibilidade] = await Promise.all([
+      const [cancelamentos, avaliacoes, avaliacoesAgora, disponibilidade] = await Promise.all([
         this.prisma.contratacao.count({
           where: {
             perfilFornecedorId: pf.id,
@@ -403,28 +424,30 @@ export class PropostasService {
           },
           select: { nota: true },
         }),
+        this.prisma.avaliacaoAgora?.findMany
+          ? this.prisma.avaliacaoAgora.findMany({
+              where: {
+                pedido: { perfilFornecedorId: pf.id },
+                autorPapel: PerfilUsuario.ORGANIZADOR,
+                revelada: true,
+              },
+              select: { nota: true },
+            })
+          : Promise.resolve([]),
         evento.data
           ? this.agenda.verificarDisponibilidade(pf.id, evento.data)
           : Promise.resolve({ disponivel: true, motivo: null }),
       ]);
 
-      const notas = avaliacoes.map((a) => Number(a.nota));
+      const notas = [
+        ...avaliacoes.map((a) => Number(a.nota)),
+        ...avaliacoesAgora.map((a) => a.nota),
+      ];
       const totalAvaliacoes = notas.length;
       const notaMedia =
         totalAvaliacoes > 0
           ? Number((notas.reduce((acc, curr) => acc + curr, 0) / totalAvaliacoes).toFixed(1))
           : null;
-
-      const dataVencimentoSaldo = evento.data
-        ? new Date(evento.data.getTime() - 30 * 24 * 60 * 60 * 1000)
-        : null;
-
-      const itensInclusos = proposta.descricao
-        ? proposta.descricao
-            .split('\n')
-            .map((s) => s.trim())
-            .filter((s) => s.length > 0)
-        : [];
 
       const respondeuEmMinutos =
         proposta.criadoEm && proposta.solicitacao?.criadoEm
@@ -437,6 +460,27 @@ export class PropostasService {
               ),
             )
           : 0;
+
+      const superFornecedor =
+        notaMedia !== null &&
+        notaMedia >= 4.8 &&
+        totalAvaliacoes >= 10 &&
+        cancelamentos === 0;
+
+      const selos: string[] = [];
+      if (respondeuEmMinutos <= 120) selos.push('RESPONDE_RAPIDO');
+      if (superFornecedor) selos.push('SUPER_FORNECEDOR');
+
+      const dataVencimentoSaldo = evento.data
+        ? new Date(evento.data.getTime() - 30 * 24 * 60 * 60 * 1000)
+        : null;
+
+      const itensInclusos = proposta.descricao
+        ? proposta.descricao
+            .split('\n')
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0)
+        : [];
 
       resultados.push({
         id: proposta.id,
@@ -462,6 +506,8 @@ export class PropostasService {
           categoria: pf.servicos?.[0]?.categoria ?? null,
           notaMedia,
           totalAvaliacoes,
+          superFornecedor,
+          selos,
           cancelamentos90Dias: cancelamentos,
           disponibilidadeNaData: disponibilidade.disponivel ? 'Livre' : 'Sob consulta',
         },
@@ -497,6 +543,8 @@ export interface PropostaComparada {
     categoria: string | null;
     notaMedia: number | null;
     totalAvaliacoes: number;
+    superFornecedor?: boolean;
+    selos?: string[];
     cancelamentos90Dias: number;
     disponibilidadeNaData: string;
   };

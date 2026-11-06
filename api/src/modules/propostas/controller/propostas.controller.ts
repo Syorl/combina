@@ -60,9 +60,9 @@ export class PropostasController {
   aceitar(
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() _dto: AceitarPropostaDto,
+    @Body() dto: AceitarPropostaDto,
   ): Promise<ContratacaoProjetada> {
-    return this.propostas.aceitar(req.usuario.id, id);
+    return this.propostas.aceitar(req.usuario.id, id, dto.codigoCupom);
   }
 
   @Get('eventos/:id/propostas/comparar')

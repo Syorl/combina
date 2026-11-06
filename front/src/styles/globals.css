@@ -476,3 +476,49 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
 }
 @keyframes contrato-disco { from { transform: translateX(-26px); } }
 @keyframes contrato-anel { from { transform: translateX(26px); } }
+
+/* ===== Combina Agora (f8-04) =====
+   Uma assinatura visual só: o "pulso" de quem está aberto (radar, pontos ao vivo, espera do aceite).
+   Tudo em transform/opacity; com prefers-reduced-motion nada pulsa nem gira (o estado continua escrito em texto). */
+.agora-ceu { background:
+  radial-gradient(120% 80% at 100% 0%, light-dark(rgba(217, 56, 30, 0.16), rgba(255, 122, 92, 0.16)), transparent 60%),
+  radial-gradient(90% 70% at 0% 100%, light-dark(rgba(243, 181, 96, 0.22), rgba(243, 181, 96, 0.08)), transparent 65%),
+  var(--color-combina-background); }
+.agora-capa { background:
+  radial-gradient(80% 120% at 20% 10%, #ff8f78, transparent 60%),
+  radial-gradient(70% 100% at 90% 80%, #f3b560, transparent 60%),
+  linear-gradient(135deg, #d9381e, #8e1b12); }
+.agora-faisca { background: radial-gradient(circle, rgba(255, 122, 92, 0.55), transparent 70%); }
+.agora-radar { background: radial-gradient(circle, light-dark(rgba(217, 56, 30, 0.07), rgba(255, 122, 92, 0.1)), transparent 70%), var(--color-combina-surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--color-combina-border-light); }
+.agora-anel { transition: stroke-dashoffset 1s linear; }
+@keyframes agora-pulso { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes agora-onda { 0% { box-shadow: 0 0 0 0 light-dark(rgba(217, 56, 30, 0.35), rgba(255, 122, 92, 0.35)); } 100% { box-shadow: 0 0 0 22px rgba(217, 56, 30, 0); } }
+@keyframes agora-varrer { to { transform: rotate(360deg); } }
+@keyframes agora-raio { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-14deg) scale(1.2); } 96% { transform: rotate(10deg); } }
+.agora-pulso { animation: agora-pulso 1.8s var(--ease-saida) infinite; }
+.agora-onda { animation: agora-onda 1.6s var(--ease-saida) infinite; }
+.agora-varredura { transform-origin: 0 0; animation: agora-varrer 6s linear infinite; }
+.agora-raio { animation: agora-raio 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .agora-pulso, .agora-onda, .agora-varredura, .agora-raio { animation: none; }
+  .agora-pulso { opacity: 0; }
+  .agora-anel { transition: none; }
+}
+
+/* Paleta de comandos (Ctrl+K): tela cheia no celular, painel centrado no computador. */
+dialog.paleta {
+  margin: 0;
+  width: 100dvw;
+  max-width: 100dvw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  padding: 0;
+  background: var(--color-combina-surface);
+  color: var(--color-combina-dark);
+  overflow: hidden;
+}
+dialog.paleta::backdrop { background: var(--vidro-cortina); }
+@media (min-width: 768px) {
+  dialog.paleta { margin: 12vh auto auto; width: 40rem; max-width: calc(100dvw - 2rem); height: auto; max-height: 70dvh; border-radius: 24px; box-shadow: var(--shadow-folha); }
+}

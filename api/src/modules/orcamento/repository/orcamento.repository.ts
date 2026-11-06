@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   CategoriaServico,
   Prisma,
+  RespostaConvidado,
   StatusContratacao,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
@@ -88,6 +89,16 @@ export class OrcamentoRepository {
         select: SELECAO_ORCAMENTO,
       });
     });
+  }
+
+  /** Convidados confirmados e pessoas (com acompanhantes) da lista de convidados do evento. */
+  async contarConvidadosConfirmados(eventoId: string): Promise<{ confirmados: number; pessoas: number }> {
+    const r = await this.prisma.convidado.aggregate({
+      where: { eventoId, resposta: RespostaConvidado.CONFIRMADO },
+      _count: { _all: true },
+      _sum: { acompanhantes: true },
+    });
+    return { confirmados: r._count._all, pessoas: r._count._all + (r._sum.acompanhantes ?? 0) };
   }
 
   listarContratacoesAtivasPorEvento(eventoId: string) {

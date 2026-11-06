@@ -1,8 +1,8 @@
 # Tarefa f9-04 — Admin: painel do Combina Agora
 
-Executor: (definido no despacho)
+Executor: Antigravity3
 
-Branch: `tarefa/f9-04-admin-agora` (a partir da `main`, **depois** do merge das f8)
+Branch: `tarefa/f9-04-admin-agora` (a partir da `main`; faça `git merge` de `tarefa/f8-01-api-agora-nucleo` e `tarefa/f8-03-api-agora-extras` já no início, e de `tarefa/f8-02-api-agora-grupo` quando tiver relatório)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f9-04-admin-agora-relatorio.md`. API e front.
 
 Esta é a seção **Agora** no console do admin.

@@ -42,6 +42,22 @@ export class ChatGateway implements OnGatewayInit, OnGatewayDisconnect, OnModule
   private readonly logger = new Logger(ChatGateway.name);
   private assinaturas: Subscription[] = [];
 
+  emitirParaUsuario(usuarioId: string, evento: string, dados: unknown): void {
+    try {
+      this.server?.to(`usuario:${usuarioId}`).emit(evento, dados);
+    } catch (erro) {
+      this.logger.warn(`Falha ao emitir ${evento} para usuario:${usuarioId}: ${erro instanceof Error ? erro.message : 'erro'}`);
+    }
+  }
+
+  emitirParaSala(sala: string, evento: string, dados: unknown): void {
+    try {
+      this.server?.to(sala).emit(evento, dados);
+    } catch (erro) {
+      this.logger.warn(`Falha ao emitir ${evento} para sala ${sala}: ${erro instanceof Error ? erro.message : 'erro'}`);
+    }
+  }
+
   constructor(
     private readonly chat: ChatService,
     private readonly tickets: TicketsService,

@@ -28,6 +28,8 @@ export interface ResumoOrcamento {
   gastoTotal: Prisma.Decimal;
   saldo: Prisma.Decimal | null;
   categorias: ResumoCategoriaOrcamento[];
+  /** Lista de convidados (f9-01): confirmados e total de pessoas (com acompanhantes), para estimar quantidades. */
+  convidados: { estimados: number | null; confirmados: number; pessoasConfirmadas: number };
 }
 
 @Injectable()
@@ -78,12 +80,13 @@ export class OrcamentoService {
     usuarioId: string,
     eventoId: string,
   ): Promise<ResumoOrcamento> {
-    await this.eventosService.exigirOrganizadorDono(usuarioId, eventoId);
+    const evento = await this.eventosService.exigirOrganizadorDono(usuarioId, eventoId);
 
-    const [orcamento, contratacoes, gastosManuais] = await Promise.all([
+    const [orcamento, contratacoes, gastosManuais, confirmados] = await Promise.all([
       this.repository.buscarOrcamentoPorEventoId(eventoId),
       this.repository.listarContratacoesAtivasPorEvento(eventoId),
       this.repository.listarGastosManuaisPorEvento(eventoId),
+      this.repository.contarConvidadosConfirmados(eventoId),
     ]);
 
     const zero = new Prisma.Decimal('0.00');
@@ -141,6 +144,11 @@ export class OrcamentoService {
       gastoTotal,
       saldo: saldoGeral,
       categorias,
+      convidados: {
+        estimados: evento?.convidadosEstimados ?? null,
+        confirmados: confirmados.confirmados,
+        pessoasConfirmadas: confirmados.pessoas,
+      },
     };
   }
 

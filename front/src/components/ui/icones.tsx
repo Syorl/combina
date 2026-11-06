@@ -2,6 +2,7 @@ import type { SVGProps } from 'react';
 
 /** Ícones de traço (estilo Lucide/Feather: 2 px, pontas arredondadas, `currentColor`), inline e sem biblioteca. */
 export const CAMINHOS = {
+  raio: ['M13 2 3 14h9l-1 8 10-12h-9z'],
   casa: ['m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
   calendario: ['M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M16 2v4M8 2v4M3 10h18'],
   documento: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6M8 13h8M8 17h5'],
@@ -17,7 +18,6 @@ export const CAMINHOS = {
   alerta: ['M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4M12 17h.01'],
   lista: ['M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
   mais: ['M12 5v14M5 12h14'],
-  raio: ['M13 2 3 14h9l-1 8 10-12h-9z'],
   reticencias: ['M12 12h.01', 'M19 12h.01', 'M5 12h.01'],
   seta: ['M5 12h14', 'm12 5 7 7-7 7'],
   setaEsquerda: ['M19 12H5', 'm12 19-7-7 7-7'],
@@ -46,12 +46,14 @@ export const CAMINHOS = {
   chevronBaixo: ['m6 9 6 6 6-6'],
   chevronDireita: ['m9 18 6-6-6-6'],
   menos: ['M5 12h14'],
-  relogio: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
   moto: ['M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M5 15h4l3-6h4l3 6', 'M14 6h3'],
   repetir: ['M17 2l4 4-4 4', 'M3 11V9a3 3 0 0 1 3-3h15', 'M7 22l-4-4 4-4', 'M21 13v2a3 3 0 0 1-3 3H3'],
   coracao: ['M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z'],
   cupom: ['M3 9a3 3 0 0 0 0 6v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a3 3 0 0 0 0-6V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z', 'M13 5v2M13 17v2M13 11v2'],
   wifiOff: ['M2 2l20 20', 'M8.5 16.4a5 5 0 0 1 7 0', 'M5 12.9a10 10 0 0 1 5.2-2.7', 'M19 12.9a10 10 0 0 0-2.4-1.9', 'M12 20h.01'],
+  relogio: ['M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z', 'M12 6v6l4 2'],
+  link: ['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'],
+  empresa: ['M3 21h18', 'M5 21V7l8-4v18', 'M19 21V11l-6-4', 'M9 9h1', 'M9 13h1', 'M9 17h1'],
 } as const;
 
 export type NomeIcone = keyof typeof CAMINHOS;

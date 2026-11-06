@@ -8,7 +8,6 @@ import { MOLA } from '@/components/ui/movimento';
 import { SeloNaoLidas } from './conversas-ao-vivo';
 import { useOcultarAoRolar, useRodape } from './estado-rodape';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
-import { prefetchAgora } from '@/lib/rotas-agora';
 
 export interface ItemNavegacao {
   href: string;
@@ -65,7 +64,7 @@ export function NavegacaoDesktop({ itens }: { itens: ItemNavegacao[] }) {
           <Link
             key={item.href}
             href={item.href}
-            prefetch={prefetchAgora(item.href)}
+           
             aria-current={atual ? 'page' : undefined}
             className={`relative whitespace-nowrap rounded-xl px-3 py-3 text-sm transition-colors ${atual ? 'font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-primary-hover'}`}
           >
@@ -103,7 +102,7 @@ export function BarraInferior({ itens, botao }: { itens: ItemNavegacao[]; botao?
       {itens.map((item) => {
         const atual = itemAtivo(caminho, item);
         return (
-          <Link key={item.href} href={item.href} prefetch={prefetchAgora(item.href)} aria-current={atual ? 'page' : undefined} className={classeItem(atual)}>
+          <Link key={item.href} href={item.href} aria-current={atual ? 'page' : undefined} className={classeItem(atual)}>
             {atual ? indicador : null}
             <span className="relative">
               <Icone nome={item.icone} tamanho={22} />

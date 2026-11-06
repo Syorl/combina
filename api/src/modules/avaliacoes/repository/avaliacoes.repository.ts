@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import {
   PapelAvaliacao,
   PapelCancelamento,
+  PapelCancelamentoAgora,
+  PerfilUsuario,
   Prisma,
   StatusContratacao,
   type Avaliacao,
@@ -314,24 +316,78 @@ export class AvaliacoesRepository {
 
   async obterStatsOrganizador(
     organizadorId: string,
-  ): Promise<{ notaMedia: number | null; totalAvaliacoes: number }> {
-    const agg = await this.prisma.avaliacao.aggregate({
-      where: {
-        contratacao: {
-          evento: { organizadorId },
+  ): Promise<{
+    notaMedia: number | null;
+    totalAvaliacoes: number;
+    selos?: string[];
+    organizadorConfiavel?: boolean;
+    cancelamentosEmCimaDaHora?: number;
+  }> {
+    const agora = new Date();
+    const data90dAtras = new Date(agora.getTime() - 90 * 24 * 60 * 60 * 1000);
+
+    const [aggContratacao, avaliacoesAgora, cancelamentosAgora] = await Promise.all([
+      this.prisma.avaliacao.findMany({
+        where: {
+          contratacao: {
+            evento: { organizadorId },
+          },
+          autor: PapelAvaliacao.FORNECEDOR,
+          revelada: true,
+          ocultadaEm: null,
         },
-        autor: PapelAvaliacao.FORNECEDOR,
-        revelada: true,
-        ocultadaEm: null,
-      },
-      _avg: { nota: true },
-      _count: { nota: true },
-    });
+        select: { nota: true },
+      }),
+      this.prisma.avaliacaoAgora?.findMany
+        ? this.prisma.avaliacaoAgora.findMany({
+            where: {
+              pedido: { clienteId: organizadorId },
+              autorPapel: PerfilUsuario.FORNECEDOR,
+              revelada: true,
+            },
+            select: { nota: true },
+          })
+        : Promise.resolve([]),
+      this.prisma.pedidoAgora?.count
+        ? this.prisma.pedidoAgora.count({
+            where: {
+              clienteId: organizadorId,
+              canceladoPor: PapelCancelamentoAgora.CLIENTE,
+              cancelamentoEmCimaDaHora: true,
+              atualizadoEm: { gte: data90dAtras },
+            },
+          })
+        : Promise.resolve(0),
+    ]);
 
-    const totalAvaliacoes = agg._count.nota;
+    const todasNotas = [
+      ...aggContratacao.map((a) => Number(a.nota)),
+      ...avaliacoesAgora.map((a) => a.nota),
+    ];
+
+    const totalAvaliacoes = todasNotas.length;
     const notaMedia =
-      agg._avg.nota !== null ? Number(agg._avg.nota.toFixed(1)) : null;
+      totalAvaliacoes > 0
+        ? Number((todasNotas.reduce((acc, curr) => acc + curr, 0) / totalAvaliacoes).toFixed(1))
+        : null;
 
-    return { notaMedia, totalAvaliacoes };
+    const organizadorConfiavel =
+      notaMedia !== null &&
+      notaMedia >= 4.7 &&
+      totalAvaliacoes >= 5 &&
+      cancelamentosAgora === 0;
+
+    const selos: string[] = [];
+    if (organizadorConfiavel) {
+      selos.push('ORGANIZADOR_CONFIAVEL');
+    }
+
+    return {
+      notaMedia,
+      totalAvaliacoes,
+      selos,
+      organizadorConfiavel,
+      cancelamentosEmCimaDaHora: cancelamentosAgora,
+    };
   }
 }

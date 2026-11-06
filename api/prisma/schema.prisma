@@ -133,6 +133,12 @@ enum TipoNotificacao {
   MODERACAO_ADVERTENCIA
   CONTRATO_ACEITO
   COMUNICADO
+  AGORA_PEDIDO_RECEBIDO
+  AGORA_PEDIDO_ATUALIZADO
+  AGORA_CHAMADO_RECEBIDO
+  AGORA_CHAMADO_ATENDIDO
+  AGORA_OFERTA_PERTO
+  AVALIACAO_ITEM_CRITICA
 }
 
 enum StatusMudancaData {
@@ -231,10 +237,19 @@ model Usuario {
   codigoIndicacao         String?                  @unique @map("codigo_indicacao") @db.VarChar(20)
   indicacoesFeitas        Indicacao[]              @relation("IndicacoesFeitas")
   indicacaoRecebida       Indicacao?               @relation("IndicacaoRecebida")
+  cuponsRecebidos         Cupom[]                  @relation("CuponsDoUsuario")
+  usosDeCupom             UsoCupom[]
+  resgatesFidelidade      ResgateFidelidade[]
   aceiteTermosVersao      String?                  @map("aceite_termos_versao") @db.VarChar(10)
   aceiteTermosEm          DateTime?                @map("aceite_termos_em") @db.Timestamptz(3)
   pedidosLgpd             PedidoLgpd[]
   emailsResumoConversa    EmailResumoConversa[]
+  pedidosAgora            PedidoAgora[]            @relation("ClientePedidosAgora")
+  historicosPedidoAgora   HistoricoPedidoAgora[]   @relation("AutorHistoricoPedidoAgora")
+  chamadosAgora           ChamadoAgora[]           @relation("ClienteChamadosAgora")
+  gruposAgora             GrupoAgora[]             @relation("OrganizadorGruposAgora")
+  avaliacoesAgora         AvaliacaoAgora[]         @relation("AutorAvaliacoesAgora")
+  avaliacoesItensFeitas   AvaliacaoItem[]          @relation("AutorAvaliacoesItens")
 
   @@map("usuarios")
 }
@@ -281,9 +296,11 @@ model Bairro {
   fonte       FonteBairro @default(NOMINATIM)
   criadoEm    DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
 
-  municipio    Municipio          @relation(fields: [municipioId], references: [codigoIbge])
-  fornecedores PerfilFornecedor[]
-  eventos      Evento[]
+  municipio     Municipio          @relation(fields: [municipioId], references: [codigoIbge])
+  fornecedores  PerfilFornecedor[]
+  eventos       Evento[]
+  pedidosAgora  PedidoAgora[]
+  chamadosAgora ChamadoAgora[]
 
   @@unique([municipioId, nomeBusca])
   @@index([municipioId])
@@ -313,6 +330,8 @@ model Evento {
   etapaAtual          Int          @default(5) @map("etapa_atual")
   publicado           Boolean      @default(true)
   status              StatusEvento @default(ATIVO)
+  conviteCodigo       String?      @unique @map("convite_codigo") @db.VarChar(16)
+  conviteMensagem     String?      @map("convite_mensagem") @db.VarChar(500)
   criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm        DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
@@ -329,6 +348,7 @@ model Evento {
   membros             MembroEvento[]
   favoritos           Favorito[]
   solicitacoesMudanca SolicitacaoMudancaData[]
+  convidados          Convidado[]
 
   @@index([organizadorId])
   @@index([municipioId])
@@ -351,6 +371,7 @@ model PerfilFornecedor {
   capacidadePorDia  Int                       @default(1) @map("capacidade_por_dia")
   disponivelHoje    Boolean                   @default(true) @map("disponivel_hoje")
   verificado        Boolean                   @default(false)
+  demo              Boolean                   @default(false)
   statusAprovacao   StatusAprovacaoFornecedor @default(PENDENTE) @map("status_aprovacao")
   motivoStatus      String?                   @map("motivo_status") @db.Text
   aprovadoEm        DateTime?                 @map("aprovado_em") @db.Timestamptz(3)
@@ -359,21 +380,32 @@ model PerfilFornecedor {
   logoUrl           String?                   @map("logo_url") @db.VarChar(120)
   capaUrl           String?                   @map("capa_url") @db.VarChar(120)
 
-  usuario              Usuario                         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  municipio            Municipio                       @relation(fields: [municipioId], references: [codigoIbge])
-  bairro               Bairro?                         @relation(fields: [bairroId], references: [id])
-  servicos             Servico[]
-  solicitacoes         Solicitacao[]
-  contratacoes         Contratacao[]
-  fotosPortfolio       FotoPortfolio[]
-  bloqueiosAgenda      BloqueioAgenda[]
-  pacotes              Pacote[]
-  favoritos            Favorito[]
-  respostasMudancaData RespostaMudancaDataFornecedor[]
-  verificacao          VerificacaoFornecedor?
-  visualizacoesDiarias VisualizacaoFornecedorDiaria[]
-  visitasLoja          VisitaLoja[]
-  destaques            DestaqueHome[]
+  usuario               Usuario                         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  municipio             Municipio                       @relation(fields: [municipioId], references: [codigoIbge])
+  bairro                Bairro?                         @relation(fields: [bairroId], references: [id])
+  servicos              Servico[]
+  solicitacoes          Solicitacao[]
+  contratacoes          Contratacao[]
+  cupons                Cupom[]
+  fidelidadeAgora       FidelidadeAgora?
+  resgatesFidelidade    ResgateFidelidade[]
+  fotosPortfolio        FotoPortfolio[]
+  bloqueiosAgenda       BloqueioAgenda[]
+  pacotes               Pacote[]
+  favoritos             Favorito[]
+  respostasMudancaData  RespostaMudancaDataFornecedor[]
+  verificacao           VerificacaoFornecedor?
+  visualizacoesDiarias  VisualizacaoFornecedorDiaria[]
+  visitasLoja           VisitaLoja[]
+  destaques             DestaqueHome[]
+  disponibilidadeAgora  DisponibilidadeAgora?
+  itensAgora            ItemAgora[]
+  pedidosAgora          PedidoAgora[]
+  respostasChamadoAgora RespostaChamadoAgora[]
+  opcoesGrupoAgora      OpcaoGrupoAgora[]
+  ofertasAgora          OfertaAgora[]
+  respostasRapidas      RespostaRapida[]
+  modelosProposta       ModeloProposta[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -394,6 +426,7 @@ model Servico {
 
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   solicitacoes     Solicitacao[]
+  avaliacoesItens  AvaliacaoItem[]
 
   @@index([categoria, ativo])
   @@map("servicos")
@@ -411,10 +444,10 @@ model Solicitacao {
   criadoEm           DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  evento               Evento               @relation(fields: [eventoId], references: [id], onDelete: Cascade)
-  perfilFornecedor     PerfilFornecedor     @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
-  servico              Servico?             @relation(fields: [servicoId], references: [id], onDelete: SetNull)
-  pacote               Pacote?              @relation(fields: [pacoteId], references: [id], onDelete: SetNull)
+  evento               Evento                @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  perfilFornecedor     PerfilFornecedor      @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  servico              Servico?              @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+  pacote               Pacote?               @relation(fields: [pacoteId], references: [id], onDelete: SetNull)
   propostas            Proposta[]
   mensagens            Mensagem[]
   conversasSilenciadas ConversaSilenciada[]
@@ -471,17 +504,18 @@ model Contratacao {
   criadoEm           DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  proposta          Proposta             @relation(fields: [propostaId], references: [id], onDelete: Restrict)
-  evento            Evento               @relation(fields: [eventoId], references: [id], onDelete: Restrict)
-  perfilFornecedor  PerfilFornecedor     @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
-  pagamentos        Pagamento[]
-  avaliacoes        Avaliacao[]
-  creditosGerados   CreditoOrganizador[] @relation("CreditoOrigem")
-  creditosUtilizados CreditoOrganizador[] @relation("CreditoUso")
-  respostasMudanca  RespostaMudancaDataFornecedor[]
-  ocorrencias       Ocorrencia[]
-  bloqueiosAgenda   BloqueioAgenda[]
-  contrato          Contrato?
+  proposta           Proposta                        @relation(fields: [propostaId], references: [id], onDelete: Restrict)
+  evento             Evento                          @relation(fields: [eventoId], references: [id], onDelete: Restrict)
+  perfilFornecedor   PerfilFornecedor                @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
+  pagamentos         Pagamento[]
+  avaliacoes         Avaliacao[]
+  creditosGerados    CreditoOrganizador[]            @relation("CreditoOrigem")
+  creditosUtilizados CreditoOrganizador[]            @relation("CreditoUso")
+  respostasMudanca   RespostaMudancaDataFornecedor[]
+  ocorrencias        Ocorrencia[]
+  bloqueiosAgenda    BloqueioAgenda[]
+  contrato           Contrato?
+  avaliacoesItens    AvaliacaoItem[]
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
@@ -497,7 +531,7 @@ model Contrato {
   termos                     String    @db.Text
   aceiteOrganizadorEm        DateTime? @map("aceite_organizador_em") @db.Timestamptz(3)
   aceiteOrganizadorIp        String?   @map("aceite_organizador_ip") @db.VarChar(45)
-  aceiteOrganizadorUserAgent  String?   @map("aceite_organizador_user_agent") @db.VarChar(255)
+  aceiteOrganizadorUserAgent String?   @map("aceite_organizador_user_agent") @db.VarChar(255)
   aceiteFornecedorEm         DateTime? @map("aceite_fornecedor_em") @db.Timestamptz(3)
   aceiteFornecedorIp         String?   @map("aceite_fornecedor_ip") @db.VarChar(45)
   aceiteFornecedorUserAgent  String?   @map("aceite_fornecedor_user_agent") @db.VarChar(255)
@@ -571,13 +605,13 @@ model Notificacao {
 }
 
 model Mensagem {
-  id            String          @id @default(uuid()) @db.Uuid
-  solicitacaoId String          @map("solicitacao_id") @db.Uuid
-  autorId       String          @map("autor_id") @db.Uuid
-  texto         String?         @db.VarChar(2000)
-  ocultadaEm    DateTime?       @map("ocultada_em") @db.Timestamptz(3)
-  criadoEm      DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
-  lidaEm        DateTime?       @map("lida_em") @db.Timestamptz(3)
+  id            String    @id @default(uuid()) @db.Uuid
+  solicitacaoId String    @map("solicitacao_id") @db.Uuid
+  autorId       String    @map("autor_id") @db.Uuid
+  texto         String?   @db.VarChar(2000)
+  ocultadaEm    DateTime? @map("ocultada_em") @db.Timestamptz(3)
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  lidaEm        DateTime? @map("lida_em") @db.Timestamptz(3)
 
   solicitacao Solicitacao     @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
   autor       Usuario         @relation(fields: [autorId], references: [id], onDelete: Cascade)
@@ -737,6 +771,7 @@ enum AcaoAuditoria {
   ADMIN_USUARIO_BLOQUEADO
   ADMIN_USUARIO_DESBLOQUEADO
   ADMIN_DENUNCIA_DECIDIDA
+  ADMIN_CUPOM_DESATIVADO
   ADMIN_MODERACAO_RESTAURADA
   PORTFOLIO_FOTO_ENVIADA
   PORTFOLIO_FOTO_REMOVIDA
@@ -764,6 +799,11 @@ enum AcaoAuditoria {
   ADMIN_COMUNICADO_CANCELADO
   ADMIN_CATALOGO_ALTERADO
   ADMIN_SESSOES_ENCERRADAS
+  ADMIN_AGORA_FORNECEDOR_PAUSADO
+  ADMIN_AGORA_FORNECEDOR_ADVERTIDO
+  ADMIN_AGORA_OFERTA_ENCERRADA
+  ADMIN_AGORA_AVALIACAO_OCULTADA
+  ADMIN_AGORA_EXPORTACAO_CSV
 }
 
 /// Registro imutável (trigger no banco recusa UPDATE e DELETE). Sem senha, token, hash de senha ou texto de mensagem.
@@ -880,6 +920,7 @@ model Pacote {
 
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   solicitacoes     Solicitacao[]
+  avaliacoesItens  AvaliacaoItem[]
 
   @@index([perfilFornecedorId, ativo, ordem])
   @@map("pacotes")
@@ -1167,6 +1208,7 @@ model Indicacao {
   codigoUsado        String    @map("codigo_usado") @db.VarChar(20)
   creditoConcedido   Boolean   @default(false) @map("credito_concedido")
   creditoConcedidoEm DateTime? @map("credito_concedido_em") @db.Timestamptz(3)
+  cupomAgoraEm       DateTime? @map("cupom_agora_em") @db.Timestamptz(3)
   criadoEm           DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   indicador Usuario @relation("IndicacoesFeitas", fields: [indicadorId], references: [id], onDelete: Cascade)
@@ -1211,12 +1253,12 @@ model Comunicado {
 }
 
 model CategoriaCatalogo {
-  categoria     CategoriaServico @id
-  ativa         Boolean          @default(true)
-  ordem         Int              @default(0)
-  icone         String?          @db.VarChar(80)
-  nomeExibicao  String?          @map("nome_exibicao") @db.VarChar(100)
-  atualizadoEm  DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  categoria    CategoriaServico @id
+  ativa        Boolean          @default(true)
+  ordem        Int              @default(0)
+  icone        String?          @db.VarChar(80)
+  nomeExibicao String?          @map("nome_exibicao") @db.VarChar(100)
+  atualizadoEm DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   @@map("categorias_catalogo")
 }
@@ -1230,7 +1272,7 @@ model DestaqueHome {
   criadoEm           DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  perfilFornecedor   PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
 
   @@index([ativo, ordem])
   @@map("destaques_home")
@@ -1258,7 +1300,7 @@ model PedidoLgpd {
   criadoEm         DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm     DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  usuario          Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@index([status, prazoAtendimento])
   @@map("pedidos_lgpd")
@@ -1296,4 +1338,545 @@ model EmailResumoConversa {
   @@unique([solicitacaoId, usuarioId])
   @@index([usuarioId])
   @@map("emails_resumo_conversa")
+}
+
+// ==========================================
+// Módulo: Combina Agora (f8)
+// ==========================================
+
+enum CategoriaAgora {
+  COMIDA
+  BEBIDA
+  GELO_CARVAO
+  SOM_LUZ
+  DOCES_BOLO
+  RESERVA_BAR
+  UTILIDADES
+  OUTROS
+}
+
+enum TipoItemAgora {
+  PRODUTO
+  RESERVA
+}
+
+enum ModoPedidoAgora {
+  ENTREGA
+  RETIRADA
+  RESERVA
+}
+
+enum StatusPedidoAgora {
+  AGUARDANDO
+  ACEITO
+  PREPARANDO
+  A_CAMINHO
+  PRONTO
+  CONCLUIDO
+  RECUSADO
+  EXPIRADO
+  CANCELADO
+}
+
+enum StatusChamadoAgora {
+  ABERTO
+  ATENDIDO
+  EXPIRADO
+  CANCELADO
+}
+
+enum EtiquetaAvaliacaoAgora {
+  PONTUAL
+  GELADA
+  QUENTINHA
+  BEM_EMBALADO
+  ATENDIMENTO_TOP
+  CAPRICHADO
+  EDUCADO
+  PONTUAL_NA_RETIRADA
+  ENDERECO_CERTO
+  PAGOU_CERTINHO
+}
+
+enum PapelCancelamentoAgora {
+  CLIENTE
+  FORNECEDOR
+  SISTEMA
+}
+
+model DisponibilidadeAgora {
+  id                           String    @id @default(uuid()) @db.Uuid
+  perfilFornecedorId           String    @unique @map("perfil_fornecedor_id") @db.Uuid
+  aberto                       Boolean   @default(false)
+  abertoAte                    DateTime? @map("aberto_ate") @db.Timestamptz(3)
+  raioKm                       Int       @default(10) @map("raio_km")
+  capacidadePedidosSimultaneos Int       @default(5) @map("capacidade_pedidos_simultaneos")
+  entrega                      Boolean   @default(true)
+  retirada                     Boolean   @default(true)
+  taxaEntrega                  Decimal   @default(0) @map("taxa_entrega") @db.Decimal(10, 2)
+  pedidoMinimo                 Decimal?  @map("pedido_minimo") @db.Decimal(10, 2)
+  criadoEm                     DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm                 DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([aberto, abertoAte])
+  @@map("disponibilidades_agora")
+}
+
+model ItemAgora {
+  id                 String         @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String         @map("perfil_fornecedor_id") @db.Uuid
+  tipo               TipoItemAgora  @default(PRODUTO)
+  categoria          CategoriaAgora
+  nome               String         @db.VarChar(120)
+  descricao          String?        @db.Text
+  preco              Decimal        @db.Decimal(10, 2)
+  unidade            String         @default("un") @db.VarChar(50)
+  fotoUrl            String?        @map("foto_url") @db.VarChar(255)
+  tempoPreparoMin    Int            @default(30) @map("tempo_preparo_min")
+  estoqueDia         Int?           @map("estoque_dia")
+  horarios           String[]       @default([])
+  vagasPorHorario    Int?           @map("vagas_por_horario")
+  ativo              Boolean        @default(true)
+  criadoEm           DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor  @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  itensPedido      ItemPedidoAgora[]
+  ofertas          OfertaAgora[]
+  avaliacoesItens  AvaliacaoItem[]
+
+  @@index([perfilFornecedorId, ativo])
+  @@index([categoria, ativo])
+  @@map("itens_agora")
+}
+
+model PedidoAgora {
+  id                       String                  @id @default(uuid()) @db.Uuid
+  clienteId                String                  @map("cliente_id") @db.Uuid
+  perfilFornecedorId       String                  @map("perfil_fornecedor_id") @db.Uuid
+  chamadoOrigemId          String?                 @map("chamado_origem_id") @db.Uuid
+  modo                     ModoPedidoAgora
+  status                   StatusPedidoAgora       @default(AGUARDANDO)
+  endereco                 String?                 @db.VarChar(255)
+  bairroId                 String?                 @map("bairro_id") @db.Uuid
+  municipioId              Int?                    @map("municipio_id")
+  horarioDesejado          String?                 @map("horario_desejado") @db.VarChar(50)
+  numeroPessoas            Int?                    @map("numero_pessoas")
+  observacao               String?                 @db.Text
+  subtotal                 Decimal                 @db.Decimal(10, 2)
+  taxaEntrega              Decimal                 @default(0) @map("taxa_entrega") @db.Decimal(10, 2)
+  total                    Decimal                 @db.Decimal(10, 2)
+  desconto                 Decimal                 @default(0) @db.Decimal(10, 2)
+  descontoFidelidade       Decimal                 @default(0) @map("desconto_fidelidade") @db.Decimal(10, 2)
+  cupomId                  String?                 @map("cupom_id") @db.Uuid
+  expiraEm                 DateTime?               @map("expira_em") @db.Timestamptz(3)
+  motivoRecusa             String?                 @map("motivo_recusa") @db.Text
+  motivoCancelamento       String?                 @map("motivo_cancelamento") @db.Text
+  canceladoPor             PapelCancelamentoAgora? @map("cancelado_por")
+  cancelamentoEmCimaDaHora Boolean                 @default(false) @map("cancelamento_em_cima_da_hora")
+  criadoEm                 DateTime                @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm             DateTime                @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  cliente          Usuario                @relation("ClientePedidosAgora", fields: [clienteId], references: [id], onDelete: Restrict)
+  cupom            Cupom?                 @relation(fields: [cupomId], references: [id], onDelete: SetNull)
+  perfilFornecedor PerfilFornecedor       @relation(fields: [perfilFornecedorId], references: [id], onDelete: Restrict)
+  bairro           Bairro?                @relation(fields: [bairroId], references: [id], onDelete: SetNull)
+  chamadoOrigem    ChamadoAgora?          @relation("PedidoGeradoChamado", fields: [chamadoOrigemId], references: [id], onDelete: SetNull)
+  itens            ItemPedidoAgora[]
+  historico        HistoricoPedidoAgora[]
+  avaliacoes       AvaliacaoAgora[]
+  grupos           GrupoAgora[]
+  avaliacoesItens  AvaliacaoItem[]
+
+  @@index([clienteId, status])
+  @@index([perfilFornecedorId, status])
+  @@index([status, expiraEm])
+  @@index([criadoEm])
+  @@map("pedidos_agora")
+}
+
+model ItemPedidoAgora {
+  id            String  @id @default(uuid()) @db.Uuid
+  pedidoId      String  @map("pedido_id") @db.Uuid
+  itemAgoraId   String? @map("item_agora_id") @db.Uuid
+  nome          String  @db.VarChar(120)
+  quantidade    Int
+  precoUnitario Decimal @map("preco_unitario") @db.Decimal(10, 2)
+  subtotal      Decimal @db.Decimal(10, 2)
+  observacao    String? @db.Text
+
+  pedido    PedidoAgora @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  itemAgora ItemAgora?  @relation(fields: [itemAgoraId], references: [id], onDelete: SetNull)
+
+  @@index([pedidoId])
+  @@index([itemAgoraId])
+  @@map("itens_pedido_agora")
+}
+
+model HistoricoPedidoAgora {
+  id             String             @id @default(uuid()) @db.Uuid
+  pedidoId       String             @map("pedido_id") @db.Uuid
+  statusAnterior StatusPedidoAgora? @map("status_anterior")
+  statusNovo     StatusPedidoAgora  @map("status_novo")
+  autorId        String?            @map("autor_id") @db.Uuid
+  autorDescricao String?            @map("autor_descricao") @db.VarChar(50)
+  motivo         String?            @db.Text
+  criadoEm       DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  pedido PedidoAgora @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  autor  Usuario?    @relation("AutorHistoricoPedidoAgora", fields: [autorId], references: [id], onDelete: SetNull)
+
+  @@index([pedidoId])
+  @@index([autorId])
+  @@map("historicos_pedido_agora")
+}
+
+model ChamadoAgora {
+  id                   String             @id @default(uuid()) @db.Uuid
+  clienteId            String             @map("cliente_id") @db.Uuid
+  descricao            String             @db.Text
+  categorias           CategoriaAgora[]
+  numeroPessoas        Int?               @map("numero_pessoas")
+  horarioDesejado      String?            @map("horario_desejado") @db.VarChar(50)
+  bairroId             String?            @map("bairro_id") @db.Uuid
+  municipioId          Int?               @map("municipio_id")
+  endereco             String?            @db.VarChar(255)
+  orcamentoMaximo      Decimal?           @map("orcamento_maximo") @db.Decimal(10, 2)
+  status               StatusChamadoAgora @default(ABERTO)
+  expiraEm             DateTime           @map("expira_em") @db.Timestamptz(3)
+  fornecedorVencedorId String?            @map("fornecedor_vencedor_id") @db.Uuid
+  criadoEm             DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm         DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  cliente        Usuario                @relation("ClienteChamadosAgora", fields: [clienteId], references: [id], onDelete: Cascade)
+  bairro         Bairro?                @relation(fields: [bairroId], references: [id], onDelete: SetNull)
+  respostas      RespostaChamadoAgora[]
+  pedidosGerados PedidoAgora[]          @relation("PedidoGeradoChamado")
+  grupos         GrupoAgora[]
+
+  @@index([clienteId, status])
+  @@index([status, expiraEm])
+  @@map("chamados_agora")
+}
+
+model RespostaChamadoAgora {
+  id                 String    @id @default(uuid()) @db.Uuid
+  chamadoId          String    @map("chamado_id") @db.Uuid
+  perfilFornecedorId String    @map("perfil_fornecedor_id") @db.Uuid
+  valor              Decimal?  @db.Decimal(10, 2)
+  aceito             Boolean   @default(false)
+  venceu             Boolean   @default(false)
+  respondidoEm       DateTime? @map("respondido_em") @db.Timestamptz(3)
+  criadoEm           DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  chamado          ChamadoAgora     @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@unique([chamadoId, perfilFornecedorId])
+  @@index([perfilFornecedorId])
+  @@map("respostas_chamado_agora")
+}
+
+model GrupoAgora {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizadorId   String   @map("organizador_id") @db.Uuid
+  codigo          String   @unique @db.VarChar(64)
+  titulo          String   @db.VarChar(120)
+  pedidoId        String?  @map("pedido_id") @db.Uuid
+  chamadoId       String?  @map("chamado_id") @db.Uuid
+  prazoVotacaoMin Int      @default(15) @map("prazo_votacao_min")
+  expiraEm        DateTime @map("expira_em") @db.Timestamptz(3)
+  empresa         Boolean  @default(false)
+  nomeEmpresa     String?  @map("nome_empresa") @db.VarChar(120)
+  limitePorPessoa Decimal? @map("limite_por_pessoa") @db.Decimal(10, 2)
+  divisaoManual   Json?    @map("divisao_manual") @db.JsonB
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  organizador   Usuario                  @relation("OrganizadorGruposAgora", fields: [organizadorId], references: [id], onDelete: Cascade)
+  pedido        PedidoAgora?             @relation(fields: [pedidoId], references: [id], onDelete: SetNull)
+  chamado       ChamadoAgora?            @relation(fields: [chamadoId], references: [id], onDelete: SetNull)
+  opcoes        OpcaoGrupoAgora[]
+  participantes ParticipanteGrupoAgora[]
+
+  @@index([codigo])
+  @@index([organizadorId])
+  @@map("grupos_agora")
+}
+
+model OpcaoGrupoAgora {
+  id                 String   @id @default(uuid()) @db.Uuid
+  grupoId            String   @map("grupo_id") @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  grupo            GrupoAgora       @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@unique([grupoId, perfilFornecedorId])
+  @@map("opcoes_grupo_agora")
+}
+
+model ParticipanteGrupoAgora {
+  id              String   @id @default(uuid()) @db.Uuid
+  grupoId         String   @map("grupo_id") @db.Uuid
+  apelido         String   @db.VarChar(40)
+  tokenHash       String   @map("token_hash") @db.Char(64)
+  opcaoVotadaId   String?  @map("opcao_votada_id") @db.Uuid
+  presenca        String?  @db.VarChar(20)
+  preferencia     String?  @db.VarChar(80)
+  valorIndividual Decimal? @map("valor_individual") @db.Decimal(10, 2)
+  acertou         Boolean  @default(false)
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  grupo GrupoAgora @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  @@unique([grupoId, tokenHash])
+  @@index([grupoId])
+  @@map("participantes_grupo_agora")
+}
+
+model AvaliacaoAgora {
+  id         String                   @id @default(uuid()) @db.Uuid
+  pedidoId   String                   @map("pedido_id") @db.Uuid
+  autorId    String                   @map("autor_id") @db.Uuid
+  autorPapel PerfilUsuario            @map("autor_papel")
+  nota       Int
+  etiquetas  EtiquetaAvaliacaoAgora[]
+  comentario String?                  @db.VarChar(280)
+  revelada   Boolean                  @default(false)
+  reveladaEm DateTime?                @map("revelada_em") @db.Timestamptz(3)
+  criadoEm   DateTime                 @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  pedido PedidoAgora @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  autor  Usuario     @relation("AutorAvaliacoesAgora", fields: [autorId], references: [id], onDelete: Cascade)
+
+  @@unique([pedidoId, autorId])
+  @@index([pedidoId])
+  @@map("avaliacoes_agora")
+}
+
+model OfertaAgora {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  itemAgoraId        String?  @map("item_agora_id") @db.Uuid
+  titulo             String   @db.VarChar(60)
+  descricao          String   @db.VarChar(200)
+  precoPromocional   Decimal? @map("preco_promocional") @db.Decimal(10, 2)
+  descontoPercentual Int?     @map("desconto_percentual")
+  minimoPessoas      Int?     @map("minimo_pessoas")
+  validaAte          DateTime @map("valida_ate") @db.Timestamptz(3)
+  ativa              Boolean  @default(true)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  itemAgora        ItemAgora?       @relation(fields: [itemAgoraId], references: [id], onDelete: SetNull)
+
+  @@index([perfilFornecedorId, ativa, validaAte])
+  @@map("ofertas_agora")
+}
+
+model AvaliacaoItem {
+  id            String    @id @default(uuid()) @db.Uuid
+  itemAgoraId   String?   @map("item_agora_id") @db.Uuid
+  servicoId     String?   @map("servico_id") @db.Uuid
+  pacoteId      String?   @map("pacote_id") @db.Uuid
+  pedidoAgoraId String?   @map("pedido_agora_id") @db.Uuid
+  contratacaoId String?   @map("contratacao_id") @db.Uuid
+  autorId       String    @map("autor_id") @db.Uuid
+  nota          Int
+  comentario    String?   @db.VarChar(280)
+  resposta      String?   @db.VarChar(500)
+  respondidaEm  DateTime? @map("respondida_em") @db.Timestamptz(3)
+  ocultadaEm    DateTime? @map("ocultada_em") @db.Timestamptz(3)
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  itemAgora   ItemAgora?   @relation(fields: [itemAgoraId], references: [id], onDelete: Cascade)
+  servico     Servico?     @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+  pacote      Pacote?      @relation(fields: [pacoteId], references: [id], onDelete: Cascade)
+  pedidoAgora PedidoAgora? @relation(fields: [pedidoAgoraId], references: [id], onDelete: Cascade)
+  contratacao Contratacao? @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
+  autor       Usuario      @relation("AutorAvaliacoesItens", fields: [autorId], references: [id], onDelete: Cascade)
+
+  @@unique([pedidoAgoraId, itemAgoraId])
+  @@unique([contratacaoId, servicoId])
+  @@unique([contratacaoId, pacoteId])
+  @@index([itemAgoraId])
+  @@index([servicoId])
+  @@index([pacoteId])
+  @@index([pedidoAgoraId])
+  @@index([contratacaoId])
+  @@index([autorId])
+  @@map("avaliacoes_itens")
+}
+
+enum TipoDescontoCupom {
+  PERCENTUAL
+  VALOR_FIXO
+}
+
+enum EscopoCupom {
+  AGORA
+  PROPOSTAS
+  AMBOS
+}
+
+/// Cupom de desconto. `perfilFornecedorId` nulo = cupom da plataforma (ex.: prêmio de indicação); `donoUsuarioId` restringe o uso a uma pessoa.
+model Cupom {
+  id                   String            @id @default(uuid()) @db.Uuid
+  perfilFornecedorId   String?           @map("perfil_fornecedor_id") @db.Uuid
+  donoUsuarioId        String?           @map("dono_usuario_id") @db.Uuid
+  codigo               String            @unique @db.VarChar(16)
+  tipo                 TipoDescontoCupom
+  valor                Decimal           @db.Decimal(10, 2)
+  minimoPedido         Decimal?          @map("minimo_pedido") @db.Decimal(10, 2)
+  validoAte            DateTime?         @map("valido_ate") @db.Timestamptz(3)
+  limiteTotal          Int?              @map("limite_total")
+  limitePorCliente     Int?              @map("limite_por_cliente")
+  usosTotais           Int               @default(0) @map("usos_totais")
+  escopo               EscopoCupom
+  ativo                Boolean           @default(true)
+  desativadoPorAdminEm DateTime?         @map("desativado_por_admin_em") @db.Timestamptz(3)
+  criadoEm             DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm         DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor? @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  dono             Usuario?          @relation("CuponsDoUsuario", fields: [donoUsuarioId], references: [id], onDelete: Cascade)
+  usos             UsoCupom[]
+  pedidoAgoras     PedidoAgora[]
+
+  @@index([perfilFornecedorId, ativo])
+  @@index([donoUsuarioId])
+  @@map("cupons")
+}
+
+/// Um uso de cupom. `pedidoAgoraId` e `propostaId` são únicos: o mesmo pedido/proposta não usa cupom duas vezes.
+model UsoCupom {
+  id            String   @id @default(uuid()) @db.Uuid
+  cupomId       String   @map("cupom_id") @db.Uuid
+  usuarioId     String   @map("usuario_id") @db.Uuid
+  pedidoAgoraId String?  @unique @map("pedido_agora_id") @db.Uuid
+  propostaId    String?  @unique @map("proposta_id") @db.Uuid
+  valorDesconto Decimal  @map("valor_desconto") @db.Decimal(10, 2)
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  cupom   Cupom   @relation(fields: [cupomId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([cupomId, usuarioId])
+  @@map("usos_cupom")
+}
+
+/// Regra do cartão fidelidade do fornecedor no Agora: a cada N pedidos concluídos, um desconto no próximo.
+model FidelidadeAgora {
+  perfilFornecedorId String            @id @map("perfil_fornecedor_id") @db.Uuid
+  ativo              Boolean           @default(false)
+  pedidosNecessarios Int               @map("pedidos_necessarios")
+  tipo               TipoDescontoCupom
+  valor              Decimal           @db.Decimal(10, 2)
+  atualizadoEm       DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@map("fidelidade_agora")
+}
+
+/// Prêmio do cartão fidelidade já usado (um por pedido).
+model ResgateFidelidade {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  clienteId          String   @map("cliente_id") @db.Uuid
+  pedidoAgoraId      String   @unique @map("pedido_agora_id") @db.Uuid
+  valorDesconto      Decimal  @map("valor_desconto") @db.Decimal(10, 2)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  cliente          Usuario          @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId, clienteId])
+  @@map("resgates_fidelidade")
+}
+
+model RespostaRapida {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  titulo             String   @db.VarChar(40)
+  texto              String   @db.VarChar(1000)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId])
+  @@map("respostas_rapidas")
+}
+
+model ModeloProposta {
+  id                 String   @id @default(uuid()) @db.Uuid
+  perfilFornecedorId String   @map("perfil_fornecedor_id") @db.Uuid
+  nome               String   @db.VarChar(80)
+  itensInclusos      String   @map("itens_inclusos") @db.Text
+  valorBase          Decimal  @map("valor_base") @db.Decimal(12, 2)
+  percentualSinal    Int      @map("percentual_sinal")
+  validadeDias       Int      @default(7) @map("validade_dias")
+  observacoes        String?  @db.VarChar(1000)
+  criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+
+  @@index([perfilFornecedorId])
+  @@map("modelos_proposta")
+}
+
+// ---- Lista de convidados, convite digital com RSVP e check-in (f9-01) ----------------------------------------------
+
+enum RespostaConvidado {
+  PENDENTE
+  CONFIRMADO
+  TALVEZ
+  RECUSADO
+}
+
+model Convidado {
+  id                      String            @id @default(uuid()) @db.Uuid
+  eventoId                String            @map("evento_id") @db.Uuid
+  nome                    String            @db.VarChar(120)
+  /// E-mail ou telefone: visível só ao organizador e à equipe do evento.
+  contato                 String?           @db.VarChar(254)
+  grupo                   String?           @db.VarChar(40)
+  acompanhantesPermitidos Int               @default(0) @map("acompanhantes_permitidos")
+  acompanhantes           Int               @default(0)
+  restricaoAlimentar      String?           @map("restricao_alimentar") @db.VarChar(200)
+  resposta                RespostaConvidado @default(PENDENTE)
+  respondidoEm            DateTime?         @map("respondido_em") @db.Timestamptz(3)
+  checkinEm               DateTime?         @map("checkin_em") @db.Timestamptz(3)
+  checkinPorId            String?           @map("checkin_por_id") @db.Uuid
+  lembreteEnviadoEm       DateTime?         @map("lembrete_enviado_em") @db.Timestamptz(3)
+  criadoEm                DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm            DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  evento Evento           @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  tokens TokenConvidado[]
+
+  @@index([eventoId, resposta])
+  @@map("convidados")
+}
+
+/// Links individuais do convite: só o hash SHA-256 do token fica no banco. Cada link gerado continua valendo.
+model TokenConvidado {
+  id          String   @id @default(uuid()) @db.Uuid
+  convidadoId String   @map("convidado_id") @db.Uuid
+  tokenHash   String   @unique @map("token_hash") @db.Char(64)
+  criadoEm    DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  convidado Convidado @relation(fields: [convidadoId], references: [id], onDelete: Cascade)
+
+  @@index([convidadoId])
+  @@map("tokens_convidado")
 }

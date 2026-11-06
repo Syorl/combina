@@ -1,6 +1,6 @@
 # Tarefa f9-06 — Auditoria de usabilidade de todas as telas
 
-Executor: o primeiro Antigravity livre
+Executor: Argon
 
 Branch: `tarefa/f9-06-auditoria-usabilidade` (a partir da `main`)
 Siga o protocolo em `AGENTS.md`. **Não altere código do app.** Entregue:

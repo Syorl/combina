@@ -312,6 +312,11 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
                   <FormAvaliacao
                     acao={avaliarContratacao.bind(null, visao, id)}
                     aviso="Sua avaliação fica oculta até a outra parte avaliar ou por 14 dias, o que vier primeiro: assim ninguém é influenciado pela nota do outro."
+                    itensParaAvaliar={
+                      visao === 'organizador' && c.proposta?.descricao
+                        ? [{ id: c.proposta.id, nome: c.proposta.descricao, tipo: 'SERVICO' }]
+                        : undefined
+                    }
                   />
                 </AbrirFolha>
               </div>

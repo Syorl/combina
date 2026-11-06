@@ -89,6 +89,31 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         );
       })()}
 
+      {resumo.convidados ? (() => {
+        const { pessoasConfirmadas, confirmados, estimados } = resumo.convidados;
+        const base = pessoasConfirmadas > 0 ? pessoasConfirmadas : (estimados ?? 0);
+        const porPessoa = base > 0 ? (num(resumo.gastoTotal) / base).toFixed(2) : null;
+        const tetoPorPessoa = base > 0 && num(resumo.teto) > 0 ? (num(resumo.teto) / base).toFixed(2) : null;
+        return (
+          <Secao
+            titulo="Por pessoa"
+            descricao={pessoasConfirmadas > 0
+              ? 'Calculado com as pessoas confirmadas na lista de convidados (com acompanhantes).'
+              : 'Ainda não há confirmações na lista de convidados; usamos a estimativa do evento.'}
+            acao={<Link href={`/organizador/eventos/${evento.id}/convidados`} className={classeLink}>Lista de convidados</Link>}
+          >
+            <Dados
+              itens={[
+                ['Pessoas confirmadas', `${pessoasConfirmadas} (${confirmados} convite${confirmados === 1 ? '' : 's'})`],
+                ['Estimativa do evento', estimados ? `${estimados} pessoas` : 'Não informada'],
+                ['Gasto por pessoa', porPessoa ? formatarBRL(porPessoa) : '—'],
+                ['Teto por pessoa', tetoPorPessoa ? formatarBRL(tetoPorPessoa) : '—'],
+              ]}
+            />
+          </Secao>
+        );
+      })() : null}
+
       {contratacoes.length > 0 ? (
         <Secao titulo="Contratações: sinal e saldo">
           <Dados itens={[['Sinal já pago', formatarBRL(sinalPago)], ['Ainda a pagar', formatarBRL(saldoAPagar)]]} />

@@ -28,7 +28,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
-    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
@@ -84,16 +84,14 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
           </Link>
           {ehOrganizador ? <SeletorLocal rotulo={rotuloLocal} variante={inicioOrganizador ? 'endereco' : 'pilula'} /> : null}
           <NavegacaoDesktop itens={itens} />
-          {usuario.perfil !== 'ADMIN' ? (
-            <div className="ml-auto flex min-w-0 items-center md:mx-auto md:max-w-md md:flex-1">
-              <CampoBusca />
-              {/* A lupa da busca global só aparece no celular (no Início ela dá lugar à busca grande). */}
-              <span className={inicioOrganizador ? '[&>button]:hidden' : 'md:[&>button]:hidden'}>
-                <BuscaGlobal />
-              </span>
-            </div>
-          ) : null}
-          <div className={`flex shrink-0 items-center gap-1 ${usuario.perfil === 'ADMIN' ? 'ml-auto' : ''}`}>
+          <div className="ml-auto flex min-w-0 items-center md:mx-auto md:max-w-md md:flex-1">
+            <CampoBusca />
+            {/* A lupa da busca global (f9-03) só aparece no celular; no Início ela dá lugar à busca grande. */}
+            <span className={inicioOrganizador ? '[&>button]:hidden' : 'md:[&>button]:hidden'}>
+              <BuscaGlobal perfil={usuario.perfil} />
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
             <Link
               href="/notificacoes"
               aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} ${naoLidas === 1 ? 'nova' : 'novas'}` : 'Notificações'}
@@ -162,7 +160,7 @@ const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
-    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/conta', rotulo: 'Perfil', icone: 'usuario', tambem: ['/fornecedor/perfil', '/fornecedor/agenda', '/notificacoes', '/suporte'] },
   ],
@@ -182,6 +180,7 @@ const ATALHOS_CONTA: Record<Usuario['perfil'], ItemNavegacao[]> = {
     { href: '/fornecedor/solicitacoes', rotulo: 'Pedidos de orçamento', icone: 'documento' },
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/fornecedor/pacotes', rotulo: 'Pacotes', icone: 'lista' },
+    { href: '/fornecedor/cupons', rotulo: 'Cupons e fidelidade', icone: 'cupom' },
     { href: '/fornecedor/contratacoes', rotulo: 'Contratações', icone: 'carteira' },
   ],
   ADMIN: [

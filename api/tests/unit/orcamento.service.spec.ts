@@ -21,6 +21,7 @@ describe('OrcamentoService (unitário)', () => {
       definirOrcamento: jest.fn(),
       listarContratacoesAtivasPorEvento: jest.fn(),
       listarGastosManuaisPorEvento: jest.fn(),
+      contarConvidadosConfirmados: jest.fn().mockResolvedValue({ confirmados: 0, pessoas: 0 }),
       criarGastoManual: jest.fn(),
       buscarGastoManualPorId: jest.fn(),
       atualizarGastoManual: jest.fn(),
