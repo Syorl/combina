@@ -139,6 +139,7 @@ enum TipoNotificacao {
   AGORA_CHAMADO_ATENDIDO
   AGORA_OFERTA_PERTO
   AVALIACAO_ITEM_CRITICA
+  DIA_D_CHECKIN_FORNECEDOR
 }
 
 enum StatusMudancaData {
@@ -247,6 +248,7 @@ model Usuario {
   gruposAgora             GrupoAgora[]             @relation("OrganizadorGruposAgora")
   avaliacoesAgora         AvaliacaoAgora[]         @relation("AutorAvaliacoesAgora")
   avaliacoesItensFeitas   AvaliacaoItem[]          @relation("AutorAvaliacoesItens")
+  checkinsDiaDFeitos      StatusDiaDFornecedor[]   @relation("CheckinsDiaDAutor")
 
   @@map("usuarios")
 }
@@ -492,6 +494,7 @@ model Contratacao {
   canceladoPor       PapelCancelamento? @map("cancelado_por")
   motivoCancelamento String?            @map("motivo_cancelamento") @db.VarChar(500)
   canceladaEm        DateTime?          @map("cancelada_em") @db.Timestamptz(3)
+  etapaDiaD          EtapaDiaD?         @map("etapa_dia_d")
   criadoEm           DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime           @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
@@ -507,6 +510,7 @@ model Contratacao {
   bloqueiosAgenda   BloqueioAgenda[]
   contrato          Contrato?
   avaliacoesItens   AvaliacaoItem[]
+  historicoDiaD     StatusDiaDFornecedor[]
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
@@ -1730,4 +1734,31 @@ model ModeloProposta {
 
   @@index([perfilFornecedorId])
   @@map("modelos_proposta")
+}
+
+// ==========================================
+// Módulo: Modo Dia D (f9-09)
+// ==========================================
+
+enum EtapaDiaD {
+  A_CAMINHO
+  CHEGOU
+  MONTANDO
+  PRONTO
+  FINALIZADO
+}
+
+model StatusDiaDFornecedor {
+  id            String      @id @default(uuid()) @db.Uuid
+  contratacaoId String      @map("contratacao_id") @db.Uuid
+  etapa         EtapaDiaD
+  autorId       String      @map("autor_id") @db.Uuid
+  criadoEm      DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  contratacao   Contratacao @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
+  autor         Usuario     @relation("CheckinsDiaDAutor", fields: [autorId], references: [id], onDelete: Cascade)
+
+  @@index([contratacaoId, criadoEm])
+  @@index([autorId])
+  @@map("status_dia_d_fornecedor")
 }
