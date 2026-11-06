@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Paginacao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
+import { ItemOtimista } from '@/components/ui/desfazer';
 import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
 import { Selecao } from '@/components/ui/selecao';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
@@ -46,6 +47,7 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
             const fo = item.fornecedor;
             return (
               <ItemAnimado key={item.id} indice={i} className="flex flex-col overflow-hidden rounded-2xl bg-combina-surface shadow-card transition-shadow hover:shadow-marca">
+                <ItemOtimista>
                 <div className="relative flex aspect-[4/3] items-center justify-center bg-combina-primary-light">
                   {fo.fotoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- rota própria já otimizada pela API
@@ -72,6 +74,7 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
                   {item.evento ? <p className="text-xs text-combina-text-muted">Guardado para {item.evento.nome}</p> : null}
                   <Link href={`/organizador/marketplace/${fo.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>Ver loja e pedir orçamento</Link>
                 </div>
+              </ItemOtimista>
               </ItemAnimado>
             );
           })}
