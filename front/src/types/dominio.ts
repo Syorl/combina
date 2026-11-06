@@ -812,3 +812,6 @@ export interface MetricasAdmin {
   }>;
   series: PontoSerieAdmin[];
 }
+
+// Combina Agora (f8): tipos em arquivo próprio para não disputar este arquivo entre as tarefas do Agora.
+export * from './agora';

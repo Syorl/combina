@@ -1,0 +1,37 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Cardapio } from '@/features/agora/cardapio';
+import { ehModo } from '@/features/agora/rotulos';
+import { lerLocal } from '@/lib/local';
+import { buscar, exigirUuid } from '@/lib/servidor';
+import type { CardapioAgora } from '@/types/agora';
+
+export const metadata: Metadata = { title: 'Cardápio de hoje' };
+
+type Busca = { pessoas?: string; horario?: string; modo?: string };
+
+export default async function PaginaCardapio({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Busca> }) {
+  const id = exigirUuid((await params).id);
+  const b = await searchParams;
+  const [dados, local] = await Promise.all([buscar<CardapioAgora>(`/agora/fornecedores/${id}/cardapio`), lerLocal()]);
+  const cardapio: CardapioAgora = {
+    fornecedor: { ...dados.fornecedor, id: dados.fornecedor?.id ?? id, selos: dados.fornecedor?.selos ?? [] },
+    itens: Array.isArray(dados.itens) ? dados.itens : [],
+  };
+  return (
+    <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pb-44 pt-5 md:px-8 md:pb-14 md:pt-6">
+      <Link href="/agora#abertos" className="hidden w-fit items-center gap-1 text-sm font-bold text-combina-text-muted hover:text-combina-primary-dark md:inline-flex">
+        ← Abertos perto
+      </Link>
+      <Cardapio
+        dados={cardapio}
+        pref={{
+          pessoas: b.pessoas && /^\d{1,3}$/.test(b.pessoas) ? Number(b.pessoas) : undefined,
+          horario: b.horario && /^\d{2}:\d{2}$/.test(b.horario) ? b.horario : undefined,
+          modo: ehModo(b.modo) ? b.modo : undefined,
+          bairroId: local?.bairro?.id,
+        }}
+      />
+    </main>
+  );
+}

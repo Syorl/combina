@@ -17,6 +17,7 @@ import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
+    { href: '/agora', rotulo: 'Pra agora', icone: 'raio' },
     { href: '/organizador/eventos', rotulo: 'Meus eventos', icone: 'calendario' },
     { href: '/organizador/marketplace', rotulo: 'Fornecedores', icone: 'busca' },
     { href: '/organizador/favoritos', rotulo: 'Favoritos', icone: 'estrela' },
@@ -114,11 +115,12 @@ export function Pagina({ titulo, descricao, children, acoes, tituloOculto }: { t
   );
 }
 
-/** Barra de abas do celular: 5 abas para todos os perfis. O que não cabe fica dentro de Conta. */
+/** Barra de abas do celular: 5 abas (o organizador tem 6, com o "Agora" no meio). O que não cabe fica dentro de Conta. */
 const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/organizador/eventos', rotulo: 'Eventos', icone: 'calendario' },
+    { href: '/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/organizador/marketplace', rotulo: 'Buscar', icone: 'busca' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem' },
     { href: '/conta', rotulo: 'Conta', icone: 'usuario' },
