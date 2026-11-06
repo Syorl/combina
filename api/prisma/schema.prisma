@@ -139,6 +139,8 @@ enum TipoNotificacao {
   AGORA_CHAMADO_ATENDIDO
   AGORA_OFERTA_PERTO
   AVALIACAO_ITEM_CRITICA
+  COMBO_CONVITE
+  COMBO_ATUALIZADO
 }
 
 enum StatusMudancaData {
@@ -349,6 +351,7 @@ model Evento {
   favoritos           Favorito[]
   solicitacoesMudanca SolicitacaoMudancaData[]
   convidados          Convidado[]
+  moodboard           ItemMoodboard[]
 
   @@index([organizadorId])
   @@index([municipioId])
@@ -406,6 +409,8 @@ model PerfilFornecedor {
   ofertasAgora          OfertaAgora[]
   respostasRapidas      RespostaRapida[]
   modelosProposta       ModeloProposta[]
+  combosCriados         Combo[]                         @relation("CriadorCombo")
+  participacoesCombo    ParticipanteCombo[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -427,6 +432,7 @@ model Servico {
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   solicitacoes     Solicitacao[]
   avaliacoesItens  AvaliacaoItem[]
+  participacoesCombo ParticipanteCombo[]
 
   @@index([categoria, ativo])
   @@map("servicos")
@@ -441,9 +447,12 @@ model Solicitacao {
   mensagem           String            @db.Text
   status             StatusSolicitacao @default(PENDENTE)
   motivoRecusa       String?           @map("motivo_recusa") @db.Text
+  moodboardAnexado   Boolean           @default(false) @map("moodboard_anexado")
+  comboId            String?           @map("combo_id") @db.Uuid
   criadoEm           DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
+  combo                Combo?                @relation(fields: [comboId], references: [id], onDelete: SetNull)
   evento               Evento                @relation(fields: [eventoId], references: [id], onDelete: Cascade)
   perfilFornecedor     PerfilFornecedor      @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   servico              Servico?              @relation(fields: [servicoId], references: [id], onDelete: SetNull)
@@ -457,6 +466,7 @@ model Solicitacao {
   @@index([perfilFornecedorId, status])
   @@index([eventoId])
   @@index([pacoteId])
+  @@index([comboId])
   @@map("solicitacoes")
 }
 
@@ -470,6 +480,7 @@ model Proposta {
   descricao       String         @db.Text
   validaAte       DateTime       @map("valida_ate") @db.Timestamptz(3)
   status          StatusProposta @default(ENVIADA)
+  descontoComboPercentual Int?  @map("desconto_combo_percentual")
   criadoEm        DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm    DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
@@ -879,6 +890,8 @@ model FotoPortfolio {
   criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  moodboards       ItemMoodboard[]
+  capasCombo       Combo[]
 
   @@unique([arquivo])
   @@unique([miniatura])
@@ -921,6 +934,7 @@ model Pacote {
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   solicitacoes     Solicitacao[]
   avaliacoesItens  AvaliacaoItem[]
+  participacoesCombo ParticipanteCombo[]
 
   @@index([perfilFornecedorId, ativo, ordem])
   @@map("pacotes")
@@ -1879,4 +1893,80 @@ model TokenConvidado {
 
   @@index([convidadoId])
   @@map("tokens_convidado")
+}
+
+// ===== Moodboard do evento (f9-14) =====
+// Fotos públicas de portfólio que o organizador junta como referência do evento. Uma foto por evento uma vez só.
+model ItemMoodboard {
+  id              String   @id @default(uuid()) @db.Uuid
+  eventoId        String   @map("evento_id") @db.Uuid
+  fotoPortfolioId String   @map("foto_portfolio_id") @db.Uuid
+  nota            String?  @db.VarChar(140)
+  ordem           Int      @default(0)
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  evento Evento        @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  foto   FotoPortfolio @relation(fields: [fotoPortfolioId], references: [id], onDelete: Cascade)
+
+  @@unique([eventoId, fotoPortfolioId])
+  @@index([eventoId, ordem])
+  @@index([fotoPortfolioId])
+  @@map("itens_moodboard")
+}
+
+// ===== Combina Combo (f9-14) =====
+enum StatusCombo {
+  AGUARDANDO
+  ATIVO
+  PAUSADO
+  ENCERRADO
+}
+
+enum StatusParticipanteCombo {
+  CONVIDADO
+  ACEITO
+  RECUSADO
+  SAIU
+}
+
+model Combo {
+  id                 String      @id @default(uuid()) @db.Uuid
+  criadorId          String      @map("criador_id") @db.Uuid
+  nome               String      @db.VarChar(80)
+  descricao          String      @db.VarChar(600)
+  descontoPercentual Int         @map("desconto_percentual")
+  capaFotoId         String?     @map("capa_foto_id") @db.Uuid
+  status             StatusCombo @default(AGUARDANDO)
+  criadoEm           DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  criador       PerfilFornecedor    @relation("CriadorCombo", fields: [criadorId], references: [id], onDelete: Cascade)
+  capa          FotoPortfolio?      @relation(fields: [capaFotoId], references: [id], onDelete: SetNull)
+  participantes ParticipanteCombo[]
+  solicitacoes  Solicitacao[]
+
+  @@index([status])
+  @@index([criadorId])
+  @@map("combos")
+}
+
+model ParticipanteCombo {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  comboId            String                  @map("combo_id") @db.Uuid
+  perfilFornecedorId String                  @map("perfil_fornecedor_id") @db.Uuid
+  servicoId          String?                 @map("servico_id") @db.Uuid
+  pacoteId           String?                 @map("pacote_id") @db.Uuid
+  status             StatusParticipanteCombo @default(CONVIDADO)
+  respondidoEm       DateTime?               @map("respondido_em") @db.Timestamptz(3)
+  criadoEm           DateTime                @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  combo            Combo            @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  servico          Servico?         @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+  pacote           Pacote?          @relation(fields: [pacoteId], references: [id], onDelete: SetNull)
+
+  @@unique([comboId, perfilFornecedorId])
+  @@index([perfilFornecedorId, status])
+  @@map("participantes_combo")
 }

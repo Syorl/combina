@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, IsUUID, Length, MaxLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, IsUUID, Length, MaxLength } from 'class-validator';
 
 export class CriarSolicitacaoDto {
   @IsUUID('4')
@@ -20,4 +20,9 @@ export class CriarSolicitacaoDto {
   @IsString()
   @Length(5, 3000)
   mensagem: string;
+
+  /** Envia o link do moodboard do evento junto (o fornecedor vê só para leitura). */
+  @IsOptional()
+  @IsBoolean()
+  anexarMoodboard?: boolean;
 }

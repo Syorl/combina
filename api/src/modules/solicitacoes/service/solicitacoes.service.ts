@@ -29,6 +29,9 @@ export interface SolicitacaoParaFornecedor {
   perfilFornecedorId: string;
   servicoId: string | null;
   mensagem: string;
+  moodboardAnexado: boolean;
+  comboId: string | null;
+  combo: { id: string; nome: string; descontoPercentual: number } | null;
   status: StatusSolicitacao;
   motivoRecusa: string | null;
   criadoEm: Date;
@@ -65,6 +68,9 @@ function sanitizarParaFornecedor(
     perfilFornecedorId: solicitacao.perfilFornecedorId,
     servicoId: solicitacao.servicoId,
     mensagem: solicitacao.mensagem,
+    moodboardAnexado: solicitacao.moodboardAnexado,
+    comboId: solicitacao.comboId,
+    combo: solicitacao.combo ?? null,
     status: solicitacao.status,
     motivoRecusa: solicitacao.motivoRecusa,
     criadoEm: solicitacao.criadoEm,
@@ -101,7 +107,8 @@ export class SolicitacoesService {
     private readonly prisma: PrismaService,
   ) {}
 
-  async criar(organizadorId: string, dto: CriarSolicitacaoDto): Promise<Solicitacao> {
+  /** `comboId` só vem do serviço de combos (nunca do corpo da requisição). */
+  async criar(organizadorId: string, dto: CriarSolicitacaoDto, extras: { comboId?: string } = {}): Promise<Solicitacao> {
     const evento = await this.eventos.buscarPorId(dto.eventoId);
     if (!evento || evento.organizadorId !== organizadorId) {
       throw new NotFoundException('Evento não encontrado');
@@ -179,6 +186,9 @@ export class SolicitacoesService {
       throw new ConflictException('Já existe uma solicitação em andamento para este evento e fornecedor');
     }
 
+    // Só anexa se o moodboard tiver ao menos uma foto.
+    const moodboardAnexado = dto.anexarMoodboard === true && (await this.prisma.itemMoodboard.count({ where: { eventoId: dto.eventoId } })) > 0;
+
     const solicitacao = await this.solicitacoes.criar({
       eventoId: dto.eventoId,
       perfilFornecedorId: dto.fornecedorId,
@@ -186,6 +196,8 @@ export class SolicitacoesService {
       pacoteId: dto.pacoteId,
       mensagem: dto.mensagem,
       status: StatusSolicitacao.PENDENTE,
+      moodboardAnexado,
+      ...(extras.comboId ? { comboId: extras.comboId } : {}),
     });
 
     await this.notificacoes.notificar({

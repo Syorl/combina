@@ -24,6 +24,7 @@ const INCLUSAO_COMPLETA = {
     },
   },
   servico: true,
+  combo: { select: { id: true, nome: true, descontoPercentual: true } },
   propostas: {
     orderBy: { criadoEm: 'desc' },
   },
