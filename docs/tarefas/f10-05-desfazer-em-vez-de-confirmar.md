@@ -1,6 +1,6 @@
 # Tarefa f10-05 — Padrão Desfazer em vez de confirmações bloqueantes
 
-Executor: (definido no despacho)
+Executor: Sonnet
 
 Branch: `tarefa/f10-05-desfazer-em-vez-de-confirmar` (a partir da `main`)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f10-05-desfazer-em-vez-de-confirmar-relatorio.md`. **Só `front/`.**
