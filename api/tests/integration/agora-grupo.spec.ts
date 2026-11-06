@@ -480,4 +480,162 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
       expect(avaliacoesDb[1].reveladaEm).not.toBeNull();
     });
   });
+
+  describe('5. Avaliação dos Itens (Adendo f8-07)', () => {
+    it('valida IDOR (item não comprado), duplo-cego, agregados e resposta no painel do fornecedor', async () => {
+      // 1. Cria 2 itens no cardápio do fornecedor 1 e 1 item no fornecedor 2
+      const itemF1A = await prisma.itemAgora.create({
+        data: {
+          perfilFornecedorId: fornecedor1PerfilId,
+          nome: 'Pizza Calabresa Especial',
+          preco: 55.0,
+          categoria: 'COMIDA',
+        },
+      });
+
+      const itemF1B = await prisma.itemAgora.create({
+        data: {
+          perfilFornecedorId: fornecedor1PerfilId,
+          nome: 'Refrigerante 2L',
+          preco: 12.0,
+          categoria: 'BEBIDA',
+        },
+      });
+
+      const itemF2Outro = await prisma.itemAgora.create({
+        data: {
+          perfilFornecedorId: fornecedor2PerfilId,
+          nome: 'Hambúrguer Artesanal',
+          preco: 35.0,
+          categoria: 'COMIDA',
+        },
+      });
+
+      // 2. Cria um PedidoAgora CONCLUÍDO contendo apenas o itemF1A
+      const pedido = await prisma.pedidoAgora.create({
+        data: {
+          clienteId: clienteUsuarioId,
+          perfilFornecedorId: fornecedor1PerfilId,
+          modo: ModoPedidoAgora.ENTREGA,
+          status: StatusPedidoAgora.CONCLUIDO,
+          subtotal: 55.0,
+          taxaEntrega: 5.0,
+          total: 60.0,
+          itens: {
+            create: {
+              itemAgoraId: itemF1A.id,
+              nome: itemF1A.nome,
+              quantidade: 1,
+              precoUnitario: 55.0,
+              subtotal: 55.0,
+            },
+          },
+        },
+      });
+
+      // 3. IDOR: cliente tenta avaliar itemF2Outro ou itemF1B que NÃO estavam neste pedido -> 400
+      const resIdor = await request(app.getHttpServer())
+        .post(`/agora/pedidos/${pedido.id}/avaliar-itens`)
+        .set('Authorization', `Bearer ${tokenCliente}`)
+        .send({
+          itens: [
+            {
+              alvoId: itemF2Outro.id,
+              nota: 5,
+              comentario: 'Gostei muito!',
+            },
+          ],
+        });
+
+      expect(resIdor.status).toBe(400);
+      expect(JSON.stringify(resIdor.body)).toContain('não pertence a este pedido');
+
+      // 4. Avalia com sucesso o item comprado (com nota crítica 2 para testar notificação)
+      const resAvalItem = await request(app.getHttpServer())
+        .post(`/agora/pedidos/${pedido.id}/avaliar-itens`)
+        .set('Authorization', `Bearer ${tokenCliente}`)
+        .send({
+          itens: [
+            {
+              alvoId: itemF1A.id,
+              nota: 2,
+              comentario: 'Massa um pouco crua por dentro.',
+            },
+          ],
+        });
+
+      expect(resAvalItem.status).toBe(200);
+      expect(resAvalItem.body.totalAvaliados).toBe(1);
+
+      // 5. Notificação de crítica AVALIACAO_ITEM_CRITICA gerada para o fornecedor
+      const notificacaoCritica = await prisma.notificacao.findFirst({
+        where: {
+          usuarioId: fornecedor1UsuarioId,
+          tipo: 'AVALIACAO_ITEM_CRITICA',
+        },
+      });
+      expect(notificacaoCritica).toBeDefined();
+
+      // 6. Duplo-cego: como a avaliação geral do pedido ainda não foi feita/revelada,
+      // o painel do fornecedor não deve expor comentários ocultos
+      const resPainelAntes = await request(app.getHttpServer())
+        .get('/fornecedor/avaliacoes-itens')
+        .set('Authorization', `Bearer ${tokenFornecedor1}`);
+
+      expect(resPainelAntes.status).toBe(200);
+      expect(resPainelAntes.body.comentarios).toHaveLength(0);
+
+      // 7. Ambas as partes avaliam o pedido geral -> revelam as avaliações mútuas
+      await request(app.getHttpServer())
+        .post(`/agora/pedidos/${pedido.id}/avaliar`)
+        .set('Authorization', `Bearer ${tokenCliente}`)
+        .send({ nota: 3, etiquetas: ['BEM_EMBALADO'] });
+
+      await request(app.getHttpServer())
+        .post(`/agora/pedidos/${pedido.id}/avaliar`)
+        .set('Authorization', `Bearer ${tokenFornecedor1}`)
+        .send({ nota: 5, etiquetas: ['EDUCADO'] });
+
+      // 8. Agora o painel do fornecedor revela a avaliação do item e comentários com nome formatado
+      const resPainelDepois = await request(app.getHttpServer())
+        .get('/fornecedor/avaliacoes-itens')
+        .set('Authorization', `Bearer ${tokenFornecedor1}`);
+
+      expect(resPainelDepois.status).toBe(200);
+      expect(resPainelDepois.body.comentarios).toHaveLength(1);
+      const com = resPainelDepois.body.comentarios[0];
+      expect(com.item.id).toBe(itemF1A.id);
+      expect(com.nota).toBe(2);
+      expect(com.comentario).toBe('Massa um pouco crua por dentro.');
+      expect(com.autorNome).toBe('Cliente A.');
+
+      // 9. Fornecedor responde publicamente ao comentário
+      const resResponder = await request(app.getHttpServer())
+        .post(`/fornecedor/avaliacoes-itens/${com.id}/responder`)
+        .set('Authorization', `Bearer ${tokenFornecedor1}`)
+        .send({ resposta: 'Pedimos sinceras desculpas! Vamos ajustar o tempo de forno imediatamente.' });
+
+      expect(resResponder.status).toBe(200);
+      expect(resResponder.body.sucesso).toBe(true);
+
+      // Tenta responder novamente à mesma avaliação -> 409 Conflict
+      const resResponderRepetido = await request(app.getHttpServer())
+        .post(`/fornecedor/avaliacoes-itens/${com.id}/responder`)
+        .set('Authorization', `Bearer ${tokenFornecedor1}`)
+        .send({ resposta: 'Segunda resposta não permitida.' });
+
+      expect(resResponderRepetido.status).toBe(409);
+
+      // 10. Agregados públicos do item (para cardápio e vitrine)
+      const resAgregados = await request(app.getHttpServer())
+        .get(`/agora/itens/${itemF1A.id}/avaliacoes`);
+
+      expect(resAgregados.status).toBe(200);
+      expect(resAgregados.body.itemAgoraId).toBe(itemF1A.id);
+      expect(resAgregados.body.totalAvaliacoes).toBe(1);
+      expect(resAgregados.body.notaMedia).toBe(2.0);
+      expect(resAgregados.body.comentariosRecentes).toHaveLength(1);
+      expect(resAgregados.body.comentariosRecentes[0].resposta).toContain('tempo de forno');
+    });
+  });
 });

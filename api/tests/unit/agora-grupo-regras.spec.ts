@@ -20,6 +20,7 @@ import {
   validarEtiquetas,
   deveRevelarAvaliacao,
 } from '../../src/modules/agora/avaliacoes/utils/etiquetas-avaliacao';
+import { formatarNomePrimeiroEInicial } from '../../src/modules/agora/avaliacoes/avaliacoes-itens.service';
 
 describe('Regras puras do Combina Agora (f8-02)', () => {
   describe('Divisão da conta e Resumo de Reembolso', () => {
@@ -284,6 +285,12 @@ describe('Regras puras do Combina Agora (f8-02)', () => {
 
       // Apenas uma avaliou mas passou de 72h -> revela
       expect(deveRevelarAvaliacao(false, momentoCriacao, momento73hDepois)).toBe(true);
+    });
+
+    it('deve formatar o nome do autor exibindo apenas o primeiro nome e a inicial do sobrenome', () => {
+      expect(formatarNomePrimeiroEInicial('Mariana Silva')).toBe('Mariana S.');
+      expect(formatarNomePrimeiroEInicial('Carlos Eduardo de Souza')).toBe('Carlos S.');
+      expect(formatarNomePrimeiroEInicial('Alice')).toBe('Alice');
     });
   });
 });

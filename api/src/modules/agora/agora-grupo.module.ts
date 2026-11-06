@@ -3,6 +3,10 @@ import { PrismaModule } from '../../shared/prisma/prisma.module';
 import { NotificacoesModule } from '../notificacoes/notificacoes.module';
 import { AvaliacoesAgoraController } from './avaliacoes/avaliacoes-agora.controller';
 import { AvaliacoesAgoraService } from './avaliacoes/avaliacoes-agora.service';
+import { AvaliarItensController } from './avaliacoes/avaliar-itens.controller';
+import { AvaliacoesItensFornecedorController } from './avaliacoes/avaliacoes-itens-fornecedor.controller';
+import { ItensAgregadosController } from './avaliacoes/itens-agregados.controller';
+import { AvaliacoesItensService } from './avaliacoes/avaliacoes-itens.service';
 import { ChamadosFornecedorController } from './chamados/chamados-fornecedor.controller';
 import { ChamadosController } from './chamados/chamados.controller';
 import { ChamadosService } from './chamados/chamados.service';
@@ -21,11 +25,15 @@ import { AgoraGateway } from './socket/agora.gateway';
     GruposController,
     ConvitePublicoController,
     AvaliacoesAgoraController,
+    AvaliarItensController,
+    AvaliacoesItensFornecedorController,
+    ItensAgregadosController,
   ],
   providers: [
     ChamadosService,
     GruposService,
     AvaliacoesAgoraService,
+    AvaliacoesItensService,
     SelosAgoraService,
     AgoraSocketService,
     AgoraGateway,
@@ -34,6 +42,7 @@ import { AgoraGateway } from './socket/agora.gateway';
     ChamadosService,
     GruposService,
     AvaliacoesAgoraService,
+    AvaliacoesItensService,
     SelosAgoraService,
     AgoraSocketService,
   ],
