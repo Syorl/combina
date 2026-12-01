@@ -14,8 +14,8 @@ const ancora = 'text-combina-primary-dark underline focus-visible:outline-2 focu
 
 /** Link que, dentro do popup, troca de aba sem navegar; fora dele, navega normalmente. */
 function Alternar({ href, aoClicar, children }: { href: string; aoClicar?: () => void; children: React.ReactNode }) {
-  if (aoClicar) return <button type="button" onClick={aoClicar} className={`${ancora} sem-pilula inline-flex min-h-11 items-center`}>{children}</button>;
-  return <Link href={href} className={`${ancora} inline-flex min-h-11 items-center`}>{children}</Link>;
+  if (aoClicar) return <button type="button" onClick={aoClicar} className={`${ancora} sem-pilula inline-flex min-h-11 min-w-11 items-center justify-center px-1.5`}>{children}</button>;
+  return <Link href={href} className={`${ancora} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5`}>{children}</Link>;
 }
 
 export function FormCadastro({ voltar = '', indicacao = '', irParaEntrar }: { voltar?: string; indicacao?: string; irParaEntrar?: () => void } = {}) {
@@ -43,7 +43,7 @@ export function FormCadastro({ voltar = '', indicacao = '', irParaEntrar }: { vo
       <div className="flex items-start gap-3">
         <CaixaMarcar id="aceite" name="aceite" required defaultChecked={estado.campos?.aceite === 'on'} className="mt-1" />
         <label htmlFor="aceite" className="cursor-pointer text-sm leading-6">
-          Li e aceito os <Link href="/termos" target="_blank" className={ancora}>Termos de uso</Link> e a <Link href="/privacidade" target="_blank" className={ancora}>Política de privacidade</Link>.
+          Li e aceito os <Link href="/termos" target="_blank" className={`${ancora} inline-block py-1`}>Termos de uso</Link> e a <Link href="/privacidade" target="_blank" className={`${ancora} inline-block py-1`}>Política de privacidade</Link>.
         </label>
       </div>
       <Botao carregando={pendente}>Criar conta</Botao>

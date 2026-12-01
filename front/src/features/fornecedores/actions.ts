@@ -73,6 +73,16 @@ export async function atualizarServico(id: string, _: EstadoForm, dados: FormDat
   redirect('/fornecedor/servicos');
 }
 
+/** Volta o serviço para ativo (usada pelo "Desfazer" de Desativar). */
+export async function reativarServico(id: string, _: EstadoForm, __: FormData): Promise<EstadoForm> {
+  await exigirUsuario('FORNECEDOR');
+  exigirUuid(id);
+  const r = await enviar(`/servicos/${id}`, { metodo: 'PATCH', corpo: { ativo: true } });
+  if (!r.ok) return r.estado;
+  revalidatePath('/fornecedor/servicos');
+  return {};
+}
+
 export async function desativarServico(id: string, _: EstadoForm, __: FormData): Promise<EstadoForm> {
   await exigirUsuario('FORNECEDOR');
   exigirUuid(id);

@@ -7,6 +7,7 @@ import { FolhaNoCelular } from '@/components/ui/folha-celular';
 import { ConcluirAcao } from '@/features/favoritos/concluir-acao';
 import { RegistrarVisualizacao } from '@/features/verificacao/registrar-visualizacao';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
+import { AbasSecao } from '@/components/ui/abas-secao';
 import { BotaoDenunciar } from '@/features/denuncias/botao-denunciar';
 import { MapaCarregavel } from '@/features/localizacao/mapa-carregavel';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
@@ -81,16 +82,8 @@ export default async function PaginaFornecedor({
       <ConcluirAcao fornecedorId={id} nome={fornecedor.nomeComercial} acao={busca.acao} jaFavorito={fornecedor.favorito ?? false} />
       <CapaLoja fornecedor={fornecedor} selo={avaliacoes.indicadores.seloExcelencia} favorito={fornecedor.favorito ?? false} />
 
-      {/* Atalhos das seções: a loja é longa, e cada parte tem nome. */}
-      <nav aria-label="Seções da loja" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-        <ul className="flex gap-2 pb-1">
-          {secoes.filter(([, , mostrar]) => mostrar).map(([ancora, rotulo]) => (
-            <li key={ancora}>
-              <a href={`#${ancora}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-combina-border-focus bg-combina-surface px-4 text-sm font-bold text-combina-dark hover:border-combina-dark">{rotulo}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* Abas das seções: presas abaixo do topo ao rolar, com a seção atual acesa (a loja é longa). */}
+      <AbasSecao rotulo="Seções da loja" secoes={secoes.filter(([ancora, , mostrar]) => mostrar && ancora !== 'pedir').map(([ancora, rotulo]) => ({ id: ancora, rotulo }))} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-5 md:gap-6">
@@ -189,7 +182,7 @@ export default async function PaginaFornecedor({
                 Para pedir orçamento, crie um evento com data futura.
               </Vazio>
             ) : (
-              <FolhaNoCelular rotulo="Pedir orçamento" titulo="Pedir orçamento">
+              <FolhaNoCelular rotulo="Pedir orçamento" titulo="Pedir orçamento" botao="fixo">
                 <FormSolicitacao
                   fornecedorId={id}
                   eventos={ativos.map((e) => [e.id, `${e.nome} (${formatarData(e.data, false)})`])}
@@ -210,10 +203,6 @@ export default async function PaginaFornecedor({
         </aside>
       </div>
 
-      {/* No celular, o pedido fica a um toque: atalho fixo acima da barra de abas. */}
-      <a href="#pedir" className={`${classeBotao} fixed bottom-[84px] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap shadow-marca lg:hidden`}>
-        <Icone nome="documento" tamanho={18} /> Pedir orçamento
-      </a>
     </Pagina>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Folha } from '@/components/ui/folha';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
+import { BarraInferior, itemAtivo, type ItemNavegacao } from '@/components/layout/navegacao';
 
 export interface ItemAdmin {
   href: string;
@@ -25,6 +26,7 @@ function Lista({ itens, aoNavegar }: { itens: ItemAdmin[]; aoNavegar?: () => voi
           <li key={i.href}>
             <Link
               href={i.href}
+             
               onClick={aoNavegar}
               aria-current={atual ? 'page' : undefined}
               className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-combina-primary ${atual ? 'bg-combina-primary-light font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-dark'}`}
@@ -56,29 +58,24 @@ export function BarraLateralAdmin({ itens }: { itens: ItemAdmin[] }) {
   );
 }
 
-/** No celular: botão que abre o menu completo numa folha. */
-export function MenuAdminCelular({ itens }: { itens: ItemAdmin[] }) {
+/**
+ * No celular: barra inferior com Painel · Fila · Agora · Usuários e o "Mais", que abre todas as áreas numa folha.
+ * Os quatro primeiros recebem o contador de pendências quando houver.
+ */
+export function BarraInferiorAdmin({ principais, itens }: { principais: ItemNavegacao[]; itens: ItemAdmin[] }) {
   const [aberta, setAberta] = useState(false);
   const caminho = usePathname();
-  const atual = itens.find((i) => ativo(caminho, i.href));
-  const total = itens.reduce((s, i) => s + (i.contador ?? 0), 0);
+  const naBarra = principais.some((i) => itemAtivo(caminho, i));
+  const fora = itens.filter((i) => !principais.some((p) => p.href === i.href));
+  const total = fora.reduce((s, i) => s + (i.contador ?? 0), 0);
   return (
-    <div className="px-4 pt-3 md:hidden">
-      <button
-        type="button"
-        onClick={() => setAberta(true)}
-        aria-haspopup="dialog"
-        className="flex min-h-11 w-full items-center gap-2 rounded-full border border-combina-border-focus bg-combina-surface px-4 text-sm font-bold text-combina-dark"
-      >
-        <Icone nome="lista" tamanho={18} />
-        <span className="flex-1 text-left">{atual?.rotulo ?? 'Menu do admin'}</span>
-        {total > 0 ? <span className="rounded-full bg-combina-primary px-2 py-0.5 text-[11px] text-white tabular-nums">{total}</span> : null}
-      </button>
-      <Folha aberta={aberta} aoFechar={() => setAberta(false)} titulo="Áreas do admin">
+    <>
+      <BarraInferior itens={principais} botao={{ rotulo: 'Mais', icone: 'lista', contador: total, ativo: !naBarra && !aberta, aoClicar: () => setAberta(true) }} />
+      <Folha aberta={aberta} aoFechar={() => setAberta(false)} titulo="Áreas do admin" voltarFecha>
         <nav aria-label="Áreas do admin (menu)">
           <Lista itens={itens} aoNavegar={() => setAberta(false)} />
         </nav>
       </Folha>
-    </div>
+    </>
   );
 }

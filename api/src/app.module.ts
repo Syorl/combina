@@ -11,6 +11,7 @@ import { EmailsModule } from './modules/emails/emails.module';
 import { AgoraGrupoModule } from './modules/agora/agora-grupo.module';
 import { AdminOperacaoModule } from './modules/admin-operacao/admin-operacao.module';
 import { AgendaModule } from './modules/agenda/agenda.module';
+import { DiaDModule } from './modules/dia-d/dia-d.module';
 import { AuditoriaModule } from './modules/auditoria/auditoria.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CuponsModule } from './modules/cupons/cupons.module';
@@ -99,6 +100,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     AdminOperacaoModule,
     AdminGestaoModule,
     AgoraModule,
+    DiaDModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerTurmaGuard }],

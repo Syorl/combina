@@ -1,6 +1,6 @@
 # Tarefa f10-04 — Botão voltar, migalhas de pão e saídas de emergência consistentes
 
-Executor: (definido no despacho)
+Executor: Opus3
 
 Branch: `tarefa/f10-04-voltar-migalhas` (a partir da `main`)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f10-04-voltar-migalhas-relatorio.md`. **Só `front/`.**

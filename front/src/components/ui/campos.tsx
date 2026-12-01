@@ -76,16 +76,16 @@ export function Alerta({ erro, mensagem }: { erro?: string; mensagem?: string })
 export function Cartao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
-      <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center self-start">
+      <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 min-w-11 items-center justify-center self-start -ml-1.5 px-1.5">
         <Logo />
       </Link>
       <div className="flex flex-col gap-5 rounded-3xl bg-combina-surface p-6 shadow-card md:p-8">
         <h1 className="text-2xl font-extrabold tracking-[-0.4px]">{titulo}</h1>
         {children}
       </div>
-      <nav aria-label="Informações legais" className="flex flex-wrap gap-x-4 text-sm">
-        <Link href="/termos" className="inline-flex min-h-11 items-center text-combina-text-muted underline underline-offset-2">Termos de uso</Link>
-        <Link href="/privacidade" className="inline-flex min-h-11 items-center text-combina-text-muted underline underline-offset-2">Política de privacidade</Link>
+      <nav aria-label="Informações legais" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <Link href="/termos" className="inline-flex min-h-11 items-center px-1 text-combina-text-muted underline underline-offset-2">Termos de uso</Link>
+        <Link href="/privacidade" className="inline-flex min-h-11 items-center px-1 text-combina-text-muted underline underline-offset-2">Política de privacidade</Link>
       </nav>
     </main>
   );
