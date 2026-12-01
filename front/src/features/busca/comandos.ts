@@ -15,16 +15,13 @@ export interface Comando {
   perfis: PerfilBusca[];
 }
 
-/**
- * Checagem simples do Combina Agora: as rotas do Agora (f8) ainda não estão na `main`. Troque para `true` quando as f8
- * forem juntadas; enquanto isso as ações, páginas e o atalho `g a` do Agora ficam escondidos (sem links quebrados).
- */
-export const AGORA_PRONTO = false;
+/** O Combina Agora (f8) já está na `main`: ações, páginas e o atalho `g a` do Agora aparecem. */
+export const AGORA_PRONTO = true;
 
 const todos: PerfilBusca[] = ['ORGANIZADOR', 'FORNECEDOR', 'ADMIN'];
 
 export const COMANDOS: Comando[] = [
-  { id: 'a-agora', grupo: 'Ações rápidas', titulo: 'Pra agora', detalhe: 'Pedir algo para hoje', icone: 'estrela', href: '/agora', palavras: 'agora hoje pedir entrega urgente', perfis: ['ORGANIZADOR'] },
+  { id: 'a-agora', grupo: 'Ações rápidas', titulo: 'Pra agora', detalhe: 'Pedir algo para hoje', icone: 'raio', href: '/agora', palavras: 'agora hoje pedir entrega urgente', perfis: ['ORGANIZADOR'] },
   { id: 'a-evento', grupo: 'Ações rápidas', titulo: 'Novo evento', detalhe: 'Começar a planejar', icone: 'mais', href: '/organizador/eventos/novo', palavras: 'criar evento festa planejar', perfis: ['ORGANIZADOR'] },
   { id: 'a-loja', grupo: 'Ações rápidas', titulo: 'Abrir loja (fornecedor)', detalhe: 'Combina Agora: receber pedidos', icone: 'loja', href: '/fornecedor/agora', palavras: 'abrir loja aberto agora pedidos receber', perfis: ['FORNECEDOR'] },
   { id: 'a-tema', grupo: 'Ações rápidas', titulo: 'Alternar tema', detalhe: 'Claro ou escuro', icone: 'lua', acao: 'tema', palavras: 'tema escuro claro modo noite aparência', perfis: todos },
@@ -39,8 +36,8 @@ export const COMANDOS: Comando[] = [
   { id: 'p-solic', grupo: 'Páginas', titulo: 'Pedidos recebidos', detalhe: 'Solicitações de orçamento', icone: 'documento', href: '/fornecedor/solicitacoes', palavras: 'pedidos solicitacoes orcamentos', perfis: ['FORNECEDOR'] },
   { id: 'p-agenda', grupo: 'Páginas', titulo: 'Agenda', detalhe: 'g e', icone: 'calendario', href: '/fornecedor/agenda', palavras: 'agenda datas', perfis: ['FORNECEDOR'] },
   { id: 'p-contr-f', grupo: 'Páginas', titulo: 'Contratações', detalhe: 'Contratos e repasses', icone: 'carteira', href: '/fornecedor/contratacoes', palavras: 'contratacoes contratos repasses', perfis: ['FORNECEDOR'] },
-  { id: 'p-agora-f', grupo: 'Páginas', titulo: 'Combina Agora', detalhe: 'g a', icone: 'estrela', href: '/fornecedor/agora', palavras: 'agora loja pedidos', perfis: ['FORNECEDOR'] },
-  { id: 'p-agora-o', grupo: 'Páginas', titulo: 'Pra agora', detalhe: 'g a', icone: 'estrela', href: '/agora', palavras: 'agora hoje', perfis: ['ORGANIZADOR'] },
+  { id: 'p-agora-f', grupo: 'Páginas', titulo: 'Combina Agora', detalhe: 'g a', icone: 'raio', href: '/fornecedor/agora', palavras: 'agora loja pedidos', perfis: ['FORNECEDOR'] },
+  { id: 'p-agora-o', grupo: 'Páginas', titulo: 'Pra agora', detalhe: 'g a', icone: 'raio', href: '/agora', palavras: 'agora hoje', perfis: ['ORGANIZADOR'] },
   { id: 'p-conversas', grupo: 'Páginas', titulo: 'Conversas', detalhe: 'g c', icone: 'mensagem', href: '/conversas', palavras: 'conversas mensagens chat', perfis: ['ORGANIZADOR', 'FORNECEDOR'] },
   { id: 'p-notif', grupo: 'Páginas', titulo: 'Notificações', detalhe: 'Avisos do app', icone: 'sino', href: '/notificacoes', palavras: 'notificacoes avisos', perfis: ['ORGANIZADOR', 'FORNECEDOR'] },
   { id: 'p-conta', grupo: 'Páginas', titulo: 'Minha conta', detalhe: 'Perfil e segurança', icone: 'usuario', href: '/conta', palavras: 'conta perfil seguranca senha', perfis: todos },

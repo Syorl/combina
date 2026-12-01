@@ -12,7 +12,7 @@ import { filtrarComandos, simplificar, type PerfilBusca } from './comandos';
 
 const CHAVE_RECENTES = 'combina:busca-recentes';
 const MAX_RECENTES = 6;
-const ICONE_GRUPO: Record<GrupoBusca, NomeIcone> = { Fornecedores: 'loja', 'Pra agora': 'estrela', Eventos: 'calendario', Pedidos: 'documento', Conversas: 'mensagem' };
+const ICONE_GRUPO: Record<GrupoBusca, NomeIcone> = { Fornecedores: 'loja', 'Pra agora': 'raio', Eventos: 'calendario', Pedidos: 'documento', Conversas: 'mensagem' };
 
 interface Opcao {
   chave: string;
@@ -110,8 +110,13 @@ export function BuscaGlobal({ perfil }: { perfil: PerfilBusca }) {
       e.preventDefault();
       abrir();
     };
+    // A busca grande do Início e o campo do centro do topo (f9-07) pedem para abrir a mesma paleta.
     window.addEventListener('keydown', aoTeclar);
-    return () => window.removeEventListener('keydown', aoTeclar);
+    window.addEventListener('combina:abrir-busca', abrir);
+    return () => {
+      window.removeEventListener('keydown', aoTeclar);
+      window.removeEventListener('combina:abrir-busca', abrir);
+    };
   }, [abrir, fechar]);
 
   useEffect(() => {

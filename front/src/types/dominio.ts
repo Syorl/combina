@@ -171,6 +171,7 @@ export interface Contratacao {
   canceladoPor: 'ORGANIZADOR' | 'FORNECEDOR' | null;
   motivoCancelamento: string | null;
   canceladaEm: string | null;
+  etapaDiaD?: EtapaDiaD | null;
   avaliacoes: Avaliacao[];
   evento: {
     id: string;
@@ -940,4 +941,73 @@ export interface ConviteDoConvidado extends ConvitePublico {
     checkinEm: string | null;
   };
   podeResponder: boolean;
+}
+
+export type EtapaDiaD = 'A_CAMINHO' | 'CHEGOU' | 'MONTANDO' | 'PRONTO' | 'FINALIZADO';
+
+export interface FornecedorDiaD {
+  contratacaoId: string;
+  perfilFornecedorId: string;
+  nomeComercial: string;
+  telefone: string | null;
+  solicitacaoId: string | null;
+  categoria: string;
+  tituloServico: string;
+  horarioCombinado: string | null;
+  etapaAtual: EtapaDiaD | null;
+  rotuloEtapa: string;
+  atualizadoEm: string | null;
+  atualizadoPor: string | null;
+  historico: Array<{
+    id: string;
+    etapa: EtapaDiaD;
+    rotuloEtapa: string;
+    criadoEm: string;
+    autorNome: string;
+  }>;
+}
+
+export interface PainelDiaDDados {
+  evento: {
+    id: string;
+    nome: string;
+    data: string | null;
+    horarioInicio: string | null;
+    horarioFim: string | null;
+    endereco: string | null;
+    cidade: string;
+    uf: string;
+    convidadosEstimados: number | null;
+  };
+  estaNoDiaD: boolean;
+  janelaInicio: string | null;
+  janelaFim: string | null;
+  proximoMarco: {
+    id: string;
+    atividade: string;
+    horario: string;
+    frase: string;
+    minutos: number;
+  } | null;
+  cronograma: Array<{
+    id: string;
+    atividade: string;
+    inicio: string;
+    fim: string;
+    local: string | null;
+    observacao: string | null;
+  }>;
+  fornecedores: FornecedorDiaD[];
+  tarefasDoDia: Array<{
+    id: string;
+    titulo: string;
+    descricao: string | null;
+    status: string;
+    prazo: string | null;
+    responsavelNome: string | null;
+  }>;
+  convidados: {
+    confirmados: number;
+    checkin: number;
+  };
 }

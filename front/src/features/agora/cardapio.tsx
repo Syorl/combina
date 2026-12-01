@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m } from 'motion/react';
 import { useRouter } from 'next/navigation';
-import { useId, useMemo, useState, useTransition } from 'react';
+import { useEffect, useId, useMemo, useState, useTransition } from 'react';
 import { CampoHora } from '@/components/ui/campo-hora';
 import { CampoNumero } from '@/components/ui/campo-numero';
 import { Folha } from '@/components/ui/folha';
@@ -17,7 +17,9 @@ import type { CardapioAgora, CategoriaAgora, ItemAgora, ModoAgora } from '@/type
 import { criarPedido } from './actions';
 import { CampoCupom } from '@/features/cupons/campo-cupom';
 import { CartaoFidelidadeAgora } from '@/features/cupons/cartao-fidelidade';
-import { useCarrinho } from './carrinho';
+import { AcaoPrincipalFixa } from '@/components/ui/acao-principal-fixa';
+import { FolhaItem, type ItemCardapio } from '@/features/sacola/folha-item';
+import { definirReserva, lerSacola, limparSacola, mudarItem, quantidadeDoItem, restaurarSacola, useSacola, type Sacola } from '@/features/sacola/sacola';
 import { fechaAs, Nota, SelosAgora } from './pecas';
 import { CATEGORIAS_AGORA, MODOS_AGORA } from './rotulos';
 
@@ -69,10 +71,10 @@ function Comentarios({ item }: { item: ItemAgora }) {
 }
 
 /* ===== Itens ===== */
-function Contador({ qtd, max, nome, aoMudar }: { qtd: number; max: number; nome: string; aoMudar: (n: number) => void }) {
+function Contador({ qtd, max, nome, aoMudar, aoAbrir }: { qtd: number; max: number; nome: string; aoMudar: (n: number) => void; aoAbrir: () => void }) {
   if (qtd === 0)
     return (
-      <button type="button" onClick={() => aoMudar(1)} disabled={max <= 0} aria-label={`Adicionar ${nome}`} className="grid size-10 place-items-center rounded-full bg-combina-primary text-white shadow-marca transition-transform hover:scale-105 disabled:bg-combina-border-focus disabled:shadow-none">
+      <button type="button" onClick={aoAbrir} aria-haspopup="dialog" disabled={max <= 0} aria-label={`Adicionar ${nome}`} className="grid size-10 place-items-center rounded-full bg-combina-primary text-white shadow-marca transition-transform hover:scale-105 disabled:bg-combina-border-focus disabled:shadow-none">
         <Icone nome="mais" tamanho={18} />
       </button>
     );
@@ -91,12 +93,15 @@ function Contador({ qtd, max, nome, aoMudar }: { qtd: number; max: number; nome:
   );
 }
 
-function CartaoItem({ item, qtd, aoMudar }: { item: ItemAgora; qtd: number; aoMudar: (n: number) => void }) {
+function CartaoItem({ item, qtd, aoMudar, aoAbrir }: { item: ItemAgora; qtd: number; aoMudar: (n: number) => void; aoAbrir: () => void }) {
   const max = item.estoque ?? 99;
   return (
     <li className={`grid grid-cols-[1fr_auto] gap-3 rounded-[22px] bg-combina-surface p-3 shadow-card transition-shadow ${qtd > 0 ? 'ring-2 ring-combina-primary' : ''}`}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h4 className="text-[15px] font-extrabold leading-5">{item.nome}</h4>
+        <h4 className="text-[15px] font-extrabold leading-5">
+          {/* O nome abre o item (foto, descrição, quantidade e observação) na folha. */}
+          <button type="button" onClick={aoAbrir} aria-haspopup="dialog" className="sem-pilula text-left hover:underline">{item.nome}</button>
+        </h4>
         {item.descricao ? <p className="line-clamp-2 text-[13px] leading-[18px] text-combina-text-muted">{item.descricao}</p> : null}
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {item.notaMedia ? <Nota nota={item.notaMedia} total={item.totalAvaliacoes} /> : null}
@@ -118,7 +123,7 @@ function CartaoItem({ item, qtd, aoMudar }: { item: ItemAgora; qtd: number; aoMu
           </span>
         )}
         <span className="absolute -bottom-2 -right-2">
-          <Contador qtd={qtd} max={max} nome={item.nome} aoMudar={aoMudar} />
+          <Contador qtd={qtd} max={max} nome={item.nome} aoMudar={aoMudar} aoAbrir={aoAbrir} />
         </span>
       </div>
       <Comentarios item={item} />
@@ -182,10 +187,23 @@ export interface PreferenciasCardapio {
 export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: PreferenciasCardapio }) {
   const f = dados.fornecedor;
   const router = useRouter();
-  const [carrinho, mudar] = useCarrinho(f.id);
+  const sacola = useSacola();
   const [ordem, setOrdem] = useState<'cardapio' | 'avaliados'>('cardapio');
   const [aberto, setAberto] = useState(false);
+  const [itemAberto, setItemAberto] = useState<ItemCardapio | null>(null);
   const grupo = useId();
+  const dono = { id: f.id, nome: f.nomeComercial, href: `/agora/fornecedores/${f.id}` };
+  const daqui = sacola.fornecedor?.id === f.id;
+
+  // Vindo do "Continuar o pedido" da sacola (?finalizar=1): já abre a revisão.
+  // Lê a sacola do armazenamento (na hidratação o hook ainda devolve a sacola vazia do servidor).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('finalizar') !== '1') return;
+    const t = setTimeout(() => {
+      if (lerSacola().fornecedor?.id === f.id) setAberto(true);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [f.id]);
 
   const porCategoria = useMemo(() => {
     const mapa = new Map<CategoriaAgora, ItemAgora[]>();
@@ -198,20 +216,25 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
     return [...mapa.entries()];
   }, [dados.itens, ordem]);
 
-  const linhas = dados.itens.filter((i) => (carrinho.itens[i.id] ?? 0) > 0).map((i) => ({ item: i, qtd: carrinho.itens[i.id] }));
+  // Uma linha por item do cardápio (somando as linhas da sacola com observações diferentes); itens que saíram do cardápio ficam de fora.
+  const linhas = dados.itens
+    .map((i) => ({ item: i, qtd: quantidadeDoItem(sacola, f.id, i.id), observacao: daqui ? sacola.itens.filter((x) => x.id === i.id && x.observacao).map((x) => `${x.quantidade}× ${x.observacao}`).join('; ') : '' }))
+    .filter((l) => l.qtd > 0);
   const qtdTotal = linhas.reduce((s, l) => s + (l.item.tipo === 'RESERVA' ? 1 : l.qtd), 0);
   const subtotal = linhas.reduce((s, l) => s + centavos(l.item.preco) * l.qtd, 0);
   const temReserva = linhas.some((l) => l.item.tipo === 'RESERVA');
 
-  const definir = (id: string, qtd: number) => {
-    vibrar(5);
-    mudar((c) => {
-      const itens = { ...c.itens };
-      if (qtd <= 0) delete itens[id];
-      else itens[id] = qtd;
-      return { ...c, itens };
-    });
+  /** Troca de fornecedor esvazia a sacola anterior: avisa com "Desfazer". */
+  const avisarTroca = ({ anterior, trocouFornecedor }: { anterior: Sacola; trocouFornecedor: boolean }) => {
+    if (trocouFornecedor) toast(`Sacola nova com ${f.nomeComercial}.`, { tipo: 'info', acao: { rotulo: 'Desfazer', aoClicar: () => restaurarSacola(anterior) } });
   };
+  const paraSacola = (i: ItemAgora) => ({ id: i.id, nome: i.nome, preco: Number(i.preco), fotoUrl: i.fotoUrl });
+  const definir = (item: ItemAgora, qtdNova: number, qtdAtual: number) => {
+    vibrar(5);
+    avisarTroca(mudarItem(dono, paraSacola(item), qtdNova > qtdAtual ? 1 : -1));
+  };
+  const abrirItem = (i: ItemAgora) =>
+    setItemAberto({ id: i.id, nome: i.nome, descricao: i.descricao, preco: Number(i.preco), fotoUrl: i.fotoUrl, detalhe: `por ${i.unidade}`, max: i.estoque ?? 99 });
 
   return (
     <>
@@ -290,19 +313,12 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
                     <CartaoReserva
                       key={item.id}
                       item={item}
-                      qtd={carrinho.itens[item.id] ?? 0}
-                      horario={carrinho.horarioReserva}
-                      aoEscolher={(h, pessoas) =>
-                        mudar((cc) => {
-                          const itensC = { ...cc.itens };
-                          if (h) itensC[item.id] = pessoas;
-                          else delete itensC[item.id];
-                          return { itens: itensC, horarioReserva: h };
-                        })
-                      }
+                      qtd={quantidadeDoItem(sacola, f.id, item.id)}
+                      horario={daqui ? sacola.horarioReserva : undefined}
+                      aoEscolher={(h, pessoas) => avisarTroca(definirReserva(dono, paraSacola(item), h, pessoas))}
                     />
                   ) : (
-                    <CartaoItem key={item.id} item={item} qtd={carrinho.itens[item.id] ?? 0} aoMudar={(n) => definir(item.id, n)} />
+                    <CartaoItem key={item.id} item={item} qtd={quantidadeDoItem(sacola, f.id, item.id)} aoMudar={(n) => definir(item, n, quantidadeDoItem(sacola, f.id, item.id))} aoAbrir={() => abrirItem(item)} />
                   ),
                 )}
               </m.ul>
@@ -311,8 +327,8 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
         </div>
 
         {/* Computador: resumo fixo ao lado. */}
-        <aside aria-label="Seu carrinho" className="sticky top-24 hidden flex-col gap-4 rounded-[24px] bg-combina-surface p-5 shadow-card md:flex">
-          <h2 className="text-lg font-extrabold">Seu carrinho</h2>
+        <aside aria-label="Sua sacola" className="sticky top-24 hidden flex-col gap-4 rounded-[24px] bg-combina-surface p-5 shadow-card md:flex">
+          <h2 className="text-lg font-extrabold">Sua sacola</h2>
           {linhas.length === 0 ? (
             <p className="text-sm text-combina-text-muted">Toque no + de um item para começar.</p>
           ) : (
@@ -326,29 +342,21 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
         </aside>
       </div>
 
-      {/* Celular: carrinho fixo embaixo, acima da barra de abas. */}
-      <AnimatePresence>
-        {linhas.length > 0 ? (
-          <m.div
-            initial={{ y: 120, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 120, opacity: 0 }}
-            transition={MOLA}
-            className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 md:hidden"
-          >
-            <button type="button" onClick={() => setAberto(true)} className="sem-pilula flex w-full items-center gap-3 rounded-[20px] bg-combina-primary p-3 pl-4 text-left text-white shadow-marca">
-              <m.span key={qtdTotal} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={MOLA} className="grid size-9 place-items-center rounded-full bg-white/20 text-sm font-extrabold tabular-nums">
+      {/* Celular: ação principal fixa embaixo, no alcance do polegar (a barra global da sacola some enquanto ela está na tela). */}
+      {linhas.length > 0 ? (
+        <div className="md:hidden">
+          <AcaoPrincipalFixa>
+            <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-extrabold text-white shadow-marca hover:bg-combina-primary-hover">
+              <m.span key={qtdTotal} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={MOLA} className="grid size-7 place-items-center rounded-full bg-white/20 text-sm tabular-nums">
                 {qtdTotal}
               </m.span>
-              <span className="flex flex-1 flex-col leading-tight">
-                <span className="font-extrabold">Ver carrinho</span>
-                <span className="text-xs text-white/85">{f.entrega && !temReserva && Number(f.taxaEntrega) > 0 ? `+ entrega ${formatarBRL(f.taxaEntrega)}` : f.nomeComercial}</span>
-              </span>
-              <span className="text-lg font-extrabold tabular-nums">{brl(subtotal)}</span>
+              Revisar e pedir · {brl(subtotal)}
             </button>
-          </m.div>
-        ) : null}
-      </AnimatePresence>
+          </AcaoPrincipalFixa>
+        </div>
+      ) : null}
+
+      <FolhaItem item={itemAberto} fornecedor={dono} aoFechar={() => setItemAberto(null)} aoAdicionar={() => vibrar(5)} />
 
       <Folha aberta={aberto} aoFechar={() => setAberto(false)} titulo="Finalizar pedido">
         <Checkout
@@ -356,10 +364,10 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
           linhas={linhas}
           subtotal={subtotal}
           temReserva={temReserva}
-          horarioReserva={carrinho.horarioReserva}
+          horarioReserva={daqui ? sacola.horarioReserva : undefined}
           pref={pref}
           aoPedir={(id) => {
-            mudar(() => ({ itens: {} }));
+            limparSacola();
             router.push(`/agora/pedidos/${id}`);
           }}
         />
@@ -394,7 +402,7 @@ function Checkout({
   aoPedir,
 }: {
   dados: CardapioAgora;
-  linhas: Array<{ item: ItemAgora; qtd: number }>;
+  linhas: Array<{ item: ItemAgora; qtd: number; observacao?: string }>;
   subtotal: number;
   temReserva: boolean;
   horarioReserva?: string;
@@ -432,7 +440,7 @@ function Checkout({
     iniciar(async () => {
       const r = await criarPedido({
         perfilFornecedorId: f.id,
-        itens: linhas.map((l) => ({ itemId: l.item.id, quantidade: l.qtd })),
+        itens: linhas.map((l) => ({ itemId: l.item.id, quantidade: l.qtd, ...(l.observacao ? { observacao: l.observacao } : {}) })),
         modo: modoEfetivo,
         endereco: modoEfetivo === 'ENTREGA' ? endereco : undefined,
         bairroId: pref.bairroId,

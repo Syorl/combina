@@ -1,16 +1,17 @@
-import { abrir, celular, email, entrar, expect, test } from './base';
+import { abrir, email, entrar, expect, test } from './base';
 
 /**
  * Combina Agora (f8-04), de ponta a ponta com o modo demo da API (AGORA_DEMO=1): os fornecedores `demo` da carga
  * aceitam sozinhos em poucos segundos e avançam o status a cada ~10 s. Roda em 1280 e 375 px.
  * frase → combo → cardápio → carrinho → pedido → aceite → acompanhamento até concluído → avaliação (+ itens).
  */
-test('cliente pede pelo Agora e acompanha até concluir', async ({ page }, info) => {
+test('cliente pede pelo Agora e acompanha até concluir', async ({ page }) => {
   test.setTimeout(180_000);
   await entrar(page, email('marina.alves'));
 
   // Entrada pelo início logado.
-  await page.getByRole('link', { name: /Pra agora/ }).first().click();
+  // Início no formato da f9-07: a categoria redonda "Agora" abre o Combina Agora.
+  await page.getByRole('list', { name: 'Categorias' }).getByRole('link', { name: 'Agora', exact: true }).click();
   await expect(page).toHaveURL(/\/agora/);
   await expect(page.getByRole('heading', { level: 1, name: 'Pra agora.' })).toBeVisible();
 
@@ -38,11 +39,16 @@ test('cliente pede pelo Agora e acompanha até concluir', async ({ page }, info)
   await expect(page).toHaveURL(/\/agora\/fornecedores\//);
   await expect(page.getByRole('heading', { name: 'Cardápio de hoje' })).toBeVisible();
 
-  // Carrinho: + em um item, revisar e pedir.
+  // Sacola: o + abre o item numa folha (quantidade e observação), "Adicionar • R$" põe na sacola;
+  // o − / + do cartão ajusta; "Revisar e pedir" fica fixo embaixo no celular e ao lado no computador.
   await page.getByRole('button', { name: /^Adicionar / }).first().click();
+  const item = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: /^Adicionar •/ }) });
+  await expect(item).toBeVisible();
+  await item.getByLabel(/Alguma observação/).fill('sem cebola');
+  await item.getByRole('button', { name: /^Adicionar •/ }).click();
+  await expect(item).toBeHidden();
   await page.getByRole('button', { name: /^Mais um / }).first().click();
-  if (celular(info)) await page.getByRole('button', { name: /Ver carrinho/ }).click();
-  else await page.getByRole('button', { name: /Revisar e pedir/ }).click();
+  await page.getByRole('button', { name: /Revisar e pedir/ }).click();
   const folha = page.getByRole('dialog', { name: 'Finalizar pedido' });
   await expect(folha).toBeVisible();
   const retirada = folha.getByRole('radio', { name: 'Retirada' });

@@ -16,6 +16,7 @@ import { cancelarChamado, criarChamado, lerChamado } from './actions';
 import { useAgoraAoVivo } from './ao-vivo';
 import { Anel, mmss, Nota, useAgora } from './pecas';
 import { CATEGORIAS_AGORA, LISTA_CATEGORIAS } from './rotulos';
+import { AcaoPrincipalFixa } from '@/components/ui/acao-principal-fixa';
 
 export function NovoChamado({ abertos, inicial, bairroId }: { abertos: FornecedorAberto[]; inicial: { descricao?: string; categorias: CategoriaAgora[]; pessoas?: number; horario?: string }; bairroId?: string }) {
   const router = useRouter();
@@ -125,11 +126,12 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
         </ul>
       </section>
 
-      <div className="vidro-regular fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] z-30 border-t border-combina-border-base p-3 md:static md:border-0 md:bg-transparent md:p-0">
+      {/* Ação principal fixa embaixo no celular (acompanha a barra inferior); no computador, no fim do formulário. */}
+      <AcaoPrincipalFixa>
         <button type="button" onClick={enviar} disabled={!pronto || pendente} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50 md:w-auto">
           Mandar para {escolhidos.length || '…'} {escolhidos.length === 1 ? 'fornecedor' : 'fornecedores'}
         </button>
-      </div>
+      </AcaoPrincipalFixa>
     </div>
   );
 }

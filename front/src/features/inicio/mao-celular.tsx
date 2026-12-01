@@ -213,7 +213,7 @@ export function MaoComCelular({ foto, tela = TELA_PADRAO }: { foto?: React.React
                 }}
                 aria-label={`Mostrar: ${LEGENDAS[i]}`}
                 aria-current={i === mostrando ? 'step' : undefined}
-                className="mao-passo sem-pilula flex h-8 w-10 items-center justify-center rounded-full"
+                className="mao-passo sem-pilula flex min-h-11 min-w-11 items-center justify-center rounded-full"
               >
                 <span className="relative block h-1 w-8 overflow-hidden rounded-full bg-combina-border-focus">
                   <span
@@ -230,7 +230,7 @@ export function MaoComCelular({ foto, tela = TELA_PADRAO }: { foto?: React.React
             type="button"
             onClick={() => setPausado((v) => !v)}
             aria-label={pausado ? 'Continuar a troca de telas' : 'Pausar a troca de telas'}
-            className="mao-passo flex size-8 items-center justify-center rounded-full text-combina-text-muted hover:bg-combina-surface hover:text-combina-dark"
+            className="mao-passo flex size-11 min-h-11 min-w-11 items-center justify-center rounded-full text-combina-text-muted hover:bg-combina-surface hover:text-combina-dark sm:size-8 sm:min-h-8 sm:min-w-8"
           >
             {pausado ? (
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
