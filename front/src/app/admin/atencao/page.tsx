@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BoasVindas } from '@/components/layout/boas-vindas';
 import { Pagina } from '@/components/layout/pagina';
 import { CartaoNumero, Secao, Selo, Vazio, classeBotaoSecundario } from '@/components/ui/blocos';
 import type { Atencao, ItemAtencao, PrioridadeAtencao } from '@/features/admin/tipos';
@@ -26,7 +27,9 @@ export default async function PaginaAtencao() {
   const altas = itens.filter((i) => i.prioridade === 'ALTA').length;
 
   return (
-    <Pagina titulo="Atenção" descricao="Tudo o que espera uma decisão da equipe, da prioridade mais alta para a mais baixa.">
+    <>
+      <BoasVindas perfil="ADMIN" nome="Administrador" />
+      <Pagina titulo="Atenção" descricao="Tudo o que espera uma decisão da equipe, da prioridade mais alta para a mais baixa.">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <CartaoNumero rotulo="Precisam de você" valor={c.total} detalhe={`${altas} com prioridade alta`} cor={c.total > 0 ? 'amarelo' : 'verde'} />
         <CartaoNumero rotulo="Cadastros e verificações" valor={c.fornecedoresAguardando + c.verificacoesPendentes} detalhe="Fornecedores esperando" />
@@ -61,5 +64,6 @@ export default async function PaginaAtencao() {
         )}
       </Secao>
     </Pagina>
+    </>
   );
 }

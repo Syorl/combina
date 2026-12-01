@@ -7,6 +7,7 @@ import { FaixaSemConexao } from '@/components/pwa/rede';
 import { RegistrarServiceWorker } from '@/components/pwa/service-worker';
 import { Movimento } from '@/components/ui/movimento';
 import { AvisoCookies } from '@/components/ui/aviso-cookies';
+import { ContainerDemo } from '@/components/demo/container-demo';
 import { RastreadorRota } from '@/components/ui/rastreador-rota';
 import { Toaster } from '@/components/ui/toasts';
 import { SITE_URL } from '@/lib/site';
@@ -65,6 +66,7 @@ export default async function RootLayout({ children, modal }: { children: React.
         </Suspense>
         <Toaster />
         <AvisoCookies />
+        <ContainerDemo />
       </body>
     </html>
   );

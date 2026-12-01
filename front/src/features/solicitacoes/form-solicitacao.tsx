@@ -19,7 +19,7 @@ export function FormSolicitacao({ fornecedorId, eventos, servicos, pacotes = [],
   const [eventoId, setEventoId] = useState<string | null>(null);
 
   return (
-    <FormAcao acao={criarSolicitacao} enviar="Enviar solicitação">
+    <FormAcao acao={criarSolicitacao} enviar="Enviar pedido de orçamento">
       {(estado) => {
         const escolhido = eventoId ?? estado.campos?.eventoId ?? '';
         const motivo = indisponiveis[escolhido];
