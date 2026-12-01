@@ -15,7 +15,7 @@ interface Props {
   searchParams: Promise<{ t?: string | string[] }>;
 }
 
-const CODIGO = /^[A-Za-z0-9_-]{8,16}$/;
+const CODIGO = /^[A-Za-z0-9_-]{8,32}$/;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 const carregarPublico = cache(async (codigo: string) => {

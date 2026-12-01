@@ -332,7 +332,7 @@ model Evento {
   etapaAtual          Int          @default(5) @map("etapa_atual")
   publicado           Boolean      @default(true)
   status              StatusEvento @default(ATIVO)
-  conviteCodigo       String?      @unique @map("convite_codigo") @db.VarChar(16)
+  conviteCodigo       String?      @unique @map("convite_codigo") @db.VarChar(32)
   conviteMensagem     String?      @map("convite_mensagem") @db.VarChar(500)
   criadoEm            DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm        DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)

@@ -20,7 +20,6 @@ export interface ItemFavoritoResposta {
   criadoEm: Date;
   fornecedor: {
     id: string;
-    usuarioId: string;
     nomeComercial: string;
     descricao: string;
     cidade: string;
@@ -190,12 +189,12 @@ export class FavoritosService {
         criadoEm: item.criadoEm,
         fornecedor: {
           id: pf.id,
-          usuarioId: pf.usuarioId,
           nomeComercial: pf.nomeComercial,
           descricao: pf.descricao,
           cidade: pf.cidade,
           uf: pf.uf,
-          bairro: pf.bairro,
+          // `bairro` é a relação (objeto): devolve só o nome, para o front não mostrar "[object Object]".
+          bairro: pf.bairro?.nome ?? null,
           disponivelHoje: pf.disponivelHoje,
           statusAprovacao: pf.statusAprovacao,
           fotoUrl: pf.logoUrl,

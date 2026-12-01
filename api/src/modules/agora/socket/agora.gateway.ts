@@ -12,16 +12,25 @@ import {
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import type { Subscription } from 'rxjs';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AgoraSocketService, type EventoSocketAgora } from './agora-socket.service';
 
-@WebSocketGateway({ cors: true })
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Teto de salas por conexão (o chat já tem o seu): impede uma conexão de assinar milhares de salas. */
+const MAX_SALAS_AGORA_POR_SOCKET = 30;
+
+// Sem `cors` aqui: a origem e o handshake (ticket) são definidos uma vez, no adaptador do chat (`ChatIoAdapter`).
+@WebSocketGateway()
 export class AgoraGateway implements OnModuleInit, OnModuleDestroy {
   @WebSocketServer() server!: Server;
 
   private readonly logger = new Logger(AgoraGateway.name);
   private assinatura?: Subscription;
 
-  constructor(private readonly socketService: AgoraSocketService) {}
+  constructor(
+    private readonly socketService: AgoraSocketService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   onModuleInit(): void {
     this.assinatura = this.socketService.eventos$.subscribe((evento: EventoSocketAgora) => {
@@ -65,7 +74,10 @@ export class AgoraGateway implements OnModuleInit, OnModuleDestroy {
     @ConnectedSocket() socket: Socket,
     @MessageBody() corpo: { codigo?: string },
   ): Promise<{ ok: boolean }> {
-    if (!corpo?.codigo || typeof corpo.codigo !== 'string') {
+    if (!corpo?.codigo || typeof corpo.codigo !== 'string' || !/^[0-9a-f]{32}$/.test(corpo.codigo.trim())) {
+      return { ok: false };
+    }
+    if (socket.rooms.size >= MAX_SALAS_AGORA_POR_SOCKET) {
       return { ok: false };
     }
     await socket.join(`agora:grupo:${corpo.codigo.trim()}`);
@@ -77,10 +89,23 @@ export class AgoraGateway implements OnModuleInit, OnModuleDestroy {
     @ConnectedSocket() socket: Socket,
     @MessageBody() corpo: { chamadoId?: string },
   ): Promise<{ ok: boolean }> {
-    if (!corpo?.chamadoId || typeof corpo.chamadoId !== 'string') {
+    const chamadoId = typeof corpo?.chamadoId === 'string' ? corpo.chamadoId.trim() : '';
+    const usuarioId = (socket.data as { usuario?: { id?: string } } | undefined)?.usuario?.id;
+    if (!UUID.test(chamadoId) || !usuarioId) {
       return { ok: false };
     }
-    await socket.join(`agora:chamado:${corpo.chamadoId.trim()}`);
+    // Só o cliente do chamado ou um fornecedor convidado a responder entra na sala (os eventos trazem valores e vencedor).
+    const permitido = await this.prisma.chamadoAgora.findFirst({
+      where: { id: chamadoId, OR: [{ clienteId: usuarioId }, { respostas: { some: { perfilFornecedor: { usuarioId } } } }] },
+      select: { id: true },
+    });
+    if (!permitido) {
+      return { ok: false };
+    }
+    if (socket.rooms.size >= MAX_SALAS_AGORA_POR_SOCKET) {
+      return { ok: false };
+    }
+    await socket.join(`agora:chamado:${chamadoId}`);
     return { ok: true };
   }
 }

@@ -22,6 +22,7 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
   validarArmazenamento(config);
   validarEmail(config);
   validarAgoraDemo(config);
+  validarDemoHabilitada(config);
   validarLimiteAuth(config);
   validarLimitesTurma(config);
   return config;
@@ -37,16 +38,20 @@ function validarArmazenamento(config: Record<string, unknown>): void {
   }
 }
 
-function validarAgoraDemo(config: Record<string, unknown>): void {
-  const demoHabilitada = config.DEMO_HABILITADA;
-  if (demoHabilitada !== undefined && demoHabilitada !== '' && demoHabilitada !== 'true' && demoHabilitada !== 'false') {
-    throw new Error(`DEMO_HABILITADA inválido: ${String(demoHabilitada)}. Use 'true' ou 'false'.`);
-  }
-  const liberadoEmProd = config.AGORA_DEMO_E2E === '1' || demoHabilitada === 'true';
-  if (config.AGORA_DEMO === '1' && config.NODE_ENV === 'production' && !liberadoEmProd) {
+function validarDemoHabilitada(config: Record<string, unknown>): void {
+  if (config.DEMO_HABILITADA === '1' && config.NODE_ENV === 'production') {
     // eslint-disable-next-line no-console
     console.warn(
-      '[SEGURANÇA] AGORA_DEMO=1 foi ignorado porque NODE_ENV=production. Para apresentações, defina também DEMO_HABILITADA=true.',
+      '[SEGURANÇA] DEMO_HABILITADA=1 foi ignorado porque NODE_ENV=production. Rota /demo e endpoints /dev/demo não podem ser ativados em produção.',
+    );
+  }
+}
+
+function validarAgoraDemo(config: Record<string, unknown>): void {
+  if (config.AGORA_DEMO === '1' && config.NODE_ENV === 'production' && config.AGORA_DEMO_E2E !== '1') {
+    // eslint-disable-next-line no-console
+    console.warn(
+      '[SEGURANÇA] AGORA_DEMO=1 foi ignorado porque NODE_ENV=production. Modo demo não pode ser ativado em produção.',
     );
   }
 }

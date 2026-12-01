@@ -11,7 +11,7 @@ export interface FavoritoComDetalhes extends Favorito {
     descricao: string;
     cidade: string;
     uf: string;
-    bairro: string | null;
+    bairro: { nome: string } | null;
     disponivelHoje: boolean;
     statusAprovacao: string;
     usuario: {
@@ -106,7 +106,7 @@ export class FavoritosRepository {
             descricao: true,
             cidade: true,
             uf: true,
-            bairro: true,
+            bairro: { select: { nome: true } },
             disponivelHoje: true,
             statusAprovacao: true,
             usuario: {

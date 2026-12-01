@@ -3,7 +3,6 @@ import request from 'supertest';
 import { validarEnv } from '../../src/config/env.validation';
 import { interpretarTrustProxy } from '../../src/config/trust-proxy';
 import { HealthController } from '../../src/health.controller';
-import { ModoDemoService } from '../../src/modules/agora/service/modo-demo.service';
 import { ChatIoAdapter, normalizarOrigensPermitidas } from '../../src/modules/chat/gateway/socket-io.adapter';
 import { PrismaService } from '../../src/shared/prisma/prisma.service';
 
@@ -74,35 +73,14 @@ describe('validarEnv: armazenamento e DEMO_HABILITADA', () => {
     expect(() => validarEnv({ ...BASE_ENV, ARMAZENAMENTO: 'gcs' })).toThrow('GCS_BUCKET');
   });
 
-  it('valida DEMO_HABILITADA como true ou false', () => {
-    expect(() => validarEnv({ ...BASE_ENV, DEMO_HABILITADA: 'false' })).not.toThrow();
-    expect(() => validarEnv({ ...BASE_ENV, DEMO_HABILITADA: 'true' })).not.toThrow();
-    expect(() => validarEnv({ ...BASE_ENV, DEMO_HABILITADA: 'sim' })).toThrow('DEMO_HABILITADA inválido');
-  });
-});
-
-describe('ModoDemoService com DEMO_HABILITADA em produção', () => {
-  const original = { ...process.env };
-  afterEach(() => {
-    process.env = { ...original };
-  });
-
-  function iniciar(env: Record<string, string>): ModoDemoService {
-    delete process.env.AGORA_DEMO;
-    delete process.env.AGORA_DEMO_E2E;
-    delete process.env.DEMO_HABILITADA;
-    Object.assign(process.env, env);
-    const s = new ModoDemoService({} as never);
-    jest.spyOn(s as never, 'iniciarLoop').mockImplementation(() => undefined as never);
-    s.onModuleInit();
-    return s;
-  }
-
-  it('fica desligado em produção quando só DEMO_HABILITADA=true é informado sem AGORA_DEMO=1', () => {
-    expect(iniciar({ NODE_ENV: 'production', DEMO_HABILITADA: 'true' }).isAtivo()).toBe(false);
-  });
-
-  it('liga em produção quando AGORA_DEMO=1 e DEMO_HABILITADA=true são informados juntos', () => {
-    expect(iniciar({ NODE_ENV: 'production', AGORA_DEMO: '1', DEMO_HABILITADA: 'true' }).isAtivo()).toBe(true);
+  it('aceita DEMO_HABILITADA=0 e avisa em produção se DEMO_HABILITADA=1', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      expect(() => validarEnv({ ...BASE_ENV, NODE_ENV: 'production', DEMO_HABILITADA: '0' })).not.toThrow();
+      expect(() => validarEnv({ ...BASE_ENV, NODE_ENV: 'production', DEMO_HABILITADA: '1' })).not.toThrow();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('DEMO_HABILITADA=1'));
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

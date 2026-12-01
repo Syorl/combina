@@ -44,8 +44,8 @@ export default async function Auditoria({
           defaultValue={acao ?? ''}
         />
         <div className="flex flex-col gap-1">
-          <label htmlFor="atorId" className="text-sm font-semibold">Id do autor (UUID)</label>
-          <input id="atorId" name="atorId" defaultValue={atorId} maxLength={36} className={campo} />
+          <label htmlFor="atorId" className="text-sm font-semibold">Identificador do autor</label>
+          <input id="atorId" name="atorId" defaultValue={atorId} maxLength={36} placeholder="Ex.: 123e4567-e89b..." className={campo} />
         </div>
         <CampoData id="de" name="de" rotulo="De" defaultValue={de} />
         <CampoData id="ate" name="ate" rotulo="Até" defaultValue={ate} />
