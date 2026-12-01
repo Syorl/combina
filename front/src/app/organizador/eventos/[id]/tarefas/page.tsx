@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
+import { AcaoDesfazivel } from '@/components/ui/desfazer';
 import { Avatar } from '@/components/ui/avatar';
 import { Secao, Vazio, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
@@ -16,6 +17,12 @@ const PROXIMA: Record<StatusTarefa, Array<[StatusTarefa, string]>> = {
   PENDENTE: [['EM_ANDAMENTO', 'Iniciar'], ['CONCLUIDA', 'Concluir']],
   EM_ANDAMENTO: [['CONCLUIDA', 'Concluir'], ['PENDENTE', 'Voltar para pendente']],
   CONCLUIDA: [['PENDENTE', 'Reabrir']],
+};
+
+const MENSAGEM_STATUS: Record<StatusTarefa, string> = {
+  PENDENTE: 'Tarefa voltou para pendente.',
+  EM_ANDAMENTO: 'Tarefa em andamento.',
+  CONCLUIDA: 'Tarefa concluída.',
 };
 
 /** Colunas do quadro: o ponto colorido e o nome dizem o estado (não só a cor). */
@@ -101,9 +108,9 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
                             {ativo ? (
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-combina-border-light pt-2 text-sm">
                                 {PROXIMA[t.status].map(([novo, rotuloAcao]) => (
-                                  <AcaoConfirmada key={novo} acao={mudarStatusTarefa.bind(null, evento.id, t.id, novo)} rotulo={rotuloAcao} />
+                                  <AcaoDesfazivel key={novo} acao={mudarStatusTarefa.bind(null, evento.id, t.id, novo)} inversa={mudarStatusTarefa.bind(null, evento.id, t.id, t.status)} rotulo={rotuloAcao} mensagem={MENSAGEM_STATUS[novo]} />
                                 ))}
-                                <Link href={`/organizador/eventos/${evento.id}/tarefas/${t.id}`} className={`${classeLink} inline-flex min-h-11 items-center`}>Editar</Link>
+                                <Link href={`/organizador/eventos/${evento.id}/tarefas/${t.id}`} className={`${classeLink} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5`}>Editar</Link>
                                 <AcaoConfirmada acao={excluirTarefa.bind(null, evento.id, t.id)} rotulo="Excluir" perigo confirmacao={`Excluir a tarefa "${t.titulo}"?`} />
                               </div>
                             ) : null}

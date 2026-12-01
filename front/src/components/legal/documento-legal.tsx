@@ -18,7 +18,7 @@ export function DocumentoLegal({ titulo, resumo, secoes, outro }: { titulo: stri
     <div className="flex min-h-screen flex-col bg-combina-background">
       <header className="border-b border-combina-border-base bg-combina-surface">
         <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-2 md:px-8">
-          <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
+          <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 min-w-11 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0">
             <Logo />
           </Link>
           <nav aria-label="Acesso" className="ml-auto flex items-center gap-2">
@@ -53,7 +53,7 @@ export function DocumentoLegal({ titulo, resumo, secoes, outro }: { titulo: stri
           {secoes.map((s, i) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="flex scroll-mt-6 flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card md:p-6">
               <h2 id={`${s.id}-titulo`} className="text-xl font-extrabold tracking-[-0.3px]">{i + 1}. {s.titulo}</h2>
-              <div className="flex flex-col gap-3 text-[15px] leading-[24px] text-combina-text-subtle [&_a]:font-semibold [&_a]:text-combina-primary-dark [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-combina-dark">{s.corpo}</div>
+              <div className="flex flex-col gap-3 text-[15px] leading-[24px] text-combina-text-subtle [&_a]:font-semibold [&_a]:text-combina-primary-dark [&_a]:underline [&_a]:inline-block [&_a]:py-1 [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-combina-dark">{s.corpo}</div>
             </section>
           ))}
         </article>

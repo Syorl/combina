@@ -1,6 +1,6 @@
 # Tarefa f10-06 — Onboarding rápido, salvamento em formulários e eliminação de jargões
 
-Executor: (definido no despacho)
+Executor: Argon
 
 Branch: `tarefa/f10-06-onboarding-salvamento-jargoes` (a partir da `main`)
 Siga o protocolo em `AGENTS.md`. Relatório em `docs/tarefas/f10-06-onboarding-salvamento-jargoes-relatorio.md`. **Só `front/`.**

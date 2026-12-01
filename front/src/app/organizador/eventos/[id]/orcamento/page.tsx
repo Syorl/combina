@@ -185,7 +185,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
                 <span className="text-[17px] font-extrabold tabular-nums">{formatarBRL(g.valor)}</span>
                 {ativo ? (
                   <span className="flex w-full items-center gap-3 pl-14 sm:w-auto sm:pl-0">
-                    <Link href={`/organizador/eventos/${evento.id}/orcamento/gastos/${g.id}`} className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>Editar</Link>
+                    <Link href={`/organizador/eventos/${evento.id}/orcamento/gastos/${g.id}`} className={`${classeLink} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5 text-sm`}>Editar</Link>
                     <AcaoConfirmada acao={excluirGasto.bind(null, evento.id, g.id)} rotulo="Excluir" perigo confirmacao={`Excluir o gasto "${g.descricao}"?`} />
                   </span>
                 ) : null}

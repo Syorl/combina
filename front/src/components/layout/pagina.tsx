@@ -79,7 +79,7 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
     <>
       <header className="cabecalho-global vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
         <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-4 md:px-8">
-          <Link href="/painel" aria-label="Combina, ir para o início" className={`min-h-11 shrink-0 items-center ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}>
+          <Link href="/painel" aria-label="Combina, ir para o início" className={`min-h-11 min-w-11 shrink-0 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0 ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}>
             <Logo textoSoDesktop />
           </Link>
           {ehOrganizador ? <SeletorLocal rotulo={rotuloLocal} variante={inicioOrganizador ? 'endereco' : 'pilula'} /> : null}

@@ -17,6 +17,7 @@ import { ContagemRegressiva } from './contagem';
 import { FormPagamento } from './form-pagamento';
 import { FormAvaliacao } from '@/features/avaliacoes/form-avaliacao';
 import { formatarNota } from '@/features/avaliacoes/rotulos';
+import { CheckinDiaD } from './checkin-dia-d';
 
 type Visao = 'organizador' | 'fornecedor';
 
@@ -139,6 +140,14 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
       ) : null}
       {avaliacaoRecente ? <Celebracao titulo="Obrigado pela sua avaliação!" texto="Ela ajuda outras pessoas a escolher bem." /> : null}
       {contrato?.ok && contrato.dados ? <ResumoContrato contrato={contrato.dados} visao={visao} id={id} /> : null}
+      {ativa ? (
+        <CheckinDiaD
+          contratacaoId={id}
+          etapaInicial={c.etapaDiaD}
+          eventoData={c.evento.data}
+          visao={visao}
+        />
+      ) : null}
       <Secao titulo="Resumo">
         <Dados
           itens={[

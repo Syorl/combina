@@ -46,7 +46,7 @@ export default async function BoasVindas() {
     <div className="min-h-screen overflow-x-clip bg-combina-surface">
       <header className="vidro-regular sticky top-0 z-30 border-b border-combina-border-base">
         <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-2 md:px-8">
-          <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 items-center">
+          <Link href="/" aria-label="Combina, ir para o início" className="inline-flex min-h-11 min-w-11 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0">
             <Logo />
           </Link>
           <nav aria-label="Acesso" className="ml-auto flex items-center gap-2">

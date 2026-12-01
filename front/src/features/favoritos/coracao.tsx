@@ -2,6 +2,8 @@
 
 import { m, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
+import { toast } from '@/components/ui/toasts';
+import { useOcultarItem } from '@/components/ui/desfazer';
 import { vibrar } from '@/lib/vibrar';
 import { alternarFavorito } from './actions';
 
@@ -20,6 +22,7 @@ export function CoracaoFavorito({ fornecedorId, nome, inicial, sobreFoto = false
   const [pulso, setPulso] = useState(0);
   const reduzido = useReducedMotion();
   const [erro, setErro] = useState<string | null>(null);
+  const ocultar = useOcultarItem();
 
   async function alternar() {
     const novo = !ativo;
@@ -29,10 +32,28 @@ export function CoracaoFavorito({ fornecedorId, nome, inicial, sobreFoto = false
       setPulso((p) => p + 1);
       vibrar(10);
     }
+    // Remover é reversível: sem janela de confirmação, o cartão some na hora (se estiver numa lista) e o aviso oferece "Desfazer".
+    if (!novo) ocultar?.(true);
     const r = await alternarFavorito(fornecedorId, novo);
     if (!r.ok) {
       setAtivo(!novo); // desfaz
+      ocultar?.(false);
       setErro(r.erro ?? 'Não foi possível salvar o favorito.');
+      return;
+    }
+    if (!novo) {
+      toast(`${nome} removido dos favoritos.`, {
+        acao: {
+          rotulo: 'Desfazer',
+          aoClicar: () =>
+            void alternarFavorito(fornecedorId, true).then((volta) => {
+              if (!volta.ok) return toast(volta.erro ?? 'Não foi possível desfazer.', { tipo: 'erro' });
+              setAtivo(true);
+              ocultar?.(false);
+              toast('Favorito de volta.');
+            }),
+        },
+      });
     }
   }
 

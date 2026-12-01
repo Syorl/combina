@@ -160,7 +160,7 @@ export function CampoNumero({
           disabled={noMinimo}
           onClick={() => alterarPorPasso(-1)}
           aria-label="Diminuir valor"
-          className="sem-pilula flex size-8 min-h-0 shrink-0 items-center justify-center rounded-full border border-combina-border-base bg-combina-background text-combina-text-subtle transition-colors hover:border-combina-primary/40 hover:bg-combina-primary-light hover:text-combina-primary active:scale-95 disabled:pointer-events-none disabled:opacity-35"
+          className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-combina-border-base bg-combina-background text-combina-text-subtle transition-colors hover:border-combina-primary/40 hover:bg-combina-primary-light hover:text-combina-primary active:scale-95 disabled:pointer-events-none disabled:opacity-35 sm:size-8 sm:min-h-0 sm:min-w-0"
         >
           <svg
             width={15}
@@ -224,7 +224,7 @@ export function CampoNumero({
           disabled={noMaximo}
           onClick={() => alterarPorPasso(1)}
           aria-label="Aumentar valor"
-          className="sem-pilula flex size-8 min-h-0 shrink-0 items-center justify-center rounded-full border border-combina-border-base bg-combina-background text-combina-text-subtle transition-colors hover:border-combina-primary/40 hover:bg-combina-primary-light hover:text-combina-primary active:scale-95 disabled:pointer-events-none disabled:opacity-35"
+          className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-combina-border-base bg-combina-background text-combina-text-subtle transition-colors hover:border-combina-primary/40 hover:bg-combina-primary-light hover:text-combina-primary active:scale-95 disabled:pointer-events-none disabled:opacity-35 sm:size-8 sm:min-h-0 sm:min-w-0"
         >
           <Icone nome="mais" tamanho={15} />
         </button>

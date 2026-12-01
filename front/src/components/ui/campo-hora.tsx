@@ -256,7 +256,7 @@ export function CampoHora({
                 emitirMudanca(a.valor);
                 setAberto(false);
               }}
-              className={`sem-pilula min-h-0 rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
+              className={`sem-pilula inline-flex min-h-10 items-center justify-center rounded-full px-3 py-1.5 text-xs font-bold transition-colors sm:min-h-0 sm:px-2.5 sm:py-1 ${
                 ativo
                   ? 'bg-combina-primary text-white shadow-card'
                   : 'border border-combina-border-base bg-combina-background text-combina-text-subtle hover:border-combina-primary/40 hover:text-combina-dark'
@@ -343,7 +343,7 @@ export function CampoHora({
               emitirMudanca('');
               setAberto(false);
             }}
-            className="sem-pilula min-h-0 rounded-xl px-2.5 py-1 text-xs font-semibold text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark"
+            className="sem-pilula inline-flex min-h-11 min-w-[44px] items-center justify-center rounded-xl px-3.5 py-2 text-xs font-semibold text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark sm:min-h-8 sm:px-2.5 sm:py-1"
           >
             Limpar
           </button>
@@ -418,7 +418,7 @@ export function CampoHora({
               inputRef.current?.focus();
             }}
             aria-label="Limpar horário"
-            className="sem-pilula flex size-7 min-h-0 shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark"
+            className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark sm:size-8 sm:min-h-8 sm:min-w-8"
           >
             <Icone nome="fechar" tamanho={14} />
           </button>
@@ -432,7 +432,7 @@ export function CampoHora({
           aria-controls={aberto ? idDialogo : undefined}
           onClick={() => alternarPainel()}
           aria-label="Abrir seletor de horário"
-          className="sem-pilula flex size-8 min-h-0 shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-primary disabled:pointer-events-none"
+          className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-primary disabled:pointer-events-none sm:size-9 sm:min-h-9 sm:min-w-9"
         >
           <IconeRelogio tamanho={18} />
         </button>
