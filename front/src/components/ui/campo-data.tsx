@@ -530,7 +530,7 @@ export function CampoData({
             }));
           }}
           aria-label="Mês anterior"
-          className="sem-pilula flex size-9 min-h-0 items-center justify-center rounded-xl border border-combina-border-base bg-combina-surface text-combina-text-muted transition-colors hover:border-combina-primary/40 hover:text-combina-dark"
+          className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-combina-border-base bg-combina-surface text-combina-text-muted transition-colors hover:border-combina-primary/40 hover:text-combina-dark sm:size-9 sm:min-h-9 sm:min-w-9"
         >
           <Icone nome="setaEsquerda" tamanho={16} />
         </button>
@@ -557,7 +557,7 @@ export function CampoData({
             }));
           }}
           aria-label="Próximo mês"
-          className="sem-pilula flex size-9 min-h-0 items-center justify-center rounded-xl border border-combina-border-base bg-combina-surface text-combina-text-muted transition-colors hover:border-combina-primary/40 hover:text-combina-dark"
+          className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-combina-border-base bg-combina-surface text-combina-text-muted transition-colors hover:border-combina-primary/40 hover:text-combina-dark sm:size-9 sm:min-h-9 sm:min-w-9"
         >
           <Icone nome="seta" tamanho={16} />
         </button>
@@ -633,7 +633,7 @@ export function CampoData({
           type="button"
           disabled={!hojePermitido}
           onClick={() => selecionarDia(hoje)}
-          className="sem-pilula min-h-0 rounded-xl px-3 py-1.5 text-xs font-bold text-combina-primary transition-colors hover:bg-combina-primary-light disabled:cursor-not-allowed disabled:opacity-40"
+          className="sem-pilula inline-flex min-h-11 min-w-[44px] items-center justify-center rounded-xl px-3.5 py-2 text-xs font-bold text-combina-primary transition-colors hover:bg-combina-primary-light disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8 sm:px-3 sm:py-1.5"
         >
           Hoje
         </button>
@@ -645,7 +645,7 @@ export function CampoData({
               emitirMudanca('');
               fecharCalendario(true);
             }}
-            className="sem-pilula min-h-0 rounded-xl px-3 py-1.5 text-xs font-semibold text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark"
+            className="sem-pilula inline-flex min-h-11 min-w-[44px] items-center justify-center rounded-xl px-3.5 py-2 text-xs font-semibold text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark sm:min-h-8 sm:px-3 sm:py-1.5"
           >
             Limpar
           </button>
@@ -740,7 +740,7 @@ export function CampoData({
               inputRef.current?.focus();
             }}
             aria-label="Limpar data"
-            className="sem-pilula flex size-7 min-h-0 shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark"
+            className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-dark sm:size-8 sm:min-h-8 sm:min-w-8"
           >
             <Icone nome="fechar" tamanho={14} />
           </button>
@@ -754,7 +754,7 @@ export function CampoData({
           aria-controls={aberto ? idDialogo : undefined}
           onClick={() => (aberto ? fecharCalendario(true) : abrirCalendario())}
           aria-label="Abrir calendário"
-          className="sem-pilula flex size-8 min-h-0 shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-primary disabled:pointer-events-none"
+          className="sem-pilula flex size-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-combina-text-muted transition-colors hover:bg-combina-background hover:text-combina-primary disabled:pointer-events-none sm:size-9 sm:min-h-9 sm:min-w-9"
         >
           <Icone nome="calendario" tamanho={18} />
         </button>

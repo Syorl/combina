@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
-import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
+import { AcaoDesfazivel } from '@/components/ui/desfazer';
 import { Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
-import { desativarServico } from '@/features/fornecedores/actions';
+import { desativarServico, reativarServico } from '@/features/fornecedores/actions';
 import { AbasCatalogo } from '@/features/pacotes/abas';
 import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
@@ -27,7 +27,7 @@ export default async function MeusServicos() {
               <div className="flex flex-wrap items-start gap-3">
                 <Link href={`/fornecedor/servicos/${s.id}`} className={classeLink}>Editar</Link>
                 {s.ativo ? (
-                  <AcaoConfirmada acao={desativarServico.bind(null, s.id)} rotulo="Desativar" perigo confirmacao="Desativar este serviço? Ele deixa de aparecer no marketplace." />
+                  <AcaoDesfazivel acao={desativarServico.bind(null, s.id)} inversa={reativarServico.bind(null, s.id)} rotulo="Desativar" mensagem="Serviço pausado: saiu do marketplace." perigo />
                 ) : null}
               </div>
             </li>

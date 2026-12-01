@@ -263,6 +263,40 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
   dialog.folha { margin: auto; max-width: 28rem; border-radius: 28px; }
   dialog.folha[open] { animation: folha-surge var(--mov-200) var(--ease-saida); }
   dialog.folha[data-saindo] { animation: folha-some var(--mov-150) var(--ease-entrada) both; }
+  /* Painel lateral (sacola): no computador encosta à direita, na altura toda. */
+  dialog.folha[data-lado='direita'] { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; max-width: 26rem; border-radius: 28px 0 0 28px; }
+  dialog.folha[data-lado='direita'][open] { animation: painel-entra var(--mov-300) var(--ease-saida); }
+}
+@keyframes painel-entra { from { transform: translateX(100%); } to { transform: none; } }
+
+/* ===== Rodapé do celular: barra inferior, barra da sacola e ação principal fixa =====
+   A barra some ao rolar para baixo (só transform); o que flutua acima dela desce junto. */
+:root { --altura-barra: 4.25rem; }
+.barra-inferior { transition: transform var(--mov-200) var(--ease-saida); }
+.barra-inferior[data-oculta]:not(:focus-within) { transform: translateY(100%); transition-timing-function: var(--ease-entrada); }
+.sobre-barra {
+  bottom: calc(var(--altura-barra) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  transition: transform var(--mov-200) var(--ease-saida), opacity var(--mov-150) var(--ease-saida);
+}
+.sobre-barra[data-barra-oculta] { transform: translateY(calc(var(--altura-barra) + 0.25rem)); }
+@media (min-width: 768px) {
+  .sobre-barra { bottom: 1.5rem; }
+  .sobre-barra[data-barra-oculta] { transform: none; }
+}
+@keyframes sacola-entra { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+/* Toasts sobem acima da barra da sacola quando ela está na tela (celular). */
+@media (max-width: 767px) { html:has(.barra-sacola) .pilha-toasts { translate: 0 -4.25rem; } }
+.anim-sacola { animation: sacola-entra var(--mov-300) var(--ease-saida) both; }
+/* Abas de seção presas no topo (logo abaixo do cabeçalho fixo). */
+.abas-secao { top: var(--altura-topo, 3.75rem); }
+html[data-sem-rede] .abas-secao { top: calc(var(--altura-topo, 3.75rem) + var(--altura-faixa)); }
+@media (prefers-reduced-motion: reduce) {
+  .barra-inferior, .sobre-barra { transition: none; }
+  .barra-inferior[data-oculta]:not(:focus-within), .sobre-barra[data-barra-oculta] { transform: none; }
+  /* Toasts sobem acima da barra da sacola quando ela está na tela (celular). */
+@media (max-width: 767px) { html:has(.barra-sacola) .pilha-toasts { translate: 0 -4.25rem; } }
+.anim-sacola { animation: fade-entra var(--mov-100) linear both; }
+  dialog.folha[data-lado='direita'][open] { animation: fade-entra var(--mov-100) linear both; }
 }
 
 /* Transições de página (View Transitions): fade + leve deslize, 150–250 ms. */
@@ -442,6 +476,34 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
 }
 @keyframes contrato-disco { from { transform: translateX(-26px); } }
 @keyframes contrato-anel { from { transform: translateX(26px); } }
+
+/* ===== Combina Agora (f8-04) =====
+   Uma assinatura visual só: o "pulso" de quem está aberto (radar, pontos ao vivo, espera do aceite).
+   Tudo em transform/opacity; com prefers-reduced-motion nada pulsa nem gira (o estado continua escrito em texto). */
+.agora-ceu { background:
+  radial-gradient(120% 80% at 100% 0%, light-dark(rgba(217, 56, 30, 0.16), rgba(255, 122, 92, 0.16)), transparent 60%),
+  radial-gradient(90% 70% at 0% 100%, light-dark(rgba(243, 181, 96, 0.22), rgba(243, 181, 96, 0.08)), transparent 65%),
+  var(--color-combina-background); }
+.agora-capa { background:
+  radial-gradient(80% 120% at 20% 10%, #ff8f78, transparent 60%),
+  radial-gradient(70% 100% at 90% 80%, #f3b560, transparent 60%),
+  linear-gradient(135deg, #d9381e, #8e1b12); }
+.agora-faisca { background: radial-gradient(circle, rgba(255, 122, 92, 0.55), transparent 70%); }
+.agora-radar { background: radial-gradient(circle, light-dark(rgba(217, 56, 30, 0.07), rgba(255, 122, 92, 0.1)), transparent 70%), var(--color-combina-surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--color-combina-border-light); }
+.agora-anel { transition: stroke-dashoffset 1s linear; }
+@keyframes agora-pulso { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes agora-onda { 0% { box-shadow: 0 0 0 0 light-dark(rgba(217, 56, 30, 0.35), rgba(255, 122, 92, 0.35)); } 100% { box-shadow: 0 0 0 22px rgba(217, 56, 30, 0); } }
+@keyframes agora-varrer { to { transform: rotate(360deg); } }
+@keyframes agora-raio { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-14deg) scale(1.2); } 96% { transform: rotate(10deg); } }
+.agora-pulso { animation: agora-pulso 1.8s var(--ease-saida) infinite; }
+.agora-onda { animation: agora-onda 1.6s var(--ease-saida) infinite; }
+.agora-varredura { transform-origin: 0 0; animation: agora-varrer 6s linear infinite; }
+.agora-raio { animation: agora-raio 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .agora-pulso, .agora-onda, .agora-varredura, .agora-raio { animation: none; }
+  .agora-pulso { opacity: 0; }
+  .agora-anel { transition: none; }
+}
 
 /* Paleta de comandos (Ctrl+K): tela cheia no celular, painel centrado no computador. */
 dialog.paleta {

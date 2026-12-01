@@ -4,6 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { AvaliacoesItensService } from '../avaliacoes/avaliacoes-itens.service';
+import { BeneficiosPedidoService } from '../../cupons/service/beneficios-pedido';
 import { Prisma, StatusPedidoAgora } from '../../../generated/prisma/client';
 import { ConsultaAbertosAgoraDto } from '../dto/abertos-agora.dto';
 import { CancelarPedidoAgoraDto, CriarPedidoAgoraDto } from '../dto/pedido-agora.dto';
@@ -16,6 +18,8 @@ export class AgoraClienteService {
   constructor(
     private readonly repo: AgoraRepository,
     private readonly eventos: AgoraEventosService,
+    private readonly beneficios: BeneficiosPedidoService,
+    private readonly avaliacoesItens: AvaliacoesItensService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -142,14 +146,15 @@ export class AgoraClienteService {
   // Cardápio do Fornecedor
   // ---------------------------------------------------------------------------
 
-  async obterCardapio(perfilFornecedorId: string) {
+  /** Cardápio do fornecedor: `{ fornecedor, itens }`, com nota, selos e comentários recentes em cada item. */
+  async obterCardapio(perfilFornecedorId: string, ordenacao?: string) {
     const fornecedor = await this.repo.buscarPerfilPorId(perfilFornecedorId);
     if (!fornecedor) {
       throw new NotFoundException('Fornecedor não encontrado.');
     }
 
     const disp = fornecedor.disponibilidadeAgora;
-    const itens = await this.repo.listarItensAtivosDoFornecedor(perfilFornecedorId);
+    const itens = await this.avaliacoesItens.obterCardapioComAgregados(perfilFornecedorId, ordenacao);
     const metricas = await this.repo.calcularSelosFornecedor(perfilFornecedorId);
 
     const agora = new Date();
@@ -181,20 +186,7 @@ export class AgoraClienteService {
         notaMedia: metricas.notaMedia,
         totalAvaliacoes: metricas.totalAvaliacoes,
       },
-      itens: itens.map((i) => ({
-        id: i.id,
-        nome: i.nome,
-        descricao: i.descricao,
-        preco: i.preco.toFixed(2),
-        unidade: i.unidade,
-        fotoUrl: i.fotoUrl,
-        categoria: i.categoria,
-        tipo: i.tipo,
-        tempoPreparoMin: i.tempoPreparoMin,
-        estoqueDia: i.estoqueDia,
-        horarios: i.horarios,
-        vagasPorHorario: i.vagasPorHorario,
-      })),
+      itens,
     };
   }
 
@@ -301,7 +293,16 @@ export class AgoraClienteService {
 
     const expiraEm = new Date(Date.now() + 10 * 60 * 1000); // 10 minutos
 
+    const subtotalDecimal = new Prisma.Decimal(subtotalNumero.toFixed(2));
     const pedido = await this.repo.criarPedidoEmTransacao({
+      beneficios: (tx, pedidoId) =>
+        this.beneficios.aplicar(tx, {
+          clienteId,
+          perfilFornecedorId: fornecedor.id,
+          pedidoAgoraId: pedidoId,
+          subtotal: subtotalDecimal,
+          codigoCupom: dto.codigoCupom,
+        }),
       clienteId,
       perfilFornecedorId: fornecedor.id,
       modo: dto.modo,
@@ -321,7 +322,7 @@ export class AgoraClienteService {
     await this.eventos.notificarNovoPedido(
       fornecedor.usuario.id,
       pedido.id,
-      totalNumero.toFixed(2),
+      Number(pedido.total).toFixed(2),
     );
 
     this.eventos.emitirPedidoAtualizado({
@@ -517,6 +518,8 @@ export class AgoraClienteService {
       subtotal: Number(pedido.subtotal).toFixed(2),
       taxaEntrega: Number(pedido.taxaEntrega).toFixed(2),
       total: Number(pedido.total).toFixed(2),
+      desconto: Number(pedido.desconto ?? 0).toFixed(2),
+      descontoFidelidade: Number(pedido.descontoFidelidade ?? 0).toFixed(2),
       expiraEm: pedido.expiraEm,
       motivoRecusa: pedido.motivoRecusa,
       motivoCancelamento: pedido.motivoCancelamento,

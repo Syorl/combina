@@ -252,7 +252,7 @@ export default async function LojaPublica({ params, searchParams }: Props) {
             </div>
           ) : null}
           <p className="border-t border-combina-border-light pt-3 text-sm">
-            <Link href={cidade} className="font-semibold text-combina-primary-dark underline underline-offset-2">Outros fornecedores em {f.cidade}</Link>
+            <Link href={cidade} className="inline-flex min-h-11 items-center font-semibold text-combina-primary-dark underline underline-offset-2">Outros fornecedores em {f.cidade}</Link>
           </p>
         </aside>
       </div>

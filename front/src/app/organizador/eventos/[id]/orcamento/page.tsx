@@ -89,6 +89,31 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         );
       })()}
 
+      {resumo.convidados ? (() => {
+        const { pessoasConfirmadas, confirmados, estimados } = resumo.convidados;
+        const base = pessoasConfirmadas > 0 ? pessoasConfirmadas : (estimados ?? 0);
+        const porPessoa = base > 0 ? (num(resumo.gastoTotal) / base).toFixed(2) : null;
+        const tetoPorPessoa = base > 0 && num(resumo.teto) > 0 ? (num(resumo.teto) / base).toFixed(2) : null;
+        return (
+          <Secao
+            titulo="Por pessoa"
+            descricao={pessoasConfirmadas > 0
+              ? 'Calculado com as pessoas confirmadas na lista de convidados (com acompanhantes).'
+              : 'Ainda não há confirmações na lista de convidados; usamos a estimativa do evento.'}
+            acao={<Link href={`/organizador/eventos/${evento.id}/convidados`} className={classeLink}>Lista de convidados</Link>}
+          >
+            <Dados
+              itens={[
+                ['Pessoas confirmadas', `${pessoasConfirmadas} (${confirmados} convite${confirmados === 1 ? '' : 's'})`],
+                ['Estimativa do evento', estimados ? `${estimados} pessoas` : 'Não informada'],
+                ['Gasto por pessoa', porPessoa ? formatarBRL(porPessoa) : '—'],
+                ['Teto por pessoa', tetoPorPessoa ? formatarBRL(tetoPorPessoa) : '—'],
+              ]}
+            />
+          </Secao>
+        );
+      })() : null}
+
       {contratacoes.length > 0 ? (
         <Secao titulo="Contratações: sinal e saldo">
           <Dados itens={[['Sinal já pago', formatarBRL(sinalPago)], ['Ainda a pagar', formatarBRL(saldoAPagar)]]} />
@@ -160,7 +185,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
                 <span className="text-[17px] font-extrabold tabular-nums">{formatarBRL(g.valor)}</span>
                 {ativo ? (
                   <span className="flex w-full items-center gap-3 pl-14 sm:w-auto sm:pl-0">
-                    <Link href={`/organizador/eventos/${evento.id}/orcamento/gastos/${g.id}`} className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>Editar</Link>
+                    <Link href={`/organizador/eventos/${evento.id}/orcamento/gastos/${g.id}`} className={`${classeLink} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5 text-sm`}>Editar</Link>
                     <AcaoConfirmada acao={excluirGasto.bind(null, evento.id, g.id)} rotulo="Excluir" perigo confirmacao={`Excluir o gasto "${g.descricao}"?`} />
                   </span>
                 ) : null}

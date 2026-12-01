@@ -84,3 +84,13 @@ O relatório é o que o Claude lê primeiro; seja objetivo e não cole código n
 - Testes unitários em `api/tests/unit/*.spec.ts`; integração em `api/tests/integration/`.
 - Não adicione dependências sem necessidade clara; se adicionar, justifique em "Desvios do pedido".
 - Nunca commite `.env`, segredos, `node_modules`, `dist` ou `src/generated`.
+
+## Testes e2e (Playwright)
+
+- Cada worker usa **a própria stack** de e2e: `cd e2e && npm run e2e` (ou `stack:subir` / `stack:descer`). O projeto do
+  compose, as portas e a rede saem do nome da pasta da worktree (`e2e/scripts/ambiente.cjs`); o comando mostra no começo
+  qual projeto e quais portas está usando. Detalhes e variáveis (`E2E_PROJETO`, `E2E_PORTA_FRONT`, `E2E_PORTA_API`,
+  `E2E_SUBREDE`) em `e2e/README.md`.
+- Nunca derrube, nem reutilize, a stack de outra worktree (`docker compose -p combina-e2e ...` na mão está proibido).
+- Rode só os arquivos que importam para a sua tarefa; a suíte inteira consome muita memória.
+

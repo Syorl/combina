@@ -20,7 +20,7 @@ test.describe('popup de localização e carrosséis', () => {
     await page.getByRole('button', { name: /^Usar Salvador/ }).click();
     await expect(page).toHaveURL(/\/painel/);
     await expect(popup).toBeHidden();
-    await expect(page.getByRole('link', { name: /Local: Salvador, BA/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Local: (.+, )?Salvador, BA/ })).toBeVisible();
   });
 
   test('acesso direto à URL mostra o mesmo popup, com botão para sair', async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe('popup de localização e carrosséis', () => {
     await expect(page).toHaveURL(/\/painel/);
   });
 
-  test('carrossel "Perto de você": setas e teclado', async ({ page }, info) => {
+  test('carrossel da vitrine do Início: setas e teclado', async ({ page }, info) => {
     await entrar(page, email('juliana.costa'));
     await page.getByRole('link', { name: /Escolher cidade|Local:/ }).first().click();
     await page.getByRole('combobox', { name: 'Cidade' }).fill('Salvador');
@@ -39,7 +39,7 @@ test.describe('popup de localização e carrosséis', () => {
     await page.getByRole('button', { name: /^Usar Salvador/ }).click();
     await expect(page).toHaveURL(/\/painel/);
 
-    const lista = page.getByRole('list', { name: /Fornecedores perto de você/ });
+    const lista = page.getByRole('list', { name: /^(Em destaque perto de você|Mais bem avaliados)$/ });
     await expect(lista).toBeVisible();
     const rolagem = () => lista.evaluate((e) => e.scrollLeft);
     if (celular(info)) {
@@ -48,7 +48,7 @@ test.describe('popup de localização e carrosséis', () => {
       return;
     }
     await lista.hover();
-    await page.getByRole('button', { name: /^Próximos: Fornecedores perto/ }).click();
+    await page.getByRole('button', { name: /^Próximos: (Em destaque|Mais bem)/ }).click();
     await expect.poll(rolagem).toBeGreaterThan(50);
     await expect(page.getByRole('button', { name: /^Anteriores:/ })).toBeVisible();
     await lista.focus();

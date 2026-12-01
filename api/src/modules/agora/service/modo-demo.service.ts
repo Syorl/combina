@@ -17,12 +17,15 @@ export class ModoDemoService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     const isDemo = process.env.AGORA_DEMO === '1';
-    const isProd = process.env.NODE_ENV === 'production';
+    // A imagem do Docker já sobe com NODE_ENV=production, então a stack de e2e (e2e/docker-compose.e2e.yml) precisa de
+    // uma segunda chave, explícita, para ligar o demo: AGORA_DEMO=1 E AGORA_DEMO_E2E=1. Nenhum outro compose define a segunda.
+    const liberadoPeloE2e = process.env.AGORA_DEMO_E2E === '1';
+    const isProd = process.env.NODE_ENV === 'production' && !liberadoPeloE2e;
     const isTest = process.env.NODE_ENV === 'test';
 
     if (isDemo && isProd) {
       this.logger.warn(
-        'AVISO DE SEGURANÇA: AGORA_DEMO=1 foi ignorado porque NODE_ENV=production. O modo demo NUNCA pode ser ligado em produção.',
+        'AVISO DE SEGURANÇA: AGORA_DEMO=1 foi ignorado porque NODE_ENV=production. O modo demo NUNCA pode ser ligado em produção (só a stack de e2e liga, com AGORA_DEMO_E2E=1).',
       );
       this.ativo = false;
       return;

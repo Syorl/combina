@@ -9,7 +9,7 @@ import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
 import { cancelarEvento } from '@/features/eventos/actions';
 import { AbasEvento } from '@/features/eventos/contexto';
 import { JornadaEvento } from '@/features/eventos/jornada';
-import { CATEGORIAS, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
+import { CATEGORIAS, STATUS_SOLICITACAO, estaNoPeriodoDiaD, formatarBRL, formatarData } from '@/lib/formatar';
 import { buscar, exigirUuid } from '@/lib/servidor';
 import { chamarApi } from '@/lib/api';
 import type { Contratacao, DashboardEvento, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
@@ -50,6 +50,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
   const recEvento = recEventoResp.ok ? recEventoResp.dados : null;
   const doEvento = contratacoes.dados.filter((c) => c.eventoId === id);
   const ativo = evento.status === 'ATIVO';
+  const noDiaD = estaNoPeriodoDiaD(evento.data);
   const comparaveis = solicitacoes.dados.flatMap((s) => s.propostas.filter((p) => p.status === 'ENVIADA').map((p) => ({ id: p.id, valor: p.valor, fornecedor: s.perfilFornecedor?.nomeComercial ?? 'Fornecedor' })));
 
   return (
@@ -63,6 +64,14 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
       acoes={ativo ? (
         <>
           <BotaoCompartilhar titulo={evento.nome} texto={`Confira o evento ${evento.nome} no Combina!`} />
+          {noDiaD ? (
+            <Link
+              href={`/organizador/eventos/${id}/dia-d`}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:bg-amber-600 dark:hover:bg-amber-500"
+            >
+              <Icone nome="relogio" tamanho={18} /> Modo Dia D
+            </Link>
+          ) : null}
           <Link href={`/organizador/marketplace?eventoId=${id}`} className={classeBotao}>
             <Icone nome="busca" tamanho={18} /> Buscar fornecedores
           </Link>
@@ -71,6 +80,25 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
       ) : undefined}
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
+      {noDiaD ? (
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-amber-500/40 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-950/20 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+              <Icone nome="relogio" tamanho={22} />
+            </span>
+            <div>
+              <p className="font-extrabold text-amber-950 dark:text-amber-100">O Modo Dia D está ativo!</p>
+              <p className="text-xs text-amber-800 dark:text-amber-200">Acompanhe a chegada dos fornecedores, tarefas do dia e cronograma em tempo real.</p>
+            </div>
+          </div>
+          <Link
+            href={`/organizador/eventos/${id}/dia-d`}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-amber-600"
+          >
+            Abrir Modo Dia D →
+          </Link>
+        </div>
+      ) : null}
       {dataAlterada ? <Celebracao titulo="Data alterada!" texto="Os fornecedores foram avisados da nova data." /> : null}
       {criado ? <Celebracao titulo="Evento criado!" texto="Agora é escolher os fornecedores: a jornada abaixo mostra o próximo passo." /> : null}
 

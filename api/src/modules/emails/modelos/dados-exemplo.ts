@@ -91,4 +91,13 @@ export const DADOS_EXEMPLO_MODELOS: Record<string, any> = {
     mensagem: 'Implementamos novos recursos de segurança na custódia de valores e relatórios detalhados para garantir total tranquilidade na contratação dos fornecedores do seu evento.',
     link: '/painel',
   },
+  'convite-evento': {
+    convidadoNome: 'Ana Paula',
+    eventoNome: 'Aniversário de 30 anos do Lucas',
+    dataEvento: 'sábado, 20 de dezembro de 2026',
+    horario: '19:00',
+    bairro: 'Pinheiros, São Paulo - SP',
+    mensagem: 'Vai ser uma noite especial, conto com você!',
+    linkConvite: '/convite/exemplo1234?t=exemplo-token',
+  },
 };

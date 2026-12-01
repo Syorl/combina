@@ -171,6 +171,7 @@ export interface Contratacao {
   canceladoPor: 'ORGANIZADOR' | 'FORNECEDOR' | null;
   motivoCancelamento: string | null;
   canceladaEm: string | null;
+  etapaDiaD?: EtapaDiaD | null;
   avaliacoes: Avaliacao[];
   evento: {
     id: string;
@@ -368,6 +369,8 @@ export interface ResumoOrcamento {
   gastoTotal: Decimal;
   saldo: Decimal | null;
   categorias: ResumoCategoria[];
+  /** Lista de convidados (f9-01). */
+  convidados?: { estimados: number | null; confirmados: number; pessoasConfirmadas: number };
 }
 
 export interface GastoManual {
@@ -835,6 +838,8 @@ export interface MetricasAdmin {
   series: PontoSerieAdmin[];
 }
 
+// Combina Agora (f8): tipos em arquivo próprio para não disputar este arquivo entre as tarefas do Agora.
+export * from './agora';
 export interface RespostaRapida {
   id: string;
   perfilFornecedorId: string;
@@ -856,4 +861,153 @@ export interface ModeloProposta {
   observacoes?: string | null;
   criadoEm: string;
   atualizadoEm: string;
+}
+
+// ---- Lista de convidados, RSVP e check-in (f9-01) ---------------------------------------------------------------------
+
+export type RespostaConvidado = 'PENDENTE' | 'CONFIRMADO' | 'TALVEZ' | 'RECUSADO';
+
+export interface Convidado {
+  id: string;
+  nome: string;
+  contato: string | null;
+  grupo: string | null;
+  acompanhantesPermitidos: number;
+  acompanhantes: number;
+  restricaoAlimentar: string | null;
+  resposta: RespostaConvidado;
+  respondidoEm: string | null;
+  checkinEm: string | null;
+  lembreteEnviadoEm: string | null;
+  criadoEm: string;
+}
+
+export interface ContadoresConvidados {
+  convidados: number;
+  confirmados: number;
+  pendentes: number;
+  talvez: number;
+  recusados: number;
+  pessoasConfirmadas: number;
+  chegaram: number;
+}
+
+export interface ListaConvidados {
+  evento: {
+    id: string;
+    nome: string;
+    data: string | null;
+    horarioInicio: string | null;
+    status: 'ATIVO' | 'CANCELADO';
+    conviteCodigo: string | null;
+    conviteMensagem: string | null;
+    diaDoEvento: boolean;
+  };
+  souDono: boolean;
+  contadores: ContadoresConvidados;
+  convidados: Convidado[];
+}
+
+export interface RestricoesConvidados {
+  texto: string;
+  total: number;
+  buffets: Array<{ solicitacaoId: string; nomeComercial: string }>;
+}
+
+/** O que a página pública do convite recebe (sem contatos nem dados de outros convidados). */
+export interface ConvitePublico {
+  codigo: string;
+  nome: string;
+  tipoEvento: string | null;
+  data: string | null;
+  horarioInicio: string | null;
+  horarioFim: string | null;
+  bairro: string | null;
+  cidade: string | null;
+  uf: string | null;
+  mensagem: string | null;
+  cancelado: boolean;
+  /** Só para quem confirmou. */
+  endereco?: string | null;
+}
+
+export interface ConviteDoConvidado extends ConvitePublico {
+  convidado: {
+    nome: string;
+    resposta: RespostaConvidado;
+    acompanhantes: number;
+    acompanhantesPermitidos: number;
+    restricaoAlimentar: string | null;
+    checkinEm: string | null;
+  };
+  podeResponder: boolean;
+}
+
+export type EtapaDiaD = 'A_CAMINHO' | 'CHEGOU' | 'MONTANDO' | 'PRONTO' | 'FINALIZADO';
+
+export interface FornecedorDiaD {
+  contratacaoId: string;
+  perfilFornecedorId: string;
+  nomeComercial: string;
+  telefone: string | null;
+  solicitacaoId: string | null;
+  categoria: string;
+  tituloServico: string;
+  horarioCombinado: string | null;
+  etapaAtual: EtapaDiaD | null;
+  rotuloEtapa: string;
+  atualizadoEm: string | null;
+  atualizadoPor: string | null;
+  historico: Array<{
+    id: string;
+    etapa: EtapaDiaD;
+    rotuloEtapa: string;
+    criadoEm: string;
+    autorNome: string;
+  }>;
+}
+
+export interface PainelDiaDDados {
+  evento: {
+    id: string;
+    nome: string;
+    data: string | null;
+    horarioInicio: string | null;
+    horarioFim: string | null;
+    endereco: string | null;
+    cidade: string;
+    uf: string;
+    convidadosEstimados: number | null;
+  };
+  estaNoDiaD: boolean;
+  janelaInicio: string | null;
+  janelaFim: string | null;
+  proximoMarco: {
+    id: string;
+    atividade: string;
+    horario: string;
+    frase: string;
+    minutos: number;
+  } | null;
+  cronograma: Array<{
+    id: string;
+    atividade: string;
+    inicio: string;
+    fim: string;
+    local: string | null;
+    observacao: string | null;
+  }>;
+  fornecedores: FornecedorDiaD[];
+  tarefasDoDia: Array<{
+    id: string;
+    titulo: string;
+    descricao: string | null;
+    status: string;
+    prazo: string | null;
+    responsavelNome: string | null;
+  }>;
+  convidados: {
+    confirmados: number;
+    checkin: number;
+  };
 }

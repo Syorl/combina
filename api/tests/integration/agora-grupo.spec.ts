@@ -658,8 +658,13 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
         .get(`/agora/fornecedores/${fornecedor1PerfilId}/cardapio?ordenacao=mais_bem_avaliados`);
 
       expect(resCardapio.status).toBe(200);
-      expect(resCardapio.body).toBeInstanceOf(Array);
-      expect(resCardapio.body.length).toBeGreaterThanOrEqual(2);
+      // Rota única: { fornecedor, itens }, com os agregados de avaliação em cada item.
+      expect(resCardapio.body.fornecedor.id).toBe(fornecedor1PerfilId);
+      expect(resCardapio.body.itens).toBeInstanceOf(Array);
+      expect(resCardapio.body.itens.length).toBeGreaterThanOrEqual(2);
+      expect(resCardapio.body.itens[0]).toHaveProperty('notaMedia');
+      expect(resCardapio.body.itens[0]).toHaveProperty('totalAvaliacoes');
+      expect(resCardapio.body.itens[0].preco).toMatch(/^\d+\.\d{2}$/);
 
       // 13. Admin: Moderação pode ocultar avaliação de item abusiva
       const resOcultar = await request(app.getHttpServer())

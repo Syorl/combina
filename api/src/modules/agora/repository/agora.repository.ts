@@ -10,6 +10,10 @@ import {
   type PerfilFornecedor,
 } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
+import { liberarBeneficiosDoPedido } from '../../cupons/service/beneficios-pedido';
+
+/** Saídas em que o pedido não vira venda: o cupom e o prêmio de fidelidade usados nele voltam. */
+const SAIDAS_SEM_VENDA: StatusPedidoAgora[] = [StatusPedidoAgora.RECUSADO, StatusPedidoAgora.CANCELADO, StatusPedidoAgora.EXPIRADO];
 
 export const STATUS_EM_ANDAMENTO: StatusPedidoAgora[] = [
   StatusPedidoAgora.AGUARDANDO,
@@ -176,6 +180,8 @@ export class AgoraRepository {
     taxaEntrega: Prisma.Decimal;
     total: Prisma.Decimal;
     expiraEm: Date;
+    /** Cupom e fidelidade: rodam na mesma transação do pedido e devolvem os descontos (o total final sai daqui). */
+    beneficios?: (tx: Prisma.TransactionClient, pedidoId: string) => Promise<{ desconto: Prisma.Decimal; descontoFidelidade: Prisma.Decimal; cupomId: string | null }>;
     itens: Array<{
       itemAgoraId?: string | null;
       nome: string;
@@ -233,7 +239,23 @@ export class AgoraRepository {
         },
       });
 
-      return pedido;
+      if (!dados.beneficios) return pedido;
+      const b = await dados.beneficios(tx, pedido.id);
+      if (b.desconto.isZero() && b.descontoFidelidade.isZero()) return pedido;
+      return tx.pedidoAgora.update({
+        where: { id: pedido.id },
+        data: {
+          desconto: b.desconto,
+          descontoFidelidade: b.descontoFidelidade,
+          cupomId: b.cupomId,
+          total: dados.subtotal.add(dados.taxaEntrega).sub(b.desconto).sub(b.descontoFidelidade),
+        },
+        include: {
+          itens: true,
+          historico: true,
+          perfilFornecedor: { select: { id: true, usuarioId: true, nomeComercial: true } },
+        },
+      });
     });
   }
 
@@ -417,12 +439,15 @@ export class AgoraRepository {
       cancelamentoEmCimaDaHora?: boolean;
     },
   ): Promise<any> {
-    const pedidoAtual = await this.prisma.pedidoAgora.findUnique({
+    return this.prisma.$transaction(async (tx) => {
+    const pedidoAtual = await tx.pedidoAgora.findUnique({
       where: { id: pedidoId },
       select: { status: true },
     });
 
-    return this.prisma.pedidoAgora.update({
+    if (SAIDAS_SEM_VENDA.includes(statusNovo)) await liberarBeneficiosDoPedido(tx, pedidoId);
+
+    return tx.pedidoAgora.update({
       where: { id: pedidoId },
       data: {
         status: statusNovo,
@@ -444,6 +469,7 @@ export class AgoraRepository {
         perfilFornecedor: { select: { id: true, usuarioId: true, nomeComercial: true } },
       },
     });
+    });
   }
 
   async transacionarCancelamentoComDevolucaoEstoque(
@@ -464,6 +490,8 @@ export class AgoraRepository {
       });
 
       if (!pedido) throw new Error('PEDIDO_NAO_ENCONTRADO');
+
+      await liberarBeneficiosDoPedido(tx, pedidoId);
 
       if (devolverEstoque) {
         for (const itemPedido of pedido.itens) {
@@ -523,7 +551,9 @@ export class AgoraRepository {
   }
 
   async expirarPedido(pedidoId: string): Promise<any> {
-    return this.prisma.pedidoAgora.update({
+    return this.prisma.$transaction(async (tx) => {
+    await liberarBeneficiosDoPedido(tx, pedidoId);
+    return tx.pedidoAgora.update({
       where: { id: pedidoId },
       data: {
         status: StatusPedidoAgora.EXPIRADO,
@@ -542,6 +572,7 @@ export class AgoraRepository {
         cliente: { select: { id: true, nome: true } },
         perfilFornecedor: { select: { id: true, usuarioId: true, nomeComercial: true } },
       },
+    });
     });
   }
 

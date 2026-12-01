@@ -1,6 +1,6 @@
 // Teste de carga da "turma de 100 pessoas no mesmo Wi-Fi": 100 usuários virtuais saindo do MESMO IP.
 // Sem dependências (Node 20+, fetch nativo). Uso, com a stack do e2e no ar (npm run stack:subir):
-//   E2E_SENHA=<senha de .estado/env.json> node carga/turma.mjs [--usuarios 100] [--rodadas 5] [--api http://localhost:4300] [--front http://localhost:3300]
+//   E2E_SENHA=<senha de .estado/env.json> node carga/turma.mjs [--usuarios 100] [--rodadas 5] [--api <url>] [--front <url>] (padrão: a stack desta worktree)
 // A stack do e2e já sobe em "modo apresentação" (docker-compose.e2e.yml); com os limites padrão a turma seria bloqueada de propósito.
 // Fluxo de cada usuário: login, início, cidade, loja, perfil (/auth/me), conversas, não lidas e envio de mensagem.
 // Saída: erros por status (qualquer 429 é indevido), p50/p95/p99 por rota e pico de memória/CPU de cada container (docker stats).
@@ -16,8 +16,10 @@ const arg = (nome, padrao) => {
 };
 const USUARIOS = Number(arg('usuarios', 100));
 const RODADAS = Number(arg('rodadas', 5));
-const API = arg('api', 'http://localhost:4300');
-const FRONT = arg('front', 'http://localhost:3300');
+import { createRequire } from 'node:module';
+const ambiente = createRequire(import.meta.url)('../scripts/ambiente.cjs').resolver();
+const API = arg('api', ambiente.urlApi);
+const FRONT = arg('front', ambiente.urlFront);
 const estado = join(aqui, '..', '.estado', 'env.json');
 const SENHA = process.env.E2E_SENHA ?? (existsSync(estado) ? JSON.parse(readFileSync(estado, 'utf8')).senha : '');
 if (!SENHA) throw new Error('Defina E2E_SENHA ou suba a stack com npm run stack:subir.');

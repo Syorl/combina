@@ -27,6 +27,7 @@ import { AgendaFornecedorService } from '../../fornecedores/service/agenda-forne
 import { ConfiguracoesPlataformaService } from '../../admin/service/configuracoes-plataforma.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarPropostaDto } from '../dto/criar-proposta.dto';
+import { CuponsService } from '../../cupons/service/cupons.service';
 import { PropostasRepository } from '../repository/propostas.repository';
 import { calcularSinalESaldo } from '../utils/sinal.util';
 
@@ -41,6 +42,7 @@ export class PropostasService {
     private readonly auditoria: AuditoriaService,
     private readonly prisma: PrismaService,
     @Optional() private readonly contratosService?: ContratosService,
+    @Optional() private readonly cupons?: CuponsService,
     @Optional() private readonly configuracoes?: ConfiguracoesPlataformaService,
   ) {}
 
@@ -194,7 +196,7 @@ export class PropostasService {
     });
   }
 
-  async aceitar(organizadorId: string, propostaId: string): Promise<ContratacaoProjetada> {
+  async aceitar(organizadorId: string, propostaId: string, codigoCupom?: string): Promise<ContratacaoProjetada> {
     const proposta = await this.propostas.buscarPorIdCompleta(propostaId);
     if (!proposta || proposta.solicitacao.evento.organizadorId !== organizadorId) {
       throw new NotFoundException('Proposta não encontrada');
@@ -272,15 +274,33 @@ export class PropostasService {
         dataEventoContratacao.getTime() - 30 * 24 * 60 * 60 * 1000,
       );
 
+      // Cupom: o desconto sai do valor da proposta, calculado aqui no servidor; o uso é registrado na mesma transação.
+      let valorContratado = proposta.valor;
+      let valorSinal = proposta.valorSinal;
+      let saldoRestante = proposta.saldoRestante;
+      let descontoCupom: string | undefined;
+      if (codigoCupom && this.cupons) {
+        const uso = await this.cupons.consumir(tx, organizadorId, {
+          codigo: codigoCupom,
+          contexto: 'PROPOSTAS',
+          perfilFornecedorId: proposta.solicitacao.perfilFornecedorId,
+          base: proposta.valor,
+          propostaId: proposta.id,
+        });
+        valorContratado = proposta.valor.sub(uso.valorDesconto);
+        ({ valorSinal, saldoRestante } = calcularSinalESaldo(valorContratado, proposta.percentualSinal));
+        descontoCupom = uso.valorDesconto.toFixed(2);
+      }
+
       const contratacao = await tx.contratacao.create({
         data: {
           propostaId: proposta.id,
           eventoId: proposta.solicitacao.eventoId,
           perfilFornecedorId: proposta.solicitacao.perfilFornecedorId,
-          valor: proposta.valor,
+          valor: valorContratado,
           percentualSinal: proposta.percentualSinal,
-          valorSinal: proposta.valorSinal,
-          saldoRestante: proposta.saldoRestante,
+          valorSinal,
+          saldoRestante,
           status: StatusContratacao.PRE_RESERVADA,
           preReservaExpiraEm,
           saldoVenceEm,
@@ -303,7 +323,7 @@ export class PropostasService {
         atorId: organizadorId,
         alvoTipo: 'contratacao',
         alvoId: contratacao.id,
-        detalhes: { propostaId: proposta.id, preReservaExpiraEm },
+        detalhes: { propostaId: proposta.id, preReservaExpiraEm, ...(descontoCupom ? { descontoCupom } : {}) },
       });
 
       if (this.contratosService) {

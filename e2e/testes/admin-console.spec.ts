@@ -9,9 +9,9 @@ test.describe('Admin como painel de controle', () => {
     await expect(page.getByRole('heading', { name: 'Atenção', level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Caixa de entrada' })).toBeVisible();
 
-    // Navegação: barra lateral no computador, folha no celular.
+    // Navegação: barra lateral no computador; no celular, o "Mais" da barra inferior abre todas as áreas numa folha.
     if (celular(info)) {
-      await page.getByRole('button', { name: /Atenção/ }).click();
+      await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Mais' }).click();
       await page.getByRole('dialog').getByRole('link', { name: /Contratações/ }).click();
     } else {
       await page.getByRole('navigation', { name: 'Áreas do admin' }).getByRole('link', { name: /Contratações/ }).click();

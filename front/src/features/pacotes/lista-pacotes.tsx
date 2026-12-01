@@ -3,6 +3,7 @@
 import { m } from 'motion/react';
 import { useState, useTransition } from 'react';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
+import { AcaoDesfazivel } from '@/components/ui/desfazer';
 import { Selo, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
 import { CampoNumero } from '@/components/ui/campo-numero';
 import { Campo } from '@/components/ui/campos';
@@ -154,7 +155,7 @@ export function ListaPacotes({ pacotes }: { pacotes: Pacote[] }) {
                   ) : null}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button type="button" onClick={() => setEditando(p)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-bold hover:bg-combina-background"><Icone nome="lapis" tamanho={16} /> Editar</button>
-                    <AcaoConfirmada acao={alternarPacote.bind(null, p.id, !p.ativo)} rotulo={p.ativo ? 'Pausar' : 'Mostrar na loja'} icone={false} />
+                    <AcaoDesfazivel acao={alternarPacote.bind(null, p.id, !p.ativo)} inversa={alternarPacote.bind(null, p.id, p.ativo)} rotulo={p.ativo ? 'Pausar' : 'Mostrar na loja'} mensagem={p.ativo ? 'Pacote pausado: saiu da sua loja.' : 'Pacote de volta na sua loja.'} icone={false} />
                     <AcaoConfirmada acao={excluirPacote.bind(null, p.id)} rotulo="Excluir" perigo confirmacao={`Excluir o pacote "${p.nome}"? Pedidos já feitos com ele continuam valendo.`} />
                     <span className="ml-auto flex gap-1">
                       <button type="button" onClick={() => mover(p.id, -1)} disabled={i === 0} aria-label={`Subir ${p.nome}`} className="flex size-11 items-center justify-center rounded-full hover:bg-combina-background disabled:opacity-30"><Icone nome="seta" tamanho={16} className="-rotate-90" /></button>

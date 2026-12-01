@@ -67,7 +67,7 @@ export function SeloConfianca({ tipo, sobreFoto = false, className = '' }: { tip
         popoverTarget={id}
         aria-label={`${t.rotulo}: o que significa`}
         style={{ anchorName: `--${id}` } as React.CSSProperties}
-        className={`selo-confianca relative z-10 inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${cor} ${className}`}
+        className={`selo-confianca relative z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold sm:min-h-7 sm:px-2.5 sm:py-1 ${cor} ${className}`}
       >
         <DesenhoSelo tipo={tipo} tamanho={14} className={sobreFoto ? (tipo === 'verificado' ? 'text-combina-info-text' : 'text-combina-success-text') : undefined} />
         {t.rotulo}

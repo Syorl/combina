@@ -51,7 +51,7 @@ describe('Modelos de E-mail (Unitários)', () => {
 
   describe('Cada um dos 12 modelos de e-mail requeridos', () => {
     it('possui dados de exemplo definidos para todos os 12 modelos', () => {
-      expect(MODELOS_VALIDOS.length).toBe(12);
+      expect(MODELOS_VALIDOS.length).toBe(13);
       for (const modelo of MODELOS_VALIDOS) {
         expect(DADOS_EXEMPLO_MODELOS[modelo]).toBeDefined();
       }
