@@ -1,3 +1,4 @@
+import { interpretarModoArmazenamento } from '../shared/armazenamento';
 import { validarLimiteAuth, validarLimitesTurma } from './throttle';
 
 const OBRIGATORIAS = ['DATABASE_URL', 'JWT_SECRET'] as const;
@@ -18,6 +19,7 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
     throw new Error(`PAGAMENTO_MODO inválido: ${modoPagamento}. Apenas o modo 'simulado' é suportado.`);
   }
 
+  validarArmazenamento(config);
   validarEmail(config);
   validarAgoraDemo(config);
   validarLimiteAuth(config);
@@ -25,11 +27,26 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
   return config;
 }
 
+function validarArmazenamento(config: Record<string, unknown>): void {
+  const modo = interpretarModoArmazenamento(config.ARMAZENAMENTO);
+  if (modo === 'gcs') {
+    const bucket = typeof config.GCS_BUCKET === 'string' ? config.GCS_BUCKET.trim() : '';
+    if (!bucket) {
+      throw new Error('ARMAZENAMENTO=gcs exige GCS_BUCKET.');
+    }
+  }
+}
+
 function validarAgoraDemo(config: Record<string, unknown>): void {
-  if (config.AGORA_DEMO === '1' && config.NODE_ENV === 'production' && config.AGORA_DEMO_E2E !== '1') {
+  const demoHabilitada = config.DEMO_HABILITADA;
+  if (demoHabilitada !== undefined && demoHabilitada !== '' && demoHabilitada !== 'true' && demoHabilitada !== 'false') {
+    throw new Error(`DEMO_HABILITADA inválido: ${String(demoHabilitada)}. Use 'true' ou 'false'.`);
+  }
+  const liberadoEmProd = config.AGORA_DEMO_E2E === '1' || demoHabilitada === 'true';
+  if (config.AGORA_DEMO === '1' && config.NODE_ENV === 'production' && !liberadoEmProd) {
     // eslint-disable-next-line no-console
     console.warn(
-      '[SEGURANÇA] AGORA_DEMO=1 foi ignorado porque NODE_ENV=production. Modo demo não pode ser ativado em produção.',
+      '[SEGURANÇA] AGORA_DEMO=1 foi ignorado porque NODE_ENV=production. Para apresentações, defina também DEMO_HABILITADA=true.',
     );
   }
 }
