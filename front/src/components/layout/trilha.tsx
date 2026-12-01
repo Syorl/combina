@@ -32,6 +32,7 @@ const ROTULOS: Record<string, string> = {
   comparar: 'Comparar',
   editar: 'Editar',
   'mudar-data': 'Mudar a data',
+  'dia-d': 'Dia D',
   novo: 'Novo',
   substitutos: 'Substitutos',
   contrato: 'Contrato',
