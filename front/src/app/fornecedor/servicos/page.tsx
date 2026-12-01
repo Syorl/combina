@@ -14,7 +14,7 @@ export default async function MeusServicos() {
     <Pagina titulo="Meus serviços" acoes={<Link href="/fornecedor/servicos/novo" className={classeBotao}>Novo serviço</Link>}>
       <AbasCatalogo atual="servicos" />
       {servicos.length === 0 ? (
-        <Vazio icone="caixa">Você ainda não cadastrou serviços. Cadastre ao menos um para receber solicitações.</Vazio>
+        <Vazio icone="caixa" acao={<Link href="/fornecedor/servicos/novo" className={classeBotao}>Cadastrar primeiro serviço</Link>}>Você ainda não cadastrou serviços. Cadastre ao menos um para receber pedidos de orçamento.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {servicos.map((s) => (

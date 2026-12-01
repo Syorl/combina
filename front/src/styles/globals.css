@@ -532,3 +532,51 @@ dialog.paleta::backdrop { background: var(--vidro-cortina); }
 @media (min-width: 768px) {
   dialog.paleta { margin: 12vh auto auto; width: 40rem; max-width: calc(100dvw - 2rem); height: auto; max-height: 70dvh; border-radius: 24px; box-shadow: var(--shadow-folha); }
 }
+
+/* ===== Modo Apresentação (f9-10) ===== */
+html.modo-apresentacao {
+  font-size: 110% !important;
+}
+
+html.modo-apresentacao * {
+  /* Animações longas são encurtadas */
+  animation-duration: 0.35s !important;
+  transition-duration: 0.15s !important;
+}
+
+html.modo-apresentacao .toast {
+  font-size: 1rem !important;
+  padding: 1rem 1.5rem !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Círculo que se expande a cada toque ou clique */
+.ripple-apresentacao {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(217, 56, 30, 0.4) 0%, rgba(217, 56, 30, 0.1) 70%, transparent 100%);
+  border: 2.5px solid rgba(217, 56, 30, 0.8);
+  transform: translate(-50%, -50%) scale(0);
+  animation: ripple-expande 0.5s cubic-bezier(0, 0, 0.2, 1) forwards;
+  z-index: 999999;
+}
+
+@keyframes ripple-expande {
+  0% {
+    width: 0px;
+    height: 0px;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    width: 64px;
+    height: 64px;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
