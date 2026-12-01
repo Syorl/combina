@@ -55,6 +55,40 @@ export function paraInputData(iso: string): string {
   return paraInputDataHora(iso).slice(0, 10);
 }
 
+export const ROTULOS_ETAPA_DIA_D = {
+  A_CAMINHO: 'A caminho',
+  CHEGOU: 'Chegou',
+  MONTANDO: 'Montando',
+  PRONTO: 'Pronto',
+  FINALIZADO: 'Finalizado',
+} as const;
+
+/**
+ * Retorna true se a data atual estiver na janela do Dia D do evento:
+ * a partir das 18h da véspera até as 12h do dia seguinte (fuso de Brasília).
+ */
+export function estaNoPeriodoDiaD(dataIso?: string | Date | null, agora: Date = new Date()): boolean {
+  if (!dataIso) return false;
+  const dataEvento = typeof dataIso === 'string' ? new Date(dataIso) : dataIso;
+  if (isNaN(dataEvento.getTime())) return false;
+
+  const dataFormatada = new Intl.DateTimeFormat('en-CA', {
+    timeZone: FUSO,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(dataEvento);
+
+  const [ano, mes, dia] = dataFormatada.split('-').map(Number);
+  const meiaNoiteSpUtcMs = Date.UTC(ano, mes - 1, dia, 3, 0, 0);
+
+  const inicioMs = meiaNoiteSpUtcMs - 6 * 60 * 60 * 1000; // Véspera 18:00 SP
+  const fimMs = meiaNoiteSpUtcMs + 36 * 60 * 60 * 1000;   // Dia seguinte 12:00 SP
+
+  const agoraMs = agora.getTime();
+  return agoraMs >= inicioMs && agoraMs <= fimMs;
+}
+
 export const CATEGORIAS = {
   BUFFET: 'Buffet',
   BEBIDAS: 'Bebidas',
