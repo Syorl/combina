@@ -213,19 +213,22 @@ export class ChamadosService {
       throw new NotFoundException('Chamado não encontrado.');
     }
 
-    // Se for fornecedor, filtra respostas para não vazar concorrentes enquanto aberto
+    // Nunca devolve o id de usuário (conta) dos fornecedores: a tela só precisa do perfil da loja.
+    const semUsuario = (respostas: typeof chamado.respostas) =>
+      respostas.map((r) => ({ ...r, perfilFornecedor: { id: r.perfilFornecedor.id, nomeComercial: r.perfilFornecedor.nomeComercial, logoUrl: r.perfilFornecedor.logoUrl } }));
+
+    // Fornecedor: vê só a própria resposta (não vaza concorrentes) e só o pedido gerado para a própria loja.
     if (!ehCliente && fornecedorDoUsuario) {
-      const minhasRespostas = chamado.respostas.filter(
-        (r) => r.perfilFornecedor.usuarioId === usuarioId,
-      );
+      const meuPerfilId = fornecedorDoUsuario.perfilFornecedorId;
       return {
         ...chamado,
-        respostas: minhasRespostas,
+        respostas: semUsuario(chamado.respostas.filter((r) => r.perfilFornecedor.usuarioId === usuarioId)),
+        pedidosGerados: chamado.pedidosGerados.filter((p) => p.perfilFornecedorId === meuPerfilId),
         outrosParticipantesTotal: chamado.respostas.length,
       };
     }
 
-    return chamado;
+    return { ...chamado, respostas: semUsuario(chamado.respostas) };
   }
 
   /**

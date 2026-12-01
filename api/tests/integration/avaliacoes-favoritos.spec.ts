@@ -208,6 +208,17 @@ describe('Avaliações 5 Critérios, Double-Blind, Favoritos e Comparador (Integ
       expect(resListaVazia.body.total).toBe(0);
     });
 
+    it('lista de favoritos devolve o bairro como texto (não "[object Object]") e não expõe o usuário do fornecedor', async () => {
+      const mun = await prisma.municipio.findFirstOrThrow();
+      const bairro = await prisma.bairro.create({ data: { municipioId: mun.codigoIbge, nome: 'Pituba', nomeBusca: 'pituba', latitude: -12.99, longitude: -38.46 } });
+      await prisma.perfilFornecedor.update({ where: { id: perfilFornId }, data: { bairroId: bairro.id } });
+      await request(app.getHttpServer()).post(`/favoritos/${perfilFornId}`).set('Authorization', `Bearer ${tokenOrgA}`).send({ eventoId: eventoOrgAId });
+
+      const res = await request(app.getHttpServer()).get('/favoritos').set('Authorization', `Bearer ${tokenOrgA}`).expect(200);
+      expect(res.body.dados[0].fornecedor.bairro).toBe('Pituba');
+      expect(res.body.dados[0].fornecedor).not.toHaveProperty('usuarioId');
+    });
+
     it('rejeita favoritar fornecedor inexistente com 404', async () => {
       const res = await request(app.getHttpServer())
         .post('/favoritos/00000000-0000-0000-0000-000000000000')

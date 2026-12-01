@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { CampoData } from '@/components/ui/campo-data';
 import { CampoHora } from '@/components/ui/campo-hora';
 import { CampoNumero } from '@/components/ui/campo-numero';
@@ -8,6 +8,7 @@ import { Alerta, Campo } from '@/components/ui/campos';
 import { CampoMoeda } from '@/components/ui/campos-mascarados';
 import { CaixaMarcar } from '@/components/ui/controles';
 import { AreaTexto, Seletor } from '@/components/ui/form-acao';
+import { Icone } from '@/components/ui/icones';
 import { CampoLocal } from '@/features/localizacao/campo-local';
 import { CATEGORIAS, TIPOS_EVENTO, formatarBRL, lerValorBRL, paraInputData } from '@/lib/formatar';
 import type { EventoRascunho } from '@/types/dominio';
@@ -128,8 +129,20 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
   const [erro, setErro] = useState<string | null>(null);
   const [salvo, setSalvo] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
+  const [statusSalvamento, setStatusSalvamento] = useState<'ocioso' | 'salvando' | 'salvo'>('ocioso');
+  const [horarioSalvo, setHorarioSalvo] = useState<string | null>(null);
+  const timerSalvarRef = useRef<NodeJS.Timeout | null>(null);
 
   const set = <K extends keyof Valores>(k: K, valor: Valores[K]) => {
+    setStatusSalvamento('salvando');
+    if (timerSalvarRef.current) clearTimeout(timerSalvarRef.current);
+    timerSalvarRef.current = setTimeout(() => {
+      const agora = new Date();
+      const hhMm = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      setHorarioSalvo(hhMm);
+      setStatusSalvamento('salvo');
+    }, 1000);
+
     setV((a) => {
       const prox = { ...a, [k]: valor };
       salvarEstadoLocal(prox, etapa, id);
@@ -182,6 +195,10 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
       setId(r.id);
       salvarEstadoLocal(v, proxima, r.id);
       setSalvo(`Etapa ${etapaAnterior} salva no rascunho.`);
+      const agora = new Date();
+      const hhMm = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      setHorarioSalvo(hhMm);
+      setStatusSalvamento('salvo');
     });
   }
 
@@ -214,9 +231,25 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
           </li>
         ))}
       </ol>
-      <p className="text-sm font-bold text-combina-text-muted" aria-live="polite">
-        Etapa {etapa} de 5: <span className="text-combina-dark">{ETAPAS[etapa - 1]}</span>
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold text-combina-text-muted" aria-live="polite">
+          Etapa {etapa} de 5: <span className="text-combina-dark">{ETAPAS[etapa - 1]}</span>
+        </p>
+        <div aria-live="polite" className="flex min-h-6 items-center">
+          {statusSalvamento === 'salvando' && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-primary-light px-2.5 py-0.5 text-xs font-semibold text-combina-primary-dark">
+              <span className="size-2 animate-ping rounded-full bg-combina-primary" />
+              Salvando...
+            </span>
+          )}
+          {statusSalvamento === 'salvo' && horarioSalvo && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+              <Icone nome="check" tamanho={14} />
+              Rascunho salvo às {horarioSalvo}
+            </span>
+          )}
+        </div>
+      </div>
 
       {rascunho && !salvo ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-combina-info-bg p-3 text-sm text-combina-info-text">

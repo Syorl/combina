@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Suspense, ViewTransition } from 'react';
 import { Pagina } from '@/components/layout/pagina';
-import { Carregando, ItemLista, Paginacao, Selo, Vazio, classeBotao, lerPagina } from '@/components/ui/blocos';
+import { Carregando, ItemLista, Paginacao, Selo, Vazio, classeBotao, classeBotaoSecundario, lerPagina } from '@/components/ui/blocos';
 import { formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Evento, Pagina as PaginaApi } from '@/types/dominio';
@@ -22,7 +22,17 @@ async function ListaEventos({ pagina }: { pagina: number }) {
   return (
     <>
       {resposta.dados.length === 0 ? (
-        <Vazio icone="calendario" acao={<Link href="/organizador/eventos/novo" className={classeBotao}>Criar o primeiro evento</Link>}>Você ainda não tem eventos. Crie o primeiro para pedir orçamentos a fornecedores.</Vazio>
+        <Vazio
+          icone="calendario"
+          acao={
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Link href="/organizador/eventos/novo" className={classeBotao}>Criar o primeiro evento</Link>
+              <Link href="/organizador/eventos/exemplo" className={classeBotaoSecundario}>Explorar com um evento de exemplo</Link>
+            </div>
+          }
+        >
+          Você ainda não tem eventos. Crie o primeiro para pedir orçamentos a fornecedores ou explore um evento pronto.
+        </Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((e, i) => (

@@ -42,3 +42,18 @@ Siga o `AGENTS.md`. Relatório em `docs/tarefas/f11-02-deploy-firebase-relatorio
 - **Front:** build e lint.
 - **Docker:** `docker build` das duas imagens.
 - **Adaptador local:** suba a stack com `ARMAZENAMENTO=local` e confira que o upload continua funcionando.
+
+## Atualização do coordenador (01/12, 21h)
+
+O usuário **ainda não tem projeto no Firebase**. Quem vai criar o projeto, vinculá-lo e fazer o deploy é o **Antigravity do usuário**, depois. Por isso o `docs/deploy-firebase.md` precisa servir como **roteiro executável por um agente de IA**:
+- **Passo 0:** pré-requisitos.
+  - Instalar `firebase-tools` e `gcloud`.
+  - Fazer `firebase login` e `gcloud auth login`; o usuário confirma no navegador.
+  - Criar o projeto (`firebase projects:create`).
+  - Ativar o plano Blaze, que pede confirmação do usuário no console, e criar um alerta de orçamento.
+  - Ativar as APIs necessárias: Cloud Run, Artifact Registry, Secret Manager, Cloud Build, Storage e App Hosting.
+- **Comandos:** cada passo traz o comando exato, o que conferir na saída e o que fazer se der erro.
+- **Banco:** use o Neon grátis como padrão. O usuário cria a conta, e o agente pede a connection string.
+- **Segredos:** gerar com `openssl rand` e gravar com `gcloud secrets create`. Nunca em arquivo commitado.
+- **Smoke test final:** login, criação de evento, pedido no Agora, chat e upload de foto. Diga o que verificar em cada um.
+- **Rollback e custos:** como desfazer tudo e como evitar cobrança.

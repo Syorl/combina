@@ -1,0 +1,41 @@
+# Placar da entrega: quinta, 03/12, às 12h
+
+Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; 🔄 em andamento; ⏳ na fila; ✂️ cortado.
+
+## Funcionalidades
+
+| # | Item | Quem | Estado |
+|---|---|---|---|
+| f10-06 | Onboarding, "salvo há…", fim dos jargões | Argon | ✅ |
+| f9-10 | Demo em 1 clique e modo apresentação | Antigravity2 | ✅ |
+| f9-11 | Recomendações e cartões de compartilhar | Neon-3 (Antigravity3) | 🔄 retomada |
+| f9-13 | PWA offline e "não perturbe" | Opus2 | 🔄 retomada |
+| f9-14 | Moodboard e Combina Combo | OpusDesign | 🔄 retomada |
+| f10-04 | Voltar, migalhas, saídas de emergência | Opus3 | 🔄 retomada |
+| f9-15 | Revisão de segurança da leva e bug dos favoritos | Sonnet | ✅ (nova passada no fim, sobre tudo junto) |
+| f11-01 | Reputação nos dois sentidos, sempre visível (Uber/iFood) | Neon-1 (Antigravity) | 🔄 |
+| f11-02 | Preparo do deploy: Firebase App Hosting + Cloud Run + Postgres + Storage | Neon-2 (Argon) | 🔄 |
+| f11-03 | Redesign das telas de cliente e fornecedor (visual próprio) | a definir | ⏳ depende da referência do usuário |
+| f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-firebase.md` | ⏳ o usuário ainda não tem projeto; o Antigravity dele cria e vincula |
+| f9-05 | Polimento final: acessibilidade, Lighthouse | — | ⏳ último, depois do redesign |
+| vídeo | Vídeo de apresentação no Remotion | — | ⏳ depois do redesign; se faltar tempo, gravação de tela |
+| N2, N9 | Comparador com votação e calendário de demanda | — | ✂️ cortados pelo prazo |
+
+## Feito pelo coordenador
+
+- **Next 16.4.6:** a versão 16.4.3 tinha uma falha de segurança e o build passou a ser bloqueado.
+- **`ws` (socket.io-client):** alerta alto ainda pendente. Corrigir com `overrides`.
+
+## Ordem
+
+1. **Hoje à noite / madrugada (01–02/12):**
+   - fechar as 5 branches retomadas mais a f11-01 e a f11-02;
+   - juntar uma por uma, com build e testes.
+2. **Quarta de manhã (02/12):**
+   - redesign (f11-03), com a base visual (tokens e casca) primeiro e as telas depois, em paralelo por área;
+   - deploy de teste no Firebase.
+3. **Quarta à tarde e à noite:**
+   - revisão de segurança final (f9-15 refeita sobre a `main`);
+   - polimento (f9-05);
+   - deploy final e seed da demo.
+4. **Quinta até 12h:** vídeo e folga para imprevistos.

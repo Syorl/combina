@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import { limparRascunho, restaurarRascunho, salvarRascunho } from '@/lib/rascunho';
 import type { EstadoForm } from '@/types/auth';
 import { Alerta, Botao } from './campos';
-import type { NomeIcone } from './icones';
+import { Icone, type NomeIcone } from './icones';
 import { useFolha } from './folha';
 import { Selecao, type PropsSelecao } from './selecao';
 import { toast } from './toasts';
@@ -33,6 +33,16 @@ export function FormAcao({ acao, enviar, children, icone, rascunho = true, onSuc
   const form = useRef<HTMLFormElement>(null);
   const [ok, setOk] = useState(false);
   const chave = rascunho === false ? null : `${caminho}|${enviar}|${typeof rascunho === 'string' ? rascunho : ''}`;
+  const [statusSalvamento, setStatusSalvamento] = useState<'ocioso' | 'salvando' | 'salvo'>('ocioso');
+  const [horarioSalvo, setHorarioSalvo] = useState<string | null>(null);
+  const timerDebounceRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerDebounceRef.current) clearTimeout(timerDebounceRef.current);
+    };
+  }, []);
+
   // Sucesso aparece como toast (some sozinho) e fecha o popup, se o formulário estiver num; o erro fica na tela.
   useEffect(() => {
     if (!estado.mensagem) return;
@@ -46,8 +56,29 @@ export function FormAcao({ acao, enviar, children, icone, rascunho = true, onSuc
   }, [estado]); // eslint-disable-line react-hooks/exhaustive-deps -- reage só a um novo resultado da ação
   // Ao abrir, devolve o que ficou digitado numa visita anterior.
   useEffect(() => {
-    if (chave && form.current && restaurarRascunho(chave, form.current)) toast('Recuperamos o que você tinha digitado.');
+    if (chave && form.current && restaurarRascunho(chave, form.current)) {
+      toast('Recuperamos o que você tinha digitado.');
+      const agora = new Date();
+      const hhMm = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      setHorarioSalvo(hhMm);
+      setStatusSalvamento('salvo');
+    }
   }, [chave]);
+
+  const aoDigitar = (e: React.FormEvent<HTMLFormElement>) => {
+    if (!chave) return;
+    setStatusSalvamento('salvando');
+    if (timerDebounceRef.current) clearTimeout(timerDebounceRef.current);
+    const formEl = e.currentTarget;
+    timerDebounceRef.current = setTimeout(() => {
+      salvarRascunho(chave, formEl);
+      const agora = new Date();
+      const hhMm = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      setHorarioSalvo(hhMm);
+      setStatusSalvamento('salvo');
+    }, 1000);
+  };
+
   return (
     <form
       ref={form}
@@ -55,9 +86,25 @@ export function FormAcao({ acao, enviar, children, icone, rascunho = true, onSuc
         if (chave) limparRascunho(chave);
         executar(dados);
       }}
-      onInput={chave ? (e) => salvarRascunho(chave, e.currentTarget) : undefined}
+      onInput={chave ? aoDigitar : undefined}
       className="flex flex-col gap-4"
     >
+      {chave && (statusSalvamento === 'salvando' || (statusSalvamento === 'salvo' && horarioSalvo)) ? (
+        <div aria-live="polite" className="-mb-2 flex items-center justify-end">
+          {statusSalvamento === 'salvando' && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-primary-light px-2.5 py-0.5 text-xs font-semibold text-combina-primary-dark">
+              <span className="size-2 animate-ping rounded-full bg-combina-primary" />
+              Salvando...
+            </span>
+          )}
+          {statusSalvamento === 'salvo' && horarioSalvo && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+              <Icone nome="check" tamanho={14} />
+              Rascunho salvo às {horarioSalvo}
+            </span>
+          )}
+        </div>
+      ) : null}
       <Alerta erro={estado.erro} />
       {children(estado)}
       <div>

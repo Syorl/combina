@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { protegerPedido } from '../util/privacidade-pedido';
 import { Prisma, StatusAprovacaoFornecedor, StatusPedidoAgora } from '../../../generated/prisma/client';
 import { AtualizarDisponibilidadeDto } from '../dto/disponibilidade.dto';
 import { AtualizarItemAgoraDto, CriarItemAgoraDto } from '../dto/item-agora.dto';
@@ -443,7 +444,7 @@ export class AgoraFornecedorService {
   // ---------------------------------------------------------------------------
 
   private formatarPedido(pedido: any) {
-    return {
+    return protegerPedido({
       id: pedido.id,
       clienteId: pedido.clienteId,
       perfilFornecedorId: pedido.perfilFornecedorId,
@@ -483,6 +484,6 @@ export class AgoraFornecedorService {
       })),
       cliente: pedido.cliente,
       bairro: pedido.bairro,
-    };
+    }, 'FORNECEDOR');
   }
 }

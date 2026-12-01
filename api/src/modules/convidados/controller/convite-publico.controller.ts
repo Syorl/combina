@@ -3,11 +3,11 @@ import { Throttle } from '@nestjs/throttler';
 import { AcessoConviteDto, ResponderConviteDto } from '../dto/convidados.dto';
 import { ConvidadosService } from '../service/convidados.service';
 
-/** Código público do convite (12 caracteres base64url); qualquer outra coisa é "não existe". */
+/** Código público do convite (22 caracteres base64url = 128 bits; os antigos de 12 continuam valendo); qualquer outra coisa é "não existe". */
 @Injectable()
 class CodigoConvitePipe implements PipeTransform<string, string> {
   transform(valor: string): string {
-    if (typeof valor !== 'string' || !/^[A-Za-z0-9_-]{8,16}$/.test(valor)) throw new NotFoundException('Convite não encontrado');
+    if (typeof valor !== 'string' || !/^[A-Za-z0-9_-]{8,32}$/.test(valor)) throw new NotFoundException('Convite não encontrado');
     return valor;
   }
 }
