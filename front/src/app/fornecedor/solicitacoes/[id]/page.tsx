@@ -52,9 +52,9 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
         {emAberto ? (
           <AcaoConfirmada
             acao={recusarSolicitacao.bind(null, id)}
-            rotulo="Recusar solicitação"
+            rotulo="Recusar pedido de orçamento"
             perigo
-            confirmacao="Recusar esta solicitação? O organizador será informado."
+            confirmacao="Recusar este pedido de orçamento? O organizador será informado."
             campoMotivo={{ nome: 'motivo', rotulo: 'Motivo (opcional)' }}
           />
         ) : null}

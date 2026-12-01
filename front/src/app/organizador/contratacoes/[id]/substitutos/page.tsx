@@ -56,7 +56,7 @@ export default async function Substitutos({ params }: { params: Promise<{ id: st
           </Vazio>
         ) : (
           <>
-            <p className="text-sm text-combina-text-muted">Ordenados do mais barato ao mais caro em relação ao contrato. O pedido urgente vai como solicitação de proposta com prioridade para todos os marcados.</p>
+            <p className="text-sm text-combina-text-muted">Ordenados do mais barato ao mais caro em relação ao contrato. O pedido urgente vai como pedido de orçamento com prioridade para todos os marcados.</p>
             <FormSubstitutos acao={pedirSubstitutos.bind(null, id)} opcoes={opcoes} />
           </>
         )}
