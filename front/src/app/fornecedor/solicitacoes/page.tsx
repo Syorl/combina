@@ -18,7 +18,7 @@ export default async function SolicitacoesRecebidas({ searchParams }: { searchPa
       })()}
     >
       {resposta.dados.length === 0 ? (
-        <Vazio icone="documento">Nenhuma solicitação recebida ainda. Perfis aprovados e com serviços cadastrados aparecem no marketplace.</Vazio>
+        <Vazio icone="documento">Nenhum pedido de orçamento recebido ainda. Perfis aprovados e com serviços cadastrados aparecem no marketplace.</Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
           {resposta.dados.map((s, i) => (

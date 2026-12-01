@@ -20,6 +20,7 @@ services:
   api:
     build: ../api
     environment:
+      NODE_ENV: test
       PORT: "4000"
       DATABASE_URL: postgresql://e2e:e2e@database:5432/e2e
       JWT_SECRET: ${E2E_JWT_SECRET:?defina E2E_JWT_SECRET}
@@ -40,6 +41,7 @@ services:
       # que só existe neste arquivo. Nunca copie estas duas linhas para outro compose.
       AGORA_DEMO: "1"
       AGORA_DEMO_E2E: "1"
+      DEMO_HABILITADA: "1"
     ports: ["${E2E_PORTA_API:-4300}:4000"]
     depends_on:
       database:
@@ -47,9 +49,12 @@ services:
   front:
     build: ../front
     environment:
+      NODE_ENV: test
       API_URL_INTERNA: http://api:4000
       INTERNO_SEGREDO: segredo-interno-do-e2e-123
       SOCKET_URL_PUBLICA: http://localhost:${E2E_PORTA_API:-4300}
+      DEMO_HABILITADA: "1"
+      NEXT_PUBLIC_DEMO_HABILITADA: "1"
     networks:
       default:
         ipv4_address: 172.29.${E2E_SUBREDE:-78}.10
