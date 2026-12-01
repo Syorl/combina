@@ -39,6 +39,7 @@ interface Extra {
   distancia: string | null;
   respondeuEm: string | null;
   venceEmDias: number;
+  comboId: string | null;
 }
 
 /** Dados que a rota de comparação não traz (selo, distância, tempo de resposta), lidos de rotas já existentes; falhas viram "—". */
@@ -66,6 +67,7 @@ async function complementos(eventoId: string, propostas: PropostaComparada[]): P
       verificado: Boolean(f?.verificado),
       respondeRapido: Boolean(f?.respondeRapido),
       distancia,
+      comboId: s?.comboId ?? null,
       venceEmDias: Math.ceil((new Date(p.validaAte).getTime() - agora) / 86_400_000),
       respondeuEm: s && enviada ? rotuloTempo(new Date(enviada.criadoEm).getTime() - new Date(s.criadoEm).getTime()) : null,
     });
@@ -117,6 +119,13 @@ export default async function Comparar({ params, searchParams }: { params: Promi
   }
 
   const extras = await complementos(evento.id, propostas);
+  // Combina Combo (f9-14): propostas de um mesmo combo somam um total só.
+  const combos = new Map<string, PropostaComparada[]>();
+  for (const p of propostas) {
+    const c = extras.get(p.id)?.comboId;
+    if (c) combos.set(c, [...(combos.get(c) ?? []), p]);
+  }
+  const totaisCombo = [...combos.entries()].filter(([, ps]) => ps.length > 1);
   const menor = Math.min(...propostas.map((p) => p.valorTotal));
   const notas = propostas.map((p) => p.fornecedor.notaMedia).filter((n): n is number => n !== null);
   const melhorNota = notas.length ? Math.max(...notas) : null;
@@ -177,6 +186,16 @@ export default async function Comparar({ params, searchParams }: { params: Promi
       <p className="text-sm text-combina-text-muted md:hidden" aria-hidden="true">Deslize os cartões para o lado; os critérios ficam fixos.</p>
 
       <div className="comparador -mx-4 overflow-x-auto overscroll-x-contain px-4 pb-2 md:mx-0 md:px-0" tabIndex={0} role="region" aria-label="Propostas lado a lado">
+        {totaisCombo.length > 0 ? (
+          <ul aria-label="Totais dos combos" className="mb-3 flex flex-col gap-2 px-3 md:px-0">
+            {totaisCombo.map(([comboId, ps]) => (
+              <li key={comboId} data-testid="total-combo" className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-combina-primary-light px-4 py-3 text-combina-primary-dark">
+                <span className="text-sm font-bold">Combo: {ps.map((p) => p.fornecedor.nomeComercial).join(' + ')}</span>
+                <span className="text-lg font-extrabold tabular-nums">Total do combo {dinheiro(ps.reduce((t, p) => t + p.valorTotal, 0))}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <table className="w-max min-w-full border-separate border-spacing-x-3 border-spacing-y-0 text-left text-sm leading-5 md:w-full md:table-fixed">
           <caption className="sr-only">Comparação das propostas recebidas para {evento.nome}</caption>
           <thead>
@@ -197,6 +216,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
                       <SelosConfianca verificado={ex?.verificado} respondeRapido={ex?.respondeRapido} />
                       {ehMenor(p) ? <Selo cor="verde">Menor preço</Selo> : null}
                       {ehMelhorNota(p) ? <Selo cor="terracota">Melhor nota</Selo> : null}
+                      {extras.get(p.id)?.comboId ? <Selo cor="azul">Combo</Selo> : null}
                     </div>
                     <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${classeLink} mt-1 inline-flex min-h-11 items-center text-xs`}>Ver loja</Link>
                   </th>
