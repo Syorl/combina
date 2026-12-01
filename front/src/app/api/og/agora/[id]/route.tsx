@@ -45,11 +45,12 @@ export async function GET(
                 fontSize: '24px',
               }}
             >
-              ⚡
+              C
             </div>
-            <span style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.5px' }}>
-              Combina <span style={{ color: '#EC5922' }}>Agora</span>
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '28px', fontWeight: 800, letterSpacing: '-0.5px' }}>
+              <span>Combina</span>
+              <span style={{ color: '#EC5922' }}>Agora</span>
+            </div>
           </div>
           <div
             style={{
@@ -92,7 +93,7 @@ export async function GET(
             {nome}
           </div>
           <div style={{ fontSize: '26px', color: '#94A3B8' }}>
-            📍 {cidade} • Bebidas, gelo e petiscos para o seu evento
+            {cidade} • Bebidas, gelo e petiscos para o seu evento
           </div>
         </div>
 

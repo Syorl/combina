@@ -11,7 +11,9 @@ test.describe('Recomendações e cartões para compartilhar', () => {
     expect(totalLojas).toBeGreaterThan(0);
 
     // 2. Abre a loja do primeiro fornecedor
-    await lojas.first().click();
+    const hrefLoja = await lojas.first().getAttribute('href');
+    expect(hrefLoja).toMatch(/\/fornecedores\/loja\//);
+    await abrir(page, hrefLoja!, 'load');
     await expect(page).toHaveURL(/\/fornecedores\/loja\//);
 
     // 3. Verifica o botão de compartilhar
@@ -58,5 +60,10 @@ test.describe('Recomendações e cartões para compartilhar', () => {
     const respostaOgAgora = await page.request.get(`/api/og/agora/${idLoja}`);
     expect(respostaOgAgora.status()).toBe(200);
     expect(respostaOgAgora.headers()['content-type']).toContain('image/png');
+
+    // 6. Testa a rota OG do convite público do evento (f9-01)
+    const respostaOgConviteEvento = await page.request.get('/convite/convite123/opengraph-image');
+    expect(respostaOgConviteEvento.status()).toBe(200);
+    expect(respostaOgConviteEvento.headers()['content-type']).toContain('image/png');
   });
 });

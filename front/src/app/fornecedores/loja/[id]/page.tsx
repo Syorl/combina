@@ -33,7 +33,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const { loja } = await carregar(id);
   if (!loja) return { title: 'Loja do fornecedor', robots: { index: false, follow: true } };
-  const imagem = loja.capaUrl ?? loja.logoUrl ?? loja.fotos?.[0]?.url;
   const descricao = descricaoCurta(loja);
   return {
     title: `${loja.nomeComercial} em ${loja.cidade} - ${loja.uf}`,
@@ -46,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: loja.nomeComercial,
       description: descricao,
       url: caminhoLoja(loja.id),
-      ...(imagem ? { images: [{ url: imagem, alt: `Capa de ${loja.nomeComercial}` }] } : {}),
+      images: [{ url: `/fornecedores/loja/${loja.id}/opengraph-image`, width: 1200, height: 630, alt: `Cartão de ${loja.nomeComercial}` }],
     },
   };
 }

@@ -14,22 +14,23 @@ import { buscar, exigirUuid } from '@/lib/servidor';
 import { chamarApi } from '@/lib/api';
 import type { Contratacao, DashboardEvento, Evento, Pagina as PaginaApi, Solicitacao, Tarefa } from '@/types/dominio';
 
+interface FornecedorSugerido {
+  id: string;
+  nomeComercial: string;
+  cidade: string;
+  uf: string;
+  logoUrl: string | null;
+  capaUrl: string | null;
+  notaMedia: number | null;
+  totalAvaliacoes: number;
+  categorias: string[];
+}
+
 interface RecomendacaoEventoResposta {
   mensagem: string;
   categoriasContratadas: string[];
   categoriasFaltando: string[];
-  recomendacoes: Array<{
-    categoria: string;
-    fornecedores: Array<{
-      id: string;
-      nomeComercial: string;
-      cidade: string;
-      uf: string;
-      fotoUrl: string | null;
-      notaMedia: number | null;
-      totalAvaliacoes: number;
-    }>;
-  }>;
+  fornecedoresSugeridos: FornecedorSugerido[];
 }
 
 export default async function DetalheEvento({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ dataAlterada?: string; criado?: string }> }) {
@@ -123,9 +124,9 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
             </Link>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {recEvento.recomendacoes.flatMap((r) =>
-              r.fornecedores.map((f) => (
+          {recEvento.fornecedoresSugeridos.length > 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {recEvento.fornecedoresSugeridos.map((f) => (
                 <Link
                   key={f.id}
                   href={`/organizador/marketplace/${f.id}`}
@@ -139,8 +140,10 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-xs font-bold text-combina-dark">{f.nomeComercial}</span>
-                    <span className="text-[11px] font-semibold text-combina-text-muted">
-                      {CATEGORIAS[r.categoria as keyof typeof CATEGORIAS] || r.categoria}
+                    <span className="truncate text-[11px] font-semibold text-combina-text-muted">
+                      {f.categorias
+                        .map((c) => CATEGORIAS[c as keyof typeof CATEGORIAS] || c)
+                        .join(', ') || `${f.cidade}/${f.uf}`}
                     </span>
                     {f.notaMedia ? (
                       <span className="text-[11px] font-bold text-combina-primary">
@@ -150,9 +153,9 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
                   </div>
                   <Icone nome="seta" tamanho={14} className="shrink-0 text-combina-text-muted" />
                 </Link>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
 

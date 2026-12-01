@@ -97,7 +97,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             {nome}
           </div>
           <div style={{ fontSize: '26px', color: '#94A3B8' }}>
-            📍 {cidade}
+            {cidade}
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
-import { buscarConvitePublico } from '@/features/agora/actions';
+import { chamarApi } from '@/lib/api';
+import type { ConvitePublico } from '@/types/agora-grupo';
 
 export const runtime = 'nodejs';
 export const alt = 'Convite da Galera | Combina Agora';
@@ -8,11 +9,14 @@ export const contentType = 'image/png';
 
 export default async function Image({ params }: { params: Promise<{ codigo: string }> }) {
   const { codigo } = await params;
-  let convite: any = null;
-  try {
-    convite = await buscarConvitePublico(codigo);
-  } catch {
-    convite = null;
+  let convite: ConvitePublico | null = null;
+  if (codigo && codigo.length >= 4) {
+    try {
+      const r = await chamarApi<ConvitePublico>(`/agora/convite/${encodeURIComponent(codigo)}`);
+      convite = r.ok ? r.dados : null;
+    } catch {
+      convite = null;
+    }
   }
 
   const titulo = convite?.titulo ?? 'Link da Galera';
@@ -51,13 +55,14 @@ export default async function Image({ params }: { params: Promise<{ codigo: stri
                 fontWeight: 900,
                 fontSize: '24px',
               }}
-            >
-              ⚡
+              >
+                C
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '28px', fontWeight: 800, letterSpacing: '-0.5px' }}>
+                <span>Combina</span>
+                <span style={{ color: '#EC5922' }}>Agora</span>
+              </div>
             </div>
-            <span style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.5px' }}>
-              Combina <span style={{ color: '#EC5922' }}>Agora</span>
-            </span>
-          </div>
           <div
             style={{
               display: 'flex',
