@@ -1,0 +1,20 @@
+{
+  "hosting": {
+    "public": "front/public",
+    "ignore": [
+      "firebase.json",
+      "firebase.planob.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "combina-front",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
+}
