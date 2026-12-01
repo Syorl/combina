@@ -200,6 +200,9 @@ export async function cancelarChamado(id: string): Promise<Resultado<null>> {
 
 // ---------------------------------------------------------------- Galera (f8-06)
 
+/** Código do convite da galera: 128 bits em hexadecimal. Qualquer outra coisa nem chega à API (nem vira nome de cookie). */
+const CODIGO_GRUPO = /^[0-9a-f]{32}$/;
+
 const NOME_COOKIE_CONVITE = (codigo: string) => `agora_convite_${codigo}`;
 
 /**
@@ -314,7 +317,7 @@ export async function buscarResumoReembolsoAgora(
  * Se o participante já tiver token no cookie httpOnly, repassa à API.
  */
 export async function buscarConvitePublico(codigo: string): Promise<ConvitePublico | null> {
-  if (!codigo || codigo.length < 4) return null;
+  if (!CODIGO_GRUPO.test(codigo)) return null;
 
   const cookieStore = await cookies();
   const token = cookieStore.get(NOME_COOKIE_CONVITE(codigo))?.value;
@@ -334,6 +337,7 @@ export async function entrarConvitePublico(
   codigo: string,
   apelido: string,
 ): Promise<{ ok: boolean; erro?: string }> {
+  if (!CODIGO_GRUPO.test(codigo)) return { ok: false, erro: 'Convite inválido.' };
   const nome = apelido?.trim();
   if (!nome || nome.length < 2 || nome.length > 40) {
     return { ok: false, erro: 'O apelido deve ter entre 2 e 40 caracteres.' };
@@ -372,6 +376,7 @@ export async function votarOpcaoConvite(
   codigo: string,
   opcao: string,
 ): Promise<{ ok: boolean; erro?: string }> {
+  if (!CODIGO_GRUPO.test(codigo)) return { ok: false, erro: 'Convite inválido.' };
   const cookieStore = await cookies();
   const token = cookieStore.get(NOME_COOKIE_CONVITE(codigo))?.value;
 
@@ -401,6 +406,7 @@ export async function marcarPresencaConvite(
   resposta: PresencaParticipante,
   preferencia?: string,
 ): Promise<{ ok: boolean; erro?: string }> {
+  if (!CODIGO_GRUPO.test(codigo)) return { ok: false, erro: 'Convite inválido.' };
   const cookieStore = await cookies();
   const token = cookieStore.get(NOME_COOKIE_CONVITE(codigo))?.value;
 
@@ -428,6 +434,7 @@ export async function marcarPresencaConvite(
  * Remove o cookie do participante (permitir sair ou trocar apelido).
  */
 export async function sairConvitePublico(codigo: string): Promise<void> {
+  if (!CODIGO_GRUPO.test(codigo)) return;
   const cookieStore = await cookies();
   cookieStore.delete(NOME_COOKIE_CONVITE(codigo));
   revalidatePath(`/agora/convite/${codigo}`);

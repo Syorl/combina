@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { protegerPedido } from '../util/privacidade-pedido';
 import { AvaliacoesItensService } from '../avaliacoes/avaliacoes-itens.service';
 import { BeneficiosPedidoService } from '../../cupons/service/beneficios-pedido';
 import { Prisma, StatusPedidoAgora } from '../../../generated/prisma/client';
@@ -149,7 +150,8 @@ export class AgoraClienteService {
   /** Cardápio do fornecedor: `{ fornecedor, itens }`, com nota, selos e comentários recentes em cada item. */
   async obterCardapio(perfilFornecedorId: string, ordenacao?: string) {
     const fornecedor = await this.repo.buscarPerfilPorId(perfilFornecedorId);
-    if (!fornecedor) {
+    // Rota pública: loja pendente, reprovada ou suspensa não existe para quem navega.
+    if (!fornecedor || fornecedor.statusAprovacao !== 'APROVADO') {
       throw new NotFoundException('Fornecedor não encontrado.');
     }
 
@@ -389,10 +391,10 @@ export class AgoraClienteService {
         fornecedorUsuarioId: expirado.perfilFornecedor.usuarioId,
         total: expirado.total.toFixed(2),
       });
-      return this.formatarPedido(expirado);
+      return this.formatarPedido(expirado, ehCliente ? 'CLIENTE' : 'FORNECEDOR');
     }
 
-    return this.formatarPedido(pedido);
+    return this.formatarPedido(pedido, ehCliente ? 'CLIENTE' : 'FORNECEDOR');
   }
 
   async cancelarPedido(clienteId: string, pedidoId: string, dto: CancelarPedidoAgoraDto) {
@@ -504,8 +506,9 @@ export class AgoraClienteService {
   // Utilitário de formatação
   // ---------------------------------------------------------------------------
 
-  private formatarPedido(pedido: any) {
-    return {
+  /** `papel`: quem está lendo (o fornecedor também consulta `GET /agora/pedidos/:id`). */
+  private formatarPedido(pedido: any, papel: 'CLIENTE' | 'FORNECEDOR' = 'CLIENTE') {
+    return protegerPedido({
       id: pedido.id,
       clienteId: pedido.clienteId,
       perfilFornecedorId: pedido.perfilFornecedorId,
@@ -548,6 +551,6 @@ export class AgoraClienteService {
       perfilFornecedor: pedido.perfilFornecedor,
       cliente: pedido.cliente,
       bairro: pedido.bairro,
-    };
+    }, papel);
   }
 }
