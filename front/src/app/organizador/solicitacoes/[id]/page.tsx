@@ -26,7 +26,7 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
   const agora = new Date();
 
   return (
-    <Pagina titulo={`Solicitação para ${s.perfilFornecedor?.nomeComercial ?? 'fornecedor'}`}>
+    <Pagina titulo={`Pedido de orçamento para ${s.perfilFornecedor?.nomeComercial ?? 'fornecedor'}`}>
       {emAberto ? <ConvitePush /> : null}
       <Secao titulo="Resumo">
         <Dados
@@ -42,9 +42,9 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
         {emAberto ? (
           <AcaoConfirmada
             acao={cancelarSolicitacao.bind(null, id)}
-            rotulo="Cancelar solicitação"
+            rotulo="Cancelar pedido"
             perigo
-            confirmacao="Cancelar esta solicitação? O fornecedor deixará de poder responder."
+            confirmacao="Cancelar este pedido de orçamento? O fornecedor deixará de poder responder."
           />
         ) : null}
       </Secao>
