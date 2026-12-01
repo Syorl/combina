@@ -7,7 +7,7 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import type { ReadStream } from 'node:fs';
+import type { Readable } from 'node:stream';
 import { Subject } from 'rxjs';
 import { TipoAnexoMensagem, TipoNotificacao } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
@@ -66,7 +66,7 @@ export interface AcessoConversa {
 }
 
 export interface ArquivoAnexoAberto {
-  fluxo: ReadStream;
+  fluxo: Readable;
   tamanho: number;
   mimeType: string;
   nomeDownload: string;

@@ -1,10 +1,13 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { createReadStream, type ReadStream } from 'node:fs';
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
-import { join, resolve, sep } from 'node:path';
 import sharp from 'sharp';
 import { AcaoAuditoria } from '../../../generated/prisma/client';
+import {
+  ARMAZENAMENTO_ADAPTADOR,
+  AdaptadorArmazenamentoLocal,
+  type AdaptadorArmazenamento,
+  type ArquivoAberto,
+} from '../../../shared/armazenamento';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditoriaService } from '../../auditoria/service/auditoria.service';
 import { detectarTipo } from '../../portfolio/service/imagem';
@@ -22,21 +25,21 @@ const PREFIXO_URL = '/arquivos/perfil/';
 @Injectable()
 export class FotoPerfilService {
   private readonly logger = new Logger(FotoPerfilService.name);
+  private readonly adaptador: AdaptadorArmazenamento;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
-  ) {}
-
-  private raiz(): string {
-    return resolve(process.env.UPLOADS_DIR ?? join(process.cwd(), 'uploads'), 'perfil');
+    @Optional()
+    @Inject(ARMAZENAMENTO_ADAPTADOR)
+    adaptador?: AdaptadorArmazenamento,
+  ) {
+    this.adaptador = adaptador ?? new AdaptadorArmazenamentoLocal();
   }
 
-  private caminho(nome: string): string {
+  private chave(nome: string): string {
     if (!NOME_VALIDO.test(nome)) throw new Error('Nome de arquivo inválido');
-    const completo = resolve(this.raiz(), nome);
-    if (!completo.startsWith(this.raiz() + sep)) throw new Error('Caminho fora da pasta de uploads');
-    return completo;
+    return `perfil/${nome}`;
   }
 
   async enviar(usuarioId: string, arquivo: Express.Multer.File | undefined): Promise<{ fotoUrl: string }> {
@@ -56,8 +59,7 @@ export class FotoPerfilService {
     }
 
     const nome = `${randomUUID()}.webp`;
-    await mkdir(this.raiz(), { recursive: true });
-    await writeFile(this.caminho(nome), dados, { flag: 'wx', mode: 0o640 });
+    await this.adaptador.gravar(this.chave(nome), dados, { tipoConteudo: 'image/webp' });
 
     const anterior = await this.prisma.usuario.findUnique({ where: { id: usuarioId }, select: { fotoUrl: true } });
     const fotoUrl = `${PREFIXO_URL}${nome}`;
@@ -76,17 +78,16 @@ export class FotoPerfilService {
   private async apagarArquivo(fotoUrl?: string | null): Promise<void> {
     if (!fotoUrl?.startsWith(PREFIXO_URL)) return;
     try {
-      await rm(this.caminho(fotoUrl.slice(PREFIXO_URL.length)), { force: true });
+      await this.adaptador.apagar(this.chave(fotoUrl.slice(PREFIXO_URL.length)));
     } catch (erro) {
       this.logger.warn(`Não foi possível apagar a foto antiga: ${(erro as Error).message}`);
     }
   }
 
-  async abrir(nome: string): Promise<{ fluxo: ReadStream; tamanho: number } | null> {
+  async abrir(nome: string): Promise<ArquivoAberto | null> {
     if (!NOME_VALIDO.test(nome)) return null;
     try {
-      const info = await stat(this.caminho(nome));
-      return info.isFile() ? { fluxo: createReadStream(this.caminho(nome)), tamanho: info.size } : null;
+      return await this.adaptador.abrir(this.chave(nome));
     } catch {
       return null;
     }

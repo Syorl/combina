@@ -44,6 +44,7 @@ import { ServicosModule } from './modules/servicos/servicos.module';
 import { SolicitacoesModule } from './modules/solicitacoes/solicitacoes.module';
 import { TarefasModule } from './modules/tarefas/tarefas.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
+import { ArmazenamentoModule } from './shared/armazenamento/armazenamento.module';
 import { MailModule } from './shared/mail/mail.module';
 import { contextoRequisicao } from './shared/contexto/contexto-requisicao';
 import { PrismaModule } from './shared/prisma/prisma.module';
@@ -57,6 +58,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
       { name: 'auth-ip', ttl: 60_000, limit: () => limiteAuthPorIp(), skipIf: ThrottlerTurmaGuard.pularAuthIp },
     ]),
     PrismaModule,
+    ArmazenamentoModule,
     MailModule,
     AuditoriaModule,
     UsuariosModule,
