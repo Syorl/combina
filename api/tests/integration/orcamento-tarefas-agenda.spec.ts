@@ -22,6 +22,21 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
   let perfilFornecedorId: string;
   let servicoBuffetId: string;
 
+  const diaFuturoIso = (dias: number): string => {
+    const data = new Date();
+    data.setUTCHours(12, 0, 0, 0);
+    data.setUTCDate(data.getUTCDate() + dias);
+    return data.toISOString().slice(0, 10);
+  };
+
+  const diaEventoA = diaFuturoIso(60);
+  const diaEventoB = diaFuturoIso(65);
+  const diaEventoCancelado = diaFuturoIso(40);
+  const diaGasto1 = diaFuturoIso(10);
+  const diaGasto2 = diaFuturoIso(11);
+  const dataValidaAte = `${diaFuturoIso(15)}T12:00:00.000Z`;
+  const dataEventoAIso = `${diaEventoA}T18:00:00.000Z`;
+
   beforeAll(async () => {
     jest.spyOn(ThrottlerGuard.prototype, 'canActivate').mockResolvedValue(true);
 
@@ -146,7 +161,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       .send({
         nome: 'Casamento A',
         descricao: 'Casamento luxo',
-        data: '2026-12-25T18:00:00.000Z',
+        data: dataEventoAIso,
         municipioId: 3509502,
       });
     eventoAId = resEventoA.body.id;
@@ -157,7 +172,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       .set('Authorization', `Bearer ${tokenOrgB}`)
       .send({
         nome: 'Aniversário B',
-        data: '2026-12-30T19:00:00.000Z',
+        data: `${diaEventoB}T19:00:00.000Z`,
         municipioId: 3509502,
       });
     eventoBId = resEventoB.body.id;
@@ -168,7 +183,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       .set('Authorization', `Bearer ${tokenOrgA}`)
       .send({
         nome: 'Evento Cancelado',
-        data: '2026-11-20T18:00:00.000Z',
+        data: `${diaEventoCancelado}T18:00:00.000Z`,
         municipioId: 3509502,
       });
     eventoCanceladoId = resEventoCanc.body.id;
@@ -232,7 +247,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
           descricao: 'Flores',
           categoria: 'DECORACAO',
           valor: 200,
-          data: '2026-12-01',
+          data: diaGasto1,
         })
         .expect(404);
 
@@ -258,7 +273,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .post(`/eventos/${eventoAId}/cronograma`)
         .set('Authorization', `Bearer ${tokenOrgB}`)
         .send({
-          inicio: '2026-12-25T18:00:00.000Z',
+          inicio: dataEventoAIso,
           atividade: 'Invasão',
         })
         .expect(404);
@@ -273,7 +288,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
           descricao: 'Gasto B',
           categoria: 'OUTROS',
           valor: 150,
-          data: '2026-12-01',
+          data: diaGasto1,
         })
         .expect(201);
       const gastoBId = resGastoB.body.id;
@@ -315,7 +330,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .post(`/eventos/${eventoBId}/cronograma`)
         .set('Authorization', `Bearer ${tokenOrgB}`)
         .send({
-          inicio: '2026-12-30T19:00:00.000Z',
+          inicio: `${diaEventoB}T19:00:00.000Z`,
           atividade: 'Show B',
         })
         .expect(201);
@@ -370,7 +385,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
           descricao: 'Gasto Proibido',
           categoria: 'OUTROS',
           valor: 50,
-          data: '2026-11-10',
+          data: diaGasto1,
         })
         .expect(400);
 
@@ -384,7 +399,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .post(`/eventos/${eventoCanceladoId}/cronograma`)
         .set('Authorization', `Bearer ${tokenOrgA}`)
         .send({
-          inicio: '2026-11-20T18:00:00.000Z',
+          inicio: `${diaEventoCancelado}T18:00:00.000Z`,
           atividade: 'Atividade Proibida',
         })
         .expect(400);
@@ -413,7 +428,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
           descricao: 'Item 1',
           categoria: 'OUTROS',
           valor: 0.1,
-          data: '2026-12-01',
+          data: diaGasto1,
         })
         .expect(201);
 
@@ -425,7 +440,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
           descricao: 'Item 2',
           categoria: 'OUTROS',
           valor: 0.2,
-          data: '2026-12-02',
+          data: diaGasto2,
         })
         .expect(201);
 
@@ -466,7 +481,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .send({
           valor: 3000,
           descricao: 'Buffet Completo Premium',
-          validaAte: '2026-12-01T00:00:00.000Z',
+          validaAte: dataValidaAte,
         })
         .expect(201);
 
@@ -536,7 +551,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
           descricao: 'Convites impressos',
           categoria: 'OUTROS',
           valor: 350.5,
-          data: '2026-11-15',
+          data: diaGasto1,
         })
         .expect(201);
       const gastoId = resPost.body.id;
@@ -586,7 +601,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .send({
           titulo: 'Escolher flores',
           descricao: 'Visitar floricultura',
-          prazo: '2026-12-01T10:00:00.000Z',
+          prazo: `${diaFuturoIso(20)}T12:00:00.000Z`,
           responsavel: 'Ana',
           ordem: 2,
         })
@@ -664,7 +679,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .send({
           valor: 2500,
           descricao: 'Menu Degustação Completo',
-          validaAte: '2026-12-01T00:00:00.000Z',
+          validaAte: dataValidaAte,
         })
         .expect(201);
 
@@ -684,8 +699,8 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .post(`/eventos/${eventoAId}/cronograma`)
         .set('Authorization', `Bearer ${tokenOrgA}`)
         .send({
-          inicio: '2026-12-25T16:00:00.000Z',
-          fim: '2026-12-25T17:00:00.000Z',
+          inicio: `${diaEventoA}T16:00:00.000Z`,
+          fim: `${diaEventoA}T17:00:00.000Z`,
           atividade: 'Chegada da noiva e maquiagem',
           local: 'Camarim',
         })
@@ -697,7 +712,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .post(`/eventos/${eventoAId}/cronograma`)
         .set('Authorization', `Bearer ${tokenOrgA}`)
         .send({
-          inicio: '2026-12-25T23:00:00.000Z',
+          inicio: `${diaEventoA}T23:00:00.000Z`,
           atividade: 'Encerramento e saída',
         })
         .expect(201);
@@ -719,7 +734,7 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
       expect(resCronograma.body[1].origem).toBe('CONTRATACAO');
       expect(resCronograma.body[1].atividade).toContain('Buffet Imperial');
       expect(resCronograma.body[1].atividade).toContain('Menu Premium Degustação');
-      expect(new Date(resCronograma.body[1].inicio).toISOString()).toBe('2026-12-25T18:00:00.000Z');
+      expect(new Date(resCronograma.body[1].inicio).toISOString()).toBe(dataEventoAIso);
 
       expect(resCronograma.body[2].origem).toBe('MANUAL');
       expect(resCronograma.body[2].atividade).toBe('Encerramento e saída');
@@ -729,8 +744,8 @@ describe('Orçamento, Tarefas e Agenda (Integração HTTP)', () => {
         .post(`/eventos/${eventoAId}/cronograma`)
         .set('Authorization', `Bearer ${tokenOrgA}`)
         .send({
-          inicio: '2026-12-25T19:00:00.000Z',
-          fim: '2026-12-25T18:00:00.000Z',
+          inicio: `${diaEventoA}T19:00:00.000Z`,
+          fim: `${diaEventoA}T18:00:00.000Z`,
           atividade: 'Horário Inválido',
         })
         .expect(400);

@@ -29,6 +29,14 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
   let perfilForn2Id: string;
   let perfilFornSubId: string;
 
+  // Fixa 12:00 UTC (09:00 em UTC-3) para evitar virada de dia entre UTC e fuso local à noite
+  const dataMeioDiaUtc = (diasRelativos: number): Date => {
+    const data = new Date();
+    data.setUTCHours(12, 0, 0, 0);
+    data.setUTCDate(data.getUTCDate() + diasRelativos);
+    return data;
+  };
+
   beforeAll(async () => {
     jest.spyOn(ThrottlerGuard.prototype, 'canActivate').mockResolvedValue(true);
 
@@ -189,7 +197,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
 
   describe('1. Mudar a data do evento com 2 fornecedores', () => {
     it('fluxo completo: propõe data, fornecedor 1 cobra custo extra, fornecedor 2 fica indisponível, confirma com aceite de custo e cancelamento', async () => {
-      const dataOriginal = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
+      const dataOriginal = dataMeioDiaUtc(60);
       const dataOriginalStr = dataOriginal.toISOString();
 
       // Cria evento
@@ -224,7 +232,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
           valorSinal: 800,
           saldoRestante: 1200,
           descricao: 'Kit completo de som',
-          validaAte: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+          validaAte: dataMeioDiaUtc(10),
           status: 'ACEITA',
         },
       });
@@ -258,7 +266,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
           valorSinal: 600,
           saldoRestante: 900,
           descricao: 'Show de DJ 5 horas',
-          validaAte: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+          validaAte: dataMeioDiaUtc(10),
           status: 'ACEITA',
         },
       });
@@ -294,7 +302,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       });
 
       // 1. Organizador solicita alteração de data para 90 dias à frente
-      const novaData = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+      const novaData = dataMeioDiaUtc(90);
       const resSolicitar = await request(app.getHttpServer())
         .post(`/eventos/${eventoId}/solicitar-alteracao-data`)
         .set('Authorization', `Bearer ${tokenOrg}`)
@@ -393,7 +401,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
   describe('2. Ocorrências com custódia e resolução da moderação', () => {
     it('abertura de ocorrência congela o repasse e moderação resolve com acordo parcial', async () => {
       // Evento realizado 2 dias atrás
-      const dataPassada = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+      const dataPassada = dataMeioDiaUtc(-2);
 
       const evento = await prisma.evento.create({
         data: {
@@ -529,7 +537,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
   describe('3. Prazos e proteção contra terceiros (404)', () => {
     it('rejeita ocorrência antes do evento, após 7 dias e acessos indevidos com 404', async () => {
       // Evento futuro
-      const dataFutura = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+      const dataFutura = dataMeioDiaUtc(5);
       const evtFuturo = await prisma.evento.create({
         data: {
           organizadorId: usuarioOrgId,
@@ -599,7 +607,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
       expect(resTerceiroAbre.status).toBe(404);
 
       // Evento de 10 dias atrás (fora do prazo de 7 dias)
-      const dataMuitoAntiga = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+      const dataMuitoAntiga = dataMeioDiaUtc(-10);
       await prisma.evento.update({
         where: { id: evtFuturo.id },
         data: { data: dataMuitoAntiga },
@@ -619,7 +627,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
 
   describe('4. Substitutos quando fornecedor cancela', () => {
     it('recomenda apenas fornecedores da mesma categoria, dentro do raio e com data livre na agenda', async () => {
-      const dataEvento = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000);
+      const dataEvento = dataMeioDiaUtc(45);
 
       const evento = await prisma.evento.create({
         data: {
@@ -811,7 +819,7 @@ describe('Data, Ocorrências e Substitutos (Integração HTTP)', () => {
           organizadorId: usuarioOrgId,
           nome: 'Casamento Avaliação 404',
           descricao: 'Teste de 404',
-          data: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+          data: dataMeioDiaUtc(-5),
           municipioId: 3550308,
           cidade: 'São Paulo',
           uf: 'SP',
