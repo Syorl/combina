@@ -187,7 +187,18 @@ export class RecomendacoesService {
     return resultado;
   }
 
-  async recomendarParaEvento(eventoId: string) {
+  async recomendarParaEvento(
+    eventoId: string,
+    usuario: { id: string; perfil: string },
+  ) {
+    // Checagem de acesso antes do cache: o cache é por evento, nunca pode responder a quem não tem acesso.
+    const podeVer =
+      usuario.perfil === 'ADMIN' ||
+      (await this.repository.usuarioAcessaEvento(eventoId, usuario.id));
+    if (!podeVer) {
+      throw new NotFoundException('Evento não encontrado.');
+    }
+
     const chaveCache = `evento-rec:${eventoId}`;
     const emCache = this.obterDoCache(chaveCache);
     if (emCache) return emCache;

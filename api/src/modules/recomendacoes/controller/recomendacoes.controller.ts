@@ -27,12 +27,16 @@ export class RecomendacoesController {
     return this.service.quemContratouTambemContratou(fornecedorId);
   }
 
+  /** Só o dono do evento ou membro ativo da equipe (o resultado revela o que o evento já contratou). */
   @Get('evento/:eventoId')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @UseGuards(JwtAuthGuard, PerfisGuard)
+  @Perfis(PerfilUsuario.ORGANIZADOR, PerfilUsuario.ADMIN)
   recomendarParaEvento(
     @Param('eventoId', ParseUUIDPipe) eventoId: string,
+    @Req() req: RequestAutenticada,
   ) {
-    return this.service.recomendarParaEvento(eventoId);
+    return this.service.recomendarParaEvento(eventoId, req.usuario);
   }
 
   @Get('agora/complementos')

@@ -65,6 +65,7 @@ describe('RecomendacoesService (Unitário)', () => {
       buscarFornecedoresPorIds: jest.fn(),
       buscarFornecedoresPorCategorias: jest.fn(),
       buscarEventoComCategorias: jest.fn(),
+      usuarioAcessaEvento: jest.fn(),
       buscarHistoricoFornecedoresOrganizador: jest.fn(),
       buscarFavoritosOrganizador: jest.fn(),
       buscarItensAgoraPorCategorias: jest.fn(),
@@ -159,11 +160,20 @@ describe('RecomendacoesService (Unitário)', () => {
         mockFornecedorRecomendado2,
       ]);
 
-      const res = await service.recomendarParaEvento('evento-1');
+      repository.usuarioAcessaEvento.mockResolvedValue(true);
+      const res = await service.recomendarParaEvento('evento-1', { id: 'org-1', perfil: 'ORGANIZADOR' });
       expect(res.categoriasContratadas).toContain(CategoriaServico.BUFFET);
       expect(res.categoriasFaltando).toContain(CategoriaServico.BEBIDAS);
       expect(res.mensagem).toContain('Complete seu evento: falta');
       expect(res.fornecedoresSugeridos).toHaveLength(2);
+    });
+
+    it('responde 404 a quem não é dono nem membro, sem consultar o evento', async () => {
+      repository.usuarioAcessaEvento.mockResolvedValue(false);
+      await expect(
+        service.recomendarParaEvento('evento-1', { id: 'intruso', perfil: 'ORGANIZADOR' }),
+      ).rejects.toThrow('Evento não encontrado.');
+      expect(repository.buscarEventoComCategorias).not.toHaveBeenCalled();
     });
   });
 

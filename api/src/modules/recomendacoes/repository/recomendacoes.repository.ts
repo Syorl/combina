@@ -294,6 +294,21 @@ export class RecomendacoesRepository {
     return mapeados.slice(0, limite);
   }
 
+  /** Dono do evento ou membro ATIVO da equipe. */
+  async usuarioAcessaEvento(eventoId: string, usuarioId: string): Promise<boolean> {
+    const evento = await this.prisma.evento.findFirst({
+      where: {
+        id: eventoId,
+        OR: [
+          { organizadorId: usuarioId },
+          { membros: { some: { usuarioId, status: 'ATIVO' } } },
+        ],
+      },
+      select: { id: true },
+    });
+    return evento !== null;
+  }
+
   async buscarEventoComCategorias(eventoId: string) {
     return this.prisma.evento.findUnique({
       where: { id: eventoId },

@@ -264,6 +264,7 @@ describe('Recomendações (Integração HTTP)', () => {
     it('deve retornar categorias faltantes com mensagem amigável para completar o evento', async () => {
       const res = await request(app.getHttpServer())
         .get(`/recomendacoes/evento/${eventoId}`)
+        .set('Authorization', `Bearer ${tokenOrg}`)
         .expect(200);
 
       expect(res.body).toHaveProperty('categoriasContratadas');
@@ -271,6 +272,31 @@ describe('Recomendações (Integração HTTP)', () => {
       expect(res.body).toHaveProperty('mensagem');
       expect(res.body.mensagem).toContain('Complete seu evento');
       expect(res.body).toHaveProperty('fornecedoresSugeridos');
+    });
+
+    it('exige login (401)', async () => {
+      await request(app.getHttpServer())
+        .get(`/recomendacoes/evento/${eventoId}`)
+        .expect(401);
+    });
+
+    it('fornecedor não acessa (403) e outro organizador recebe 404 (IDOR)', async () => {
+      await request(app.getHttpServer())
+        .get(`/recomendacoes/evento/${eventoId}`)
+        .set('Authorization', `Bearer ${tokenForn}`)
+        .expect(403);
+
+      const outro = await request(app.getHttpServer()).post('/auth/cadastro').send({
+        nome: 'Outra Organizadora',
+        email: `outra_${Math.random().toString(36).substring(2, 8)}@teste.combina.dev`,
+        senha: 'SenhaSegura123!',
+        perfil: 'ORGANIZADOR',
+        aceiteTermosVersao: '1.0',
+      });
+      await request(app.getHttpServer())
+        .get(`/recomendacoes/evento/${eventoId}`)
+        .set('Authorization', `Bearer ${outro.body.accessToken}`)
+        .expect(404);
     });
   });
 
