@@ -42,7 +42,7 @@ export default async function Portfolio() {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {fotos.map((f, i) => (
-            <li key={f.id} className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-4 shadow-card">
+            <li key={f.id} className="flex flex-col gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-4">
               <div className="flex items-start gap-3">
                 <img
                   src={f.urlMiniatura}

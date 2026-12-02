@@ -102,7 +102,7 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="whitespace-nowrap text-xl font-extrabold capitalize tracking-[-0.4px] md:text-2xl" id="agenda-mes">{MESES[mes - 1]} <span className="font-semibold text-combina-text-muted">{ano}</span></h2>
+        <h2 className="whitespace-nowrap text-xl font-display font-bold capitalize tracking-[-0.02em] md:text-2xl" id="agenda-mes">{MESES[mes - 1]} <span className="font-semibold text-combina-text-muted">{ano}</span></h2>
         <div className="flex items-center gap-1">
           <Link href={anterior} aria-label="Mês anterior" className="flex size-11 items-center justify-center rounded-full hover:bg-combina-background"><Icone nome="seta" tamanho={18} className="rotate-180" /></Link>
           <Link href="/fornecedor/agenda" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold hover:bg-combina-background">Hoje</Link>

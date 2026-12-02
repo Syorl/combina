@@ -41,7 +41,7 @@ export function FormDescricao({ id, descricaoAlt, tipoEvento }: { id: string; de
         <button
           type="submit"
           disabled={pendente}
-          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center rounded-[12px] bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-60"
         >
           {pendente ? 'Salvando...' : 'Salvar'}
         </button>

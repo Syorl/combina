@@ -1,3 +1,5 @@
+import { Ingresso } from '@/components/ui/ingresso';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Reputacao, Secao, Selo, Vazio } from '@/components/ui/blocos';
@@ -26,8 +28,14 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-5 md:gap-6">
+      <Ingresso
+        data={s.evento.data}
+        titulo={s.evento.nome}
+        detalhe={`${s.evento.organizador?.nome ?? 'Organizador'}, ${s.evento.cidade}/${s.evento.uf}${s.evento.convidadosEstimados ? `, ${s.evento.convidadosEstimados} convidados` : ''}`}
+        status={<SeloNota nota={s.evento.organizador?.notaMedia} total={s.evento.organizador?.totalAvaliacoes} variante="compacto" />}
+      />
       {s.combo ? (
-        <section className="flex flex-wrap items-center gap-3 rounded-[24px] bg-combina-primary-light p-4 text-combina-primary-dark md:p-5">
+        <section className="flex flex-wrap items-center gap-3 rounded-[18px] bg-combina-primary-light p-4 text-combina-primary-dark md:p-5">
           <SeloCombo />
           <p className="min-w-0 flex-1 text-sm">
             Pedido do combo <strong>{s.combo.nome}</strong>. O cliente pediu a todas as lojas do combo de uma vez; mande a sua proposta já com <strong>{s.combo.descontoPercentual}% de desconto</strong>.
@@ -35,7 +43,7 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
         </section>
       ) : null}
       <Secao titulo="O pedido">
-        <blockquote className="rounded-2xl border-l-4 border-combina-primary bg-combina-background px-4 py-3 text-[15px] leading-[23px] text-combina-text-subtle">
+        <blockquote className="rounded-[12px] border-l-4 border-combina-primary bg-combina-background px-4 py-3 text-[15px] leading-[23px] text-combina-text-subtle">
           {s.mensagem}
         </blockquote>
         <Dados
@@ -81,11 +89,11 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
       {s.propostas.length > 0 ? (
       <Secao titulo="Propostas enviadas">
         {(
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col divide-y divide-combina-border-light">
             {s.propostas.map((p) => (
-              <li key={p.id} className="flex flex-col gap-1 rounded-xl border border-combina-border-base p-3">
+              <li key={p.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold">{formatarBRL(p.valor)}</p>
+                  <p className="font-display text-lg font-semibold tabular-nums">{formatarBRL(p.valor)}</p>
                   <Selo cor={p.status === 'ENVIADA' ? 'amarelo' : p.status === 'ACEITA' ? 'verde' : 'cinza'}>{STATUS_PROPOSTA[p.status]}</Selo>
                 </div>
                 {p.descontoComboPercentual ? <p className="text-xs font-bold text-combina-primary-dark">Com {p.descontoComboPercentual}% de desconto do combo</p> : null}

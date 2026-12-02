@@ -35,7 +35,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
 
   return (
     <Pagina titulo="Agenda">
-      <section aria-label="Calendário" className="rounded-3xl bg-combina-surface p-4 shadow-card md:p-6">
+      <section aria-label="Calendário" className="rounded-[28px] border border-combina-border-base bg-combina-surface p-4 md:p-6">
         <AgendaInterativa
           agenda={agenda}
           bloqueios={bloqueios}

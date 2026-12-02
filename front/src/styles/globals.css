@@ -837,3 +837,9 @@ html.modo-apresentacao .toast {
     transform: translate(-50%, -50%) scale(1);
   }
 }
+
+/* f11-03c: na área do fornecedor o herói dos combos segue a cor do perfil (maré), não o pink do cliente. */
+[data-perfil='fornecedor'] .combo-hero { background:
+  radial-gradient(70% 120% at 100% 0%, rgba(255, 194, 61, 0.35), transparent 60%),
+  radial-gradient(60% 90% at 0% 100%, rgba(79, 209, 197, 0.35), transparent 65%),
+  linear-gradient(120deg, #22163a, #0f4a52 60%, #0b7a71); }

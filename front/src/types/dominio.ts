@@ -91,13 +91,16 @@ export interface PerfilFornecedor {
   uf: string;
   telefone: string | null;
   municipioId: number;
-  bairro: string | null;
+  bairro: string | { id?: string; nome: string } | null;
   raioAtendimentoKm: number;
   statusAprovacao: StatusAprovacao;
   motivoStatus: string | null;
   verificado?: boolean;
   logoUrl?: string | null;
   capaUrl?: string | null;
+  /** Reputação (f11-01): opcional até a API devolver. */
+  notaMedia?: number | null;
+  totalAvaliacoes?: number | null;
 }
 
 export interface Proposta {

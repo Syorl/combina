@@ -47,7 +47,7 @@ function BuscaParceiro({ aoEscolher, excluir, rotulo = 'Buscar loja parceira' }:
     <div className="flex flex-col gap-2">
       <label className="flex flex-col gap-1.5 text-sm font-bold">
         {rotulo}
-        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Nome da loja (ex.: bebidas, som)" className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base font-normal" />
+        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Nome da loja (ex.: bebidas, som)" className="rounded-2xl border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base font-normal" />
       </label>
       {lista.length > 0 ? (
         <ul className="flex flex-col gap-1 rounded-2xl border border-combina-border-base bg-combina-surface p-1" aria-label="Lojas encontradas">
@@ -100,17 +100,17 @@ function NovoCombo({ itens, fotos, meuId, aoCriar }: { itens: ItemProprio[]; fot
     <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5 text-sm font-bold">
         Nome do combo
-        <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} placeholder="Ex.: Festa completa" className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base font-normal" />
+        <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} placeholder="Ex.: Festa completa" className="rounded-2xl border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base font-normal" />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-bold">
         Descrição
-        <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={600} rows={3} placeholder="O que está incluso e por que vale a pena juntar." className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base font-normal" />
+        <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={600} rows={3} placeholder="O que está incluso e por que vale a pena juntar." className="rounded-2xl border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base font-normal" />
       </label>
       <Selecao id="combo-item" rotulo="O que a sua loja coloca no combo" opcoes={itens.map((i) => [i.valor, i.rotulo, i.valor.startsWith('PACOTE') ? 'lista' : 'caixa'] as const)} value={item} aoMudar={setItem} />
       <div className="flex flex-col gap-2">
         <span className="flex items-baseline justify-between text-sm font-bold">
           Desconto do combo
-          <output className="text-2xl font-bold tabular-nums text-combina-primary">{desconto}%</output>
+          <output className="font-display text-2xl font-bold tabular-nums text-combina-primary">{desconto}%</output>
         </span>
         <div className="flex items-center gap-2" role="group" aria-label="Desconto do combo">
           <button type="button" onClick={() => setDesconto((d) => Math.max(5, d - 1))} disabled={desconto <= 5} aria-label="Menos desconto" className="grid size-11 place-items-center rounded-full bg-combina-background text-xl font-bold disabled:opacity-40">−</button>
@@ -178,7 +178,7 @@ function CartaoPainel({ combo, itens, meuId, indice }: { combo: ComboDoFornecedo
     });
   const vagas = 3 - combo.participantes.filter((p) => p.status === 'ACEITO' || p.status === 'CONVIDADO').length;
   return (
-    <m.li layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...MOLA, delay: indice * 0.04 }} className={`flex flex-col gap-4 rounded-[24px] bg-combina-surface p-4 shadow-card md:p-5 ${convite ? 'ring-2 ring-combina-primary' : ''}`}>
+    <m.li layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...MOLA, delay: indice * 0.04 }} className={`flex flex-col gap-4 rounded-[18px] border border-combina-border-base bg-combina-surface p-4 md:p-5 ${convite ? '!border-combina-primary' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2">
@@ -186,7 +186,7 @@ function CartaoPainel({ combo, itens, meuId, indice }: { combo: ComboDoFornecedo
             <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${cor}`}>{rotulo}</span>
             <span className="rounded-full bg-combina-primary px-2.5 py-1 text-[11px] font-bold text-combina-on-primary">−{combo.descontoPercentual}%</span>
           </span>
-          <h3 className="font-display text-lg font-bold">{combo.nome}</h3>
+          <h3 className="text-lg font-display font-bold">{combo.nome}</h3>
           <p className="line-clamp-2 text-sm text-combina-text-muted">{combo.descricao}</p>
         </div>
       </div>
@@ -259,7 +259,7 @@ export function PainelCombos({ combos, itens, fotos, meuId }: { combos: ComboDoF
     <div className="flex flex-col gap-6">
       <section className="combo-hero relative flex flex-col items-start gap-3 overflow-hidden rounded-[28px] p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
         <div className="relative max-w-xl">
-          <h2 className="font-display text-2xl font-bold tracking-[-0.5px] md:text-3xl">Junte forças com outras lojas</h2>
+          <h2 className="text-2xl font-display font-bold tracking-[-0.02em] md:text-3xl">Junte forças com outras lojas</h2>
           <p className="mt-1 text-sm text-white/85">Buffet, bebidas e som num pacote só, com desconto de 5% a 20%. O cliente faz um pedido e cada loja manda a própria proposta.</p>
         </div>
         <button type="button" onClick={() => setCriando(true)} className="relative inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-6 font-bold text-combina-primary-dark shadow-marca">
@@ -270,7 +270,7 @@ export function PainelCombos({ combos, itens, fotos, meuId }: { combos: ComboDoF
       <AnimatePresence>
         {convites.length > 0 ? (
           <m.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-3" aria-labelledby="t-convites">
-            <h2 id="t-convites" className="font-display text-lg font-bold">
+            <h2 id="t-convites" className="text-lg font-display font-bold">
               Convites para você ({convites.length})
             </h2>
             <ul className="grid gap-3 md:grid-cols-2">
@@ -283,7 +283,7 @@ export function PainelCombos({ combos, itens, fotos, meuId }: { combos: ComboDoF
       </AnimatePresence>
 
       <section className="flex flex-col gap-3" aria-labelledby="t-meus">
-        <h2 id="t-meus" className="font-display text-lg font-bold">
+        <h2 id="t-meus" className="text-lg font-display font-bold">
           Seus combos
         </h2>
         {ativos.length === 0 ? (
@@ -298,7 +298,7 @@ export function PainelCombos({ combos, itens, fotos, meuId }: { combos: ComboDoF
       </section>
 
       {outros.length > 0 ? (
-        <details className="rounded-[22px] bg-combina-surface p-4 shadow-card">
+        <details className="rounded-[18px] border border-combina-border-base bg-combina-surface p-4">
           <summary className="cursor-pointer font-bold">Encerrados, recusados e saídas ({outros.length})</summary>
           <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {outros.map((c, i) => (
