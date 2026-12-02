@@ -54,7 +54,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   for (const c of resumo.categorias) if (c.teto) inicial[`teto_${c.categoria}`] = paraCampoBRL(c.teto);
 
   return (
-    <Pagina titulo={`Orçamento: ${evento.nome}`}>
+    <Pagina titulo={`Orçamento: ${evento.nome}`} trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Orçamento' }}>
       <AbasEvento evento={evento} atual="orcamento" />
 
       {(() => {

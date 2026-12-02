@@ -109,7 +109,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
 
   if (erro) {
     return (
-      <Pagina titulo="Comparar propostas">
+      <Pagina titulo="Comparar propostas" trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Comparar' }}>
         <AbasEvento evento={evento} atual="resumo" />
         <Vazio icone="alerta" acao={<Link href={`/organizador/eventos/${evento.id}`} className={classeBotao}>Escolher propostas</Link>}>{erro}</Vazio>
       </Pagina>
@@ -169,7 +169,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
   const criterio = 'sticky left-0 z-10 shadow-[-16px_0_0_var(--color-combina-background),12px_0_0_var(--color-combina-background)] w-[104px] min-w-[104px] bg-combina-background pr-3 align-top text-[13px] font-semibold leading-[18px] text-combina-text-muted md:w-40 md:min-w-40';
 
   return (
-    <Pagina titulo="Comparar propostas">
+    <Pagina titulo="Comparar propostas" trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Comparar' }}>
       <AbasEvento evento={evento} atual="resumo" />
       <p className="max-w-prose text-[15px] leading-[22px] text-combina-text-subtle">
         {propostas.length} propostas para <strong className="text-combina-dark">{evento.nome}</strong>. Aceitar uma pré-reserva a data por 48 horas para você pagar o sinal; as outras continuam abertas até vencerem.

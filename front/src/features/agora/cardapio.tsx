@@ -255,7 +255,7 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
             </span>
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h1 className="text-[26px] font-extrabold leading-8 tracking-[-0.6px] md:text-[32px] md:leading-10">{f.nomeComercial}</h1>
+            <h1 data-titulo-pagina className="text-[26px] font-extrabold leading-8 tracking-[-0.6px] md:text-[32px] md:leading-10">{f.nomeComercial}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-combina-text-muted">
               <Nota nota={f.notaMedia} total={f.totalAvaliacoes} />
               {f.tempoPreparoMin ? <span>⏱ {f.tempoPreparoMin}–{f.tempoPreparoMin + 10} min</span> : null}

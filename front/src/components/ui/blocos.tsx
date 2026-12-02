@@ -10,6 +10,15 @@ export const classeBotaoEscuro = `${baseBotao} bg-combina-dark text-white hover:
 export const classeBotaoSecundario = `${baseBotao} border-[1.5px] border-combina-border-focus bg-white text-combina-dark hover:bg-combina-background`;
 export const classeLink = `font-semibold text-combina-primary-dark underline underline-offset-2 hover:text-combina-primary-hover ${foco}`;
 
+/** Volta a um nível de cima no fim de uma tela de detalhe: botão claro com ícone e alvo de 44 px (não texto fino). */
+export function LinkVoltar({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={`${classeBotaoSecundario} self-start`}>
+      <Icone nome="setaEsquerda" tamanho={18} /> {children}
+    </Link>
+  );
+}
+
 /**
  * Cartão de conteúdo (mesma linguagem dos quadros da página inicial): raio grande, respiro generoso,
  * título com subtítulo opcional e uma ação à direita. `tom` dá fundo próprio ao quadro.

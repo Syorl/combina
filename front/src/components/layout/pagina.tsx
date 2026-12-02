@@ -77,7 +77,7 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
   const inicioOrganizador = inicio && ehOrganizador;
   return (
     <>
-      <header className="vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
+      <header className="cabecalho-global vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
         <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-4 md:px-8">
           <Link href="/painel" aria-label="Combina, ir para o início" className={`min-h-11 min-w-11 shrink-0 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0 ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}>
             <Logo textoSoDesktop />
@@ -128,16 +128,34 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
 
 /** Corpo da página: título (h1), ações opcionais e conteúdo, no contêiner de 1200 px do design. */
 /**
- * Corpo da página: migalhas, título (h1) com descrição de contexto opcional e a ação principal à direita,
- * no contêiner de 1200 px. O título segue a escala da página inicial (forte, com tracking negativo).
+ * Corpo da página: migalhas (computador) ou cabeçalho secundário com ← (celular), título (h1) com descrição de contexto
+ * opcional e a ação principal à direita, no contêiner de 1200 px. O título segue a escala da página inicial.
+ * `trilha`: nomes dos níveis de cima (href → nome, ex.: o evento) e o nome curto desta página na migalha;
+ * `acaoTopo`: ação secundária no canto do cabeçalho do celular.
  */
-export function Pagina({ titulo, descricao, children, acoes, tituloOculto }: { titulo: string; descricao?: React.ReactNode; children: React.ReactNode; acoes?: React.ReactNode; tituloOculto?: boolean }) {
+export function Pagina({
+  titulo,
+  descricao,
+  children,
+  acoes,
+  tituloOculto,
+  trilha,
+  acaoTopo,
+}: {
+  titulo: string;
+  descricao?: React.ReactNode;
+  children: React.ReactNode;
+  acoes?: React.ReactNode;
+  tituloOculto?: boolean;
+  trilha?: { nomes?: Record<string, string>; rotulo?: string };
+  acaoTopo?: React.ReactNode;
+}) {
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-36 pt-5 md:gap-6 md:px-8 md:pb-14 md:pt-8">
-      <Trilha titulo={titulo} />
+      <Trilha titulo={titulo} rotulo={trilha?.rotulo} nomes={trilha?.nomes} acao={acaoTopo} />
       <header className={tituloOculto && !acoes ? 'sr-only' : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3'}>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.8px] md:text-[38px] md:leading-[44px] md:tracking-[-1.2px]">{titulo}</h1>
+          <h1 data-titulo-pagina className="text-[28px] font-extrabold leading-[34px] tracking-[-0.8px] md:text-[38px] md:leading-[44px] md:tracking-[-1.2px]">{titulo}</h1>
           {descricao ? <p className="max-w-[60ch] text-[15px] leading-[23px] text-combina-text-subtle md:text-base md:leading-6">{descricao}</p> : null}
         </div>
         {acoes ? <div className="flex flex-wrap items-center gap-2">{acoes}</div> : null}

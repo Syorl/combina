@@ -39,6 +39,7 @@ export default async function Convidados({ params }: { params: Promise<{ id: str
 
   return (
     <Pagina
+      trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Convidados' }}
       titulo={`Convidados: ${evento.nome}`}
       acoes={<Link href={`/organizador/eventos/${evento.id}/checkin`} className={classeLink}>Abrir check-in</Link>}
     >

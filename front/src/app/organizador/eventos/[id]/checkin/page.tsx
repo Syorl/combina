@@ -16,7 +16,7 @@ export default async function Checkin({ params }: { params: Promise<{ id: string
   const esperados = n.pessoasConfirmadas;
 
   return (
-    <Pagina titulo={`Check-in: ${evento.nome}`}>
+    <Pagina titulo={`Check-in: ${evento.nome}`} trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Check-in' }}>
       <AbasEvento evento={evento} atual="checkin" />
       <AtualizarAoVivo segundos={10} />
 

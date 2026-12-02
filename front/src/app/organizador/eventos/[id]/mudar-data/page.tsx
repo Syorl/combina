@@ -29,7 +29,7 @@ export default async function MudarData({ params }: { params: Promise<{ id: stri
   const indisponiveis = pedido?.respostas.filter((x) => x.situacao === 'INDISPONIVEL') ?? [];
 
   return (
-    <Pagina titulo={`Mudar a data: ${evento.nome}`}>
+    <Pagina titulo={`Mudar a data: ${evento.nome}`} trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Mudar a data' }}>
       <AbasEvento evento={evento} atual="resumo" />
 
       {!pedido ? (
