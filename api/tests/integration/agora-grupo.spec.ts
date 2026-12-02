@@ -288,7 +288,7 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
       const { id: grupoId, codigo } = resCriarGrupo.body;
       expect(codigo).toBeDefined();
 
-      // 2. Convidado sem conta consulta convite público (sem PII)
+      // 2. Convidado sem conta consulta convite público (sem PII e sem meuParticipante)
       const resPublico = await request(app.getHttpServer()).get(`/agora/convite/${codigo}`);
       expect(resPublico.status).toBe(200);
       expect(resPublico.body.titulo).toBe('Happy Hour do Time de Dev');
@@ -296,6 +296,7 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
       expect(resPublico.body.nomeEmpresa).toBe('Startup Inovadora');
       expect(resPublico.body.opcoes).toHaveLength(2);
       expect(resPublico.body.participantes).toEqual([]);
+      expect(resPublico.body).not.toHaveProperty('meuParticipante');
 
       // 3. Convidado 1 entra no grupo pelo link
       const resEntrar1 = await request(app.getHttpServer())
@@ -304,6 +305,7 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
 
       expect(resEntrar1.status).toBe(201);
       const tokenMariana = resEntrar1.body.tokenParticipante;
+      const participanteMarianaId = resEntrar1.body.participanteId;
       expect(tokenMariana).toBeDefined();
 
       // 4. Mariana vota na opção 1 usando o token de participante no header
@@ -326,17 +328,38 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
 
       expect(resPresenca.status).toBe(200);
 
-      // 6. Organizador consulta o grupo e visualiza as confirmações e votos
+      // 5b. Consulta pública com X-Participante válido devolve meuParticipante completo (id, apelido, presença, preferência e voto)
+      const resComToken = await request(app.getHttpServer())
+        .get(`/agora/convite/${codigo}`)
+        .set('X-Participante', tokenMariana);
+
+      expect(resComToken.status).toBe(200);
+      const opcao1Id = resComToken.body.opcoes.find(
+        (o: any) => o.perfilFornecedorId === fornecedor1PerfilId,
+      )?.id;
+      expect(resComToken.body.meuParticipante).toEqual({
+        id: participanteMarianaId,
+        apelido: 'Mariana',
+        presenca: 'VOU',
+        preferencia: 'Bebida sem álcool',
+        opcaoVotadaId: opcao1Id,
+      });
+      expect(resComToken.body.meuParticipante).not.toHaveProperty('tokenHash');
+
+      // 6. Organizador consulta o grupo e visualiza criadoEm, confirmações e votos
       const resGrupoOrg = await request(app.getHttpServer())
         .get(`/agora/grupos/${grupoId}`)
         .set('Authorization', `Bearer ${tokenCliente}`);
 
       expect(resGrupoOrg.status).toBe(200);
+      expect(typeof resGrupoOrg.body.criadoEm).toBe('string');
+      expect(Number.isNaN(Date.parse(resGrupoOrg.body.criadoEm))).toBe(false);
       expect(resGrupoOrg.body.totalConfirmados).toBe(1);
       const partMariana = resGrupoOrg.body.participantes.find((p: any) => p.apelido === 'Mariana');
       expect(partMariana).toBeDefined();
       expect(partMariana.presenca).toBe('VOU');
       expect(partMariana.preferencia).toBe('Bebida sem álcool');
+      expect(Number.isNaN(Date.parse(partMariana.criadoEm))).toBe(false);
 
       // 7. Organizador atualiza divisão da conta marcando que Mariana já acertou
       const resDivisao = await request(app.getHttpServer())
@@ -430,6 +453,57 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
         .set('Authorization', `Bearer ${tokenCliente}`);
       const invasorDepois = resGrupoADepois.body.participantes.find((p: any) => p.apelido === 'Invasor');
       expect(invasorDepois.acertou).not.toBe(true);
+    });
+
+    it('GET /agora/convite/:codigo com token de outro grupo ou inválido responde 200 sem meuParticipante e sem vazar erro', async () => {
+      const resGA = await request(app.getHttpServer())
+        .post('/agora/grupos')
+        .set('Authorization', `Bearer ${tokenCliente}`)
+        .send({ titulo: 'Grupo Alfa', prazoVotacaoMin: 20 });
+      const resGB = await request(app.getHttpServer())
+        .post('/agora/grupos')
+        .set('Authorization', `Bearer ${tokenCliente}`)
+        .send({ titulo: 'Grupo Beta', prazoVotacaoMin: 20 });
+
+      const codigoA = resGA.body.codigo;
+      const codigoB = resGB.body.codigo;
+
+      const resEntrarA = await request(app.getHttpServer())
+        .post(`/agora/convite/${codigoA}/entrar`)
+        .send({ apelido: 'Carlos' });
+      const tokenA = resEntrarA.body.tokenParticipante;
+
+      // Sem cabeçalho
+      const resSemToken = await request(app.getHttpServer()).get(`/agora/convite/${codigoB}`);
+      expect(resSemToken.status).toBe(200);
+      expect(resSemToken.body).not.toHaveProperty('meuParticipante');
+
+      // Token válido do Grupo A usado no Grupo B: responde igual (sem meuParticipante, sem erro)
+      const resOutroGrupo = await request(app.getHttpServer())
+        .get(`/agora/convite/${codigoB}`)
+        .set('X-Participante', tokenA);
+      expect(resOutroGrupo.status).toBe(200);
+      expect(resOutroGrupo.body).not.toHaveProperty('meuParticipante');
+      expect(resOutroGrupo.body).toEqual(resSemToken.body);
+
+      // Token inválido qualquer: responde igual (sem meuParticipante, sem erro)
+      const resInvalido = await request(app.getHttpServer())
+        .get(`/agora/convite/${codigoB}`)
+        .set('X-Participante', 'token-invalido-qualquer-123');
+      expect(resInvalido.status).toBe(200);
+      expect(resInvalido.body).not.toHaveProperty('meuParticipante');
+      expect(resInvalido.body).toEqual(resSemToken.body);
+
+      // Token expirado (> 48h após expiraEm): responde 200 sem meuParticipante
+      await prisma.grupoAgora.update({
+        where: { id: resGA.body.id },
+        data: { expiraEm: new Date(Date.now() - 49 * 60 * 60 * 1000) },
+      });
+      const resExpirado = await request(app.getHttpServer())
+        .get(`/agora/convite/${codigoA}`)
+        .set('X-Participante', tokenA);
+      expect(resExpirado.status).toBe(200);
+      expect(resExpirado.body).not.toHaveProperty('meuParticipante');
     });
   });
 

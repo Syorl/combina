@@ -174,6 +174,7 @@ export class GruposService {
       id: grupo.id,
       codigo: grupo.codigo,
       titulo: grupo.titulo,
+      criadoEm: grupo.criadoEm,
       expiraEm: grupo.expiraEm,
       expirado: verificarPrazoVotacaoExpirado(grupo.expiraEm),
       prazoVotacaoMin: grupo.prazoVotacaoMin,
@@ -191,6 +192,7 @@ export class GruposService {
         opcaoVotadaId: p.opcaoVotadaId,
         valorIndividual: p.valorIndividual ? p.valorIndividual.toString() : null,
         acertou: p.acertou,
+        criadoEm: p.criadoEm,
       })),
       totalConfirmados: confirmados.length,
       pedido: grupo.pedido
@@ -307,8 +309,9 @@ export class GruposService {
 
   /**
    * Endpoint público: dados mínimos do convite SEM DADOS PESSOAIS (sem email/telefone/endereço).
+   * Quando o cabeçalho X-Participante traz um token válido para este grupo, inclui `meuParticipante`.
    */
-  async obterConvitePublico(codigo: string) {
+  async obterConvitePublico(codigo: string, tokenParticipante?: string) {
     const grupo = await this.prisma.grupoAgora.findUnique({
       where: { codigo },
       include: {
@@ -362,6 +365,29 @@ export class GruposService {
 
     const confirmadosCount = grupo.participantes.filter((p) => p.presenca === 'VOU').length;
 
+    let meuParticipante: {
+      id: string;
+      apelido: string;
+      presenca: string | null;
+      preferencia: string | null;
+      opcaoVotadaId: string | null;
+    } | null = null;
+
+    const tokenLimpo = typeof tokenParticipante === 'string' ? tokenParticipante.trim() : '';
+    if (tokenLimpo && !verificarTokenParticipanteExpirado(grupo.expiraEm, agora)) {
+      const tokenHash = hashTokenParticipante(tokenLimpo);
+      meuParticipante = await this.prisma.participanteGrupoAgora.findFirst({
+        where: { grupoId: grupo.id, tokenHash },
+        select: {
+          id: true,
+          apelido: true,
+          presenca: true,
+          preferencia: true,
+          opcaoVotadaId: true,
+        },
+      });
+    }
+
     return {
       codigo: grupo.codigo,
       titulo: grupo.titulo,
@@ -375,6 +401,7 @@ export class GruposService {
       opcoes: opcoesComVotos,
       participantes: grupo.participantes,
       totalConfirmados: confirmadosCount,
+      ...(meuParticipante ? { meuParticipante } : {}),
     };
   }
 
