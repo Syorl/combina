@@ -430,9 +430,9 @@ SEED_SENHA="<SENHA_FORTE_12_OU_MAIS>" \
   - `Could not load the default credentials`: rode `gcloud auth application-default login` (ou use `MODO=job` cadastrando `COMBINA_SEED_SENHA` no Secret Manager).
 
 Contas prontas (todas com a senha `SEED_SENHA`):
-- Admin: `admin@demo.combina.local`
-- Organizadores: `marina.alves@demo.combina.local`, `carlos.mendonca@demo.combina.local`, `juliana.costa@demo.combina.local`
-- Fornecedores: `fornecedor001@demo.combina.local` até `fornecedor102@demo.combina.local`
+- Admin: `admin@exemplo.combina.dev`
+- Organizadores: `marina.alves@exemplo.combina.dev`, `carlos.mendonca@exemplo.combina.dev`, `juliana.costa@exemplo.combina.dev`
+- Fornecedores: `fornecedor001@exemplo.combina.dev` até `fornecedor102@exemplo.combina.dev`
 
 ### 7.2 Opção B — Apenas criar o primeiro administrador (banco limpo, sem dados demo)
 
@@ -461,11 +461,11 @@ Execute e valide **cada um** dos 5 fluxos abaixo no navegador (ou via Playwright
 
 | # | Fluxo | Como testar | O que verificar |
 |---|---|---|---|
-| **1** | **Login e cookie do BFF** | Acesse `${FRONT_URL}/auth/login` e entre com `marina.alves@demo.combina.local` + `SEED_SENHA`. | Redireciona para `/painel`; cookie `sessao` (ou `__session` no Plano B) tem `HttpOnly`, `Secure` e `SameSite=Lax`; recarregar a página mantém logado; zero erros de CSP no console. |
+| **1** | **Login e cookie do BFF** | Acesse `${FRONT_URL}/auth/login` e entre com `marina.alves@exemplo.combina.dev` + `SEED_SENHA`. | Redireciona para `/painel`; cookie `sessao` (ou `__session` no Plano B) tem `HttpOnly`, `Secure` e `SameSite=Lax`; recarregar a página mantém logado; zero erros de CSP no console. |
 | **2** | **Criação de evento** | Acesse `/organizador/eventos/novo`, preencha nome, tipo, data futura, cidade/bairro e salve. | Evento criado aparece em `/organizador/eventos` após recarregar (prova escrita/leitura no Neon). |
 | **3** | **Pedido no Combina Agora** | Acesse `/agora`, selecione um fornecedor aberto e conclua um pedido imediato. | Pedido aparece em `/agora/pedidos/<id>` com status `AGUARDANDO` e histórico gravado no banco. |
-| **4** | **Chat em tempo real (WebSocket)** | Em duas janelas/perfis (`marina.alves@demo.combina.local` e `fornecedor001@demo.combina.local`), abra a mesma conversa em `/conversas`. Envie uma mensagem de texto e um anexo (imagem ou PDF). | Status mostra **"Ao vivo"**; no DevTools → Network → WS aparece conexão `wss://<combina-api>.run.app/socket.io/` com status `101`; mensagem chega instantaneamente na outra aba; anexo abre sem erro. |
-| **5** | **Upload de foto (GCS)** | Como `marina.alves@demo.combina.local` em `/conta` (foto de perfil) ou `fornecedor001@demo.combina.local` em `/fornecedor/portfolio`, envie uma imagem JPG/PNG (< 2 MB / 5 MB). | Upload retorna sucesso; imagem carrega via `/arquivos/perfil/...` ou `/arquivos/portfolio/...` com HTTP `200` e `Content-Type: image/webp`; recarregar a página mantém a foto; `gcloud storage ls "gs://${GCS_BUCKET}/uploads/**"` mostra o novo objeto `.webp`. |
+| **4** | **Chat em tempo real (WebSocket)** | Em duas janelas/perfis (`marina.alves@exemplo.combina.dev` e `fornecedor001@exemplo.combina.dev`), abra a mesma conversa em `/conversas`. Envie uma mensagem de texto e um anexo (imagem ou PDF). | Status mostra **"Ao vivo"**; no DevTools → Network → WS aparece conexão `wss://<combina-api>.run.app/socket.io/` com status `101`; mensagem chega instantaneamente na outra aba; anexo abre sem erro. |
+| **5** | **Upload de foto (GCS)** | Como `marina.alves@exemplo.combina.dev` em `/conta` (foto de perfil) ou `fornecedor001@exemplo.combina.dev` em `/fornecedor/portfolio`, envie uma imagem JPG/PNG (< 2 MB / 5 MB). | Upload retorna sucesso; imagem carrega via `/arquivos/perfil/...` ou `/arquivos/portfolio/...` com HTTP `200` e `Content-Type: image/webp`; recarregar a página mantém a foto; `gcloud storage ls "gs://${GCS_BUCKET}/uploads/**"` mostra o novo objeto `.webp`. |
 
 ---
 

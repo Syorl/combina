@@ -14,7 +14,7 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MODO="${MODO:-local}"
 
 if [[ "${CONFIRMAR_SEED_PRODUCAO:-}" != "SIM" ]]; then
-  echo "Bloqueado por segurança: este script recria as contas @demo.combina.local no banco alvo." >&2
+  echo "Bloqueado por segurança: este script recria as contas @exemplo.combina.dev no banco alvo." >&2
   echo "Para confirmar, execute com CONFIRMAR_SEED_PRODUCAO=SIM." >&2
   exit 1
 fi
