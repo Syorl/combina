@@ -54,9 +54,9 @@ test.describe('voltar, migalhas e saídas de emergência', () => {
 
     await abrir();
     const fechar = menu.getByRole('button', { name: 'Fechar' });
-    const caixa = await fechar.boundingBox();
-    expect(caixa?.width ?? 0).toBeGreaterThanOrEqual(44);
-    expect(caixa?.height ?? 0).toBeGreaterThanOrEqual(44);
+    // Mede depois da animação de entrada (a folha surge com escala 0,98 no computador).
+    await expect.poll(async () => (await fechar.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(44);
+    await expect.poll(async () => (await fechar.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await fechar.click();
     await expect(menu).toBeHidden();
     await assentou();
