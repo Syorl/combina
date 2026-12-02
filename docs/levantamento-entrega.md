@@ -15,7 +15,7 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 | f9-15 | Revisão de segurança da leva e bug dos favoritos | Sonnet | ✅ (nova passada no fim, sobre tudo junto) |
 | f11-01 | Reputação nos dois sentidos, sempre visível (Uber/iFood) | Neon-1 (Antigravity) | 🔄 |
 | f11-02 | Preparo do deploy: Firebase App Hosting + Cloud Run + Postgres + Storage | Neon-2 (Argon) | 🔄 |
-| f11-03 | Redesign das telas de cliente e fornecedor (visual próprio) | a definir | 🔄 fase A ✅ (base visual); fase B por área em andamento |
+| f11-03 | Redesign das telas de cliente e fornecedor (visual próprio) | a definir | 🔄 fase A ✅; B cliente ✅ (f11-03b); C fornecedor ✅ (f11-03c); D público/auth/admin pendente |
 | f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-firebase.md` | ⏳ o usuário ainda não tem projeto; o Antigravity dele cria e vincula |
 | f9-05 | Polimento final: acessibilidade, Lighthouse | — | ⏳ último, depois do redesign |
 | vídeo | Vídeo de apresentação no Remotion | — | ⏳ depois do redesign; se faltar tempo, gravação de tela |
