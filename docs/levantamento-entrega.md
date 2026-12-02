@@ -14,9 +14,10 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 | f10-04 | Voltar, migalhas, saídas de emergência | Opus3 | ✅ |
 | f9-15 | Revisão de segurança da leva e bug dos favoritos | Sonnet | ✅ (nova passada no fim, sobre tudo junto) |
 | f11-01 | Reputação nos dois sentidos, sempre visível (Uber/iFood) | Neon-1 (Antigravity) | ✅ |
-| f11-02 | Preparo do deploy: Firebase App Hosting + Cloud Run + Postgres + Storage | Neon-2 (Argon) | ✅ (roteiro em docs/deploy-firebase.md) |
+| f11-02 | Preparo do deploy: Firebase App Hosting + Cloud Run + Postgres + Storage | Neon-2 (Argon) | ✅ só referência: o Blaze pede cartão, e a regra é custo zero |
 | f11-03 | Redesign das telas de cliente e fornecedor (visual próprio) | a definir | ✅ fases A, B (cliente), C (fornecedor) e D (público/auth/admin) |
-| f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-firebase.md` | ⏳ o usuário ainda não tem projeto; o Antigravity dele cria e vincula |
+| f11-07 | Deploy grátis 24/7 sem cartão: Vercel + Render + Neon + Supabase Storage + UptimeRobot | Neon-4 (Antigravity2) | 🔄 |
+| f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-gratis.md` | ⏳ depois da f11-07 |
 | f11-06 | Passada de segurança final (código da f11) | Neon-2 (Argon) | ✅ (1 alta, 7 médias corrigidas) |
 | f11-05 | Estabilizar testes (a: datas fixas, b: admin Agora, c: e2e do redesign) | Neon-1 / Neon-2 / Claude | 🔄 b ✅ |
 | f9-05 | Polimento final: acessibilidade, Lighthouse | — | 🔄 Neon-2 (Argon) |
