@@ -14,3 +14,7 @@ backups/
 
 # Capturas em vídeo do roteiro (f11-08b): material bruto pesado, fica fora do git
 docs/apresentacao/capturas/*.webm
+
+# Vídeo de apresentação (Remotion)
+video/out/
+video/node_modules/
