@@ -1,20 +1,14 @@
-import { abrir, expect, test, outraPessoa } from './base';
+import { abrir, email, entrar, expect, test, outraPessoa } from './base';
 
 test.describe('Combina Agora: link da galera, votação e divisão da conta', () => {
   test('organizador cria o grupo, dois convidados entram e votam em contextos separados, e o organizador divide a conta', async ({
     page,
     browser,
   }, info) => {
-    // 1. Organizador entra na tela de criar grupo da galera
-    await abrir(page, '/organizador/agora/grupos/novo');
-
-    // Se redirecionar para login (sem sessão ativa), faz o login como organizador
-    if (page.url().includes('/auth/login')) {
-      await page.getByLabel('E-mail').fill('organizador001@exemplo.combina.dev');
-      await page.getByLabel('Senha', { exact: true }).fill(process.env.E2E_SENHA ?? 'Teste123!');
-      await page.getByRole('button', { name: 'Entrar' }).click();
-      await abrir(page, '/organizador/agora/grupos/novo');
-    }
+    // 1. Organizadora da carga entra e abre a tela de criar grupo da galera
+    await entrar(page, email('marina.alves'));
+    // Logada, a página mantém conexões abertas (tempo real) e nunca chega a networkidle.
+    await abrir(page, '/organizador/agora/grupos/novo', 'load');
 
     await expect(page.getByRole('heading', { name: 'Criar Link da Galera' })).toBeVisible();
 
@@ -25,8 +19,11 @@ test.describe('Combina Agora: link da galera, votação e divisão da conta', ()
     const opcoes = page.locator('input[name="opcoes"]');
     const totalOpcoes = await opcoes.count();
     if (totalOpcoes >= 2) {
-      await opcoes.nth(0).check();
-      await opcoes.nth(1).check();
+      // O checkbox fica escondido (sr-only) dentro do cartão: clica no cartão, como a pessoa faz.
+      for (const i of [0, 1]) {
+        await page.locator('label:has(input[name="opcoes"])').nth(i).click();
+        await expect(opcoes.nth(i)).toBeChecked();
+      }
     }
 
     // Ativa happy hour da empresa
@@ -99,7 +96,7 @@ test.describe('Combina Agora: link da galera, votação e divisão da conta', ()
     }
 
     // 4. Organizador recarrega/observa o painel atualizado com presenças e divide a conta
-    await abrir(page, page.url());
+    await abrir(page, page.url(), 'load');
 
     // Verifica que a calculadora de quantidades exibiu estimativas
     await expect(page.getByRole('heading', { name: 'Calculadora de Quantidades' })).toBeVisible();
@@ -111,8 +108,10 @@ test.describe('Combina Agora: link da galera, votação e divisão da conta', ()
 
     // Marca quem acertou e salva a divisão
     const checkAcertou = page.locator('table input[type="checkbox"]').first();
-    if (await checkAcertou.isVisible()) {
-      await checkAcertou.check();
+    if (await checkAcertou.count()) {
+      // Checkbox escondido (sr-only) dentro do rótulo: clica no rótulo.
+      await page.locator('table label:has(input[type="checkbox"])').first().click();
+      await expect(checkAcertou).toBeChecked();
       await page.getByRole('button', { name: 'Salvar divisão da conta' }).click();
       await expect(page.getByText('Divisão da conta salva com sucesso!')).toBeVisible();
     }
@@ -120,7 +119,7 @@ test.describe('Combina Agora: link da galera, votação e divisão da conta', ()
     // Se for happy hour da empresa, confere resumo para reembolso
     const secaoReembolso = page.locator('#resumo-reembolso');
     if (await secaoReembolso.isVisible()) {
-      await expect(page.getByText(/Resumo para Reembolso/i)).toBeVisible();
+      await expect(page.getByRole('heading', { name: /Resumo para Reembolso/i })).toBeVisible();
       await expect(page.getByText('Valor reembolsável pela empresa:')).toBeVisible();
     }
   });

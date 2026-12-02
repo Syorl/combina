@@ -43,16 +43,8 @@ export function FormCriarGrupo({
     }
   }
 
-  // Se não houver fornecedores vindos da API, lista exemplos para seleção
-  const listaFornecedores =
-    fornecedoresAbertos.length > 0
-      ? fornecedoresAbertos
-      : [
-          { id: '11111111-1111-4111-8111-111111111111', nomeComercial: 'Pizzaria Bella Massa', distanciaKm: 1.2, notaMedia: 4.8 },
-          { id: '22222222-2222-4222-8222-222222222222', nomeComercial: 'Hamburgueria Prime', distanciaKm: 1.8, notaMedia: 4.9 },
-          { id: '33333333-3333-4333-8333-333333333333', nomeComercial: 'Espetinho do Chefe', distanciaKm: 2.4, notaMedia: 4.7 },
-          { id: '44444444-4444-4444-8444-444444444444', nomeComercial: 'Adega & Bebidas Express', distanciaKm: 0.9, notaMedia: 4.6 },
-        ];
+  // Só fornecedores reais, abertos agora: ids inventados seriam recusados pela API (chave estrangeira).
+  const listaFornecedores = fornecedoresAbertos;
 
   return (
     <form action={formAction} className="flex flex-col gap-6">
@@ -96,6 +88,15 @@ export function FormCriarGrupo({
               {selecionados.length} de 4 selecionadas
             </span>
           </div>
+
+          {listaFornecedores.length < 2 ? (
+            <p className="rounded-2xl border border-dashed border-combina-border-base p-4 text-sm text-combina-text-muted">
+              Agora há menos de 2 fornecedores abertos perto de você para a votação.{' '}
+              <Link href="/agora" className="font-bold text-combina-primary underline-offset-2 hover:underline">
+                Ver quem está aberto
+              </Link>
+            </p>
+          ) : null}
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
             {listaFornecedores.map((f) => {

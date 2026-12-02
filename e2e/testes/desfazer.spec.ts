@@ -26,8 +26,10 @@ test.describe('desfazer em vez de confirmar (f10-05)', () => {
     // Usa um favorito que já existe na carga de exemplo; se a conta não tiver nenhum, favorita um pelo marketplace.
     if ((await page.getByRole('button', { name: /^Remover .* dos favoritos$/ }).count()) === 0) {
       await abrir(page, '/organizador/marketplace');
+      // Espera o POST da server action: o networkidle volta na hora e a navegação seguinte cancelaria o favorito.
+      const salvo = page.waitForResponse((r) => r.request().method() === 'POST' && r.ok());
       await page.getByRole('button', { name: /^Favoritar / }).first().click();
-      await page.waitForLoadState('networkidle');
+      await salvo;
       await abrir(page, '/organizador/favoritos');
     }
     const botao = page.getByRole('button', { name: /^Remover .* dos favoritos$/ }).first();

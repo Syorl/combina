@@ -16,6 +16,7 @@ import type {
   StatusPedidoAgora,
   UltimoRepetivel,
 } from '@/types/agora-cliente';
+import type { GrupoAgora, PresencaParticipante } from '@/types/agora-grupo';
 import { ehCategoria, ehModo } from './rotulos';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- entrada crua da API, validada campo a campo
@@ -209,5 +210,61 @@ export function normalizarChamado(c: Cru): ChamadoAgora | null {
       vencedor: Boolean(r.vencedor ?? r.venceu ?? (c.fornecedorVencedorId && c.fornecedorVencedorId === (r.perfilFornecedorId ?? r.perfilFornecedor?.id))),
     })),
     pedidoId: texto(c.pedidoId) ?? texto(pedido?.id),
+  };
+}
+
+const PRESENCAS: PresencaParticipante[] = ['VOU', 'TALVEZ', 'NAO_VOU'];
+
+/**
+ * `GET /agora/grupos/:id` devolve as opções planas (`nomeComercial`, `logoUrl`, `votos`), o total em `pedido.total` e
+ * não manda `criadoEm`; o painel trabalha com `fornecedor{}`/`totalVotos`. Data de criação = expiraEm − prazo.
+ */
+export function normalizarGrupo(d: Cru): GrupoAgora | null {
+  if (!d?.id || !d.codigo) return null;
+  const prazo = numero(d.prazoVotacaoMin) ?? 15;
+  const expiraEm = texto(d.expiraEm) ?? new Date().toISOString();
+  const fim = new Date(expiraEm).getTime();
+  const criadoEm = texto(d.criadoEm) ?? (Number.isNaN(fim) ? new Date().toISOString() : new Date(fim - prazo * 60_000).toISOString());
+  const grupoId = String(d.id);
+  return {
+    id: grupoId,
+    codigo: String(d.codigo),
+    organizadorId: texto(d.organizadorId) ?? '',
+    titulo: texto(d.titulo) ?? 'Link da Galera',
+    pedidoId: texto(d.pedidoId) ?? texto(d.pedido?.id),
+    chamadoId: texto(d.chamadoId),
+    prazoVotacaoMin: prazo,
+    expiraEm,
+    empresa: d.empresa === true,
+    nomeEmpresa: texto(d.nomeEmpresa),
+    limitePorPessoa: decimal(d.limitePorPessoa),
+    divisaoManual: d.divisaoManual ?? null,
+    totalPedido: decimal(d.totalPedido ?? d.pedido?.total),
+    opcoes: lista(d.opcoes).map((o: Cru) => ({
+      id: String(o.id),
+      grupoId,
+      perfilFornecedorId: String(o.perfilFornecedorId ?? o.fornecedor?.id ?? ''),
+      fornecedor: {
+        id: String(o.fornecedor?.id ?? o.perfilFornecedorId ?? ''),
+        nomeComercial: String(o.fornecedor?.nomeComercial ?? o.nomeComercial ?? 'Fornecedor'),
+        fotoUrl: texto(o.fornecedor?.fotoUrl) ?? texto(o.logoUrl),
+        notaMedia: numero(o.fornecedor?.notaMedia ?? o.notaMedia),
+        distanciaKm: numero(o.fornecedor?.distanciaKm ?? o.distanciaKm),
+      },
+      totalVotos: numero(o.totalVotos ?? o.votos) ?? 0,
+    })),
+    participantes: lista(d.participantes).map((p: Cru) => ({
+      id: String(p.id),
+      grupoId,
+      apelido: String(p.apelido ?? ''),
+      opcaoVotadaId: texto(p.opcaoVotadaId),
+      presenca: PRESENCAS.includes(p.presenca) ? p.presenca : null,
+      preferencia: texto(p.preferencia),
+      valorIndividual: decimal(p.valorIndividual),
+      acertou: p.acertou === true,
+      criadoEm: texto(p.criadoEm) ?? criadoEm,
+    })),
+    criadoEm,
+    atualizadoEm: texto(d.atualizadoEm) ?? criadoEm,
   };
 }

@@ -26,7 +26,7 @@ import type {
   RascunhoAgora,
   ResultadoCalculo,
 } from '@/types/agora-cliente';
-import { normalizarChamado, normalizarPedido } from './normalizar';
+import { normalizarChamado, normalizarGrupo, normalizarPedido } from './normalizar';
 import { ehCategoria, ehModo, ETIQUETAS_CLIENTE } from './rotulos';
 
 /**
@@ -204,6 +204,8 @@ export async function cancelarChamado(id: string): Promise<Resultado<null>> {
 const CODIGO_GRUPO = /^[0-9a-f]{32}$/;
 
 const NOME_COOKIE_CONVITE = (codigo: string) => `agora_convite_${codigo}`;
+/** Id do participante (não é credencial: voto e presença seguem pelo token); só para achar "quem sou eu" na lista pública. */
+const NOME_COOKIE_PARTICIPANTE = (codigo: string) => `agora_convite_${codigo}_id`;
 
 /**
  * Cria um grupo da galera a partir de pedido, chamado ou com 2 a 4 opções de fornecedor.
@@ -272,8 +274,8 @@ export async function buscarGrupoAgora(id: string): Promise<GrupoAgora | null> {
   await exigirUsuario('ORGANIZADOR');
   if (!ehUuid(id)) return null;
 
-  const r = await chamarApi<GrupoAgora>(`/agora/grupos/${id}`);
-  return r.ok ? r.dados : null;
+  const r = await chamarApi<unknown>(`/agora/grupos/${id}`);
+  return r.ok ? normalizarGrupo(r.dados) : null;
 }
 
 /**
@@ -286,9 +288,14 @@ export async function atualizarDivisaoGrupoAgora(
   await exigirUsuario('ORGANIZADOR');
   if (!ehUuid(grupoId)) return { ok: false, erro: 'ID do grupo inválido.' };
 
+  // A API aceita só `itens` (o ValidationPipe recusa `manual`), com valor numérico e positivo quando vier.
+  const itens = dto.itens.map((i) => {
+    const valor = Number(i.valor);
+    return { participanteId: i.participanteId, ...(valor > 0 ? { valor } : {}), ...(i.acertou !== undefined ? { acertou: i.acertou } : {}) };
+  });
   const r = await chamarApi(`/agora/grupos/${grupoId}/divisao`, {
     metodo: 'PATCH',
-    corpo: dto,
+    corpo: { itens },
   });
 
   if (!r.ok) {
@@ -325,8 +332,12 @@ export async function buscarConvitePublico(codigo: string): Promise<ConvitePubli
   const r = await chamarApi<ConvitePublico>(`/agora/convite/${codigo}`, {
     headers: token ? { 'X-Participante': token } : undefined,
   });
+  if (!r.ok || !r.dados) return null;
 
-  return r.ok ? r.dados : null;
+  // A API não devolve `meuParticipante`: acha pelo id guardado ao entrar (só com o token junto).
+  const meuId = token ? cookieStore.get(NOME_COOKIE_PARTICIPANTE(codigo))?.value : undefined;
+  const eu = meuId ? r.dados.participantes?.find((p) => p.id === meuId) : undefined;
+  return { ...r.dados, meuParticipante: r.dados.meuParticipante ?? eu ?? null };
 }
 
 /**
@@ -343,7 +354,7 @@ export async function entrarConvitePublico(
     return { ok: false, erro: 'O apelido deve ter entre 2 e 40 caracteres.' };
   }
 
-  const r = await chamarApi<{ tokenParticipante: string; participante?: unknown }>(
+  const r = await chamarApi<{ tokenParticipante: string; participanteId?: string }>(
     `/agora/convite/${codigo}/entrar`,
     {
       metodo: 'POST',
@@ -364,6 +375,15 @@ export async function entrarConvitePublico(
     path: '/',
     maxAge: 48 * 3600, // 48 horas de validade
   });
+  if (r.dados.participanteId) {
+    cookieStore.set(NOME_COOKIE_PARTICIPANTE(codigo), r.dados.participanteId, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SEGURO !== 'false',
+      path: '/',
+      maxAge: 48 * 3600,
+    });
+  }
 
   revalidatePath(`/agora/convite/${codigo}`);
   return { ok: true };
@@ -437,6 +457,7 @@ export async function sairConvitePublico(codigo: string): Promise<void> {
   if (!CODIGO_GRUPO.test(codigo)) return;
   const cookieStore = await cookies();
   cookieStore.delete(NOME_COOKIE_CONVITE(codigo));
+  cookieStore.delete(NOME_COOKIE_PARTICIPANTE(codigo));
   revalidatePath(`/agora/convite/${codigo}`);
 }
 

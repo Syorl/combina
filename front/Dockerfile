@@ -5,6 +5,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# A CSP (next.config.ts) é fixada no build: o endereço do socket da API (outra origem) precisa chegar aqui,
+# senão o `connect-src` fica só 'self' e o tempo real é bloqueado. Vazio = mesma origem.
+# ARG sem padrão: só entra no ambiente do build quando o compose passa (vazio quebraria o new URL do SITE_URL).
+ARG SOCKET_URL_PUBLICA
+ARG NEXT_PUBLIC_SOCKET_URL
 RUN npm run build
 
 # --- runtime: só o bundle standalone ---

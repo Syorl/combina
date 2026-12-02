@@ -23,6 +23,12 @@ interface Props {
 export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props) {
   const router = useRouter();
   const [convite, setConvite] = useState<ConvitePublico>(conviteInicial);
+  // `router.refresh()` (depois de entrar, votar ou trocar apelido) traz um convite novo do servidor: adota-o.
+  const [conviteAnterior, setConviteAnterior] = useState(conviteInicial);
+  if (conviteAnterior !== conviteInicial) {
+    setConviteAnterior(conviteInicial);
+    setConvite(conviteInicial);
+  }
   const [apelidoInput, setApelidoInput] = useState('');
   const [preferenciaInput, setPreferenciaInput] = useState(
     conviteInicial.meuParticipante?.preferencia ?? '',

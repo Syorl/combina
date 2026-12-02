@@ -6,8 +6,8 @@ test.describe('Admin Combina Agora', () => {
 
     // Navega para a seção Agora
     if (celular(info)) {
-      await page.getByRole('button', { name: /Atenção|Agora/ }).click();
-      await page.getByRole('dialog').getByRole('link', { name: /Agora/ }).click();
+      // Casca nova (f11-03a): barra inferior com o atalho direto para o Agora.
+      await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Agora', exact: true }).click();
     } else {
       await page.getByRole('navigation', { name: 'Áreas do admin' }).getByRole('link', { name: /Agora/ }).click();
     }

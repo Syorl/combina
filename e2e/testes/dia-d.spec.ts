@@ -1,12 +1,16 @@
 import { execFileSync } from 'node:child_process';
 import { abrir, email, entrar, expect, outraPessoa, test } from './base';
 
+// Banco da stack DESTA worktree (o nome do projeto vem de scripts/ambiente.cjs).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const PROJETO = (require('../scripts/ambiente.cjs').resolver() as { projeto: string }).projeto;
+
 test.describe('Modo Dia D (Central do Evento)', () => {
   test.beforeAll(() => {
     // Garante que o evento "Casamento Marina & Gustavo" tenha data de HOJE para ativar a janela do Dia D
     execFileSync(
       'docker',
-      ['exec', 'combina-e2e-database-1', 'psql', '-U', 'e2e', '-d', 'e2e', '-c', "UPDATE eventos SET data = NOW() WHERE nome = 'Casamento Marina & Gustavo';"],
+      ['exec', `${PROJETO}-database-1`, 'psql', '-U', 'e2e', '-d', 'e2e', '-c', "UPDATE eventos SET data = NOW() WHERE nome = 'Casamento Marina & Gustavo';"],
       { stdio: 'inherit' },
     );
   });
