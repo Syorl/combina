@@ -238,12 +238,12 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
         <div aria-live="polite" className="flex min-h-6 items-center">
           {statusSalvamento === 'salvando' && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-primary-light px-2.5 py-0.5 text-xs font-semibold text-combina-primary-dark">
-              <span className="size-2 animate-ping rounded-full bg-combina-primary" />
+              <span className="size-2 motion-safe:animate-ping rounded-full bg-combina-primary" />
               Salvando...
             </span>
           )}
           {statusSalvamento === 'salvo' && horarioSalvo && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-success-bg px-2.5 py-0.5 text-xs font-semibold text-combina-success-text">
               <Icone nome="check" tamanho={14} />
               Rascunho salvo às {horarioSalvo}
             </span>
@@ -353,11 +353,11 @@ export function AssistenteEvento({ rascunho, cidadeSugerida }: { rascunho: Event
           Voltar
         </button>
         {etapa < 5 ? (
-          <button type="button" onClick={continuar} disabled={pendente} className={`min-h-12 rounded-xl bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
+          <button type="button" onClick={continuar} disabled={pendente} className={`min-h-12 rounded-xl bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
             {pendente ? 'Salvando...' : 'Continuar'}
           </button>
         ) : (
-          <button type="button" onClick={publicar} disabled={pendente} className={`min-h-12 rounded-xl bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
+          <button type="button" onClick={publicar} disabled={pendente} className={`min-h-12 rounded-xl bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-60 ${foco}`}>
             {pendente ? 'Publicando...' : 'Publicar evento'}
           </button>
         )}

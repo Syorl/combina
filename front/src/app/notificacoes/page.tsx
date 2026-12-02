@@ -50,7 +50,7 @@ export default async function Notificacoes({ searchParams }: { searchParams: Pro
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <form action={abrirNotificacao.bind(null, n.id, n.link)}>
-                  <button type="submit" className={`sem-pilula text-left text-base leading-6 hover:underline ${n.lidaEm ? 'font-semibold text-combina-dark' : 'font-extrabold text-combina-dark'} ${foco}`}>
+                  <button type="submit" className={`sem-pilula text-left text-base leading-6 hover:underline ${n.lidaEm ? 'font-semibold text-combina-dark' : 'font-bold text-combina-dark'} ${foco}`}>
                     {n.titulo}
                     {n.lidaEm ? null : <span className="sr-only"> (nova)</span>}
                   </button>

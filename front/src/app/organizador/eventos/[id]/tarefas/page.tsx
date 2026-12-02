@@ -57,7 +57,7 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
 
       {tarefas.length > 0 ? (
         <section aria-label="Progresso" className="flex items-center gap-4 rounded-[24px] bg-combina-surface p-5 shadow-card">
-          <span className="text-[32px] font-extrabold leading-9 tracking-[-0.8px] tabular-nums">{pct}%</span>
+          <span className="text-[32px] font-bold leading-9 tracking-[-0.8px] tabular-nums">{pct}%</span>
           <div className="flex flex-1 flex-col gap-1.5">
             <div role="progressbar" aria-label="Tarefas concluídas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-3 overflow-hidden rounded-full bg-combina-border-light">
               <div className="h-full rounded-full bg-combina-success-text transition-[width] duration-300" style={{ width: `${pct}%` }} />
@@ -78,7 +78,7 @@ export default async function Tarefas({ params }: { params: Promise<{ id: string
               const daColuna = tarefas.filter((t) => t.status === status);
               return (
                 <section key={status} aria-label={rotulo} className="flex min-w-0 flex-col gap-3 rounded-[24px] bg-combina-background p-3 md:p-4">
-                  <h2 className="flex items-center gap-2 px-1 text-[15px] font-extrabold">
+                  <h2 className="font-display flex items-center gap-2 px-1 text-[15px] font-bold">
                     <span aria-hidden="true" className={`size-2.5 rounded-full ${ponto}`} />
                     {rotulo}
                     <span className="ml-auto rounded-full bg-combina-surface px-2 py-0.5 text-xs font-bold tabular-nums text-combina-text-muted">{daColuna.length}</span>

@@ -17,33 +17,33 @@ interface Props {
 
 const CORES_STATUS: Record<EtapaDiaD, { bg: string; texto: string; border: string; badge: string }> = {
   A_CAMINHO: {
-    bg: 'bg-blue-500/10 dark:bg-blue-500/20',
-    texto: 'text-blue-700 dark:text-blue-300',
-    border: 'border-blue-400 dark:border-blue-700',
+    bg: 'bg-blue-500/10',
+    texto: 'text-combina-info-text',
+    border: 'border-blue-400',
     badge: 'bg-blue-600 text-white',
   },
   CHEGOU: {
-    bg: 'bg-amber-500/15 dark:bg-amber-500/25',
-    texto: 'text-amber-800 dark:text-amber-200',
-    border: 'border-amber-400 dark:border-amber-700',
-    badge: 'bg-amber-500 text-white',
+    bg: 'bg-combina-warning-bg',
+    texto: 'text-combina-warning-text',
+    border: 'border-combina-warning-text/40',
+    badge: 'bg-combina-serpentina text-[#22163A]',
   },
   MONTANDO: {
-    bg: 'bg-purple-500/10 dark:bg-purple-500/20',
-    texto: 'text-purple-700 dark:text-purple-300',
-    border: 'border-purple-400 dark:border-purple-700',
+    bg: 'bg-purple-500/10',
+    texto: 'text-combina-info-text',
+    border: 'border-purple-400',
     badge: 'bg-purple-600 text-white',
   },
   PRONTO: {
-    bg: 'bg-emerald-500/15 dark:bg-emerald-500/25',
-    texto: 'text-emerald-800 dark:text-emerald-200',
-    border: 'border-emerald-400 dark:border-emerald-700',
-    badge: 'bg-emerald-600 text-white',
+    bg: 'bg-combina-success-bg',
+    texto: 'text-combina-success-text',
+    border: 'border-combina-success-text/30',
+    badge: 'bg-combina-success-text text-combina-surface',
   },
   FINALIZADO: {
-    bg: 'bg-zinc-500/10 dark:bg-zinc-800/40',
-    texto: 'text-zinc-600 dark:text-zinc-400',
-    border: 'border-zinc-300 dark:border-zinc-700',
+    bg: 'bg-zinc-500/10',
+    texto: 'text-combina-text-subtle',
+    border: 'border-combina-border-base',
     badge: 'bg-zinc-600 text-white',
   },
 };
@@ -184,21 +184,21 @@ export function PainelDiaD({ dadosIniciais }: Props) {
             <Icone nome="seta" tamanho={18} className="rotate-180" />
           </Link>
           <div className="min-w-0">
-            <span className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              <span className="size-2 animate-ping rounded-full bg-amber-500" />
+            <span className="flex items-center gap-1.5 text-xs font-bold text-combina-warning-text">
+              <span className="size-2 motion-safe:animate-ping rounded-full bg-combina-serpentina" />
               Modo Dia D
             </span>
-            <h1 className="truncate text-base font-extrabold text-combina-text sm:text-lg">
+            <h1 className="font-display truncate text-base font-bold text-combina-text sm:text-lg">
               {dadosIniciais.evento.nome}
             </h1>
           </div>
         </div>
 
         <div className="flex flex-col items-end">
-          <span className="text-xl font-black tabular-nums tracking-tight text-combina-text sm:text-2xl">
+          <span className="text-xl font-bold tabular-nums tracking-tight text-combina-text sm:text-2xl">
             {horaAtual || '--:--:--'}
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-combina-text-muted">
+          <span className="text-xs font-semibold text-combina-text-muted">
             Horário de Brasília
           </span>
         </div>
@@ -206,8 +206,8 @@ export function PainelDiaD({ dadosIniciais }: Props) {
 
       {/* Alerta de notificação recente */}
       {alertaRecente ? (
-        <div className="animate-in fade-in slide-in-from-top fixed top-16 left-1/2 z-50 w-11/12 max-w-md -translate-x-1/2 rounded-2xl border-2 border-amber-500 bg-amber-500 p-3.5 text-white shadow-2xl">
-          <div className="flex items-center gap-2.5 text-sm font-black">
+        <div className="animate-in fade-in slide-in-from-top fixed top-16 left-1/2 z-50 w-11/12 max-w-md -translate-x-1/2 rounded-2xl border-2 border-combina-warning-text/40 bg-combina-serpentina p-3.5 text-[#22163A] shadow-dropdown">
+          <div className="flex items-center gap-2.5 text-sm font-bold">
             <Icone nome="sino" tamanho={18} />
             <span>{alertaRecente.texto}</span>
           </div>
@@ -218,17 +218,17 @@ export function PainelDiaD({ dadosIniciais }: Props) {
         {/* Banner de Próximo Marco */}
         <section
           aria-label="Próximo marco do cronograma"
-          className="relative overflow-hidden rounded-3xl border-2 border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent p-5 backdrop-blur-xl dark:border-amber-500/30"
+          className="relative overflow-hidden rounded-3xl border-2 border-combina-warning-text/40 bg-combina-warning-bg p-5 backdrop-blur-xl"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
+            <div className="flex items-center gap-2 text-xs font-bold text-combina-warning-text">
               <Icone nome="relogio" tamanho={16} /> Próximo Marco
             </div>
             {dadosIniciais.cronograma.length > 0 ? (
               <button
                 type="button"
                 onClick={() => setCronogramaAberto(!cronogramaAberto)}
-                className="text-xs font-bold text-amber-600 underline hover:text-amber-700 dark:text-amber-400"
+                className="text-xs font-bold text-combina-warning-text underline hover:text-combina-warning-text"
               >
                 {cronogramaAberto ? 'Fechar linha do tempo' : 'Ver cronograma'}
               </button>
@@ -238,7 +238,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
           <div className="mt-3">
             {dadosIniciais.proximoMarco ? (
               <>
-                <p className="text-2xl font-black tracking-tight text-combina-text sm:text-3xl">
+                <p className="text-2xl font-bold tracking-tight text-combina-text sm:text-3xl">
                   {dadosIniciais.proximoMarco.frase}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-combina-text-muted">
@@ -254,8 +254,8 @@ export function PainelDiaD({ dadosIniciais }: Props) {
 
           {/* Acordeão do cronograma completo */}
           {cronogramaAberto && dadosIniciais.cronograma.length > 0 ? (
-            <div className="mt-4 border-t border-amber-500/20 pt-4">
-              <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-combina-text-muted">
+            <div className="mt-4 border-t border-combina-warning-text/40 pt-4">
+              <h3 className="font-display mb-2 text-xs font-bold text-combina-text-muted">
                 Linha do Tempo
               </h3>
               <ul className="flex flex-col divide-y divide-amber-500/10">
@@ -279,28 +279,28 @@ export function PainelDiaD({ dadosIniciais }: Props) {
         {/* Estatísticas Rápidas */}
         <section aria-label="Estatísticas do dia" className="grid grid-cols-3 gap-2.5">
           <div className="flex flex-col rounded-2xl border border-combina-border-light bg-combina-surface p-3 text-center shadow-xs">
-            <span className="text-2xl font-black tracking-tight text-combina-text">
+            <span className="text-2xl font-bold tracking-tight text-combina-text">
               {dadosIniciais.convidados.confirmados}
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-combina-text-muted">
+            <span className="text-xs font-semibold text-combina-text-muted">
               Convidados
             </span>
           </div>
 
           <div className="flex flex-col rounded-2xl border border-combina-border-light bg-combina-surface p-3 text-center shadow-xs">
-            <span className="text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
+            <span className="text-2xl font-bold tracking-tight text-combina-success-text">
               {totalPresentes}/{fornecedores.length}
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-combina-text-muted">
+            <span className="text-xs font-semibold text-combina-text-muted">
               Fornecedores
             </span>
           </div>
 
           <div className="flex flex-col rounded-2xl border border-combina-border-light bg-combina-surface p-3 text-center shadow-xs">
-            <span className="text-2xl font-black tracking-tight text-amber-600 dark:text-amber-400">
+            <span className="text-2xl font-bold tracking-tight text-combina-warning-text">
               {totalTarefasConcluidas}/{tarefas.length}
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-combina-text-muted">
+            <span className="text-xs font-semibold text-combina-text-muted">
               Tarefas
             </span>
           </div>
@@ -309,7 +309,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
         {/* Fornecedores Contratados */}
         <section aria-labelledby="titulo-fornecedores" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 id="titulo-fornecedores" className="text-lg font-black tracking-tight text-combina-text">
+            <h2 id="titulo-fornecedores" className="font-display text-lg font-bold tracking-tight text-combina-text">
               Fornecedores do Evento
             </h2>
             <span className="text-xs font-bold text-combina-text-muted">
@@ -337,10 +337,10 @@ export function PainelDiaD({ dadosIniciais }: Props) {
                     {/* Cabeçalho do Cartão */}
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-combina-primary">
+                        <span className="text-xs font-bold text-combina-primary">
                           {forn.tituloServico || forn.categoria}
                         </span>
-                        <h3 className="text-base font-black text-combina-text sm:text-lg">
+                        <h3 className="font-display text-base font-bold text-combina-text sm:text-lg">
                           {forn.nomeComercial}
                         </h3>
                         {forn.horarioCombinado ? (
@@ -353,9 +353,9 @@ export function PainelDiaD({ dadosIniciais }: Props) {
                       {/* Status */}
                       {forn.etapaAtual ? (
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black ${cor?.badge}`}
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${cor?.badge}`}
                         >
-                          <span className="size-1.5 rounded-full bg-white animate-pulse" />
+                          <span className="size-1.5 rounded-full bg-white motion-safe:animate-pulse" />
                           {ROTULOS_ETAPA_DIA_D[forn.etapaAtual]}
                         </span>
                       ) : (
@@ -370,7 +370,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
                       {forn.telefone ? (
                         <a
                           href={`tel:${forn.telefone}`}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-black text-white shadow-sm hover:bg-emerald-700 active:scale-95"
+                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-success-text px-3 text-sm font-bold text-combina-surface hover:brightness-110 active:scale-95"
                           aria-label={`Ligar para ${forn.nomeComercial}`}
                         >
                           <Icone nome="aparelho" tamanho={18} /> Ligar
@@ -388,7 +388,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
                       {forn.solicitacaoId ? (
                         <Link
                           href={`/organizador/solicitacoes/${forn.solicitacaoId}#chat`}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-combina-border-base bg-combina-background px-3 text-sm font-black text-combina-text hover:bg-combina-border-light active:scale-95 dark:border-combina-border-light"
+                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-combina-border-base bg-combina-background px-3 text-sm font-bold text-combina-text hover:bg-combina-border-light active:scale-95 dark:border-combina-border-light"
                         >
                           <Icone nome="mensagem" tamanho={18} /> Abrir Chat
                         </Link>
@@ -408,7 +408,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
                             onClick={() => mudarEtapaFornecedor(forn.contratacaoId, etapa)}
                             className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
                               forn.etapaAtual === etapa
-                                ? 'bg-combina-primary text-white shadow-xs'
+                                ? 'bg-combina-primary text-combina-on-primary shadow-xs'
                                 : 'bg-combina-background text-combina-text hover:bg-combina-border-light disabled:opacity-40'
                             }`}
                           >
@@ -423,7 +423,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
                           setFornecedorOcorrencia(forn);
                           setModalOcorrenciaAberta(true);
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline dark:text-rose-400"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-combina-danger-text hover:underline"
                       >
                         <Icone nome="alerta" tamanho={14} /> Algo deu errado
                       </button>
@@ -438,7 +438,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
         {/* Checklist do Dia */}
         <section aria-labelledby="titulo-checklist" className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 id="titulo-checklist" className="text-lg font-black tracking-tight text-combina-text">
+            <h2 id="titulo-checklist" className="font-display text-lg font-bold tracking-tight text-combina-text">
               Checklist do Dia
             </h2>
             <span className="text-xs font-bold text-combina-text-muted">
@@ -461,14 +461,14 @@ export function PainelDiaD({ dadosIniciais }: Props) {
                     onClick={() => alternarTarefa(tarefa.id, tarefa.status)}
                     className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition-all ${
                       feita
-                        ? 'border-emerald-500/30 bg-emerald-50/50 text-combina-text-muted line-through dark:border-emerald-900/30 dark:bg-emerald-950/20'
-                        : 'border-combina-border-base bg-combina-surface text-combina-text hover:border-amber-400'
+                        ? 'border-combina-success-text/30 bg-combina-success-bg text-combina-text-muted line-through'
+                        : 'border-combina-border-base bg-combina-surface text-combina-text hover:border-combina-warning-text/40'
                     }`}
                   >
                     <span
                       className={`flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-all ${
                         feita
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          ? 'border-combina-success-text/30 bg-combina-success-text text-combina-surface'
                           : 'border-combina-border-focus bg-combina-background'
                       }`}
                     >
@@ -501,7 +501,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
             }
             setModalOcorrenciaAberta(true);
           }}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-rose-600 px-5 text-base font-black text-white shadow-xl hover:bg-rose-700 active:scale-98 dark:bg-rose-700 dark:hover:bg-rose-600"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-combina-danger-text px-5 text-base font-bold text-combina-surface hover:brightness-110 active:scale-98"
         >
           <Icone nome="alerta" tamanho={22} />
           Algo deu errado no evento
@@ -511,10 +511,10 @@ export function PainelDiaD({ dadosIniciais }: Props) {
       {/* Modal / Folha de Ocorrência Rápida */}
       {modalOcorrenciaAberta ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
-          <div className="animate-in slide-in-from-bottom flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto rounded-t-3xl bg-combina-surface p-6 shadow-2xl sm:rounded-3xl">
+          <div className="animate-in slide-in-from-bottom flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto rounded-t-3xl bg-combina-surface p-6 sm:rounded-3xl">
             <div className="flex items-center justify-between border-b border-combina-border-light pb-3">
               <div>
-                <h3 className="text-lg font-black text-combina-text">Relatar Problema</h3>
+                <h3 className="font-display text-lg font-bold text-combina-text">Relatar Problema</h3>
                 <p className="text-xs text-combina-text-muted">
                   Abra uma ocorrência para acionar o suporte e congelar o repasse.
                 </p>
@@ -532,7 +532,7 @@ export function PainelDiaD({ dadosIniciais }: Props) {
             <div className="mt-4 flex flex-col gap-4">
               {fornecedores.length > 1 ? (
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase text-combina-text-muted">
+                  <label className="mb-1 block text-xs font-bold text-combina-text-muted">
                     Qual fornecedor apresentou problema?
                   </label>
                   <select

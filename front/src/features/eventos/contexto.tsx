@@ -63,7 +63,7 @@ export function AbasEvento({ evento, atual }: { evento: ContextoEvento; atual: A
             key={chave}
             href={`/organizador/eventos/${evento.id}${caminho}`}
             aria-current={chave === atual ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold ${foco} ${chave === atual ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-white text-combina-dark'}`}
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold ${foco} ${chave === atual ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-white text-combina-dark'}`}
           >
             {rotulo}
           </Link>

@@ -60,7 +60,7 @@ export default async function MudarData({ params }: { params: Promise<{ id: stri
               {pedido.respostas.map((x) => (
                 <li key={x.id} className="flex flex-col gap-1 rounded-xl border border-combina-border-base p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-extrabold">{x.perfilFornecedor.nomeComercial}</p>
+                    <p className="font-bold">{x.perfilFornecedor.nomeComercial}</p>
                     <Selo cor={COR[x.situacao]}>{SITUACAO_MUDANCA_DATA[x.situacao]}</Selo>
                   </div>
                   {x.situacao === 'DISPONIVEL_COM_CUSTO' ? <p className="text-sm">Custo extra: <strong>{formatarBRL(x.custoAdicional)}</strong></p> : null}

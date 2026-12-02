@@ -39,14 +39,14 @@ export default async function Cupons() {
                 <Icone nome="cupom" tamanho={26} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-lg font-extrabold tabular-nums">{c.tipo === 'PERCENTUAL' ? `${Number(c.valor)}% de desconto` : `${formatarBRL(c.valor)} de desconto`}</span>
+                <span className="text-lg font-bold tabular-nums">{c.tipo === 'PERCENTUAL' ? `${Number(c.valor)}% de desconto` : `${formatarBRL(c.valor)} de desconto`}</span>
                 <span className="text-sm text-combina-text-subtle">
                   {ONDE_VALE[c.escopo]}
                   {c.minimoPedido ? `, a partir de ${formatarBRL(c.minimoPedido)}` : ''}
                 </span>
                 {c.validoAte ? <span className="text-[13px] text-combina-text-muted">Até {formatarData(c.validoAte, false)}</span> : null}
               </span>
-              <span className="shrink-0 rounded-xl border-[1.5px] border-dashed border-combina-primary px-3 py-2 font-mono text-sm font-extrabold tracking-wide text-combina-primary-dark">{c.codigo}</span>
+              <span className="shrink-0 rounded-xl border-[1.5px] border-dashed border-combina-primary px-3 py-2 font-mono text-sm font-bold tracking-wide text-combina-primary-dark">{c.codigo}</span>
             </li>
           ))}
         </ul>

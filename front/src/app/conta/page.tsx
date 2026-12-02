@@ -35,7 +35,7 @@ function ListaPerfil({ itens, rotulo }: { itens: Linha[]; rotulo: string }) {
             <>
               <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-combina-primary-light text-combina-primary-dark"><Icone nome={i.icone} tamanho={20} /></span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-extrabold">{i.rotulo}</span>
+                <span className="font-bold">{i.rotulo}</span>
                 {i.texto ? <span className="truncate text-[13px] text-combina-text-muted">{i.texto}</span> : null}
               </span>
               {i.href ? <Icone nome="chevronDireita" tamanho={18} className="shrink-0 text-combina-text-muted" /> : <span className="shrink-0 rounded-full bg-combina-background px-2.5 py-1 text-xs font-bold text-combina-text-subtle">Em breve</span>}
@@ -105,7 +105,7 @@ export default async function Perfil() {
         </svg>
         <div className="relative flex min-w-0 flex-col gap-1 pr-24">
           <span className="text-sm font-semibold text-combina-primary-dark">{tipo}</span>
-          <p className="truncate text-[24px] font-extrabold leading-8 tracking-[-0.6px] md:text-[28px]">{c.nome}</p>
+          <p className="truncate text-[24px] font-bold leading-8 tracking-[-0.6px] md:text-[28px]">{c.nome}</p>
           <p className="truncate text-sm text-combina-text-muted">{c.email}</p>
         </div>
         <div className="relative border-t border-combina-border-light pt-4">
@@ -120,7 +120,7 @@ export default async function Perfil() {
           <form action={sair} className="overflow-hidden rounded-[24px] bg-combina-surface shadow-card">
             <button type="submit" className={`${LINHA} w-full text-combina-danger-text`}>
               <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-combina-danger-bg"><Icone nome="sair" tamanho={20} /></span>
-              <span className="flex-1 text-left font-extrabold">Sair</span>
+              <span className="flex-1 text-left font-bold">Sair</span>
             </button>
           </form>
         </div>

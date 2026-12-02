@@ -49,11 +49,10 @@ export default async function PaginaPedido({ params }: { params: Promise<{ id: s
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-combina-primary-dark">Complete o pedido</p>
-              <h2 className="text-lg font-extrabold text-combina-dark">{complementos.titulo}</h2>
+              <h2 className="font-display text-lg font-bold text-combina-dark">{complementos.titulo}</h2>
             </div>
             <Link href="/agora#abertos" className="text-xs font-bold text-combina-primary-dark hover:underline">
-              Ver mais no Agora →
+              Ver mais no Agora
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,7 +69,7 @@ export default async function PaginaPedido({ params }: { params: Promise<{ id: s
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="text-sm font-extrabold tabular-nums text-combina-primary-dark">
+                  <span className="text-sm font-bold tabular-nums text-combina-primary-dark">
                     {formatarBRL(item.preco)}
                   </span>
                   <Icone nome="seta" tamanho={14} className="text-combina-text-muted" />

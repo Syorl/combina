@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Celebracao } from '@/components/ui/celebracao';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Icone } from '@/components/ui/icones';
 import { CaixaMarcar } from '@/components/ui/controles';
@@ -68,7 +69,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
           {noDiaD ? (
             <Link
               href={`/organizador/eventos/${id}/dia-d`}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:bg-amber-600 dark:hover:bg-amber-500"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-combina-serpentina px-4 py-2 text-sm font-bold text-[#22163A] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
             >
               <Icone nome="relogio" tamanho={18} /> Modo Dia D
             </Link>
@@ -82,21 +83,21 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
     >
       <AbasEvento evento={{ id, nome: evento.nome, status: evento.status, souDono: true }} atual="resumo" />
       {noDiaD ? (
-        <div className="flex flex-col gap-3 rounded-2xl border-2 border-amber-500/40 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-950/20 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-combina-warning-text/40 bg-combina-warning-bg p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-combina-serpentina text-[#22163A]">
               <Icone nome="relogio" tamanho={22} />
             </span>
             <div>
-              <p className="font-extrabold text-amber-950 dark:text-amber-100">O Modo Dia D está ativo!</p>
-              <p className="text-xs text-amber-800 dark:text-amber-200">Acompanhe a chegada dos fornecedores, tarefas do dia e cronograma em tempo real.</p>
+              <p className="font-bold text-combina-warning-text">O Modo Dia D está ativo!</p>
+              <p className="text-xs text-combina-warning-text">Acompanhe a chegada dos fornecedores, tarefas do dia e cronograma em tempo real.</p>
             </div>
           </div>
           <Link
             href={`/organizador/eventos/${id}/dia-d`}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 text-sm font-bold text-white shadow-sm hover:bg-amber-600"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-combina-serpentina px-4 text-sm font-bold text-[#22163A] hover:brightness-95"
           >
-            Abrir Modo Dia D →
+            Abrir Modo Dia D
           </Link>
         </div>
       ) : null}
@@ -106,19 +107,16 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
       {ativo ? <JornadaEvento evento={evento} tarefas={tarefas} contratacoes={doEvento} solicitacoes={solicitacoes.dados} dash={dash} /> : null}
 
       {ativo && recEvento && recEvento.categoriasFaltando.length > 0 ? (
-        <section aria-label="Recomendações para completar o evento" className="rounded-3xl border border-combina-border-focus bg-combina-primary-light/40 p-5 md:p-6 shadow-sm">
+        <section aria-label="Recomendações para completar o evento" className="rounded-3xl border border-combina-border-focus bg-combina-primary-light/40 p-5 md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-combina-primary-dark">
-                Sugestão inteligente
-              </span>
-              <h2 className="text-lg font-extrabold text-combina-dark">
+              <h2 className="font-display text-lg font-bold text-combina-dark">
                 {recEvento.mensagem}
               </h2>
             </div>
             <Link
               href={`/organizador/marketplace?eventoId=${id}`}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-combina-surface px-4 py-1.5 text-xs font-bold text-combina-dark shadow-sm hover:bg-white"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-combina-surface px-4 py-1.5 text-xs font-bold text-combina-dark hover:bg-white"
             >
               Explorar categorias <Icone nome="seta" tamanho={14} />
             </Link>
@@ -134,7 +132,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-combina-primary-light text-sm font-extrabold text-combina-primary-dark"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-combina-primary-light text-sm font-bold text-combina-primary-dark"
                   >
                     {f.nomeComercial.slice(0, 1)}
                   </span>
@@ -145,11 +143,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
                         .map((c) => CATEGORIAS[c as keyof typeof CATEGORIAS] || c)
                         .join(', ') || `${f.cidade}/${f.uf}`}
                     </span>
-                    {f.notaMedia ? (
-                      <span className="text-[11px] font-bold text-combina-primary">
-                        ★ {Number(f.notaMedia).toFixed(1)} ({f.totalAvaliacoes})
-                      </span>
-                    ) : null}
+                    {f.notaMedia ? <SeloNota nota={Number(f.notaMedia)} total={f.totalAvaliacoes} variante="compacto" /> : null}
                   </div>
                   <Icone nome="seta" tamanho={14} className="shrink-0 text-combina-text-muted" />
                 </Link>
@@ -173,7 +167,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
               return (
                 <li key={s.id}>
                   <Link href={`/organizador/solicitacoes/${s.id}`} className="group flex min-h-14 items-center gap-3 py-3 first:pt-0">
-                    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-combina-primary-light text-sm font-extrabold text-combina-primary-dark">
+                    <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-combina-primary-light text-sm font-bold text-combina-primary-dark">
                       {(s.perfilFornecedor?.nomeComercial ?? 'F').slice(0, 1)}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -224,7 +218,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
                     <Icone nome="check" tamanho={18} />
                   </span>
                   <span className="min-w-0 flex-1 truncate font-bold group-hover:underline">{c.perfilFornecedor.nomeComercial}</span>
-                  <span className="font-extrabold tabular-nums">{formatarBRL(c.valor)}</span>
+                  <span className="font-bold tabular-nums">{formatarBRL(c.valor)}</span>
                   <Icone nome="seta" tamanho={16} className="hidden shrink-0 text-combina-text-muted sm:block" />
                 </Link>
               </li>

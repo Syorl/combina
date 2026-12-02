@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
-import { Vazio } from '@/components/ui/blocos';
-import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
+import { Vazio, classeBotao } from '@/components/ui/blocos';
+import { Ingresso } from '@/components/ui/ingresso';
 import { MODOS_AGORA, STATUS_PEDIDO_AGORA } from '@/features/agora/rotulos';
 import { chamarApi } from '@/lib/api';
 import { formatarBRL, formatarData } from '@/lib/formatar';
@@ -30,21 +30,21 @@ export default async function MeusPedidosAgora() {
     <Pagina
       titulo="Meus pedidos Agora"
       acoes={
-        <Link href="/agora" className="inline-flex min-h-11 items-center rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover">
+        <Link href="/agora" className={classeBotao}>
           Pedir agora
         </Link>
       }
     >
       {!r.ok ? (
-        <p role="alert" className="rounded-2xl bg-combina-danger-bg p-4 text-sm text-combina-danger-text">
-          {r.erro}
+        <p role="alert" className="rounded-[18px] border border-combina-danger-text/20 bg-combina-danger-bg p-4 text-sm text-combina-danger-text">
+          {r.erro} Puxe a tela para baixo para tentar de novo.
         </p>
       ) : null}
       {r.ok && pedidos.length === 0 ? (
         <Vazio
           icone="caixa"
           acao={
-            <Link href="/agora" className="font-bold text-combina-primary-dark underline">
+            <Link href="/agora" className={classeBotao}>
               Ver quem está aberto
             </Link>
           }
@@ -55,19 +55,15 @@ export default async function MeusPedidosAgora() {
       <ul className="flex flex-col gap-3">
         {pedidos.map((p, i) => (
           <li key={p.id} className="anim-cascata" style={{ '--i': i } as React.CSSProperties}>
-            <Link href={`/agora/pedidos/${p.id}`} className="comprime flex items-center gap-3 rounded-[22px] bg-combina-surface p-3 shadow-card hover:shadow-hover">
-              <LogoFornecedor logoUrl={p.fornecedor?.logoUrl} tamanho="size-12" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-extrabold">{p.fornecedor?.nomeComercial}</span>
-                <span className="truncate text-sm text-combina-text-muted">
-                  {formatarData(p.criadoEm)} · {MODOS_AGORA[p.modo] ?? p.modo} · {(p.itens ?? []).map((x) => `${x.quantidade}× ${x.nome}`).join(', ')}
-                </span>
-              </span>
-              <span className="flex shrink-0 flex-col items-end gap-1">
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${COR[p.status] ?? ''}`}>{STATUS_PEDIDO_AGORA[p.status] ?? p.status}</span>
-                <span className="text-sm font-extrabold tabular-nums">{formatarBRL(p.total)}</span>
-              </span>
-            </Link>
+            <Ingresso
+              href={`/agora/pedidos/${p.id}`}
+              data={p.criadoEm}
+              icone="raio"
+              titulo={p.fornecedor?.nomeComercial ?? 'Pedido Agora'}
+              detalhe={`${formatarData(p.criadoEm)}, ${MODOS_AGORA[p.modo] ?? p.modo}: ${(p.itens ?? []).map((x) => `${x.quantidade}× ${x.nome}`).join(', ')}`}
+              valor={formatarBRL(p.total)}
+              status={<span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${COR[p.status] ?? ''}`}>{STATUS_PEDIDO_AGORA[p.status] ?? p.status}</span>}
+            />
           </li>
         ))}
       </ul>

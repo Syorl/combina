@@ -174,7 +174,7 @@ export function ListaConversas({ aberta }: Props) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-col gap-3 px-4 pt-4 md:px-0 md:pt-0">
-        <h2 className="text-2xl font-extrabold tracking-[-0.4px]" aria-hidden="true">Conversas</h2>
+        <h2 className="font-display text-2xl font-bold tracking-[-0.4px]" aria-hidden="true">Conversas</h2>
         <div className="relative">
           <label htmlFor="busca-conversas" className="sr-only">Buscar nas conversas</label>
           <Icone nome="busca" tamanho={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-combina-text-muted" />
@@ -224,7 +224,7 @@ export function ListaConversas({ aberta }: Props) {
                     : 'Nenhuma conversa ainda. Peça um orçamento a um fornecedor para começar.'}
             </p>
             {filtro === 'todas' && !termo ? (
-              <Link href="/organizador/marketplace" className="inline-flex min-h-11 items-center rounded-full bg-combina-primary px-5 text-sm font-bold text-white">Buscar fornecedores</Link>
+              <Link href="/organizador/marketplace" className="inline-flex min-h-11 items-center rounded-full bg-combina-primary px-5 text-sm font-bold text-combina-on-primary">Buscar fornecedores</Link>
             ) : null}
           </div>
         ) : null}
@@ -250,7 +250,7 @@ export function ListaConversas({ aberta }: Props) {
                     <Avatar nome={item.outraParte.nome} fotoUrl={item.outraParte.fotoUrl} tamanho="size-12" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className={`truncate ${item.naoLidas > 0 ? 'font-extrabold' : 'font-bold'}`}>{item.outraParte.nome}</span>
+                        <span className={`truncate ${item.naoLidas > 0 ? 'font-bold' : 'font-bold'}`}>{item.outraParte.nome}</span>
                         {item.ultimaMensagem ? <time dateTime={item.ultimaMensagem.data} className={`shrink-0 text-xs ${item.naoLidas > 0 ? 'font-bold text-combina-primary-dark' : 'text-combina-text-muted'}`}>{horaRelativa(item.ultimaMensagem.data)}</time> : null}
                       </span>
                       <span className="truncate text-xs text-combina-text-muted">{item.evento.nome}</span>
@@ -259,7 +259,7 @@ export function ListaConversas({ aberta }: Props) {
                         <span className="ml-auto flex shrink-0 items-center gap-1.5">
                           {item.silenciada ? <Icone nome="sinoMudo" tamanho={14} className="text-combina-text-muted" aria-label="Silenciada" /> : null}
                           {item.naoLidas > 0 ? (
-                            <span className="anim-salto flex min-w-5 items-center justify-center rounded-full bg-combina-primary px-1.5 text-[11px] font-extrabold leading-5 text-white" aria-label={`${item.naoLidas} ${item.naoLidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`}>
+                            <span className="anim-salto flex min-w-5 items-center justify-center rounded-full bg-combina-primary px-1.5 text-[11px] font-bold leading-5 text-combina-on-primary" aria-label={`${item.naoLidas} ${item.naoLidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`}>
                               {item.naoLidas > 99 ? '99+' : item.naoLidas}
                             </span>
                           ) : null}

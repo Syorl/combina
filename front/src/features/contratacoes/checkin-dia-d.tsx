@@ -24,11 +24,11 @@ const ETAPAS: Array<{ etapa: EtapaDiaD; rotuloFornecedor: string; rotuloGeral: s
 ];
 
 const CORES_ETAPA: Record<EtapaDiaD, { bg: string; texto: string; border: string }> = {
-  A_CAMINHO: { bg: 'bg-blue-50 dark:bg-blue-950/30', texto: 'text-blue-700 dark:text-blue-300', border: 'border-blue-300 dark:border-blue-800' },
-  CHEGOU: { bg: 'bg-amber-50 dark:bg-amber-950/30', texto: 'text-amber-700 dark:text-amber-300', border: 'border-amber-300 dark:border-amber-800' },
-  MONTANDO: { bg: 'bg-purple-50 dark:bg-purple-950/30', texto: 'text-purple-700 dark:text-purple-300', border: 'border-purple-300 dark:border-purple-800' },
-  PRONTO: { bg: 'bg-emerald-50 dark:bg-emerald-950/30', texto: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-300 dark:border-emerald-800' },
-  FINALIZADO: { bg: 'bg-zinc-100 dark:bg-zinc-800', texto: 'text-zinc-700 dark:text-zinc-300', border: 'border-zinc-300 dark:border-zinc-700' },
+  A_CAMINHO: { bg: 'bg-combina-info-bg', texto: 'text-combina-info-text', border: 'border-blue-300' },
+  CHEGOU: { bg: 'bg-combina-warning-bg', texto: 'text-combina-warning-text', border: 'border-combina-warning-text/40' },
+  MONTANDO: { bg: 'bg-combina-info-bg', texto: 'text-combina-info-text', border: 'border-purple-300' },
+  PRONTO: { bg: 'bg-combina-success-bg', texto: 'text-combina-success-text', border: 'border-combina-success-text/30' },
+  FINALIZADO: { bg: 'bg-combina-background', texto: 'text-combina-text-subtle', border: 'border-combina-border-base' },
 };
 
 export function CheckinDiaD({
@@ -97,15 +97,15 @@ export function CheckinDiaD({
   return (
     <section
       aria-label="Controle Dia D"
-      className="flex flex-col gap-4 rounded-2xl border-2 border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-amber-500/10 p-5 backdrop-blur-sm dark:border-amber-500/20 dark:from-amber-950/20 dark:to-amber-900/10"
+      className="bg-combina-warning-bg flex flex-col gap-4 rounded-2xl border-2 border-combina-warning-text/40 p-5 backdrop-blur-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-combina-serpentina text-[#22163A]">
             <Icone nome="relogio" tamanho={20} />
           </span>
           <div>
-            <h2 className="text-lg font-black tracking-tight text-combina-text">Modo Dia D · Check-in</h2>
+            <h2 className="font-display text-lg font-bold tracking-tight text-combina-text">Modo Dia D · Check-in</h2>
             <p className="text-xs text-combina-text-muted">
               {visao === 'fornecedor'
                 ? 'Atualize o seu status para manter o organizador informado em tempo real.'
@@ -148,8 +148,8 @@ export function CheckinDiaD({
               onClick={() => handleMudarEtapa(item.etapa)}
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-black transition-all ${
                 ehAtual
-                  ? 'bg-amber-500 text-white shadow-md ring-2 ring-amber-400 dark:bg-amber-600'
-                  : 'border border-combina-border-base bg-white text-combina-text hover:border-amber-400 hover:bg-amber-50 disabled:opacity-50 dark:border-combina-border-light dark:bg-combina-surface dark:hover:bg-amber-950/20'
+                  ? 'bg-combina-serpentina text-[#22163A] ring-2 ring-combina-serpentina'
+                  : 'border border-combina-border-base bg-white text-combina-text hover:border-combina-warning-text/40 hover:bg-combina-warning-bg disabled:opacity-50 dark:border-combina-border-light dark:bg-combina-surface'
               }`}
             >
               <Icone nome={item.icone} tamanho={16} />

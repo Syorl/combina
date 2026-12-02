@@ -36,7 +36,7 @@ export function FormRsvp({ acao, convidado }: { acao: Acao; convidado: ConviteDo
             <label
               key={valor}
               className={`flex min-h-12 cursor-pointer items-center justify-center rounded-full border-[1.5px] px-3 text-center font-bold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-combina-primary ${
-                escolha === valor ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-white text-combina-dark hover:bg-combina-background'
+                escolha === valor ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-white text-combina-dark hover:bg-combina-background'
               }`}
             >
               <input type="radio" name="resposta" value={valor} checked={escolha === valor} onChange={() => setEscolha(valor)} className="sr-only" required />

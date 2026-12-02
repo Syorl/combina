@@ -38,13 +38,13 @@ export default async function Cronograma({ params }: { params: Promise<{ id: str
             <div className="flex flex-col gap-6">
               {[...dias.entries()].map(([k, doDia]) => (
                 <section key={k} aria-label={dia(doDia[0].inicio)} className="flex flex-col gap-3">
-                  <h3 className="text-sm font-extrabold text-combina-primary-dark first-letter:uppercase">{dia(doDia[0].inicio)}</h3>
+                  <h3 className="font-display text-sm font-bold text-combina-primary-dark first-letter:uppercase">{dia(doDia[0].inicio)}</h3>
                   <ol className="relative flex flex-col gap-3 before:absolute before:bottom-2 before:left-[67px] before:top-2 before:w-0.5 before:bg-combina-border-base before:content-['']">
                     {doDia.map((i) => {
                       const automatico = i.origem === 'CONTRATACAO';
                       return (
                         <li key={`${i.origem}-${i.id}`} className="relative grid grid-cols-[56px_24px_minmax(0,1fr)] items-start gap-0">
-                          <span className="pt-3 text-right text-[15px] font-extrabold tabular-nums">{hora(i.inicio)}</span>
+                          <span className="pt-3 text-right text-[15px] font-bold tabular-nums">{hora(i.inicio)}</span>
                           <span aria-hidden="true" className="flex justify-center pt-[18px]">
                             <span className={`relative z-[1] size-3 rounded-full ring-4 ring-combina-surface ${automatico ? 'bg-combina-info-text' : 'bg-combina-primary'}`} />
                           </span>

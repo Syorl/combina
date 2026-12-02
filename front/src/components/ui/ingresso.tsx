@@ -69,8 +69,6 @@ export function Ingresso({
             <Icone nome={icone} tamanho={20} />
           </span>
         )}
-        {/* No celular o status acompanha o canhoto no topo para manter o corpo limpo. */}
-        {status ? <span className="sm:hidden">{status}</span> : null}
       </span>
 
       <span className="ingresso-corpo flex min-w-0 flex-1 items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
@@ -79,16 +77,12 @@ export function Ingresso({
             {titulo}
           </span>
           {detalhe ? <span className="truncate text-sm leading-5 text-combina-text-muted">{detalhe}</span> : null}
-          {valor ? (
-            <span className="mt-0.5 font-display text-base font-semibold leading-5 tabular-nums text-combina-dark sm:hidden">
-              {valor}
-            </span>
-          ) : null}
           {acoes ? <span className="mt-2 flex flex-wrap items-center gap-2">{acoes}</span> : null}
         </span>
 
         {valor || status ? (
-          <span className="hidden shrink-0 flex-col items-end gap-1.5 sm:flex">
+          // Valor e status saem uma vez só (sem cópia oculta por breakpoint, que confunde leitor de tela e testes).
+          <span className="flex shrink-0 flex-col items-end gap-1.5">
             {valor ? <span className="font-display text-base font-semibold leading-5 tabular-nums text-combina-dark">{valor}</span> : null}
             {status}
           </span>

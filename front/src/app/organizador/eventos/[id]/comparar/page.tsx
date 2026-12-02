@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Selo, Vazio, classeBotao, classeLink } from '@/components/ui/blocos';
@@ -14,7 +15,6 @@ import type { Evento, FornecedorPublico, Pagina as PaginaApi, PropostaComparada,
 export const metadata = { title: 'Comparar propostas' };
 
 const dinheiro = (n: number) => formatarBRL(n.toFixed(2));
-const nota = (n: number) => n.toFixed(1).replace('.', ',');
 
 /** Distância em linha reta entre os centros dos municípios (a API nunca expõe o endereço do fornecedor). */
 function distanciaKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
@@ -137,7 +137,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
   const linhas: Array<[string, (p: PropostaComparada) => React.ReactNode]> = [
     ['Valor total', (p) => (
       <div className="flex flex-col gap-1">
-        <strong className="text-[22px] font-extrabold leading-7 tracking-[-0.3px]">{dinheiro(p.valorTotal)}</strong>
+        <strong className="text-[22px] font-bold leading-7 tracking-[-0.3px]">{dinheiro(p.valorTotal)}</strong>
         {ehMenor(p) ? <span><Selo cor="verde">Menor preço</Selo></span> : destacaPreco ? <span className="text-xs text-combina-text-muted">+ {dinheiro(p.valorTotal - menor)} que a mais barata</span> : null}
       </div>
     )],
@@ -162,7 +162,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
         {p.fornecedor.notaMedia === null ? (
           <span className="text-combina-text-muted">Sem avaliações ainda</span>
         ) : (
-          <span><strong className="text-base">★ {nota(p.fornecedor.notaMedia)}</strong> <span className="text-combina-text-muted">({p.fornecedor.totalAvaliacoes})</span></span>
+          <SeloNota nota={p.fornecedor.notaMedia} total={p.fornecedor.totalAvaliacoes} />
         )}
         {ehMelhorNota(p) ? <span><Selo cor="terracota">Melhor nota</Selo></span> : null}
       </div>
@@ -191,7 +191,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
             {totaisCombo.map(([comboId, ps]) => (
               <li key={comboId} data-testid="total-combo" className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-combina-primary-light px-4 py-3 text-combina-primary-dark">
                 <span className="text-sm font-bold">Combo: {ps.map((p) => p.fornecedor.nomeComercial).join(' + ')}</span>
-                <span className="text-lg font-extrabold tabular-nums">Total do combo {dinheiro(ps.reduce((t, p) => t + p.valorTotal, 0))}</span>
+                <span className="text-lg font-bold tabular-nums">Total do combo {dinheiro(ps.reduce((t, p) => t + p.valorTotal, 0))}</span>
               </li>
             ))}
           </ul>
@@ -208,7 +208,7 @@ export default async function Comparar({ params, searchParams }: { params: Promi
                     <div className="flex items-start gap-3">
                       <LogoFornecedor logoUrl={p.fornecedor.fotoUrl} categoria={p.fornecedor.categoria} tamanho="size-12 shrink-0" />
                       <div className="flex min-w-0 flex-col">
-                        <span className="text-[17px] font-extrabold leading-[22px] text-combina-dark">{p.fornecedor.nomeComercial}</span>
+                        <span className="text-[17px] font-bold leading-[22px] text-combina-dark">{p.fornecedor.nomeComercial}</span>
                         <span className="text-xs text-combina-text-muted">{p.fornecedor.cidade}/{p.fornecedor.uf}</span>
                       </div>
                     </div>

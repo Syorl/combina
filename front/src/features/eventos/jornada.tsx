@@ -35,7 +35,7 @@ function Anel({ pct }: { pct: number }) {
           cy="60"
           r={r}
           fill="none"
-          stroke="#D9381E"
+          stroke="var(--cor-acao)"
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={circ}
@@ -45,7 +45,7 @@ function Anel({ pct }: { pct: number }) {
         />
       </svg>
       <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-extrabold tabular-nums">{pct}%</span>
+        <span className="text-3xl font-bold tabular-nums">{pct}%</span>
         <span className="text-[11px] font-semibold text-white/70">pronto</span>
       </div>
     </div>
@@ -126,7 +126,7 @@ export function JornadaEvento({
           <Anel pct={pct} />
           <div className="flex flex-1 flex-col gap-3">
             <div>
-              <p className="text-4xl font-extrabold leading-10 tracking-[-0.8px] md:text-5xl md:leading-[3.25rem]">{dias === null ? 'Data a definir' : rotuloDias(dias)}</p>
+              <p className="text-4xl font-bold leading-10 tracking-[-0.8px] md:text-5xl md:leading-[3.25rem]">{dias === null ? 'Data a definir' : rotuloDias(dias)}</p>
               <p className="text-sm text-white/70">{temData ? `${formatarData(evento.data)} · ` : ''}{evento.cidade}/{evento.uf}</p>
             </div>
             {dash ? (
@@ -153,7 +153,7 @@ export function JornadaEvento({
 
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-label="Próximos passos" className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
-          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Próximos passos</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.3px]">Próximos passos</h2>
           {passos.length === 0 ? (
             <p className="text-sm text-combina-text-muted">Tudo em dia por aqui. Acompanhe as tarefas e a linha do tempo.</p>
           ) : (
@@ -171,13 +171,13 @@ export function JornadaEvento({
         </section>
 
         <section aria-label="Linha do tempo" className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
-          <h2 className="text-xl font-extrabold tracking-[-0.3px]">Linha do tempo</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.3px]">Linha do tempo</h2>
           <ol className="relative flex flex-col gap-4 border-l-2 border-combina-border-base pl-5">
             {marcos.map((m, i) => (
               <li key={i} className="relative anim-entrar" style={{ ['--i' as string]: i }}>
                 <span aria-hidden="true" className={`absolute -left-[27px] top-1 size-3 rounded-full border-2 border-white ${m.urgente ? 'bg-combina-warning-text' : i === marcos.length - 1 && m.texto.startsWith('Dia do evento') ? 'bg-combina-primary' : 'bg-combina-dark'}`} />
                 <p className="text-xs font-bold text-combina-text-muted">{formatarData(m.quando.toISOString(), false)}</p>
-                {m.href ? <Link href={m.href} className="text-sm font-semibold text-combina-primary-dark underline underline-offset-2">{m.texto}</Link> : <p className="text-sm font-extrabold">{m.texto}</p>}
+                {m.href ? <Link href={m.href} className="text-sm font-semibold text-combina-primary-dark underline underline-offset-2">{m.texto}</Link> : <p className="text-sm font-bold">{m.texto}</p>}
               </li>
             ))}
           </ol>

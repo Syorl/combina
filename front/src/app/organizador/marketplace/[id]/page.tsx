@@ -135,9 +135,9 @@ export default async function PaginaFornecedor({
                 {fornecedor.servicos.map((x) => (
                   <li key={x.id} className="flex flex-col gap-1.5 rounded-2xl bg-combina-background p-4">
                     <span className="text-xs font-bold text-combina-primary-dark">{CATEGORIAS[x.categoria]}</span>
-                    <p className="font-extrabold leading-6">{x.titulo}</p>
+                    <p className="font-bold leading-6">{x.titulo}</p>
                     <p className="line-clamp-3 text-sm leading-5 text-combina-text-subtle">{x.descricao}</p>
-                    <p className="mt-auto pt-1 text-sm">{x.precoBase ? <>a partir de <strong className="font-extrabold tabular-nums">{formatarBRL(x.precoBase)}</strong></> : <span className="text-combina-text-muted">Preço sob consulta</span>}</p>
+                    <p className="mt-auto pt-1 text-sm">{x.precoBase ? <>a partir de <strong className="font-bold tabular-nums">{formatarBRL(x.precoBase)}</strong></> : <span className="text-combina-text-muted">Preço sob consulta</span>}</p>
                   </li>
                 ))}
               </ul>
@@ -153,7 +153,7 @@ export default async function PaginaFornecedor({
                     <Avatar nome={a.organizador.primeiroNome} fotoUrl={a.organizador.fotoUrl} tamanho="size-10" />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                        <span className="font-extrabold">{a.organizador.primeiroNome}</span>
+                        <span className="font-bold">{a.organizador.primeiroNome}</span>
                         <span className="font-bold text-combina-primary-dark" aria-label={`${formatarNota(a.nota)} de 5`}>★ {formatarNota(a.nota)}</span>
                         <time dateTime={a.criadoEm} className="text-xs text-combina-text-muted">{formatarData(a.criadoEm, false)}</time>
                       </p>
@@ -176,7 +176,7 @@ export default async function PaginaFornecedor({
 
         {/* Lateral: o pedido de orçamento sempre à mão (fixa no computador). */}
         <aside aria-label="Pedir orçamento" className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6">
-          <Secao titulo="Pedir orçamento" id="pedir" tom="destaque" descricao={aPartirDe ? <>Preços a partir de <strong className="text-[15px] font-extrabold text-combina-dark">{aPartirDe}</strong>. A proposta chega com valor, sinal e o que está incluso.</> : 'A proposta chega com valor, sinal e o que está incluso.'}>
+          <Secao titulo="Pedir orçamento" id="pedir" tom="destaque" descricao={aPartirDe ? <>Preços a partir de <strong className="text-[15px] font-bold text-combina-dark">{aPartirDe}</strong>. A proposta chega com valor, sinal e o que está incluso.</> : 'A proposta chega com valor, sinal e o que está incluso.'}>
             {ativos.length === 0 ? (
               <Vazio icone="calendario" acao={<Link href="/organizador/eventos/novo" className={classeBotao}>Criar evento</Link>}>
                 Para pedir orçamento, crie um evento com data futura.
@@ -214,7 +214,7 @@ function AvaliacoesPaginacao({ id, pagina, totalPaginas }: { id: string; pagina:
     <nav aria-label="Paginação das avaliações" className="flex items-center justify-between text-sm">
       {pagina > 1 ? <Link href={href(pagina - 1)} className={classeLink}>← Anteriores</Link> : <span />}
       <span>Página {pagina} de {totalPaginas}</span>
-      {pagina < totalPaginas ? <Link href={href(pagina + 1)} className={classeLink}>Próximas →</Link> : <span />}
+      {pagina < totalPaginas ? <Link href={href(pagina + 1)} className={classeLink}>Próximas</Link> : <span />}
     </nav>
   );
 }

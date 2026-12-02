@@ -42,7 +42,7 @@ function Aguardando({ p, aoCancelar, cancelando }: { p: PedidoAgora; aoCancelar:
         <span aria-hidden="true" className="agora-onda absolute inset-3 rounded-full" />
         <Anel fracao={resta / DEZ_MIN} tamanho={200} espessura={12} urgente={resta < 2 * 60_000}>
           <div className="flex flex-col items-center">
-            <span className="text-[40px] font-extrabold leading-none tabular-nums" aria-hidden="true">
+            <span className="text-[40px] font-bold leading-none tabular-nums" aria-hidden="true">
               {agora ? mmss(resta) : '10:00'}
             </span>
             <span className="mt-1 text-xs font-bold text-combina-text-muted">para responder</span>
@@ -50,7 +50,7 @@ function Aguardando({ p, aoCancelar, cancelando }: { p: PedidoAgora; aoCancelar:
         </Anel>
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-extrabold">Aguardando o fornecedor</h2>
+        <h2 className="font-display text-xl font-bold">Aguardando o fornecedor</h2>
         <p className="max-w-xs text-sm text-combina-text-muted">{p.fornecedor.nomeComercial} recebeu agora e tem até 10 minutos para aceitar. Você é avisado aqui na hora.</p>
         <p className="sr-only" aria-live="polite">
           {agora ? `Faltam ${Math.ceil(resta / 60_000)} minutos` : ''}
@@ -84,13 +84,13 @@ function LinhaDoTempo({ p }: { p: PedidoAgora }) {
               initial={false}
               animate={{ scale: agoraAqui ? 1.08 : 1 }}
               transition={MOLA}
-              className={`relative grid size-12 shrink-0 place-items-center rounded-full text-xl transition-colors ${feito ? 'bg-combina-primary text-white shadow-marca' : 'bg-combina-background grayscale'}`}
+              className={`relative grid size-12 shrink-0 place-items-center rounded-full text-xl transition-colors ${feito ? 'bg-combina-primary text-combina-on-primary shadow-marca' : 'bg-combina-background grayscale'}`}
             >
               {agoraAqui ? <span className="agora-onda absolute inset-0 rounded-full" /> : null}
               <span className="relative">{e.emoji}</span>
             </m.span>
             <div className="flex min-w-0 flex-col justify-center pt-1">
-              <span className={`text-base font-extrabold ${feito ? '' : 'text-combina-text-muted'}`}>
+              <span className={`text-base font-bold ${feito ? '' : 'text-combina-text-muted'}`}>
                 {e.titulo}
                 <span className="sr-only">{feito ? ' (feito)' : ' (ainda não)'}</span>
               </span>
@@ -121,10 +121,10 @@ function Encerrado({ p }: { p: PedidoAgora }) {
       <span aria-hidden="true" className="text-6xl">
         {emoji}
       </span>
-      <h2 className="text-xl font-extrabold">{titulo}</h2>
+      <h2 className="font-display text-xl font-bold">{titulo}</h2>
       <p className="max-w-sm text-sm text-combina-text-muted">{texto}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
-        <Link href="/agora#abertos" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover">
+        <Link href="/agora#abertos" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
           <Icone nome="busca" tamanho={18} /> Tentar outro fornecedor
         </Link>
         <Link href={`/agora/fornecedores/${p.fornecedor.id}`} className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-combina-border-focus px-5 font-bold hover:bg-combina-background">
@@ -153,7 +153,7 @@ function Estrelas({ valor, aoMudar, rotulo, tamanho = 'text-4xl' }: { valor: num
           whileTap={{ scale: 0.85 }}
           animate={{ scale: valor >= n ? [1, 1.25, 1] : 1 }}
           transition={{ duration: 0.25, delay: valor >= n ? (n - 1) * 0.04 : 0 }}
-          className={`sem-pilula leading-none ${tamanho} ${valor >= n ? 'text-amber-400 drop-shadow' : 'text-combina-border-focus'}`}
+          className={`sem-pilula leading-none ${tamanho} ${valor >= n ? 'text-combina-warning-text drop-shadow' : 'text-combina-border-focus'}`}
         >
           ★
         </m.button>
@@ -184,7 +184,7 @@ function AvaliarItens({ p, aoTerminar }: { p: PedidoAgora; aoTerminar: () => voi
   return (
     <m.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={MOLA} aria-labelledby="titulo-itens" className="flex flex-col gap-4">
       <div>
-        <h2 id="titulo-itens" className="text-lg font-extrabold">
+        <h2 id="titulo-itens" className="font-display text-lg font-bold">
           E os itens?
         </h2>
         <p className="text-sm text-combina-text-muted">Opcional. Avalie só os que quiser.</p>
@@ -210,7 +210,7 @@ function AvaliarItens({ p, aoTerminar }: { p: PedidoAgora; aoTerminar: () => voi
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={enviar} disabled={pendente || Object.keys(notas).length === 0} className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50">
+        <button type="button" onClick={enviar} disabled={pendente || Object.keys(notas).length === 0} className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-50">
           Enviar notas dos itens
         </button>
         <button type="button" onClick={aoTerminar} className="min-h-12 rounded-full px-4 font-bold text-combina-text-muted hover:bg-combina-background">
@@ -243,7 +243,7 @@ function Avaliacao({ p, aoAvaliar }: { p: PedidoAgora; aoAvaliar: () => void }) 
   return (
     <section aria-labelledby="titulo-avaliar" className="flex flex-col items-center gap-4 text-center">
       <div>
-        <h2 id="titulo-avaliar" className="text-lg font-extrabold">
+        <h2 id="titulo-avaliar" className="font-display text-lg font-bold">
           Como foi? Leva 10 segundos.
         </h2>
         <p className="text-sm text-combina-text-muted">{p.fornecedor.nomeComercial}</p>
@@ -262,7 +262,7 @@ function Avaliacao({ p, aoAvaliar }: { p: PedidoAgora; aoAvaliar: () => void }) 
                     aria-pressed={on}
                     disabled={!on && etiquetas.length >= 3}
                     onClick={() => setEtiquetas((e) => (on ? e.filter((x) => x !== k) : [...e, k]))}
-                    className={`min-h-10 rounded-full border-[1.5px] px-3.5 text-sm font-bold transition-colors disabled:opacity-40 ${on ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-base hover:border-combina-primary'}`}
+                    className={`min-h-10 rounded-full border-[1.5px] px-3.5 text-sm font-bold transition-colors disabled:opacity-40 ${on ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-base hover:border-combina-primary'}`}
                   >
                     {on ? '✓ ' : ''}
                     {rot}
@@ -271,7 +271,7 @@ function Avaliacao({ p, aoAvaliar }: { p: PedidoAgora; aoAvaliar: () => void }) 
               })}
             </div>
             <input value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={280} aria-label="Comentário (opcional)" placeholder="Quer dizer mais alguma coisa? (opcional)" className="w-full max-w-md rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base" />
-            <button type="button" onClick={enviar} disabled={pendente} className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50">
+            <button type="button" onClick={enviar} disabled={pendente} className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-50">
               Enviar avaliação
             </button>
           </m.div>
@@ -322,13 +322,13 @@ export function Acompanhamento({ inicial }: { inicial: PedidoAgora }) {
       <div className="flex items-center gap-3">
         <LogoFornecedor logoUrl={p.fornecedor.logoUrl} tamanho="size-12" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-extrabold">{p.fornecedor.nomeComercial}</p>
+          <p className="truncate font-bold">{p.fornecedor.nomeComercial}</p>
           <p className="text-sm text-combina-text-muted">
             {MODOS_AGORA[p.modo]} · {total}
             {p.horario ? ` · para ${horaCurta(p.horario)}` : ''}
           </p>
         </div>
-        <span role="status" className={`rounded-full px-3 py-1 text-xs font-extrabold ${final && p.status !== 'CONCLUIDO' ? 'bg-combina-danger-bg text-combina-danger-text' : p.status === 'CONCLUIDO' ? 'bg-combina-success-bg text-combina-success-text' : 'bg-combina-primary-light text-combina-primary-dark'}`}>
+        <span role="status" className={`rounded-full px-3 py-1 text-xs font-bold ${final && p.status !== 'CONCLUIDO' ? 'bg-combina-danger-bg text-combina-danger-text' : p.status === 'CONCLUIDO' ? 'bg-combina-success-bg text-combina-success-text' : 'bg-combina-primary-light text-combina-primary-dark'}`}>
           {STATUS_PEDIDO_AGORA[p.status]}
         </span>
       </div>
@@ -359,7 +359,7 @@ export function Acompanhamento({ inicial }: { inicial: PedidoAgora }) {
       <CartaoFidelidadeAgora perfilFornecedorId={p.fornecedor.id} recarregarEm={p.status} />
 
       <details className="group rounded-[24px] bg-combina-surface p-5 shadow-card">
-        <summary className="flex cursor-pointer list-none items-center justify-between font-extrabold">
+        <summary className="flex cursor-pointer list-none items-center justify-between font-bold">
           Itens do pedido
           <Icone nome="seta" tamanho={16} className="rotate-90 transition-transform group-open:-rotate-90" />
         </summary>
@@ -367,7 +367,7 @@ export function Acompanhamento({ inicial }: { inicial: PedidoAgora }) {
           {p.itens.map((i, k) => (
             <li key={`${i.itemId}-${k}`} className="flex justify-between gap-3">
               <span>
-                <span className="font-extrabold tabular-nums">{i.quantidade}×</span> {i.nome}
+                <span className="font-bold tabular-nums">{i.quantidade}×</span> {i.nome}
               </span>
               <span className="tabular-nums">{formatarBRL((Number(i.precoUnitario) * i.quantidade).toFixed(2))}</span>
             </li>
@@ -390,7 +390,7 @@ export function Acompanhamento({ inicial }: { inicial: PedidoAgora }) {
               <span className="tabular-nums">−{formatarBRL(p.descontoFidelidade)}</span>
             </li>
           ) : null}
-          <li className="flex justify-between border-t border-combina-border-light pt-2 font-extrabold">
+          <li className="flex justify-between border-t border-combina-border-light pt-2 font-bold">
             <span>Total</span>
             <span className="tabular-nums">{total}</span>
           </li>

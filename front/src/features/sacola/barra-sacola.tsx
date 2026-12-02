@@ -43,13 +43,13 @@ export function BarraSacola() {
         type="button"
         onClick={abrirSacola}
         aria-haspopup="dialog"
-        className="anim-sacola pointer-events-auto flex min-h-14 w-full items-center gap-3 rounded-full bg-combina-primary px-4 text-left text-white shadow-marca"
+        className="anim-sacola pointer-events-auto flex min-h-14 w-full items-center gap-3 rounded-full bg-combina-primary px-4 text-left text-combina-on-primary shadow-marca"
       >
         <span aria-hidden="true" className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15">
           <Icone nome="sacola" tamanho={18} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="font-extrabold">Ver sacola</span>
+          <span className="font-bold">Ver sacola</span>
           <span className="truncate text-xs text-white/85">{sacola.fornecedor?.nome}</span>
         </span>
         <span className="shrink-0 text-right text-sm font-bold tabular-nums">
@@ -74,7 +74,7 @@ export function BotaoSacola() {
     >
       <Icone nome="sacola" />
       {n > 0 ? (
-        <span key={n} aria-hidden="true" className="anim-salto absolute right-0.5 top-0.5 flex min-w-[18px] items-center justify-center rounded-full border-2 border-combina-surface bg-combina-primary px-1 text-[10px] font-extrabold leading-4 text-white tabular-nums">
+        <span key={n} aria-hidden="true" className="anim-salto absolute right-0.5 top-0.5 flex min-w-[18px] items-center justify-center rounded-full border-2 border-combina-surface bg-combina-primary px-1 text-[10px] font-bold leading-4 text-combina-on-primary tabular-nums">
           {n > 99 ? '99+' : n}
         </span>
       ) : null}
@@ -112,7 +112,7 @@ export function PainelSacola() {
           clearTimeout(relogio.current);
           setAviso(null);
         }}
-        className="min-h-11 rounded-full px-4 font-extrabold underline"
+        className="min-h-11 rounded-full px-4 font-bold underline"
       >
         Desfazer
       </button>
@@ -129,12 +129,12 @@ export function PainelSacola() {
           </span>
           <p className="font-bold">A sacola está vazia</p>
           <p className="max-w-[32ch] text-sm text-combina-text-muted">Escolha itens num fornecedor do Combina Agora e eles aparecem aqui.</p>
-          <Link href="/agora" className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">Ver quem está aberto</Link>
+          <Link href="/agora" className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover">Ver quem está aberto</Link>
         </div>
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
-            <Link href={sacola.fornecedor.href} className="flex min-h-11 min-w-0 items-center gap-2 font-extrabold hover:underline">
+            <Link href={sacola.fornecedor.href} className="flex min-h-11 min-w-0 items-center gap-2 font-bold hover:underline">
               <Icone nome="loja" tamanho={18} className="text-combina-primary" />
               <span className="truncate">{sacola.fornecedor.nome}</span>
             </Link>
@@ -171,7 +171,7 @@ export function PainelSacola() {
                   >
                     <Icone nome={item.quantidade === 1 ? 'lixeira' : 'menos'} tamanho={16} />
                   </button>
-                  <span aria-live="polite" className="w-6 text-center text-sm font-extrabold tabular-nums">{item.quantidade}</span>
+                  <span aria-live="polite" className="w-6 text-center text-sm font-bold tabular-nums">{item.quantidade}</span>
                   <button type="button" aria-label={`Mais um ${item.nome}`} onClick={() => alterarQuantidade(i, item.quantidade + 1)} disabled={item.quantidade >= 99} className={botaoQtd}>
                     <Icone nome="mais" tamanho={16} />
                   </button>
@@ -181,10 +181,10 @@ export function PainelSacola() {
           </ul>
           <div className="flex items-center justify-between border-t border-combina-border-light pt-3 text-sm">
             <span className="text-combina-text-muted">Subtotal ({itensTexto(n)})</span>
-            <span className="text-lg font-extrabold tabular-nums">{formatarReais(totalValor(sacola))}</span>
+            <span className="text-lg font-bold tabular-nums">{formatarReais(totalValor(sacola))}</span>
           </div>
           <p className="text-xs text-combina-text-muted">Taxa de entrega e o total final aparecem na confirmação do pedido.</p>
-          <Link href={`${sacola.fornecedor.href}${sacola.fornecedor.href.includes('?') ? '&' : '?'}finalizar=1`} className="sticky bottom-0 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-6 font-extrabold text-white shadow-marca hover:bg-combina-primary-hover">
+          <Link href={`${sacola.fornecedor.href}${sacola.fornecedor.href.includes('?') ? '&' : '?'}finalizar=1`} className="sticky bottom-0 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary shadow-marca hover:bg-combina-primary-hover">
             Continuar o pedido • {formatarReais(totalValor(sacola))}
           </Link>
         </>
