@@ -218,14 +218,18 @@ export class GruposService {
 
     await this.prisma.$transaction(async (tx) => {
       for (const item of dto.itens) {
-        await tx.participanteGrupoAgora.update({
-          where: { id: item.participanteId },
+        // Só participantes deste grupo (evita IDOR entre grupos).
+        const { count } = await tx.participanteGrupoAgora.updateMany({
+          where: { id: item.participanteId, grupoId: grupo.id },
           data: {
             valorIndividual:
               item.valor !== undefined && item.valor !== null ? new Prisma.Decimal(item.valor) : undefined,
             acertou: item.acertou !== undefined ? item.acertou : undefined,
           },
         });
+        if (count === 0) {
+          throw new NotFoundException('Participante não encontrado neste grupo.');
+        }
       }
 
       await tx.grupoAgora.update({

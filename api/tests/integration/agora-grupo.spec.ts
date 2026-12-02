@@ -411,6 +411,25 @@ describe('Combina Agora — Pedido Aberto, Link da Galera, Avaliação e Selos (
 
       expect(resPresencaInvalida.status).toBe(403);
       expect(resPresencaInvalida.body.message).toContain('outro grupo');
+
+      // 6. Divisão do Grupo B não pode alterar participante do Grupo A (IDOR) -> 404
+      const resGrupoA = await request(app.getHttpServer())
+        .get(`/agora/grupos/${resGA.body.id}`)
+        .set('Authorization', `Bearer ${tokenCliente}`);
+      const invasor = resGrupoA.body.participantes.find((p: any) => p.apelido === 'Invasor');
+      expect(invasor).toBeDefined();
+
+      const resDivisaoCruzada = await request(app.getHttpServer())
+        .patch(`/agora/grupos/${resGB.body.id}/divisao`)
+        .set('Authorization', `Bearer ${tokenCliente}`)
+        .send({ itens: [{ participanteId: invasor.id, valor: 1, acertou: true }] });
+      expect(resDivisaoCruzada.status).toBe(404);
+
+      const resGrupoADepois = await request(app.getHttpServer())
+        .get(`/agora/grupos/${resGA.body.id}`)
+        .set('Authorization', `Bearer ${tokenCliente}`);
+      const invasorDepois = resGrupoADepois.body.participantes.find((p: any) => p.apelido === 'Invasor');
+      expect(invasorDepois.acertou).not.toBe(true);
     });
   });
 
