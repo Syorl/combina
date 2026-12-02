@@ -129,7 +129,7 @@ export class AuthService {
       throw new UnauthorizedException('E-mail ou senha inválidos');
     }
     await this.auditoria.registrar({ acao: 'LOGIN_OK', atorId: usuario.id, alvoTipo: 'usuario', alvoId: usuario.id });
-    return this.criarSessao(usuario, contexto);
+    return this.criarSessao(usuario, contexto, dto.lembrar === true);
   }
 
   /** Sempre termina sem erro, exista ou não a conta, para não permitir descobrir e-mails cadastrados. */
@@ -263,12 +263,16 @@ export class AuthService {
     await this.prisma.sessaoUsuario.updateMany({ where: { usuarioId, revogadaEm: null }, data: { revogadaEm: new Date() } });
   }
 
-  private async criarSessao(usuario: Usuario, contexto?: ContextoLogin): Promise<Sessao> {
+  private async criarSessao(usuario: Usuario, contexto?: ContextoLogin, lembrar = false): Promise<Sessao> {
     const sessao = await this.prisma.sessaoUsuario.create({
       data: { usuarioId: usuario.id, dispositivo: resumirDispositivo(contexto?.userAgent), ipMascarado: mascararIp(ipAtual()) },
       select: { id: true },
     });
-    const accessToken = await this.jwt.signAsync({ sub: usuario.id, perfil: usuario.perfil, v: usuario.versaoSessao, sid: sessao.id });
+    // "Manter conectado" estende só a validade; a sessão continua revogável (sid + versaoSessao).
+    const accessToken = await this.jwt.signAsync(
+      { sub: usuario.id, perfil: usuario.perfil, v: usuario.versaoSessao, sid: sessao.id },
+      lembrar ? { expiresIn: '30d' } : undefined,
+    );
     return { accessToken, usuario: paraPublico(usuario) };
   }
 }

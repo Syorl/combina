@@ -96,6 +96,19 @@ describe('AuthService', () => {
       expect(sessao.usuario.email).toBe('ana@exemplo.com');
     });
 
+    it('com "Manter conectado" o token vale 30 dias; sem, fica na validade padrão', async () => {
+      const { service, usuarios, jwt } = montar();
+      usuarios.buscarPorEmail.mockResolvedValue(await criarUsuario());
+
+      const lembrando = await service.login({ email: 'ana@exemplo.com', senha: 'senha-original', lembrar: true });
+      const normal = await service.login({ email: 'ana@exemplo.com', senha: 'senha-original' });
+
+      const { iat, exp } = jwt.verify<{ iat: number; exp: number }>(lembrando.accessToken);
+      expect(exp - iat).toBe(30 * 24 * 3600);
+      // O JwtService de teste não tem validade padrão: sem "lembrar", nada de 30 dias.
+      expect(jwt.verify<{ exp?: number }>(normal.accessToken).exp).toBeUndefined();
+    });
+
     it('recusa senha errada e e-mail inexistente com o mesmo erro', async () => {
       const { service, usuarios } = montar();
       usuarios.buscarPorEmail.mockResolvedValueOnce(await criarUsuario()).mockResolvedValueOnce(null);

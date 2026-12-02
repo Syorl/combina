@@ -32,7 +32,7 @@ export class AuthController {
   @Throttle(LIMITE_SENSIVEL)
   async recuperarSenha(@Body() dto: RecuperarSenhaDto): Promise<{ mensagem: string }> {
     await this.auth.solicitarRecuperacao(dto.email);
-    return { mensagem: 'Se o e-mail estiver cadastrado, enviaremos um link para redefinir a senha.' };
+    return { mensagem: 'Se existir uma conta com esse e-mail, você vai receber o link em alguns minutos. Confira também a caixa de spam.' };
   }
 
   @Post('redefinir-senha')
