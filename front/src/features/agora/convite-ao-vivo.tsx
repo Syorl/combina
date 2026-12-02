@@ -17,10 +17,9 @@ import {
 interface Props {
   codigo: string;
   conviteInicial: ConvitePublico;
-  temTokenCookie: boolean;
 }
 
-export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props) {
+export function ConviteAoVivo({ codigo, conviteInicial }: Props) {
   const router = useRouter();
   const [convite, setConvite] = useState<ConvitePublico>(conviteInicial);
   // `router.refresh()` (depois de entrar, votar ou trocar apelido) traz um convite novo do servidor: adota-o.
@@ -42,7 +41,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
   const [isPending, startTransition] = useTransition();
 
   const meuParticipante = convite.meuParticipante;
-  const estaAutenticado = temTokenCookie || Boolean(meuParticipante);
+  const estaAutenticado = Boolean(meuParticipante);
   const expirou = segundosRestantes <= 0;
 
   // Atualiza contagem regressiva a cada segundo

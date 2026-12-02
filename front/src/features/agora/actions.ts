@@ -204,8 +204,6 @@ export async function cancelarChamado(id: string): Promise<Resultado<null>> {
 const CODIGO_GRUPO = /^[0-9a-f]{32}$/;
 
 const NOME_COOKIE_CONVITE = (codigo: string) => `agora_convite_${codigo}`;
-/** Id do participante (não é credencial: voto e presença seguem pelo token); só para achar "quem sou eu" na lista pública. */
-const NOME_COOKIE_PARTICIPANTE = (codigo: string) => `agora_convite_${codigo}_id`;
 
 /**
  * Cria um grupo da galera a partir de pedido, chamado ou com 2 a 4 opções de fornecedor.
@@ -332,12 +330,7 @@ export async function buscarConvitePublico(codigo: string): Promise<ConvitePubli
   const r = await chamarApi<ConvitePublico>(`/agora/convite/${codigo}`, {
     headers: token ? { 'X-Participante': token } : undefined,
   });
-  if (!r.ok || !r.dados) return null;
-
-  // A API não devolve `meuParticipante`: acha pelo id guardado ao entrar (só com o token junto).
-  const meuId = token ? cookieStore.get(NOME_COOKIE_PARTICIPANTE(codigo))?.value : undefined;
-  const eu = meuId ? r.dados.participantes?.find((p) => p.id === meuId) : undefined;
-  return { ...r.dados, meuParticipante: r.dados.meuParticipante ?? eu ?? null };
+  return r.ok && r.dados ? r.dados : null;
 }
 
 /**
@@ -375,15 +368,6 @@ export async function entrarConvitePublico(
     path: '/',
     maxAge: 48 * 3600, // 48 horas de validade
   });
-  if (r.dados.participanteId) {
-    cookieStore.set(NOME_COOKIE_PARTICIPANTE(codigo), r.dados.participanteId, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SEGURO !== 'false',
-      path: '/',
-      maxAge: 48 * 3600,
-    });
-  }
 
   revalidatePath(`/agora/convite/${codigo}`);
   return { ok: true };
@@ -457,7 +441,6 @@ export async function sairConvitePublico(codigo: string): Promise<void> {
   if (!CODIGO_GRUPO.test(codigo)) return;
   const cookieStore = await cookies();
   cookieStore.delete(NOME_COOKIE_CONVITE(codigo));
-  cookieStore.delete(NOME_COOKIE_PARTICIPANTE(codigo));
   revalidatePath(`/agora/convite/${codigo}`);
 }
 

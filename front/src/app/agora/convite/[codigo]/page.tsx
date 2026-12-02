@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { Icone, Logo } from '@/components/ui/icones';
 import { buscarConvitePublico } from '@/features/agora/actions';
@@ -45,8 +44,6 @@ export default async function PaginaConviteAgora({ params }: Props) {
     notFound();
   }
 
-  const cookieStore = await cookies();
-  const token = cookieStore.get(`agora_convite_${codigo}`)?.value;
   const convite = await buscarConvitePublico(codigo);
   // Código que não existe: 404 (nunca um convite de exemplo no lugar).
   if (!convite) notFound();
@@ -74,7 +71,6 @@ export default async function PaginaConviteAgora({ params }: Props) {
         <ConviteAoVivo
           codigo={codigo}
           conviteInicial={convite}
-          temTokenCookie={Boolean(token)}
         />
       </main>
     </div>
