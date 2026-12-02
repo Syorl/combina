@@ -1,6 +1,6 @@
 'use client';
 
-import { io, type Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import { obterTicketChat } from '@/features/chat/actions';
 import { totalNaoLidas } from './actions';
 
@@ -17,6 +17,7 @@ export interface AvisoConversa {
 let socket: Socket | null = null;
 let total = -1; // -1 = ainda não definido (quem lê usa o valor do servidor)
 let temporizador: ReturnType<typeof setTimeout> | null = null;
+let atrasoConexao: ReturnType<typeof setTimeout> | null = null;
 let usuarios = 0;
 const ouvintesTotal = new Set<() => void>();
 const ouvintesAviso = new Set<(a: AvisoConversa) => void>();
@@ -47,11 +48,19 @@ export function iniciar(inicial: number): () => void {
   if (usuarios === 1) {
     total = inicial;
     avisarTotal();
-    void conectar();
+    // Adia o carregamento do socket.io-client para depois da hidratação inicial (melhora TBT nas páginas logadas).
+    atrasoConexao = setTimeout(() => {
+      atrasoConexao = null;
+      if (usuarios > 0) void conectar();
+    }, 1200);
   }
   return () => {
     usuarios -= 1;
     if (usuarios === 0) {
+      if (atrasoConexao) {
+        clearTimeout(atrasoConexao);
+        atrasoConexao = null;
+      }
       socket?.disconnect();
       socket = null;
     }
@@ -59,7 +68,7 @@ export function iniciar(inicial: number): () => void {
 }
 
 async function conectar() {
-  const primeiro = await obterTicketChat();
+  const [primeiro, { io }] = await Promise.all([obterTicketChat(), import('socket.io-client')]);
   if (!primeiro.ok || usuarios === 0) return;
   let ticket: string | null = primeiro.ticket;
   socket = io(primeiro.url || undefined, {

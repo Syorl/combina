@@ -1,32 +1,8 @@
 import type { NextConfig } from 'next';
 
-function origensDeConexao(): string[] {
-  const fontes = new Set<string>(["'self'"]);
-  const candidatas = [
-    process.env.NEXT_PUBLIC_SOCKET_URL,
-    process.env.SOCKET_URL_PUBLICA,
-    process.env.SITE_URL,
-  ];
-  for (const bruta of candidatas) {
-    if (!bruta) continue;
-    try {
-      const url = new URL(bruta.trim());
-      if (url.protocol === 'https:' || url.protocol === 'http:') {
-        fontes.add(url.origin);
-        const wsProto = url.protocol === 'https:' ? 'wss:' : 'ws:';
-        fontes.add(`${wsProto}//${url.host}`);
-      }
-    } catch {
-      // ignora valor inválido
-    }
-  }
-  return [...fontes];
-}
-
 function cabecalhosSeguranca(): Array<{ key: string; value: string }> {
   const emProducao = process.env.NODE_ENV === 'production';
   const httpsAtivo = emProducao && process.env.COOKIE_SEGURO !== 'false';
-  const connectSrc = origensDeConexao().join(' ');
 
   const lista: Array<{ key: string; value: string }> = [
     { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -39,26 +15,7 @@ function cabecalhosSeguranca(): Array<{ key: string; value: string }> {
     lista.push({ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' });
   }
 
-  // Em produção (App Hosting / Cloud Run, sem nginx na frente), o próprio Next envia a CSP.
-  // No deploy em VPS atrás do nginx, defina CSP_NO_NEXT=false para evitar cabeçalho duplicado.
-  if (emProducao && process.env.CSP_NO_NEXT !== 'false') {
-    lista.push({
-      key: 'Content-Security-Policy',
-      value: [
-        "default-src 'self'",
-        "script-src 'self' 'unsafe-inline'",
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob: https://tile.openstreetmap.org",
-        "font-src 'self' data:",
-        `connect-src ${connectSrc}`,
-        "frame-ancestors 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "object-src 'none'",
-      ].join('; '),
-    });
-  }
-
+  // A CSP é aplicada em runtime em `src/proxy.ts` para ler `SOCKET_URL_PUBLICA` do ambiente sem exigir rebuild.
   return lista;
 }
 

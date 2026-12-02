@@ -336,8 +336,14 @@ function Calculadora({ filtros }: { filtros: FiltrosAgora }) {
   const [horas, setHoras] = useState(3);
   const [servidor, setServidor] = useState<{ chave: string; linhas: LinhaCalculo[] } | null>(null);
   const chave = `${pessoas}-${horas}-${filtros.combo ?? ''}`;
+  const primeiraVez = useRef(true);
 
   useEffect(() => {
+    // Na carga inicial já temos o cálculo local idêntico; evita disparar Server Action no caminho crítico.
+    if (primeiraVez.current) {
+      primeiraVez.current = false;
+      return;
+    }
     const t = setTimeout(async () => {
       const r = await calcularQuantidades(pessoas, horas, filtros.combo);
       if (r.ok && Array.isArray(r.dados.itens)) setServidor({ chave, linhas: r.dados.itens });

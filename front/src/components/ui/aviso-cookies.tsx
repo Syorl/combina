@@ -28,11 +28,11 @@ export function AvisoCookies() {
   return (
     <aside
       aria-label="Aviso de cookies"
-      className="vidro-regular vidro-pop fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-md flex-col gap-3 border border-combina-border-base p-4 text-sm md:inset-x-auto md:bottom-4 md:left-4 md:mx-0"
+      className="vidro-regular vidro-pop fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-xs items-center justify-between gap-3 border border-combina-border-base px-3.5 py-2.5 text-xs leading-4 md:inset-x-auto md:bottom-4 md:left-4 md:mx-0 md:max-w-sm"
     >
-      <p>
-        Usamos só <strong>cookies essenciais e de preferência</strong> (sessão, tema e cidade), sem anúncios nem rastreadores. Veja a{' '}
-        <Link href="/privacidade#cookies" className="font-bold text-combina-primary-dark underline underline-offset-2">Política de privacidade</Link>.
+      <p className="text-combina-text-subtle">
+        Só <strong className="text-combina-dark">cookies essenciais</strong> (sessão, tema e cidade).{' '}
+        <Link href="/privacidade#cookies" className="font-bold text-combina-primary-dark underline underline-offset-2">Privacidade</Link>.
       </p>
       <button
         type="button"
@@ -44,7 +44,7 @@ export function AvisoCookies() {
           }
           setFechado(true);
         }}
-        className="sem-pilula inline-flex min-h-11 items-center justify-center self-end rounded-full bg-combina-dark px-5 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
+        className="sem-pilula inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-combina-dark px-4 text-xs font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
       >
         Entendi
       </button>
