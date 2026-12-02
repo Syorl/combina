@@ -46,7 +46,7 @@ export default async function Pagamentos({ searchParams }: { searchParams: Promi
   return (
     <Pagina titulo="Pagamentos">
       <Secao titulo="Créditos disponíveis">
-        <p className="text-3xl font-extrabold tabular-nums tracking-[-0.6px]">{formatarBRL(creditos.saldoTotal)}</p>
+        <p className="text-3xl font-bold tabular-nums tracking-[-0.6px]">{formatarBRL(creditos.saldoTotal)}</p>
         <p className="text-sm text-combina-text-muted">O crédito abate o sinal da próxima contratação (válido por 12 meses).</p>
         {creditos.creditos.length > 0 ? (
           <ul className="flex flex-col gap-2">

@@ -41,7 +41,7 @@ export function FormSubstitutos({ acao, opcoes }: { acao: (estado: EstadoForm, d
                     )}
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5 text-sm">
-                    <span className="truncate font-extrabold">{o.nome}</span>
+                    <span className="truncate font-bold">{o.nome}</span>
                     <span className="text-xs text-combina-text-muted">{o.local} · {o.distancia}</span>
                     <span>{o.nota}</span>
                     <span className="font-semibold">

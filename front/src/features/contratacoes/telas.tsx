@@ -169,7 +169,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
 
       {preReservada ? (
         <section aria-label="Pré-reserva" className="flex flex-col gap-3 rounded-2xl border-2 border-combina-warning-text/40 bg-combina-warning-bg p-5">
-          <h2 className="text-xl font-extrabold">Data pré-reservada</h2>
+          <h2 className="font-display text-xl font-bold">Data pré-reservada</h2>
           <p className="text-sm">
             {visao === 'organizador'
               ? 'A data está reservada para você até o sinal ser pago. Depois disso ela volta para a agenda do fornecedor.'
@@ -193,7 +193,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
 
       {c.status === 'EXPIRADA' || (c.status === 'PRE_RESERVADA' && !preReservada) ? (
         <section aria-label="Pré-reserva expirada" className="flex flex-col gap-2 rounded-2xl border-2 border-combina-danger-text/40 bg-combina-danger-bg p-4">
-          <h2 className="text-lg font-semibold text-combina-danger-text">A pré-reserva expirou</h2>
+          <h2 className="font-display text-lg font-semibold text-combina-danger-text">A pré-reserva expirou</h2>
           <p className="text-sm">
             {visao === 'organizador'
               ? 'O sinal não foi pago em 48 horas, então a data voltou para a agenda do fornecedor. Nada foi cobrado. Você pode pedir uma nova proposta.'
@@ -207,7 +207,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
 
       {c.status === 'CANCELADA' ? (
         <section aria-label="Cancelamento" className="flex flex-col gap-2 rounded-2xl border-2 border-combina-danger-text/40 bg-combina-danger-bg p-4">
-          <h2 className="text-lg font-semibold text-combina-danger-text">Contratação cancelada</h2>
+          <h2 className="font-display text-lg font-semibold text-combina-danger-text">Contratação cancelada</h2>
           <Dados
             itens={[
               ['Cancelada por', c.canceladoPor ? rotuloAutor[c.canceladoPor] : '—'],
@@ -225,7 +225,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
             </p>
           ) : null}
           {c.canceladoPor === 'FORNECEDOR' && visao === 'organizador' ? (
-            <Link href={`/organizador/contratacoes/${c.id}/substitutos`} className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover">
+            <Link href={`/organizador/contratacoes/${c.id}/substitutos`} className="inline-flex min-h-12 items-center justify-center self-start rounded-xl bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
               Encontrar um substituto
             </Link>
           ) : null}
@@ -315,7 +315,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
           )}
           {podeAvaliar ? (
             <div className="flex flex-col gap-2 border-t border-combina-border-light pt-3">
-              <h3 className="font-medium">Sua avaliação</h3>
+              <h3 className="font-display font-medium">Sua avaliação</h3>
               <div>
                 <AbrirFolha rotulo="Avaliar" titulo="Sua avaliação" icone="estrela" variante="primario">
                   <FormAvaliacao

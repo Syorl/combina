@@ -36,9 +36,9 @@ export function CartaoFidelidadeAgora({ perfilFornecedorId, recarregarEm }: { pe
   return (
     <section aria-label="Cartão fidelidade" className="flex flex-col gap-3 rounded-[24px] bg-combina-primary-light p-4 md:p-5">
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-combina-primary text-white"><Icone nome="estrela" tamanho={20} /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-combina-primary text-combina-on-primary"><Icone nome="estrela" tamanho={20} /></span>
         <div className="min-w-0">
-          <p className="font-extrabold text-combina-primary-dark">Cartão fidelidade</p>
+          <p className="font-bold text-combina-primary-dark">Cartão fidelidade</p>
           <p className="text-sm text-combina-text-subtle">{cartao.descricao}</p>
         </div>
       </div>
@@ -46,7 +46,7 @@ export function CartaoFidelidadeAgora({ perfilFornecedorId, recarregarEm }: { pe
         {Array.from({ length: total }, (_, i) => {
           const cheio = i < selos;
           return (
-            <li key={i} className={`grid size-9 place-items-center rounded-full border-2 ${cheio ? 'border-combina-primary bg-combina-primary text-white' : 'border-dashed border-combina-primary/50 text-combina-primary/40'}`}>
+            <li key={i} className={`grid size-9 place-items-center rounded-full border-2 ${cheio ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-dashed border-combina-primary/50 text-combina-primary/40'}`}>
               {cheio ? (
                 <m.span
                   initial={novo === i && !reduzido ? { scale: 2.4, rotate: -25, opacity: 0 } : false}

@@ -373,10 +373,10 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
     >
       {arrastando && podeEscrever ? (
         <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-combina-primary bg-combina-surface/90 p-4 text-center backdrop-blur-xs shadow-dropdown">
-          <span className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-combina-primary text-white shadow-card">
+          <span className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-combina-primary text-combina-on-primary shadow-card">
             <Icone nome="clipe" tamanho={24} />
           </span>
-          <p className="text-base font-extrabold text-combina-dark">Solte até 4 fotos ou PDFs aqui</p>
+          <p className="text-base font-bold text-combina-dark">Solte até 4 fotos ou PDFs aqui</p>
           <p className="mt-0.5 text-xs text-combina-text-muted">Fotos até 8 MB e PDFs até 10 MB</p>
         </div>
       ) : null}
@@ -385,7 +385,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
       <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-combina-text-muted" role="status">
         <span aria-hidden="true" className={`size-2 rounded-full ${conexao === 'conectado' ? 'bg-combina-success-text' : 'bg-combina-warning-text'}`} />
         {conexao === 'conectado' ? 'Ao vivo: as mensagens chegam na hora.' : conexao === 'conectando' ? 'Conectando...' : 'Reconectando... você ainda pode enviar mensagens.'}
-        {totalNovas > 0 ? <span className="rounded-full bg-combina-primary px-2 py-0.5 text-white">{totalNovas} {totalNovas === 1 ? 'nova' : 'novas'}</span> : null}
+        {totalNovas > 0 ? <span className="rounded-full bg-combina-primary px-2 py-0.5 text-combina-on-primary">{totalNovas} {totalNovas === 1 ? 'nova' : 'novas'}</span> : null}
       </p>
 
       <div
@@ -437,7 +437,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
                   <div className="flex min-w-0 flex-col gap-1">
                     {inicioGrupo && !minha ? <p className="px-1 text-xs font-bold text-combina-text-muted">{quem?.nome ?? ROTULO[m.autor]}</p> : null}
                     <div
-                      className={`flex min-w-0 flex-col gap-1.5 px-3.5 py-2.5 ${minha ? 'rounded-[18px] bg-combina-primary text-white' : 'rounded-[18px] bg-combina-surface text-combina-dark shadow-card'} ${fimGrupo ? (minha ? 'rounded-br-md' : 'rounded-bl-md') : ''}`}
+                      className={`flex min-w-0 flex-col gap-1.5 px-3.5 py-2.5 ${minha ? 'rounded-[18px] bg-combina-primary text-combina-on-primary' : 'rounded-[18px] bg-combina-surface text-combina-dark shadow-card'} ${fimGrupo ? (minha ? 'rounded-br-md' : 'rounded-bl-md') : ''}`}
                     >
                       {moderadaOculta ? (
                         <p className={`text-sm italic ${minha ? 'text-white/90' : 'text-combina-text-muted'}`}>Mensagem removida pela moderação.</p>
@@ -456,7 +456,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
                         </>
                       )}
                       <p className={`flex items-center justify-end gap-1 text-[11px] font-semibold ${minha ? 'text-white/90' : 'text-combina-text-muted'}`}>
-                        {!minha && novas.has(m.id) ? <span className="mr-auto rounded-full bg-combina-primary px-1.5 py-px text-[10px] text-white">Nova</span> : null}
+                        {!minha && novas.has(m.id) ? <span className="mr-auto rounded-full bg-combina-primary px-1.5 py-px text-[10px] text-combina-on-primary">Nova</span> : null}
                         <time dateTime={m.criadoEm}>{hora(m.criadoEm)}</time>
                         {minha ? (
                           <>
@@ -543,7 +543,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
               type="submit"
               disabled={enviando || (texto.trim().length === 0 && arquivos.length === 0)}
               aria-label={enviando ? 'Enviando' : 'Enviar mensagem'}
-              className={`flex size-11 shrink-0 items-center justify-center rounded-full bg-combina-primary text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-50 ${foco}`}
+              className={`flex size-11 shrink-0 items-center justify-center rounded-full bg-combina-primary text-combina-on-primary transition-colors hover:bg-combina-primary-hover disabled:opacity-50 ${foco}`}
             >
               {enviando ? <span className="spinner block size-4 rounded-full border-2 border-white/40 border-t-white" /> : <Icone nome="seta" tamanho={18} />}
             </button>

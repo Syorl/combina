@@ -29,7 +29,7 @@ function AnelTeto({ usado, temTeto }: { usado: number; temTeto: boolean }) {
       {temTeto ? (
         <circle cx="64" cy="64" r={r} fill="none" stroke={cor} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${circ * fracao} ${circ}`} transform="rotate(-90 64 64)" className="anim-anel" style={{ ['--circ' as string]: circ }} />
       ) : null}
-      <text x="64" y="62" textAnchor="middle" className="fill-combina-dark text-[26px] font-extrabold tabular-nums">{temTeto ? `${Math.round(usado * 100)}%` : '—'}</text>
+      <text x="64" y="62" textAnchor="middle" className="fill-combina-dark text-[26px] font-bold tabular-nums">{temTeto ? `${Math.round(usado * 100)}%` : '—'}</text>
       <text x="64" y="82" textAnchor="middle" className="fill-combina-text-muted text-[11px] font-semibold">{temTeto ? 'do teto' : 'sem teto'}</text>
     </svg>
   );
@@ -67,9 +67,9 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
             <AnelTeto usado={usado} temTeto={teto > 0} />
             <div className="flex min-w-0 flex-1 flex-col gap-4">
               {estourou ? (
-                <p role="alert" className="flex items-center gap-2 font-extrabold text-combina-danger-text"><Icone nome="alerta" tamanho={18} /> Orçamento estourado em {formatarBRL(positivo(resumo.saldo as string))}.</p>
+                <p role="alert" className="flex items-center gap-2 font-bold text-combina-danger-text"><Icone nome="alerta" tamanho={18} /> Orçamento estourado em {formatarBRL(positivo(resumo.saldo as string))}.</p>
               ) : perto ? (
-                <p role="status" className="flex items-center gap-2 font-extrabold text-combina-warning-text"><Icone nome="alerta" tamanho={18} /> Perto do teto: restam {formatarBRL(resumo.saldo)}.</p>
+                <p role="status" className="flex items-center gap-2 font-bold text-combina-warning-text"><Icone nome="alerta" tamanho={18} /> Perto do teto: restam {formatarBRL(resumo.saldo)}.</p>
               ) : null}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 {([
@@ -79,7 +79,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
                 ] as const).map(([rotulo, valor, cor]) => (
                   <div key={rotulo} className="flex flex-col gap-0.5">
                     <dt className="text-sm text-combina-text-muted">{rotulo}</dt>
-                    <dd className={`text-[18px] font-extrabold leading-6 tracking-[-0.4px] tabular-nums sm:text-[22px] md:text-[26px] md:leading-8 ${cor}`}>{valor}</dd>
+                    <dd className={`text-[18px] font-bold leading-6 tracking-[-0.4px] tabular-nums sm:text-[22px] md:text-[26px] md:leading-8 ${cor}`}>{valor}</dd>
                   </div>
                 ))}
               </dl>
@@ -121,7 +121,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
             {contratacoes.map((c) => (
               <li key={c.id} className="flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <Link href={`/organizador/contratacoes/${c.id}`} className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline">
-                  {c.perfilFornecedor.nomeComercial} <span className="font-extrabold tabular-nums">{formatarBRL(c.valor)}</span>
+                  {c.perfilFornecedor.nomeComercial} <span className="font-bold tabular-nums">{formatarBRL(c.valor)}</span>
                 </Link>
                 <span className="flex flex-wrap items-center gap-2 text-sm text-combina-text-subtle">
                   <Selo cor={c.status === 'ATIVA' ? 'verde' : 'amarelo'}>{STATUS_CONTRATACAO[c.status]}</Selo>
@@ -182,7 +182,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
                   <span className="truncate font-bold">{g.descricao}</span>
                   <span className="text-sm text-combina-text-muted">{CATEGORIAS[g.categoria]}, {formatarDiaUTC(g.data)}</span>
                 </span>
-                <span className="text-[17px] font-extrabold tabular-nums">{formatarBRL(g.valor)}</span>
+                <span className="text-[17px] font-bold tabular-nums">{formatarBRL(g.valor)}</span>
                 {ativo ? (
                   <span className="flex w-full items-center gap-3 pl-14 sm:w-auto sm:pl-0">
                     <Link href={`/organizador/eventos/${evento.id}/orcamento/gastos/${g.id}`} className={`${classeLink} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5 text-sm`}>Editar</Link>

@@ -217,13 +217,11 @@ export function PainelGrupoAoVivo({
       )}
 
       {/* Cartão de Compartilhamento do Link */}
-      <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6 shadow-sm print:hidden">
+      <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-combina-primary">
-              Link de Convite Público
-            </span>
-            <p className="text-sm font-bold text-combina-dark">
+            <h2 className="font-display text-lg font-bold text-combina-dark">Link de convite público</h2>
+            <p className="text-sm text-combina-text-subtle">
               Envie para a galera votar e confirmar presença:
             </p>
           </div>
@@ -243,7 +241,7 @@ export function PainelGrupoAoVivo({
             <button
               type="button"
               onClick={handleCompartilhar}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-combina-border-focus bg-combina-surface px-5 text-xs font-extrabold text-combina-dark transition hover:bg-combina-background sm:flex-initial"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-combina-border-focus bg-combina-surface px-5 text-xs font-bold text-combina-dark transition hover:bg-combina-background sm:flex-initial"
             >
               <Icone nome="link" tamanho={16} />
               {copiado ? 'Copiado!' : 'Compartilhar / Copiar'}
@@ -252,7 +250,7 @@ export function PainelGrupoAoVivo({
               href={`https://wa.me/?text=${textoWhatsApp}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-extrabold text-white transition hover:opacity-90 sm:flex-initial"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-bold text-white transition hover:opacity-90 sm:flex-initial"
             >
               <Icone nome="mensagem" tamanho={16} />
               WhatsApp
@@ -262,11 +260,11 @@ export function PainelGrupoAoVivo({
       </section>
 
       {/* Placar de Votos e Confirmados */}
-      <div className="grid gap-6 md:grid-cols-2 print:hidden">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2 print:hidden">
         {/* Votos das Opções */}
-        <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6 shadow-sm">
+        <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-black text-combina-dark">Votos ({totalVotos})</h2>
+            <h2 className="font-display text-lg font-bold text-combina-dark">Votos ({totalVotos})</h2>
             <span className="text-xs font-semibold text-combina-text-muted">
               Prazo: {grupo.prazoVotacaoMin} min
             </span>
@@ -286,7 +284,7 @@ export function PainelGrupoAoVivo({
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="font-bold text-combina-dark">{op.fornecedor.nomeComercial}</span>
-                      <span className="text-xs font-extrabold text-combina-primary">
+                      <span className="text-xs font-bold text-combina-primary">
                         {percentual}% ({op.totalVotos || 0})
                       </span>
                     </div>
@@ -304,9 +302,9 @@ export function PainelGrupoAoVivo({
         </section>
 
         {/* Lista de Confirmados */}
-        <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6 shadow-sm">
+        <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-black text-combina-dark">
+            <h2 className="font-display text-lg font-bold text-combina-dark">
               Presenças ({confirmados.length} confirmados)
             </h2>
           </div>
@@ -346,10 +344,10 @@ export function PainelGrupoAoVivo({
       </div>
 
       {/* Calculadora de Quantidades Sugeridas */}
-      <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6 shadow-sm print:hidden">
+      <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-black text-combina-dark">
+            <h2 className="font-display text-lg font-bold text-combina-dark">
               Calculadora de Quantidades
             </h2>
             <p className="text-xs text-combina-text-muted">
@@ -365,7 +363,7 @@ export function PainelGrupoAoVivo({
                 onClick={() => setHorasEvento(h)}
                 className={`rounded-xl px-2.5 py-1 text-xs font-bold transition ${
                   horasEvento === h
-                    ? 'bg-combina-primary text-white'
+                    ? 'bg-combina-primary text-combina-on-primary'
                     : 'bg-combina-background text-combina-text-muted hover:bg-combina-surface'
                 }`}
               >
@@ -375,7 +373,7 @@ export function PainelGrupoAoVivo({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {quantidadesSugeridas.map((item) => (
             <div
               key={item.item}
@@ -383,7 +381,7 @@ export function PainelGrupoAoVivo({
             >
               <span className="text-xs font-bold text-combina-text-muted">{item.item}</span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-black text-combina-dark tabular-nums">
+                <span className="text-2xl font-bold text-combina-dark tabular-nums">
                   {item.quantidade}
                 </span>
                 <span className="text-xs font-bold text-combina-text-subtle">{item.unidade}</span>
@@ -395,10 +393,10 @@ export function PainelGrupoAoVivo({
       </section>
 
       {/* Divisão da Conta */}
-      <section className="flex flex-col gap-5 rounded-3xl border border-combina-border-base bg-combina-surface p-6 shadow-sm print:hidden">
+      <section className="flex flex-col gap-5 rounded-3xl border border-combina-border-base bg-combina-surface p-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-black text-combina-dark">Divisão da Conta</h2>
+            <h2 className="font-display text-lg font-bold text-combina-dark">Divisão da Conta</h2>
             <p className="text-xs text-combina-text-muted">
               Total do pedido:{' '}
               <strong className="text-combina-dark">{formatarBRL(totalBase.toFixed(2))}</strong>
@@ -411,7 +409,7 @@ export function PainelGrupoAoVivo({
               onClick={() => setModoManual(false)}
               className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 !modoManual
-                  ? 'bg-combina-surface text-combina-dark shadow-sm'
+                  ? 'bg-combina-surface text-combina-dark'
                   : 'text-combina-text-muted'
               }`}
             >
@@ -422,7 +420,7 @@ export function PainelGrupoAoVivo({
               onClick={() => setModoManual(true)}
               className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 modoManual
-                  ? 'bg-combina-surface text-combina-dark shadow-sm'
+                  ? 'bg-combina-surface text-combina-dark'
                   : 'text-combina-text-muted'
               }`}
             >
@@ -535,7 +533,7 @@ export function PainelGrupoAoVivo({
                 type="button"
                 disabled={isPending || (modoManual && !validacaoManual.valido)}
                 onClick={handleSalvarDivisao}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-combina-primary px-6 text-xs font-extrabold text-white shadow-sm transition hover:bg-combina-primary-dark disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-combina-primary px-6 text-xs font-bold text-combina-on-primary transition hover:bg-combina-primary-dark disabled:opacity-50"
               >
                 {isPending ? 'Salvando...' : 'Salvar divisão da conta'}
               </button>
@@ -548,21 +546,19 @@ export function PainelGrupoAoVivo({
       {grupo.empresa && (
         <section
           id="resumo-reembolso"
-          className="flex flex-col gap-6 rounded-3xl border border-combina-border-base bg-combina-surface p-6 shadow-sm print:m-0 print:border-0 print:bg-white print:p-0 print:shadow-none"
+          className="flex flex-col gap-6 rounded-3xl border border-combina-border-base bg-combina-surface p-6 print:m-0 print:border-0 print:bg-white print:p-0 print:shadow-none"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-combina-border-light pb-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-combina-primary">
-                Happy Hour da Empresa
-              </span>
-              <h2 className="text-xl font-black text-combina-dark">
+              <p className="text-sm font-semibold text-combina-primary-dark">Happy hour da empresa</p>
+              <h2 className="font-display text-xl font-bold text-combina-dark">
                 Resumo para Reembolso de Despesas
               </h2>
             </div>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-combina-dark px-5 text-xs font-extrabold text-white transition hover:bg-combina-dark-surface print:hidden"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-combina-dark px-5 text-xs font-bold text-white transition hover:bg-combina-dark-surface print:hidden"
             >
               <Icone nome="documento" tamanho={16} />
               Imprimir / Salvar PDF
@@ -572,17 +568,17 @@ export function PainelGrupoAoVivo({
           <div className="grid gap-4 text-xs sm:grid-cols-2">
             <div>
               <p className="text-combina-text-muted">Empresa:</p>
-              <p className="text-sm font-extrabold text-combina-dark">
+              <p className="text-sm font-bold text-combina-dark">
                 {resumoCalculado.nomeEmpresa}
               </p>
             </div>
             <div>
               <p className="text-combina-text-muted">Data do Evento:</p>
-              <p className="text-sm font-extrabold text-combina-dark">{resumoCalculado.data}</p>
+              <p className="text-sm font-bold text-combina-dark">{resumoCalculado.data}</p>
             </div>
             <div>
               <p className="text-combina-text-muted">Fornecedor / Estabelecimento:</p>
-              <p className="text-sm font-extrabold text-combina-dark">
+              <p className="text-sm font-bold text-combina-dark">
                 {resumoCalculado.fornecedor.nomeComercial}
               </p>
               {resumoCalculado.fornecedor.cnpj && (
@@ -593,7 +589,7 @@ export function PainelGrupoAoVivo({
             </div>
             <div>
               <p className="text-combina-text-muted">Participantes Confirmados:</p>
-              <p className="text-sm font-extrabold text-combina-dark">
+              <p className="text-sm font-bold text-combina-dark">
                 {resumoCalculado.totalConfirmados} pessoas
               </p>
               <p className="text-[11px] text-combina-text-muted">
@@ -642,7 +638,7 @@ export function PainelGrupoAoVivo({
                 <span>{formatarBRL(resumoCalculado.limitePorPessoa)}</span>
               </div>
             )}
-            <div className="flex justify-between border-t border-combina-border-light pt-2 text-sm font-extrabold text-combina-success-text">
+            <div className="flex justify-between border-t border-combina-border-light pt-2 text-sm font-bold text-combina-success-text">
               <span>Valor reembolsável pela empresa:</span>
               <span className="tabular-nums">
                 {formatarBRL(resumoCalculado.valorReembolsavel)}
@@ -662,11 +658,11 @@ export function PainelGrupoAoVivo({
       )}
 
       {/* Complementos recomendados para o pedido: "Que tal gelo?" */}
-      <section aria-label="Complementos do Agora" className="flex flex-col gap-3 rounded-3xl border border-combina-border-focus bg-combina-surface p-6 shadow-sm print:hidden">
+      <section aria-label="Complementos do Agora" className="flex flex-col gap-3 rounded-3xl border border-combina-border-focus bg-combina-surface p-6 print:hidden">
         <div className="flex items-center gap-2">
           <span className="flex size-7 items-center justify-center rounded-lg bg-combina-primary-light text-base">🧊</span>
           <div>
-            <h3 className="text-sm font-extrabold text-combina-dark">Que tal gelo, carvão ou bebidas geladas?</h3>
+            <h3 className="font-display text-sm font-bold text-combina-dark">Que tal gelo, carvão ou bebidas geladas?</h3>
             <p className="text-xs text-combina-text-muted">Complemente o pedido do seu grupo com entrega rápida.</p>
           </div>
         </div>

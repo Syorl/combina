@@ -80,13 +80,13 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
         <strong className="font-bold text-combina-dark">R$ 50 em créditos</strong>.
       </p>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
         <div className="flex flex-col justify-between gap-2 rounded-2xl border border-combina-border-base bg-combina-background p-4">
           <span className="text-xs font-bold text-combina-text-muted">Seu código de indicação</span>
           <div className="flex items-center justify-between gap-2">
             <code
               data-testid="codigo-indicacao"
-              className="font-mono text-xl font-extrabold tracking-wider text-combina-dark tabular-nums"
+              className="font-mono text-xl font-bold tracking-wider text-combina-dark tabular-nums"
             >
               {dados.codigo}
             </code>
@@ -103,7 +103,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
         <div className="flex flex-col justify-between gap-2 rounded-2xl border border-combina-border-base bg-combina-background p-4">
           <span className="text-xs font-bold text-combina-text-muted">Créditos acumulados</span>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xl font-extrabold text-combina-dark tabular-nums">{formatarBRL(String(valorTotalGanho))}</span>
+            <span className="text-xl font-bold text-combina-dark tabular-nums">{formatarBRL(String(valorTotalGanho))}</span>
             <span className="text-xs font-semibold text-combina-text-muted tabular-nums">
               {creditosLiberados} de {dados.indicacoes.length} {dados.indicacoes.length === 1 ? 'indicação liberada' : 'indicações liberadas'}
             </span>
@@ -128,7 +128,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
             <button
               type="button"
               onClick={() => void compartilhar()}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-combina-primary px-4 py-2 text-xs font-bold text-white shadow-marca hover:bg-combina-primary-hover"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-combina-primary px-4 py-2 text-xs font-bold text-combina-on-primary shadow-marca hover:bg-combina-primary-hover"
             >
               <Icone nome="estrela" tamanho={15} />
               Compartilhar convite
@@ -145,7 +145,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-xs font-extrabold text-combina-text-muted">
+        <h3 className="font-display text-xs font-bold text-combina-text-muted">
           Pessoas indicadas ({dados.indicacoes.length})
         </h3>
         {dados.indicacoes.length === 0 ? (

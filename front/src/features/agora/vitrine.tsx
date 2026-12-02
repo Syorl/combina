@@ -38,21 +38,21 @@ function CartaoOferta({ o, agora, filtros, indice }: { o: OfertaRelampago; agora
           <LogoFornecedor logoUrl={o.logoUrl} tamanho="size-9" />
           <span className="min-w-0 truncate text-xs font-bold opacity-80">{o.nomeFornecedor}</span>
         </span>
-        <span className="relative text-[17px] font-extrabold leading-6">{o.titulo}</span>
+        <span className="relative text-[17px] font-bold leading-6">{o.titulo}</span>
         <span className="relative mt-auto flex items-end justify-between gap-2">
           <span className="flex flex-col">
             {o.precoPromocional ? (
               <>
                 {o.precoOriginal ? <s className="text-xs opacity-60">{formatarBRL(o.precoOriginal)}</s> : null}
-                <span className="text-xl font-extrabold">{formatarBRL(o.precoPromocional)}</span>
+                <span className="text-xl font-bold">{formatarBRL(o.precoPromocional)}</span>
               </>
             ) : o.percentualDesconto ? (
-              <span className="text-xl font-extrabold">−{o.percentualDesconto}%</span>
+              <span className="text-xl font-bold">−{o.percentualDesconto}%</span>
             ) : null}
             {o.minimoPessoas ? <span className="text-[11px] opacity-70">a partir de {o.minimoPessoas} pessoas</span> : null}
           </span>
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-extrabold tabular-nums ${urgente ? 'bg-combina-primary text-white' : 'bg-white/12 text-white'}`}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold tabular-nums ${urgente ? 'bg-combina-primary text-combina-on-primary' : 'bg-white/12 text-white'}`}
             aria-label={acabou ? 'Oferta encerrada' : `Termina em ${mmss(resta)}`}
           >
             <span aria-hidden="true">⏱</span>
@@ -69,7 +69,7 @@ export function FaixaOfertas({ ofertas, filtros }: { ofertas: OfertaRelampago[];
   if (ofertas.length === 0) return null;
   return (
     <section aria-labelledby="titulo-ofertas" className="flex flex-col gap-3">
-      <h2 id="titulo-ofertas" className="flex items-center gap-2 text-[17px] font-extrabold tracking-[-0.2px]">
+      <h2 id="titulo-ofertas" className="font-display flex items-center gap-2 text-[17px] font-bold tracking-[-0.2px]">
         <span aria-hidden="true" className="agora-raio inline-block">⚡</span> Ofertas relâmpago
       </h2>
       <ul className="carrossel -mx-4 px-4 pb-1 md:mx-0 md:px-0">
@@ -95,7 +95,7 @@ function CartaoAberto({ f, filtros, indice }: { f: FornecedorAberto; filtros: Fi
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex items-start justify-between gap-2">
-            <span className="truncate text-[15px] font-extrabold group-hover:underline">{f.nomeComercial}</span>
+            <span className="truncate text-[15px] font-bold group-hover:underline">{f.nomeComercial}</span>
             <Nota nota={f.notaMedia} total={f.totalAvaliacoes} />
           </span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-combina-text-muted">
@@ -207,7 +207,7 @@ export function AbertosPerto({ abertos, filtros, local }: { abertos: FornecedorA
     <section id="abertos" aria-labelledby="titulo-abertos" className="flex scroll-mt-20 flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="titulo-abertos" className="flex items-center gap-2 text-[22px] font-extrabold tracking-[-0.5px] md:text-[26px]">
+          <h2 id="titulo-abertos" className="font-display flex items-center gap-2 text-[22px] font-bold tracking-[-0.5px] md:text-[26px]">
             <span aria-hidden="true" className="relative inline-flex size-3">
               <span className="agora-pulso absolute inset-0 rounded-full bg-combina-success-text" />
               <span className="relative size-3 rounded-full bg-combina-success-text" />
@@ -256,7 +256,7 @@ export function AbertosPerto({ abertos, filtros, local }: { abertos: FornecedorA
       ) : vista === 'radar' ? (
         <Radar abertos={abertos} filtros={filtros} />
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {abertos.map((f, i) => (
             <CartaoAberto key={f.id} f={f} filtros={filtros} indice={i} />
           ))}

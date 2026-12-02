@@ -53,7 +53,7 @@ function Conteudo({ item, fornecedor, aoFechar, aoAdicionar }: { item: ItemCarda
       ) : null}
       {item.descricao ? <p className="text-[15px] leading-6 text-combina-text-subtle">{item.descricao}</p> : null}
       <p className="flex items-baseline gap-2">
-        <span className="text-xl font-extrabold tabular-nums">{formatarReais(item.preco)}</span>
+        <span className="text-xl font-bold tabular-nums">{formatarReais(item.preco)}</span>
         {item.detalhe ? <span className="text-sm text-combina-text-muted">{item.detalhe}</span> : null}
       </p>
       <div className="flex flex-col gap-1.5">
@@ -74,12 +74,12 @@ function Conteudo({ item, fornecedor, aoFechar, aoAdicionar }: { item: ItemCarda
           <button type="button" aria-label="Menos um" onClick={() => setQuantidade((q) => Math.max(1, q - 1))} disabled={quantidade <= 1} className={botaoQtd}>
             <Icone nome="menos" tamanho={18} />
           </button>
-          <span aria-live="polite" className="w-7 text-center font-extrabold tabular-nums">{quantidade}</span>
+          <span aria-live="polite" className="w-7 text-center font-bold tabular-nums">{quantidade}</span>
           <button type="button" aria-label="Mais um" onClick={() => setQuantidade((q) => Math.min(item.max ?? 99, q + 1))} disabled={quantidade >= (item.max ?? 99)} className={botaoQtd}>
             <Icone nome="mais" tamanho={18} />
           </button>
         </span>
-        <button type="button" onClick={adicionar} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-extrabold text-white hover:bg-combina-primary-hover">
+        <button type="button" onClick={adicionar} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
           Adicionar • {formatarReais(total)}
         </button>
       </div>

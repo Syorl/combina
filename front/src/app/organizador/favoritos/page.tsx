@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Paginacao, Selo, Vazio, classeBotao, classeBotaoSecundario, classeLink, lerPagina } from '@/components/ui/blocos';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { ItemOtimista } from '@/components/ui/desfazer';
 import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
@@ -60,14 +61,14 @@ export default async function Favoritos({ searchParams }: { searchParams: Promis
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5 p-4">
-                  <h2 className="text-lg font-extrabold">
+                  <h2 className="font-display text-lg font-bold">
                     <Link href={`/organizador/marketplace/${fo.id}`} className="hover:underline">{fo.nomeComercial}</Link>
                   </h2>
                   <p className="text-sm text-combina-text-muted">
                     {fo.bairro ? `${fo.bairro} · ` : ''}{fo.cidade}/{fo.uf}{fo.categoria ? ` · ${CATEGORIAS[fo.categoria]}` : ''}
                   </p>
                   <p className="flex flex-wrap items-center gap-2 text-sm">
-                    <span>{fo.notaMedia === null ? 'Sem avaliações' : `★ ${fo.notaMedia.toFixed(1).replace('.', ',')} (${fo.totalAvaliacoes})`}</span>
+                    <SeloNota nota={fo.notaMedia} total={fo.totalAvaliacoes} rotuloSemNota="Sem avaliações" />
                     {fo.precoMinimo !== null ? <span className="text-combina-text-muted">a partir de {formatarBRL(fo.precoMinimo.toFixed(2))}</span> : null}
                     {fo.disponivelHoje ? <Selo cor="verde">disponível hoje</Selo> : null}
                   </p>

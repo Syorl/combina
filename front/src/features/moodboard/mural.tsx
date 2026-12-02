@@ -36,7 +36,7 @@ function Paleta({ itens }: { itens: ItemMoodboard[] }) {
   return (
     <section aria-labelledby="titulo-paleta" className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
-        <h2 id="titulo-paleta" className="text-[17px] font-extrabold tracking-[-0.2px]">
+        <h2 id="titulo-paleta" className="font-display text-[17px] font-bold tracking-[-0.2px]">
           Paleta do evento
         </h2>
         <p className="text-xs text-combina-text-muted">Tirada das fotos, aqui no seu aparelho. Toque para copiar.</p>
@@ -59,7 +59,7 @@ function Paleta({ itens }: { itens: ItemMoodboard[] }) {
               aria-label={`Cor ${c.hex}, copiar`}
               className="sem-pilula group relative flex min-w-[44px] basis-0 items-end p-2 text-left transition-[flex-grow] duration-300 hover:!grow-[3] focus-visible:!grow-[3]"
             >
-              <span className="text-[11px] font-extrabold uppercase opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{c.hex}</span>
+              <span className="text-[11px] font-bold uppercase opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{c.hex}</span>
             </m.button>
           ))
         )}
@@ -237,10 +237,10 @@ export function Mural({ inicial, voltar }: { inicial: Moodboard; voltar?: { href
         <span aria-hidden="true" className="moodboard-vazio grid size-20 place-items-center rounded-[26px] text-4xl">
           ♡
         </span>
-        <h2 className="text-xl font-extrabold">Seu mural começa no portfólio</h2>
+        <h2 className="font-display text-xl font-bold">Seu mural começa no portfólio</h2>
         <p className="max-w-sm text-sm text-combina-text-muted">Nas lojas dos fornecedores, toque no coração das fotos que têm a cara do seu evento. Elas aparecem aqui, com a paleta de cores tirada delas.</p>
         {podeEditar ? (
-          <Link href="/organizador/marketplace" className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">
+          <Link href="/organizador/marketplace" className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
             Ver fornecedores
           </Link>
         ) : null}

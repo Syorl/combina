@@ -57,7 +57,7 @@ export function PreviaEnvio({ itens, aoRemover, progresso, desabilitado }: Props
         {itens.map((item) => (
           <li
             key={item.id}
-            className="relative flex items-center gap-2 rounded-xl border border-combina-border-focus bg-combina-surface p-1.5 pr-2.5 shadow-sm"
+            className="relative flex items-center gap-2 rounded-xl border border-combina-border-focus bg-combina-surface p-1.5 pr-2.5"
           >
             {item.tipo === 'IMAGEM' && item.previaUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- prévia local do navegador (blob)

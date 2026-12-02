@@ -129,7 +129,7 @@ export function PainelCheckin({ eventoId, convidados, diaDoEvento }: { eventoId:
                     Desfazer
                   </button>
                 ) : (
-                  <button type="button" disabled={pendente} onClick={() => registrar({ convidadoId: c.id })} className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-combina-primary px-4 text-sm font-bold text-white hover:bg-combina-primary-hover ${foco}`}>
+                  <button type="button" disabled={pendente} onClick={() => registrar({ convidadoId: c.id })} className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-combina-primary px-4 text-sm font-bold text-combina-on-primary hover:bg-combina-primary-hover ${foco}`}>
                     <Icone nome="check" tamanho={16} /> Chegou
                   </button>
                 )

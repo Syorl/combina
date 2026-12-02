@@ -74,19 +74,19 @@ function Comentarios({ item }: { item: ItemAgora }) {
 function Contador({ qtd, max, nome, aoMudar, aoAbrir }: { qtd: number; max: number; nome: string; aoMudar: (n: number) => void; aoAbrir: () => void }) {
   if (qtd === 0)
     return (
-      <button type="button" onClick={aoAbrir} aria-haspopup="dialog" disabled={max <= 0} aria-label={`Adicionar ${nome}`} className="grid size-10 place-items-center rounded-full bg-combina-primary text-white shadow-marca transition-transform hover:scale-105 disabled:bg-combina-border-focus disabled:shadow-none">
+      <button type="button" onClick={aoAbrir} aria-haspopup="dialog" disabled={max <= 0} aria-label={`Adicionar ${nome}`} className="grid size-10 place-items-center rounded-full bg-combina-primary text-combina-on-primary shadow-marca transition-transform hover:scale-105 disabled:bg-combina-border-focus disabled:shadow-none">
         <Icone nome="mais" tamanho={18} />
       </button>
     );
   return (
     <m.div layout transition={MOLA} className="flex items-center gap-1 rounded-full bg-combina-dark p-1 text-white">
-      <button type="button" onClick={() => aoMudar(qtd - 1)} aria-label={`Tirar um ${nome}`} className="grid size-8 place-items-center rounded-full text-lg font-extrabold hover:bg-white/10">
+      <button type="button" onClick={() => aoMudar(qtd - 1)} aria-label={`Tirar um ${nome}`} className="grid size-8 place-items-center rounded-full text-lg font-bold hover:bg-white/10">
         −
       </button>
-      <m.span key={qtd} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={MOLA} aria-live="polite" className="w-6 text-center text-sm font-extrabold tabular-nums">
+      <m.span key={qtd} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={MOLA} aria-live="polite" className="w-6 text-center text-sm font-bold tabular-nums">
         {qtd}
       </m.span>
-      <button type="button" onClick={() => aoMudar(qtd + 1)} disabled={qtd >= max} aria-label={`Mais um ${nome}`} className="grid size-8 place-items-center rounded-full text-lg font-extrabold hover:bg-white/10 disabled:opacity-40">
+      <button type="button" onClick={() => aoMudar(qtd + 1)} disabled={qtd >= max} aria-label={`Mais um ${nome}`} className="grid size-8 place-items-center rounded-full text-lg font-bold hover:bg-white/10 disabled:opacity-40">
         +
       </button>
     </m.div>
@@ -98,7 +98,7 @@ function CartaoItem({ item, qtd, aoMudar, aoAbrir }: { item: ItemAgora; qtd: num
   return (
     <li className={`grid grid-cols-[1fr_auto] gap-3 rounded-[22px] bg-combina-surface p-3 shadow-card transition-shadow ${qtd > 0 ? 'ring-2 ring-combina-primary' : ''}`}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h4 className="text-[15px] font-extrabold leading-5">
+        <h4 className="text-[15px] font-bold leading-5">
           {/* O nome abre o item (foto, descrição, quantidade e observação) na folha. */}
           <button type="button" onClick={aoAbrir} aria-haspopup="dialog" className="sem-pilula text-left hover:underline">{item.nome}</button>
         </h4>
@@ -108,7 +108,7 @@ function CartaoItem({ item, qtd, aoMudar, aoAbrir }: { item: ItemAgora; qtd: num
           <SelosItem item={item} />
         </span>
         <span className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
-          <span className="text-base font-extrabold">{formatarBRL(item.preco)}</span>
+          <span className="text-base font-bold">{formatarBRL(item.preco)}</span>
           <span className="text-xs text-combina-text-muted">/ {item.unidade}</span>
           {item.estoque !== null && item.estoque <= 5 ? <span className="text-xs font-bold text-combina-warning-text">{item.estoque > 0 ? `Só ${item.estoque} hoje` : 'Esgotado'}</span> : null}
         </span>
@@ -138,10 +138,10 @@ function CartaoReserva({ item, qtd, horario, aoEscolher }: { item: ItemAgora; qt
     <li className={`flex flex-col gap-3 rounded-[22px] bg-combina-surface p-4 shadow-card ${qtd > 0 ? 'ring-2 ring-combina-primary' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="text-[15px] font-extrabold">{item.nome}</h4>
+          <h4 className="text-[15px] font-bold">{item.nome}</h4>
           {item.descricao ? <p className="text-[13px] text-combina-text-muted">{item.descricao}</p> : null}
           <p className="mt-1 text-sm">
-            <span className="font-extrabold">{formatarBRL(item.preco)}</span> <span className="text-xs text-combina-text-muted">/ {item.unidade}</span>
+            <span className="font-bold">{formatarBRL(item.preco)}</span> <span className="text-xs text-combina-text-muted">/ {item.unidade}</span>
           </p>
         </div>
         <span aria-hidden="true" className="text-3xl">
@@ -164,9 +164,9 @@ function CartaoReserva({ item, qtd, horario, aoEscolher }: { item: ItemAgora; qt
               aria-pressed={escolhido}
               disabled={!cabe}
               onClick={() => aoEscolher(escolhido ? undefined : h.horario, pessoas)}
-              className={`flex min-h-12 min-w-[76px] flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-1 transition-colors disabled:opacity-40 ${escolhido ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-base hover:border-combina-primary'}`}
+              className={`flex min-h-12 min-w-[76px] flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-1 transition-colors disabled:opacity-40 ${escolhido ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-base hover:border-combina-primary'}`}
             >
-              <span className="text-sm font-extrabold tabular-nums">{h.horario}</span>
+              <span className="text-sm font-bold tabular-nums">{h.horario}</span>
               <span className={`text-[11px] font-semibold ${escolhido ? 'text-white/85' : 'text-combina-text-muted'}`}>{h.vagas} {h.vagas === 1 ? 'vaga' : 'vagas'}</span>
             </button>
           );
@@ -255,7 +255,7 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
             </span>
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h1 data-titulo-pagina className="text-[26px] font-extrabold leading-8 tracking-[-0.6px] md:text-[32px] md:leading-10">{f.nomeComercial}</h1>
+            <h1 data-titulo-pagina className="font-display text-[26px] font-bold leading-8 tracking-[-0.6px] md:text-[32px] md:leading-10">{f.nomeComercial}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-combina-text-muted">
               <Nota nota={f.notaMedia} total={f.totalAvaliacoes} />
               {f.tempoPreparoMin ? <span>⏱ {f.tempoPreparoMin}–{f.tempoPreparoMin + 10} min</span> : null}
@@ -290,7 +290,7 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
             </nav>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold">Cardápio de hoje</h2>
+            <h2 className="font-display text-lg font-bold">Cardápio de hoje</h2>
             <div role="radiogroup" aria-label="Ordenar" className="flex rounded-full bg-combina-background p-1 text-[13px]">
               {(['cardapio', 'avaliados'] as const).map((o) => (
                 <button key={o} type="button" role="radio" aria-checked={ordem === o} onClick={() => setOrdem(o)} className={`relative min-h-9 whitespace-nowrap rounded-full px-3 font-bold ${ordem === o ? 'text-combina-dark' : 'text-combina-text-muted'}`}>
@@ -303,11 +303,11 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
           {porCategoria.length === 0 ? <p className="rounded-[22px] bg-combina-surface p-6 text-center text-combina-text-muted">Nada no cardápio de hoje ainda.</p> : null}
           {porCategoria.map(([c, itens]) => (
             <section key={c} id={`secao-${c}`} aria-labelledby={`t-${c}`} className="flex scroll-mt-36 flex-col gap-3">
-              <h3 id={`t-${c}`} className="flex items-center gap-2 text-[17px] font-extrabold">
+              <h3 id={`t-${c}`} className="font-display flex items-center gap-2 text-[17px] font-bold">
                 <span aria-hidden="true">{CATEGORIAS_AGORA[c].emoji}</span>
                 {CATEGORIAS_AGORA[c].rotulo}
               </h3>
-              <m.ul layout className="grid gap-3 lg:grid-cols-2">
+              <m.ul layout className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
                 {itens.map((item) =>
                   item.tipo === 'RESERVA' ? (
                     <CartaoReserva
@@ -328,13 +328,13 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
 
         {/* Computador: resumo fixo ao lado. */}
         <aside aria-label="Sua sacola" className="sticky top-24 hidden flex-col gap-4 rounded-[24px] bg-combina-surface p-5 shadow-card md:flex">
-          <h2 className="text-lg font-extrabold">Sua sacola</h2>
+          <h2 className="font-display text-lg font-bold">Sua sacola</h2>
           {linhas.length === 0 ? (
             <p className="text-sm text-combina-text-muted">Toque no + de um item para começar.</p>
           ) : (
             <>
               <ResumoLinhas linhas={linhas} />
-              <button type="button" onClick={() => setAberto(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover">
+              <button type="button" onClick={() => setAberto(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
                 Revisar e pedir · {brl(subtotal)}
               </button>
             </>
@@ -346,7 +346,7 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
       {linhas.length > 0 ? (
         <div className="md:hidden">
           <AcaoPrincipalFixa>
-            <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-extrabold text-white shadow-marca hover:bg-combina-primary-hover">
+            <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary shadow-marca hover:bg-combina-primary-hover">
               <m.span key={qtdTotal} initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={MOLA} className="grid size-7 place-items-center rounded-full bg-white/20 text-sm tabular-nums">
                 {qtdTotal}
               </m.span>
@@ -382,7 +382,7 @@ function ResumoLinhas({ linhas }: { linhas: Array<{ item: ItemAgora; qtd: number
       {linhas.map(({ item, qtd }) => (
         <li key={item.id} className="flex items-baseline justify-between gap-3">
           <span className="min-w-0">
-            <span className="font-extrabold tabular-nums">{qtd}×</span> {item.nome}
+            <span className="font-bold tabular-nums">{qtd}×</span> {item.nome}
             {item.tipo === 'RESERVA' ? <span className="text-combina-text-muted"> (pessoas)</span> : null}
           </span>
           <span className="shrink-0 font-semibold tabular-nums">{brl(centavos(item.preco) * qtd)}</span>
@@ -462,7 +462,7 @@ function Checkout({
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <LogoFornecedor logoUrl={f.logoUrl} categoria={f.categoria} tamanho="size-10" />
-        <span className="font-extrabold">{f.nomeComercial}</span>
+        <span className="font-bold">{f.nomeComercial}</span>
       </div>
       <ResumoLinhas linhas={linhas} />
       {!temReserva && modosPossiveis.length > 1 ? (
@@ -504,14 +504,14 @@ function Checkout({
             <dd className="tabular-nums">−{brl(desconto)}</dd>
           </div>
         ) : null}
-        <div className="flex justify-between text-lg font-extrabold">
+        <div className="flex justify-between text-lg font-bold">
           <dt>Total</dt>
           <dd className="tabular-nums">{brl(subtotal + taxa - desconto)}</dd>
         </div>
         <p className="text-xs text-combina-text-muted">Pagamento simulado, combinado na entrega. O total final é conferido pelo Combina ao pedir.</p>
       </dl>
       {faltaMinimo > 0 ? <p className="rounded-2xl bg-combina-warning-bg p-3 text-sm font-semibold text-combina-warning-text">Faltam {brl(faltaMinimo)} para o pedido mínimo.</p> : null}
-      <button type="button" onClick={enviar} disabled={pendente || faltaMinimo > 0} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50">
+      <button type="button" onClick={enviar} disabled={pendente || faltaMinimo > 0} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-50">
         {pendente ? <span aria-hidden="true" className="spinner size-4 rounded-full border-2 border-white/40 border-t-white" /> : null}
         Fazer pedido · {brl(subtotal + taxa - desconto)}
       </button>

@@ -6,7 +6,7 @@ import type { Combo } from '@/types/dominio';
 /** Selo "Combo": duas peças que se encaixam (não depende de cor: tem texto). */
 export function SeloCombo({ sobreFoto = false }: { sobreFoto?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${sobreFoto ? 'bg-white/90 text-combina-primary-dark shadow-card' : 'bg-combina-primary-light text-combina-primary-dark'}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${sobreFoto ? 'bg-white/90 text-combina-primary-dark shadow-card' : 'bg-combina-primary-light text-combina-primary-dark'}`}>
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="currentColor">
         <path d="M2 4h5v2.2a1.4 1.4 0 1 0 0 2.6V12H2zM9 4h5v8H9V8.8a1.4 1.4 0 1 1 0-2.6z" />
       </svg>
@@ -36,12 +36,12 @@ export function CartaoCombo({ combo, href }: { combo: Combo; href?: string }) {
         <span className="absolute left-3 top-3">
           <SeloCombo sobreFoto />
         </span>
-        <span className="absolute bottom-3 right-3 rounded-full bg-combina-primary px-2.5 py-1 text-sm font-extrabold text-white shadow-marca">−{combo.descontoPercentual}%</span>
+        <span className="absolute bottom-3 right-3 rounded-full bg-combina-primary px-2.5 py-1 text-sm font-bold text-combina-on-primary shadow-marca">−{combo.descontoPercentual}%</span>
         <span className="absolute bottom-3 left-3 flex items-center">
           {combo.participantes.map((p, i) => (
             <span key={p.fornecedor.id} className="flex items-center" style={{ zIndex: 10 - i }}>
               {i > 0 ? (
-                <span aria-hidden="true" className="-mx-1 grid size-5 place-items-center rounded-full bg-white text-[11px] font-extrabold text-combina-primary-dark shadow-card">
+                <span aria-hidden="true" className="-mx-1 grid size-5 place-items-center rounded-full bg-white text-[11px] font-bold text-combina-primary-dark shadow-card">
                   +
                 </span>
               ) : null}
@@ -53,7 +53,7 @@ export function CartaoCombo({ combo, href }: { combo: Combo; href?: string }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="text-[17px] font-extrabold leading-6 group-hover:underline">{combo.nome}</h3>
+        <h3 className="font-display text-[17px] font-bold leading-6 group-hover:underline">{combo.nome}</h3>
         <p className="text-sm text-combina-text-muted">
           {combo.participantes.map((p) => `${rotuloItem(p)} · ${p.fornecedor.nomeComercial}`).join('  +  ')}
         </p>
@@ -61,7 +61,7 @@ export function CartaoCombo({ combo, href }: { combo: Combo; href?: string }) {
           <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
             <span className="text-xs text-combina-text-muted">a partir de</span>
             {combo.totalBase ? <s className="text-sm text-combina-text-muted">{formatarBRL(combo.totalBase)}</s> : null}
-            <strong className="text-lg font-extrabold tabular-nums">{formatarBRL(combo.totalComDesconto)}</strong>
+            <strong className="text-lg font-bold tabular-nums">{formatarBRL(combo.totalComDesconto)}</strong>
           </p>
         ) : (
           <p className="mt-auto pt-1 text-sm font-semibold text-combina-text-muted">Preço sob consulta, com {combo.descontoPercentual}% de desconto</p>
@@ -73,7 +73,7 @@ export function CartaoCombo({ combo, href }: { combo: Combo; href?: string }) {
 
 export function ListaCombos({ combos, href }: { combos: Combo[]; href?: (c: Combo) => string }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
       {combos.map((c) => (
         <li key={c.id}>
           <CartaoCombo combo={c} href={href?.(c)} />

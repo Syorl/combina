@@ -22,16 +22,16 @@ export default async function PaginaDiaD({
 
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col items-center justify-center p-6 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+        <div className="flex size-14 items-center justify-center rounded-2xl bg-combina-warning-bg text-combina-warning-text">
           <Icone nome="alerta" tamanho={28} />
         </div>
-        <h1 className="mt-4 text-xl font-extrabold text-combina-text">Acesso ao Modo Dia D</h1>
+        <h1 className="font-display mt-4 text-xl font-bold text-combina-text">Acesso ao Modo Dia D</h1>
         <p className="mt-2 text-sm text-combina-text-muted">
           {resp.erro || 'Não foi possível carregar as informações do evento no momento.'}
         </p>
         <Link
           href={`/organizador/eventos/${id}`}
-          className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-primary px-5 text-sm font-bold text-white hover:bg-combina-primary-hover"
+          className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-primary px-5 text-sm font-bold text-combina-on-primary hover:bg-combina-primary-hover"
         >
           ← Voltar para o evento
         </Link>
@@ -45,10 +45,10 @@ export default async function PaginaDiaD({
   if (!dados.estaNoDiaD) {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col items-center justify-center p-6 text-center">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg">
+        <div className="flex size-16 items-center justify-center rounded-2xl bg-combina-serpentina text-[#22163A]">
           <Icone nome="relogio" tamanho={32} />
         </div>
-        <h1 className="mt-5 text-2xl font-black text-combina-text">Modo Dia D Bloqueado</h1>
+        <h1 className="font-display mt-5 text-2xl font-bold text-combina-text">Modo Dia D Bloqueado</h1>
         <p className="mt-2 text-sm text-combina-text-muted">
           A central de controle em tempo real é liberada a partir das 18h da véspera do evento.
         </p>
@@ -64,7 +64,7 @@ export default async function PaginaDiaD({
         ) : null}
         <Link
           href={`/organizador/eventos/${id}`}
-          className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-primary px-6 text-sm font-black text-white hover:bg-combina-primary-hover"
+          className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-combina-primary px-6 text-sm font-bold text-combina-on-primary hover:bg-combina-primary-hover"
         >
           ← Voltar para a página do evento
         </Link>

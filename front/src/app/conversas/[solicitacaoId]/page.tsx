@@ -28,7 +28,7 @@ export default async function ConversaAberta({ params }: { params: Promise<{ sol
         </Link>
         <Avatar nome={nome} tamanho="size-11" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-extrabold">{nome}</h2>
+          <h2 className="font-display truncate text-lg font-bold">{nome}</h2>
           {s ? <p className="truncate text-sm text-combina-text-muted">{s.evento.nome} · {formatarData(s.evento.data, false)}</p> : null}
         </div>
         <Link href={detalhe} className="inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-combina-border-focus px-4 text-sm font-bold hover:bg-combina-background">

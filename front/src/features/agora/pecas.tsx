@@ -1,5 +1,7 @@
 'use client';
 
+import { SeloNota } from '@/components/ui/selo-nota';
+
 import { useSyncExternalStore } from 'react';
 import type { SeloAgora } from '@/types/agora-cliente';
 import { SELOS_AGORA } from './rotulos';
@@ -64,16 +66,7 @@ export function fechaAs(iso: string | null | undefined): string {
 
 /* ===== Estrelas e selos ===== */
 export function Nota({ nota, total }: { nota: number | null; total?: number }) {
-  if (nota === null || nota === undefined) return <span className="text-xs font-semibold text-combina-text-muted">Novo por aqui</span>;
-  return (
-    <span className="inline-flex items-center gap-1 text-xs font-bold text-combina-warning-text" aria-label={`Nota ${nota.toFixed(1).replace('.', ',')} de 5${total ? `, ${total} avaliações` : ''}`}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 fill-current">
-        <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21 7 14.2 2 9.3l6.9-1z" />
-      </svg>
-      {nota.toFixed(1).replace('.', ',')}
-      {total ? <span className="font-semibold text-combina-text-muted">({total})</span> : null}
-    </span>
-  );
+  return <SeloNota nota={nota} total={total ?? null} variante="compacto" rotuloSemNota="Novo por aqui" />;
 }
 
 const COR_SELO: Record<SeloAgora, string> = {

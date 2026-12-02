@@ -55,7 +55,7 @@ export default async function Agora({ searchParams }: { searchParams: Promise<Bu
               </span>
               {abertos.length > 0 ? `${abertos.length} ${abertos.length === 1 ? 'fornecedor aberto' : 'fornecedores abertos'} agora` : 'Combina Agora'}
             </p>
-            <h1 className="text-[40px] font-extrabold leading-[42px] tracking-[-1.6px] md:text-[64px] md:leading-[64px] md:tracking-[-2.6px]">Pra agora.</h1>
+            <h1 className="font-display text-[40px] font-bold leading-[42px] tracking-[-1.6px] md:text-[64px] md:leading-[64px] md:tracking-[-2.6px]">Pra agora.</h1>
             <p className="max-w-[46ch] text-[15px] text-combina-text-subtle md:text-base">Comida, bebida, gelo, som ou uma mesa no bar, de quem está aberto perto de você e entrega hoje.</p>
           </div>
           <Link href="/agora/pedidos" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-combina-surface px-4 text-sm font-bold shadow-card hover:text-combina-primary-dark">
@@ -79,10 +79,10 @@ export default async function Agora({ searchParams }: { searchParams: Promise<Bu
 
       <section className="flex flex-col items-start gap-3 rounded-[28px] bg-combina-dark p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
         <div>
-          <h2 className="text-xl font-extrabold">Sem tempo de escolher?</h2>
+          <h2 className="font-display text-xl font-bold">Sem tempo de escolher?</h2>
           <p className="text-sm opacity-80">Mande um pedido aberto para até 8 fornecedores. O primeiro que aceitar leva.</p>
         </div>
-        <Link href={`/agora/chamado${filtros.categoria ? `?categorias=${filtros.categoria}` : ''}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover">
+        <Link href={`/agora/chamado${filtros.categoria ? `?categorias=${filtros.categoria}` : ''}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
           <Icone nome="usuarios" tamanho={18} /> Mandar pedido aberto
         </Link>
       </section>

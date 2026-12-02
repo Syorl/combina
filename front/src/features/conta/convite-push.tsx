@@ -71,7 +71,7 @@ export function ConvitePush({ mensagem = 'Quer saber na hora quando o fornecedor
           type="button"
           onClick={() => void ativar()}
           disabled={carregando}
-          className="min-h-11 rounded-full bg-combina-primary px-4 py-2 text-xs font-bold text-white hover:bg-combina-primary-hover disabled:opacity-60"
+          className="min-h-11 rounded-full bg-combina-primary px-4 py-2 text-xs font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-60"
         >
           {carregando ? 'Ativando...' : 'Ativar notificações push'}
         </button>

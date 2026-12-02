@@ -75,7 +75,7 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
             );
           })}
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
           <CampoNumero id="chamado-pessoas" rotulo="Pessoas" min={1} max={500} value={pessoas} onChange={setPessoas} />
           <CampoHora id="chamado-horario" rotulo="Para quando" value={horario} onChange={setHorario} limpavel />
           <CampoMoeda id="chamado-orcamento" rotulo="Até quanto (opcional)" onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOrcamento(e.target.value)} />
@@ -85,17 +85,17 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
       <section aria-labelledby="titulo-escolher" className="flex flex-col gap-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 id="titulo-escolher" className="text-lg font-extrabold">
+            <h2 id="titulo-escolher" className="font-display text-lg font-bold">
               Para quem mandar
             </h2>
             <p className="text-sm text-combina-text-muted">Escolha de 2 a 8. O primeiro que aceitar dentro do orçamento leva.</p>
           </div>
-          <span className="rounded-full bg-combina-primary-light px-3 py-1 text-sm font-extrabold tabular-nums text-combina-primary-dark" aria-live="polite">
+          <span className="rounded-full bg-combina-primary-light px-3 py-1 text-sm font-bold tabular-nums text-combina-primary-dark" aria-live="polite">
             {escolhidos.length}/8
           </span>
         </div>
         {abertos.length < 2 ? <p className="rounded-[22px] bg-combina-surface p-6 text-center text-sm text-combina-text-muted">Precisa de pelo menos 2 fornecedores abertos agora. Tente de novo em instantes.</p> : null}
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-2">
           {abertos.map((f) => {
             const on = escolhidos.includes(f.id);
             return (
@@ -110,13 +110,13 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
                 >
                   <LogoFornecedor logoUrl={f.logoUrl} categoria={f.categoria} tamanho="size-12" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-extrabold">{f.nomeComercial}</span>
+                    <span className="truncate font-bold">{f.nomeComercial}</span>
                     <span className="flex items-center gap-2 text-xs text-combina-text-muted">
                       <Nota nota={f.notaMedia} />
                       {f.distanciaKm !== null && f.distanciaKm !== undefined ? rotuloDistancia(f.distanciaKm) : null}
                     </span>
                   </span>
-                  <span aria-hidden="true" className={`grid size-7 place-items-center rounded-full border-2 text-sm font-extrabold ${on ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus'}`}>
+                  <span aria-hidden="true" className={`grid size-7 place-items-center rounded-full border-2 text-sm font-bold ${on ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus'}`}>
                     {on ? '✓' : ''}
                   </span>
                 </button>
@@ -128,7 +128,7 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
 
       {/* Ação principal fixa embaixo no celular (acompanha a barra inferior); no computador, no fim do formulário. */}
       <AcaoPrincipalFixa>
-        <button type="button" onClick={enviar} disabled={!pronto || pendente} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50 md:w-auto">
+        <button type="button" onClick={enviar} disabled={!pronto || pendente} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-50 md:w-auto">
           Mandar para {escolhidos.length || '…'} {escolhidos.length === 1 ? 'fornecedor' : 'fornecedores'}
         </button>
       </AcaoPrincipalFixa>
@@ -167,9 +167,9 @@ export function AcompanharChamado({ inicial }: { inicial: ChamadoAgora }) {
         {aberto ? (
           <>
             <Anel fracao={resta / (10 * 60_000)} tamanho={150} espessura={10} urgente={resta < 2 * 60_000}>
-              <span className="text-3xl font-extrabold tabular-nums">{agora ? mmss(resta) : '10:00'}</span>
+              <span className="text-3xl font-bold tabular-nums">{agora ? mmss(resta) : '10:00'}</span>
             </Anel>
-            <p className="text-lg font-extrabold" aria-live="polite">
+            <p className="text-lg font-bold" aria-live="polite">
               {viram} {viram === 1 ? 'viu' : 'viram'} · {responderam} {responderam === 1 ? 'respondeu' : 'responderam'} · faltam {Math.ceil(resta / 60_000)} min
             </p>
             <p className="max-w-sm text-sm text-combina-text-muted">O primeiro que aceitar dentro do orçamento leva. Você vê a resposta aqui na hora.</p>
@@ -191,10 +191,10 @@ export function AcompanharChamado({ inicial }: { inicial: ChamadoAgora }) {
         ) : c.status === 'ATENDIDO' ? (
           <m.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={MOLA} className="flex flex-col items-center gap-3">
             <span aria-hidden="true" className="text-6xl">🏆</span>
-            <h2 className="text-xl font-extrabold">{vencedor ? `${vencedor.nomeComercial} levou!` : 'Temos um vencedor!'}</h2>
-            {vencedor?.valor ? <p className="text-2xl font-extrabold">{formatarBRL(vencedor.valor)}</p> : null}
+            <h2 className="font-display text-xl font-bold">{vencedor ? `${vencedor.nomeComercial} levou!` : 'Temos um vencedor!'}</h2>
+            {vencedor?.valor ? <p className="text-2xl font-bold">{formatarBRL(vencedor.valor)}</p> : null}
             {c.pedidoId ? (
-              <Link href={`/agora/pedidos/${c.pedidoId}`} className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">
+              <Link href={`/agora/pedidos/${c.pedidoId}`} className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
                 Acompanhar o pedido
               </Link>
             ) : null}
@@ -202,8 +202,8 @@ export function AcompanharChamado({ inicial }: { inicial: ChamadoAgora }) {
         ) : (
           <div className="flex flex-col items-center gap-3">
             <span aria-hidden="true" className="text-6xl">{c.status === 'EXPIRADO' ? '⌛' : '🚫'}</span>
-            <h2 className="text-xl font-extrabold">{c.status === 'EXPIRADO' ? 'Ninguém aceitou a tempo' : 'Pedido aberto cancelado'}</h2>
-            <Link href="/agora/chamado" className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">
+            <h2 className="font-display text-xl font-bold">{c.status === 'EXPIRADO' ? 'Ninguém aceitou a tempo' : 'Pedido aberto cancelado'}</h2>
+            <Link href="/agora/chamado" className="inline-flex min-h-12 items-center rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
               Tentar de novo
             </Link>
           </div>
@@ -215,7 +215,7 @@ export function AcompanharChamado({ inicial }: { inicial: ChamadoAgora }) {
             {c.convidados.map((x) => (
               <m.li layout key={x.perfilFornecedorId} transition={MOLA} className="flex items-center justify-between gap-3 py-3">
                 <span className="font-bold">{x.nomeComercial}</span>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${x.vencedor ? 'bg-combina-success-bg text-combina-success-text' : x.respondidoEm ? 'bg-combina-info-bg text-combina-info-text' : x.visto ? 'bg-combina-background text-combina-text-subtle' : 'text-combina-text-muted'}`}>
+                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${x.vencedor ? 'bg-combina-success-bg text-combina-success-text' : x.respondidoEm ? 'bg-combina-info-bg text-combina-info-text' : x.visto ? 'bg-combina-background text-combina-text-subtle' : 'text-combina-text-muted'}`}>
                   {x.vencedor ? `Levou · ${formatarBRL(x.valor)}` : x.respondidoEm ? (x.valor ? `Aceitou por ${formatarBRL(x.valor)}` : 'Respondeu') : x.visto ? 'Viu' : 'Enviado'}
                 </span>
               </m.li>

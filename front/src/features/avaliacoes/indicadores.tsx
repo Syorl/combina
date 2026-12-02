@@ -5,7 +5,7 @@ import { ROTULO_CRITERIO, formatarNota } from './rotulos';
 /** Selo de excelência (últimos 90 dias, média ≥ 4,8 e nenhum cancelamento): calculado pela API. */
 export function SeloExcelencia() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-success-bg px-3 py-1 text-xs font-extrabold text-combina-success-text">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-success-bg px-3 py-1 text-xs font-bold text-combina-success-text">
       <Icone nome="escudo" tamanho={14} /> Selo de excelência
     </span>
   );
@@ -19,7 +19,7 @@ export function Indicadores({ indicadores: i }: { indicadores: IndicadoresAvalia
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <p className="text-4xl font-extrabold leading-10 tracking-[-0.8px]">
+        <p className="text-4xl font-bold leading-10 tracking-[-0.8px]">
           <span aria-hidden="true" className="text-combina-primary">★</span> {formatarNota(i.notaMedia)}
           <span className="sr-only"> de 5</span>
         </p>
@@ -35,7 +35,7 @@ export function Indicadores({ indicadores: i }: { indicadores: IndicadoresAvalia
           {CRITERIOS.map((c) => (
             <div key={c} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm">
               <dt className="font-semibold">{ROTULO_CRITERIO[c]}</dt>
-              <dd className="font-extrabold tabular-nums">{formatarNota(i.mediasPorCriterio[c])}</dd>
+              <dd className="font-bold tabular-nums">{formatarNota(i.mediasPorCriterio[c])}</dd>
               <dd aria-hidden="true" className="col-span-2 h-1.5 overflow-hidden rounded-full bg-combina-border-light">
                 <span className="block h-full rounded-full bg-combina-primary" style={{ width: `${((i.mediasPorCriterio[c] ?? 0) / 5) * 100}%` }} />
               </dd>

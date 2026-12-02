@@ -41,10 +41,10 @@ export function VisaoEventoExemplo({ eventoInicial }: { eventoInicial: EventoExe
       {/* Banner de Demonstração */}
       <div className="flex flex-col gap-2 rounded-2xl border-2 border-combina-primary-dark/30 bg-combina-primary-light p-4 text-combina-dark">
         <div className="flex items-center gap-2">
-          <span className="flex size-8 items-center justify-center rounded-xl bg-combina-surface text-combina-primary-dark shadow-sm">
+          <span className="flex size-8 items-center justify-center rounded-xl bg-combina-surface text-combina-primary-dark">
             <Icone nome="olho" tamanho={18} />
           </span>
-          <h2 className="text-base font-extrabold text-combina-primary-dark">
+          <h2 className="font-display text-base font-bold text-combina-primary-dark">
             Modo de Demonstração: Evento de Exemplo
           </h2>
         </div>
@@ -58,17 +58,17 @@ export function VisaoEventoExemplo({ eventoInicial }: { eventoInicial: EventoExe
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1 rounded-2xl border border-combina-border-base bg-white p-4 shadow-card">
           <span className="text-xs font-semibold text-combina-text-muted">Orçamento Total Estimado</span>
-          <span className="text-2xl font-extrabold text-combina-dark">{formatarBRL(String(evento.orcamentoTotal))}</span>
+          <span className="text-2xl font-bold text-combina-dark">{formatarBRL(String(evento.orcamentoTotal))}</span>
           <span className="text-xs text-combina-text-subtle">Definido no planejamento</span>
         </div>
         <div className="flex flex-col gap-1 rounded-2xl border border-combina-border-base bg-white p-4 shadow-card">
           <span className="text-xs font-semibold text-combina-text-muted">Propostas Recebidas</span>
-          <span className="text-2xl font-extrabold text-emerald-700">R$ 18.700,00</span>
+          <span className="text-2xl font-bold text-combina-success-text">R$ 18.700,00</span>
           <span className="text-xs text-combina-text-subtle">2 propostas prontas para comparar</span>
         </div>
         <div className="flex flex-col gap-1 rounded-2xl border border-combina-border-base bg-white p-4 shadow-card">
           <span className="text-xs font-semibold text-combina-text-muted">Tarefas Concluídas</span>
-          <span className="text-2xl font-extrabold text-combina-dark">
+          <span className="text-2xl font-bold text-combina-dark">
             {tarefasConcluidas} de {evento.tarefas.length} ({pctTarefas}%)
           </span>
           <span className="text-xs text-combina-text-subtle">Checklist da jornada</span>
@@ -86,7 +86,7 @@ export function VisaoEventoExemplo({ eventoInicial }: { eventoInicial: EventoExe
               <li key={p.id} className="flex flex-col gap-2 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="font-extrabold text-combina-dark">{p.fornecedorNome}</h3>
+                    <h3 className="font-display font-bold text-combina-dark">{p.fornecedorNome}</h3>
                     <span className="text-xs font-semibold text-combina-text-muted">{p.categoria}</span>
                   </div>
                   <Selo cor={p.status === 'Proposta recebida' ? 'verde' : 'amarelo'}>{p.status}</Selo>

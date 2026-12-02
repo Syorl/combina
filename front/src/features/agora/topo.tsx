@@ -93,7 +93,7 @@ function BotaoVoz({ aoOuvir, aoTerminar }: { aoOuvir: (t: string) => void; aoTer
       onClick={alternar}
       aria-pressed={ouvindo}
       aria-label={ouvindo ? 'Parar de ouvir' : 'Falar o pedido'}
-      className={`relative grid size-12 shrink-0 place-items-center rounded-full transition-colors ${ouvindo ? 'bg-combina-primary text-white' : 'bg-combina-background text-combina-dark hover:bg-combina-primary-light'}`}
+      className={`relative grid size-12 shrink-0 place-items-center rounded-full transition-colors ${ouvindo ? 'bg-combina-primary text-combina-on-primary' : 'bg-combina-background text-combina-dark hover:bg-combina-primary-light'}`}
     >
       {ouvindo ? <span aria-hidden="true" className="agora-onda absolute inset-0 rounded-full" /> : null}
       <svg aria-hidden="true" viewBox="0 0 24 24" className="relative size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -180,7 +180,7 @@ function Frase({ filtros }: { filtros: FiltrosAgora }) {
           className="min-w-0 flex-1 bg-transparent py-2.5 text-[17px] font-semibold text-combina-dark outline-none placeholder:font-medium placeholder:text-combina-text-muted"
         />
         <BotaoVoz aoOuvir={setTexto} aoTerminar={interpretar} />
-        <button type="submit" disabled={pendente || texto.trim().length < 3} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-50">
+        <button type="submit" disabled={pendente || texto.trim().length < 3} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary transition-colors hover:bg-combina-primary-hover disabled:opacity-50">
           {pendente ? <span aria-hidden="true" className="spinner size-4 rounded-full border-2 border-white/40 border-t-white" /> : <Icone nome="seta" tamanho={18} />}
           <span className="hidden sm:inline">Montar</span>
           <span className="sr-only sm:hidden">Montar</span>
@@ -218,7 +218,7 @@ function Frase({ filtros }: { filtros: FiltrosAgora }) {
             <div className="flex flex-col gap-4 rounded-[24px] border border-combina-border-base bg-combina-surface p-4 md:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-extrabold">Entendi assim. Confere?</h2>
+                  <h2 className="font-display text-base font-bold">Entendi assim. Confere?</h2>
                   <p className="text-sm text-combina-text-muted">Mude o que quiser antes de procurar.</p>
                 </div>
                 <button type="button" onClick={() => setRascunho(null)} aria-label="Descartar rascunho" className="grid size-10 place-items-center rounded-full text-combina-text-muted hover:bg-combina-background">
@@ -242,7 +242,7 @@ function Frase({ filtros }: { filtros: FiltrosAgora }) {
                   );
                 })}
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
                 <CampoNumero id="rascunho-pessoas" rotulo="Pessoas" min={1} max={500} value={rascunho.pessoas ?? ''} onChange={(v) => setRascunho((r) => (r ? { ...r, pessoas: v ? Number(v) : null } : r))} />
                 <CampoHora id="rascunho-horario" rotulo="Para quando" value={hora} onChange={definirHora} limpavel />
                 <Selecao
@@ -259,7 +259,7 @@ function Frase({ filtros }: { filtros: FiltrosAgora }) {
                 />
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => aplicar('abertos')} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover">
+                <button type="button" onClick={() => aplicar('abertos')} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
                   <Icone nome="busca" tamanho={18} /> Ver quem está aberto
                 </button>
                 <button type="button" onClick={() => aplicar('chamado')} className="inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-combina-surface px-5 font-bold hover:bg-combina-background">
@@ -279,7 +279,7 @@ function Combos({ combos, filtros }: { combos: ComboAgora[]; filtros: FiltrosAgo
   const router = useRouter();
   return (
     <section aria-labelledby="titulo-combos" className="flex flex-col gap-3">
-      <h2 id="titulo-combos" className="text-[17px] font-extrabold tracking-[-0.2px]">
+      <h2 id="titulo-combos" className="font-display text-[17px] font-bold tracking-[-0.2px]">
         Combos prontos
       </h2>
       <ul className="carrossel -mx-4 px-4 pb-1 md:mx-0 md:grid md:grid-cols-5 md:px-0">
@@ -297,7 +297,7 @@ function Combos({ combos, filtros }: { combos: ComboAgora[]; filtros: FiltrosAgo
                 <span aria-hidden="true" className={`grid size-12 place-items-center rounded-2xl text-2xl transition-transform group-hover:-rotate-6 group-hover:scale-110 ${ativo ? 'bg-white/10' : 'bg-combina-primary-light'}`}>
                   {emojiDoCombo(c)}
                 </span>
-                <span className="text-[15px] font-extrabold leading-5">{c.nome}</span>
+                <span className="text-[15px] font-bold leading-5">{c.nome}</span>
                 {c.descricao ? <span className={`line-clamp-2 text-xs leading-4 ${ativo ? 'opacity-75' : 'text-combina-text-muted'}`}>{c.descricao}</span> : null}
               </button>
             </li>
@@ -314,14 +314,14 @@ function Passo({ rotulo, valor, min, max, aoMudar, sufixo }: { rotulo: string; v
     <div className="flex items-center justify-between gap-3 rounded-2xl bg-combina-background p-2 pl-4">
       <span className="text-sm font-bold text-combina-text-subtle">{rotulo}</span>
       <div className="flex items-center gap-1">
-        <button type="button" onClick={() => aoMudar(Math.max(min, valor - 1))} disabled={valor <= min} aria-label={`Menos ${rotulo.toLowerCase()}`} className="grid size-10 place-items-center rounded-full bg-combina-surface text-lg font-extrabold shadow-card disabled:opacity-40">
+        <button type="button" onClick={() => aoMudar(Math.max(min, valor - 1))} disabled={valor <= min} aria-label={`Menos ${rotulo.toLowerCase()}`} className="grid size-10 place-items-center rounded-full bg-combina-surface text-lg font-bold shadow-card disabled:opacity-40">
           −
         </button>
-        <output aria-live="polite" className="w-16 text-center text-lg font-extrabold tabular-nums">
+        <output aria-live="polite" className="w-16 text-center text-lg font-bold tabular-nums">
           {valor}
           <span className="ml-0.5 text-xs font-bold text-combina-text-muted">{sufixo}</span>
         </output>
-        <button type="button" onClick={() => aoMudar(Math.min(max, valor + 1))} disabled={valor >= max} aria-label={`Mais ${rotulo.toLowerCase()}`} className="grid size-10 place-items-center rounded-full bg-combina-surface text-lg font-extrabold shadow-card disabled:opacity-40">
+        <button type="button" onClick={() => aoMudar(Math.min(max, valor + 1))} disabled={valor >= max} aria-label={`Mais ${rotulo.toLowerCase()}`} className="grid size-10 place-items-center rounded-full bg-combina-surface text-lg font-bold shadow-card disabled:opacity-40">
           +
         </button>
       </div>
@@ -351,12 +351,12 @@ function Calculadora({ filtros }: { filtros: FiltrosAgora }) {
   return (
     <section aria-labelledby="titulo-calc" className="flex flex-col gap-3 rounded-[24px] bg-combina-surface p-4 shadow-card md:p-5">
       <div>
-        <h2 id="titulo-calc" className="text-[17px] font-extrabold tracking-[-0.2px]">
+        <h2 id="titulo-calc" className="font-display text-[17px] font-bold tracking-[-0.2px]">
           Quanto pedir?
         </h2>
         <p className="text-sm text-combina-text-muted">Uma conta rápida para não faltar nem sobrar.</p>
       </div>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
         <Passo rotulo="Pessoas" valor={pessoas} min={1} max={200} aoMudar={setPessoas} sufixo="" />
         <Passo rotulo="Horas" valor={horas} min={1} max={12} aoMudar={setHoras} sufixo="h" />
       </div>
@@ -367,7 +367,7 @@ function Calculadora({ filtros }: { filtros: FiltrosAgora }) {
               <span aria-hidden="true">{l.categoria ? CATEGORIAS_AGORA[l.categoria]?.emoji : '•'} </span>
               {l.rotulo}
             </span>
-            <m.span key={`${l.chave}-${l.quantidade}`} initial={{ opacity: 0.4, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={MOLA} className="text-xl font-extrabold tabular-nums">
+            <m.span key={`${l.chave}-${l.quantidade}`} initial={{ opacity: 0.4, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={MOLA} className="text-xl font-bold tabular-nums">
               {fmtQtd(l.quantidade)} <span className="text-xs font-bold text-combina-text-muted">{l.unidade}</span>
             </m.span>
           </li>

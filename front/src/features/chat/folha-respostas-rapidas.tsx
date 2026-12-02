@@ -230,7 +230,7 @@ export function FolhaRespostasRapidas({
                 type="button"
                 onClick={handleSalvar}
                 disabled={salvando}
-                className="rounded-xl bg-combina-primary px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-50"
+                className="rounded-xl bg-combina-primary px-4 py-2 text-xs font-bold text-combina-on-primary transition-colors hover:bg-combina-primary-hover disabled:opacity-50"
               >
                 {salvando ? 'Salvando...' : 'Salvar resposta'}
               </button>

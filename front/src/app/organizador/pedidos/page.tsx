@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Selo, Vazio, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
-import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
+import { Ingresso } from '@/components/ui/ingresso';
 import { chamarApi } from '@/lib/api';
 import { STATUS_CONTRATACAO, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
@@ -21,6 +21,8 @@ interface Pedido {
   status: string;
   cor: Cor;
   data: string;
+  /** Data do evento, que vai no canhoto do ingresso. */
+  dataEvento: string;
   emAndamento: boolean;
   avaliar: boolean;
 }
@@ -42,6 +44,7 @@ function deContratacao(c: Contratacao): Pedido {
     status,
     cor: c.status === 'ATIVA' && passou ? 'azul' : COR_CONTRATACAO[c.status],
     data: c.evento.data,
+    dataEvento: c.evento.data,
     emAndamento: ativa && !passou,
     avaliar: c.status === 'ATIVA' && passou && !jaAvaliou,
   };
@@ -59,6 +62,7 @@ function deSolicitacao(s: Solicitacao): Pedido | null {
     status: STATUS_SOLICITACAO[s.status],
     cor: COR_SOLICITACAO[s.status],
     data: s.criadoEm,
+    dataEvento: s.evento.data,
     emAndamento: s.status === 'PENDENTE' || s.status === 'RESPONDIDA',
     avaliar: false,
   };
@@ -70,8 +74,8 @@ const ABAS = [
 ] as const;
 
 /**
- * Pedidos do organizador, no formato dos apps de entrega: abas "Em andamento" e "Histórico", cartão com o status
- * colorido e as ações no próprio cartão (Acompanhar, Avaliar, Pedir de novo). Junta pedidos de orçamento e contratações.
+ * Pedidos do organizador: abas "Em andamento" e "Histórico" e um ingresso por pedido (data do evento no canhoto,
+ * status colorido e as ações no próprio ingresso: Acompanhar, Avaliar, Pedir de novo). Junta orçamentos e contratações.
  */
 export default async function Pedidos({ searchParams }: { searchParams: Promise<{ aba?: string }> }) {
   await exigirUsuario('ORGANIZADOR');
@@ -94,12 +98,12 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
     <Pagina
       titulo="Pedidos"
       acoes={
-        <Link href="/conversas" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-combina-primary-dark hover:bg-combina-primary-light">
+        <Link href="/conversas" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-combina-primary-dark hover:bg-combina-primary-light">
           <Icone nome="mensagem" tamanho={18} /> Conversas
         </Link>
       }
     >
-      <nav aria-label="Situação dos pedidos" className="flex gap-1 rounded-full bg-combina-background p-1 md:self-start">
+      <nav aria-label="Situação dos pedidos" className="flex gap-1 rounded-full border border-combina-border-base bg-combina-background p-1 md:self-start">
         {ABAS.map(([chave, rotulo]) => {
           const atual = chave === aba;
           return (
@@ -107,7 +111,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
               key={chave}
               href={chave === 'andamento' ? '/organizador/pedidos' : '/organizador/pedidos?aba=historico'}
               aria-current={atual ? 'page' : undefined}
-              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-5 text-sm transition-colors md:flex-none ${atual ? 'bg-combina-surface font-extrabold text-combina-dark shadow-card' : 'font-semibold text-combina-text-subtle hover:text-combina-dark'}`}
+              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-5 text-sm transition-colors md:flex-none ${atual ? 'bg-combina-surface font-semibold text-combina-dark ring-1 ring-combina-border-base' : 'font-semibold text-combina-text-subtle hover:text-combina-dark'}`}
             >
               {rotulo}
               <span className="tabular-nums text-combina-text-muted">{contagem[chave]}</span>
@@ -127,35 +131,39 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
           <Vazio icone="documento">Os pedidos concluídos, recusados e cancelados aparecem aqui.</Vazio>
         )
       ) : (
-        <ul aria-label={aba === 'andamento' ? 'Pedidos em andamento' : 'Histórico de pedidos'} className="grid gap-3 md:grid-cols-2">
+        <ul aria-label={aba === 'andamento' ? 'Pedidos em andamento' : 'Histórico de pedidos'} className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
           {lista.map((p) => (
-            <li key={p.id} className="flex flex-col gap-3 rounded-[24px] bg-combina-surface p-4 shadow-card">
-              <div className="flex items-start gap-3">
-                <LogoFornecedor logoUrl={p.fornecedor.logoUrl} tamanho="size-12" />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate font-extrabold">{p.fornecedor.nome}</span>
-                  <span className="truncate text-sm text-combina-text-subtle">{p.titulo}</span>
-                  <span className="truncate text-[13px] text-combina-text-muted">{p.detalhe}</span>
-                </div>
-                <Selo cor={p.cor}>{p.status}</Selo>
-              </div>
-              <div className="flex flex-wrap gap-2 border-t border-combina-border-light pt-3">
-                {p.avaliar ? (
-                  <Link href={`${p.href}#avaliacao`} className={`${classeBotao} min-h-11 flex-1 px-4 text-sm`}>
-                    <Icone nome="estrela" tamanho={16} /> Avaliar
-                  </Link>
-                ) : null}
-                {p.emAndamento ? (
-                  <Link href={p.href} className={`${classeBotao} min-h-11 flex-1 px-4 text-sm`}>Acompanhar</Link>
-                ) : (
-                  <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${p.avaliar ? classeBotaoSecundario : classeBotao} min-h-11 flex-1 px-4 text-sm`}>
-                    <Icone nome="repetir" tamanho={16} /> Pedir de novo
-                  </Link>
-                )}
-                {!p.emAndamento ? (
-                  <Link href={p.href} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-combina-primary-dark hover:bg-combina-primary-light">Detalhes</Link>
-                ) : null}
-              </div>
+            <li key={p.id}>
+              <Ingresso
+                data={p.dataEvento}
+                titulo={p.fornecedor.nome}
+                detalhe={
+                  <>
+                    <span className="block truncate text-combina-text-subtle">{p.titulo}</span>
+                    <span className="block truncate">{p.detalhe}</span>
+                  </>
+                }
+                status={<Selo cor={p.cor}>{p.status}</Selo>}
+                acoes={
+                  <>
+                    {p.avaliar ? (
+                      <Link href={`${p.href}#avaliacao`} className={`${classeBotao} min-h-11 px-4 text-sm`}>
+                        <Icone nome="estrela" tamanho={16} /> Avaliar
+                      </Link>
+                    ) : null}
+                    {p.emAndamento ? (
+                      <Link href={p.href} className={`${classeBotao} min-h-11 px-4 text-sm`}>Acompanhar</Link>
+                    ) : (
+                      <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${p.avaliar ? classeBotaoSecundario : classeBotao} min-h-11 px-4 text-sm`}>
+                        <Icone nome="repetir" tamanho={16} /> Pedir de novo
+                      </Link>
+                    )}
+                    {!p.emAndamento ? (
+                      <Link href={p.href} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-combina-primary-dark hover:bg-combina-primary-light">Detalhes</Link>
+                    ) : null}
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>

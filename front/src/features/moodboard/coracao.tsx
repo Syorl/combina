@@ -102,7 +102,7 @@ export function CoracaoMoodboard({ fotoId, descricao, contexto }: { fotoId: stri
                 return (
                   <li key={e.id}>
                     <button type="button" role="checkbox" aria-checked={on} disabled={pendente} onClick={() => alternar(e.id, e.nome)} className="sem-pilula flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-left text-sm font-semibold hover:bg-combina-background">
-                      <span aria-hidden="true" className={`grid size-5 place-items-center rounded-md border-2 text-[11px] ${on ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus'}`}>
+                      <span aria-hidden="true" className={`grid size-5 place-items-center rounded-md border-2 text-[11px] ${on ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus'}`}>
                         {on ? '✓' : ''}
                       </span>
                       <span className="min-w-0 flex-1 truncate">{e.nome}</span>

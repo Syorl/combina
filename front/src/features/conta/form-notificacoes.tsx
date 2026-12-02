@@ -160,7 +160,7 @@ export function FormNotificacoes({ inicial }: { inicial: PreferenciaNotificacao[
 
       {GRUPOS.map(([titulo, tipos]) => (
         <section key={titulo} aria-label={titulo} className="flex flex-col gap-1">
-          <h3 className="text-sm font-extrabold text-combina-text-muted">{titulo}</h3>
+          <h3 className="font-display text-sm font-bold text-combina-text-muted">{titulo}</h3>
           <div className="flex items-center justify-end gap-2 pr-1 text-[11px] font-semibold text-combina-text-muted sm:gap-3">
             <span className="w-14 text-center">No app</span>
             <span className="w-14 text-center">E-mail</span>
@@ -187,7 +187,7 @@ export function FormNotificacoes({ inicial }: { inicial: PreferenciaNotificacao[
         </section>
       ))}
       <div className="sticky bottom-24 flex justify-end md:bottom-4">
-        <button type="button" onClick={salvar} disabled={!mudou || pendente} title={!mudou ? 'Mude alguma preferência para salvar' : undefined} className="relative min-h-12 rounded-full bg-combina-primary px-7 font-bold text-white shadow-marca hover:bg-combina-primary-hover disabled:opacity-60">
+        <button type="button" onClick={salvar} disabled={!mudou || pendente} title={!mudou ? 'Mude alguma preferência para salvar' : undefined} className="relative min-h-12 rounded-full bg-combina-primary px-7 font-bold text-combina-on-primary shadow-marca hover:bg-combina-primary-hover disabled:opacity-60">
           {pendente ? 'Salvando...' : <span className="inline-flex items-center gap-2"><Icone nome="check" tamanho={16} /> Salvar preferências</span>}
         </button>
       </div>

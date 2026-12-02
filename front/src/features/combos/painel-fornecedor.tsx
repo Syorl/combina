@@ -110,14 +110,14 @@ function NovoCombo({ itens, fotos, meuId, aoCriar }: { itens: ItemProprio[]; fot
       <div className="flex flex-col gap-2">
         <span className="flex items-baseline justify-between text-sm font-bold">
           Desconto do combo
-          <output className="text-2xl font-extrabold tabular-nums text-combina-primary">{desconto}%</output>
+          <output className="text-2xl font-bold tabular-nums text-combina-primary">{desconto}%</output>
         </span>
         <div className="flex items-center gap-2" role="group" aria-label="Desconto do combo">
-          <button type="button" onClick={() => setDesconto((d) => Math.max(5, d - 1))} disabled={desconto <= 5} aria-label="Menos desconto" className="grid size-11 place-items-center rounded-full bg-combina-background text-xl font-extrabold disabled:opacity-40">−</button>
+          <button type="button" onClick={() => setDesconto((d) => Math.max(5, d - 1))} disabled={desconto <= 5} aria-label="Menos desconto" className="grid size-11 place-items-center rounded-full bg-combina-background text-xl font-bold disabled:opacity-40">−</button>
           <div className="relative h-3 flex-1 overflow-hidden rounded-full bg-combina-background" aria-hidden="true">
             <m.div className="absolute inset-y-0 left-0 rounded-full bg-combina-primary" animate={{ width: `${((desconto - 5) / 15) * 100}%` }} transition={MOLA} />
           </div>
-          <button type="button" onClick={() => setDesconto((d) => Math.min(20, d + 1))} disabled={desconto >= 20} aria-label="Mais desconto" className="grid size-11 place-items-center rounded-full bg-combina-background text-xl font-extrabold disabled:opacity-40">+</button>
+          <button type="button" onClick={() => setDesconto((d) => Math.min(20, d + 1))} disabled={desconto >= 20} aria-label="Mais desconto" className="grid size-11 place-items-center rounded-full bg-combina-background text-xl font-bold disabled:opacity-40">+</button>
         </div>
         <span className="flex justify-between text-xs text-combina-text-muted">
           <span>5%</span>
@@ -154,7 +154,7 @@ function NovoCombo({ itens, fotos, meuId, aoCriar }: { itens: ItemProprio[]; fot
           </ul>
         </div>
       ) : null}
-      <button type="button" onClick={enviar} disabled={pendente || parceiros.length === 0 || nome.trim().length < 3 || descricao.trim().length < 10} className="inline-flex min-h-12 items-center justify-center rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50">
+      <button type="button" onClick={enviar} disabled={pendente || parceiros.length === 0 || nome.trim().length < 3 || descricao.trim().length < 10} className="inline-flex min-h-12 items-center justify-center rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-50">
         Criar combo e convidar
       </button>
     </div>
@@ -183,10 +183,10 @@ function CartaoPainel({ combo, itens, meuId, indice }: { combo: ComboDoFornecedo
         <div className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2">
             <SeloCombo />
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${cor}`}>{rotulo}</span>
-            <span className="rounded-full bg-combina-primary px-2.5 py-1 text-[11px] font-extrabold text-white">−{combo.descontoPercentual}%</span>
+            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${cor}`}>{rotulo}</span>
+            <span className="rounded-full bg-combina-primary px-2.5 py-1 text-[11px] font-bold text-combina-on-primary">−{combo.descontoPercentual}%</span>
           </span>
-          <h3 className="text-lg font-extrabold">{combo.nome}</h3>
+          <h3 className="font-display text-lg font-bold">{combo.nome}</h3>
           <p className="line-clamp-2 text-sm text-combina-text-muted">{combo.descricao}</p>
         </div>
       </div>
@@ -202,7 +202,7 @@ function CartaoPainel({ combo, itens, meuId, indice }: { combo: ComboDoFornecedo
               </span>
               <span className="block truncate text-xs text-combina-text-muted">{p.item ? `${p.item.titulo}${p.item.preco ? ` · ${formatarBRL(p.item.preco)}` : ''}` : 'Escolhe o item ao aceitar'}</span>
             </span>
-            <span className={`shrink-0 text-xs font-extrabold ${p.status === 'ACEITO' ? 'text-combina-success-text' : p.status === 'CONVIDADO' ? 'text-combina-warning-text' : 'text-combina-text-muted'}`}>
+            <span className={`shrink-0 text-xs font-bold ${p.status === 'ACEITO' ? 'text-combina-success-text' : p.status === 'CONVIDADO' ? 'text-combina-warning-text' : 'text-combina-text-muted'}`}>
               {p.status === 'ACEITO' ? '✓ aceitou' : p.status === 'CONVIDADO' ? 'convidado' : p.status === 'RECUSADO' ? 'recusou' : 'saiu'}
             </span>
           </li>
@@ -210,7 +210,7 @@ function CartaoPainel({ combo, itens, meuId, indice }: { combo: ComboDoFornecedo
       </ol>
       {combo.totalComDesconto ? (
         <p className="text-sm">
-          Total para o cliente: <s className="text-combina-text-muted">{formatarBRL(combo.totalBase)}</s> <strong className="text-base font-extrabold">{formatarBRL(combo.totalComDesconto)}</strong>
+          Total para o cliente: <s className="text-combina-text-muted">{formatarBRL(combo.totalBase)}</s> <strong className="text-base font-bold">{formatarBRL(combo.totalComDesconto)}</strong>
         </p>
       ) : null}
 
@@ -219,7 +219,7 @@ function CartaoPainel({ combo, itens, meuId, indice }: { combo: ComboDoFornecedo
           <p className="text-sm font-bold text-combina-primary-dark">Você foi convidado. Escolha o que a sua loja coloca no combo:</p>
           {itens.length > 0 ? <Selecao id={`aceitar-${combo.id}`} rotulo="Seu item no combo" opcoes={itens.map((i) => [i.valor, i.rotulo] as const)} value={escolha} aoMudar={setEscolha} /> : <p className="text-sm">Cadastre um serviço ou pacote para aceitar.</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={pendente || !escolha} onClick={() => rodar(() => aceitarCombo(combo.id, escolha), 'Você entrou no combo.')} className="inline-flex min-h-11 items-center rounded-full bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover disabled:opacity-50">
+            <button type="button" disabled={pendente || !escolha} onClick={() => rodar(() => aceitarCombo(combo.id, escolha), 'Você entrou no combo.')} className="inline-flex min-h-11 items-center rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover disabled:opacity-50">
               Aceitar e entrar
             </button>
             <button type="button" disabled={pendente} onClick={() => rodar(() => responderCombo(combo.id, 'recusar'), 'Convite recusado.')} className="min-h-11 rounded-full px-4 font-bold text-combina-text-subtle hover:bg-white/60">
@@ -259,7 +259,7 @@ export function PainelCombos({ combos, itens, fotos, meuId }: { combos: ComboDoF
     <div className="flex flex-col gap-6">
       <section className="combo-hero relative flex flex-col items-start gap-3 overflow-hidden rounded-[28px] p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
         <div className="relative max-w-xl">
-          <h2 className="text-2xl font-extrabold tracking-[-0.5px] md:text-3xl">Junte forças com outras lojas</h2>
+          <h2 className="font-display text-2xl font-bold tracking-[-0.5px] md:text-3xl">Junte forças com outras lojas</h2>
           <p className="mt-1 text-sm text-white/85">Buffet, bebidas e som num pacote só, com desconto de 5% a 20%. O cliente faz um pedido e cada loja manda a própria proposta.</p>
         </div>
         <button type="button" onClick={() => setCriando(true)} className="relative inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-6 font-bold text-combina-primary-dark shadow-marca">
@@ -270,7 +270,7 @@ export function PainelCombos({ combos, itens, fotos, meuId }: { combos: ComboDoF
       <AnimatePresence>
         {convites.length > 0 ? (
           <m.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-3" aria-labelledby="t-convites">
-            <h2 id="t-convites" className="text-lg font-extrabold">
+            <h2 id="t-convites" className="font-display text-lg font-bold">
               Convites para você ({convites.length})
             </h2>
             <ul className="grid gap-3 md:grid-cols-2">
@@ -283,7 +283,7 @@ export function PainelCombos({ combos, itens, fotos, meuId }: { combos: ComboDoF
       </AnimatePresence>
 
       <section className="flex flex-col gap-3" aria-labelledby="t-meus">
-        <h2 id="t-meus" className="text-lg font-extrabold">
+        <h2 id="t-meus" className="font-display text-lg font-bold">
           Seus combos
         </h2>
         {ativos.length === 0 ? (

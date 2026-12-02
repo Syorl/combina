@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
 import { CaixaMarcar } from '@/components/ui/controles';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { Icone } from '@/components/ui/icones';
 import type { EstadoForm } from '@/types/auth';
 import { criarGrupoAgora } from './actions';
@@ -96,7 +97,7 @@ export function FormCriarGrupo({
             </span>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
             {listaFornecedores.map((f) => {
               const marcado = selecionados.includes(f.id);
               return (
@@ -104,7 +105,7 @@ export function FormCriarGrupo({
                   key={f.id}
                   className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition select-none ${
                     marcado
-                      ? 'border-combina-primary bg-combina-primary-light/10 shadow-sm'
+                      ? 'border-combina-primary bg-combina-primary-light/10'
                       : 'border-combina-border-base bg-combina-surface hover:bg-combina-background'
                   }`}
                 >
@@ -120,7 +121,7 @@ export function FormCriarGrupo({
                     <div className="flex flex-col">
                       <span className="text-sm font-bold text-combina-dark">{f.nomeComercial}</span>
                       <div className="flex items-center gap-2 text-xs text-combina-text-muted">
-                        {f.notaMedia && <span className="font-bold text-combina-primary">★ {f.notaMedia.toFixed(1)}</span>}
+                        {f.notaMedia ? <SeloNota nota={f.notaMedia} variante="compacto" /> : null}
                         {f.distanciaKm && <span>• {f.distanciaKm.toFixed(1)} km</span>}
                       </div>
                     </div>
@@ -128,7 +129,7 @@ export function FormCriarGrupo({
                   <span
                     className={`flex size-6 items-center justify-center rounded-lg border text-xs ${
                       marcado
-                        ? 'border-combina-primary bg-combina-primary text-white'
+                        ? 'border-combina-primary bg-combina-primary text-combina-on-primary'
                         : 'border-combina-border-focus bg-combina-surface text-transparent'
                     }`}
                   >
@@ -154,7 +155,7 @@ export function FormCriarGrupo({
               onClick={() => setPrazoMinutos(min)}
               className={`flex-1 rounded-2xl border py-2.5 text-xs font-extrabold transition ${
                 prazoMinutos === min
-                  ? 'border-combina-primary bg-combina-primary text-white'
+                  ? 'border-combina-primary bg-combina-primary text-combina-on-primary'
                   : 'border-combina-border-base bg-combina-surface text-combina-dark hover:bg-combina-background'
               }`}
             >
@@ -169,7 +170,7 @@ export function FormCriarGrupo({
       </div>
 
       {/* Opção Happy Hour da Empresa */}
-      <div className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-5 shadow-sm">
+      <div className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-5">
         <CaixaMarcar
           id="empresa"
           name="empresa"
@@ -222,7 +223,7 @@ export function FormCriarGrupo({
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-combina-primary px-6 text-sm font-extrabold text-white shadow-sm transition hover:bg-combina-primary-dark disabled:opacity-50"
+          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-combina-primary px-6 text-sm font-bold text-combina-on-primary transition hover:bg-combina-primary-dark disabled:opacity-50"
         >
           {isPending ? 'Criando link...' : 'Criar link da galera'}
         </button>

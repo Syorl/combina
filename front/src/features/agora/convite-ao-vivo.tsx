@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { io, type Socket } from 'socket.io-client';
 import { Icone } from '@/components/ui/icones';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { formatarBRL } from '@/lib/formatar';
 import type { ConvitePublico, PresencaParticipante } from '@/types/agora-grupo';
 import {
@@ -192,7 +193,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
       )}
 
       {/* Cabeçalho do Convite com Contagem Regressiva */}
-      <div className="flex flex-col gap-3 rounded-3xl border border-combina-border-base bg-combina-surface p-5 shadow-sm">
+      <div className="flex flex-col gap-3 rounded-3xl border border-combina-border-base bg-combina-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {convite.empresa && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-primary-light px-3 py-1 text-xs font-bold text-combina-primary-dark">
@@ -212,7 +213,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
           </span>
         </div>
 
-        <h1 className="text-2xl font-black tracking-tight text-combina-dark sm:text-3xl">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-combina-dark sm:text-3xl">
           {convite.titulo}
         </h1>
 
@@ -231,7 +232,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
               <Icone nome="usuario" tamanho={20} />
             </span>
             <div>
-              <h2 className="text-lg font-bold text-combina-dark">Quem é você na galera?</h2>
+              <h2 className="font-display text-lg font-bold text-combina-dark">Quem é você na galera?</h2>
               <p className="text-xs text-combina-text-muted">Sem cadastro ou senha. Só informe seu apelido.</p>
             </div>
           </div>
@@ -255,7 +256,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-combina-primary px-6 text-sm font-extrabold text-white shadow-sm transition hover:bg-combina-primary-dark disabled:opacity-50"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-combina-primary px-6 text-sm font-bold text-combina-on-primary transition hover:bg-combina-primary-dark disabled:opacity-50"
             >
               {isPending ? 'Entrando...' : 'Entrar e votar'}
             </button>
@@ -286,7 +287,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
           {convite.opcoes.length > 0 && (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-extrabold text-combina-dark">
+                <h2 className="font-display text-lg font-bold text-combina-dark">
                   Onde pedir hoje?
                 </h2>
                 <span className="text-xs text-combina-text-muted">
@@ -304,18 +305,16 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
                       key={op.id}
                       className={`relative flex flex-col gap-3 overflow-hidden rounded-3xl border p-4 transition ${
                         voteiNeste
-                          ? 'border-combina-primary bg-combina-primary-light/10 shadow-sm'
+                          ? 'border-combina-primary bg-combina-primary-light/10'
                           : 'border-combina-border-base bg-combina-surface'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex flex-col gap-0.5">
-                          <h3 className="font-extrabold text-combina-dark">{op.nomeComercial}</h3>
+                          <h3 className="font-display font-bold text-combina-dark">{op.nomeComercial}</h3>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-combina-text-muted">
                             {op.notaMedia !== null && op.notaMedia !== undefined && (
-                              <span className="flex items-center gap-0.5 font-bold text-combina-primary">
-                                ★ {Number(op.notaMedia).toFixed(1)}
-                              </span>
+                              <SeloNota nota={Number(op.notaMedia)} variante="compacto" />
                             )}
                             {op.distanciaKm !== null && op.distanciaKm !== undefined && (
                               <span>• {Number(op.distanciaKm).toFixed(1)} km</span>
@@ -337,7 +336,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
                           onClick={() => handleVotar(op.id)}
                           className={`inline-flex shrink-0 items-center justify-center rounded-full px-4 py-2 text-xs font-extrabold transition ${
                             voteiNeste
-                              ? 'bg-combina-primary text-white shadow-sm'
+                              ? 'bg-combina-primary text-combina-on-primary'
                               : 'border border-combina-border-base bg-combina-background text-combina-dark hover:bg-combina-surface'
                           } disabled:opacity-50`}
                         >
@@ -365,8 +364,8 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
           )}
 
           {/* Confirmação de Presença e Preferência */}
-          <div className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-5 shadow-sm">
-            <h2 className="text-lg font-extrabold text-combina-dark">Você vai?</h2>
+          <div className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-5">
+            <h2 className="font-display text-lg font-bold text-combina-dark">Você vai?</h2>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
@@ -374,7 +373,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
                 onClick={() => handlePresenca('VOU')}
                 className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-3 text-xs font-extrabold transition ${
                   meuParticipante?.presenca === 'VOU'
-                    ? 'border-2 border-combina-success-border bg-combina-success-bg text-combina-success-text shadow-sm'
+                    ? 'border-2 border-combina-success-border bg-combina-success-bg text-combina-success-text'
                     : 'border border-combina-border-base bg-combina-background text-combina-text-subtle hover:bg-combina-surface'
                 }`}
               >
@@ -387,7 +386,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
                 onClick={() => handlePresenca('TALVEZ')}
                 className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-3 text-xs font-extrabold transition ${
                   meuParticipante?.presenca === 'TALVEZ'
-                    ? 'border-2 border-combina-warning-border bg-combina-warning-bg text-combina-warning-text shadow-sm'
+                    ? 'border-2 border-combina-warning-border bg-combina-warning-bg text-combina-warning-text'
                     : 'border border-combina-border-base bg-combina-background text-combina-text-subtle hover:bg-combina-surface'
                 }`}
               >
@@ -400,7 +399,7 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
                 onClick={() => handlePresenca('NAO_VOU')}
                 className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-3 text-xs font-extrabold transition ${
                   meuParticipante?.presenca === 'NAO_VOU'
-                    ? 'border-2 border-combina-danger-border bg-combina-danger-bg text-combina-danger-text shadow-sm'
+                    ? 'border-2 border-combina-danger-border bg-combina-danger-bg text-combina-danger-text'
                     : 'border border-combina-border-base bg-combina-background text-combina-text-subtle hover:bg-combina-surface'
                 }`}
               >
@@ -435,8 +434,8 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
           </div>
 
           {/* Quem já confirmou */}
-          <div className="flex flex-col gap-3 rounded-3xl border border-combina-border-base bg-combina-surface p-5 shadow-sm">
-            <h2 className="text-lg font-extrabold text-combina-dark">
+          <div className="flex flex-col gap-3 rounded-3xl border border-combina-border-base bg-combina-surface p-5">
+            <h2 className="font-display text-lg font-bold text-combina-dark">
               A galera ({confirmados.length} confirmados)
             </h2>
 

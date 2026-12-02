@@ -57,7 +57,7 @@ function Assinatura({ papel, nome, em, voce }: { papel: string; nome: string; em
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="text-xs font-bold text-combina-text-muted">{papel}{voce ? ' (você)' : ''}</span>
-        <span className="truncate font-extrabold">{nome}</span>
+        <span className="truncate font-bold">{nome}</span>
         <span className={`text-sm ${em ? 'text-combina-success-text' : 'text-combina-warning-text'}`}>{em ? `Aceitou em ${formatarData(em)}` : 'Aguardando o aceite'}</span>
       </span>
     </li>
@@ -68,9 +68,9 @@ function Assinatura({ papel, nome, em, voce }: { papel: string; nome: string; em
 function Clausula({ n, titulo, children }: { n: number; titulo: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`clausula-${n}`} className="grid gap-3 border-t border-combina-border-light py-6 first:border-0 first:pt-0 md:grid-cols-[44px_1fr] md:gap-5">
-      <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full border-2 border-combina-dark text-sm font-extrabold">{n}</span>
+      <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full border-2 border-combina-dark text-sm font-bold">{n}</span>
       <div className="flex min-w-0 flex-col gap-3">
-        <h2 id={`clausula-${n}`} className="text-lg font-extrabold tracking-[-0.2px]">{titulo}</h2>
+        <h2 id={`clausula-${n}`} className="font-display text-lg font-bold tracking-[-0.2px]">{titulo}</h2>
         {children}
       </div>
     </section>
@@ -94,13 +94,13 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
     <Pagina titulo="Contrato">
       {recem ? <Celebracao titulo="Combinou." texto={`O contrato com ${souOrganizador ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome} foi aceito pelos dois lados.`} /> : null}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         {/* Painel das assinaturas: primeiro no celular, ao lado (fixo) no computador. */}
         <aside aria-label="Aceites" className="flex flex-col gap-4 rounded-[28px] bg-combina-surface p-5 shadow-card lg:sticky lg:top-6 lg:order-2">
           <div className="flex justify-center pt-1">
             <Encontro organizador={Boolean(k.aceiteOrganizadorEm)} fornecedor={Boolean(k.aceiteFornecedorEm)} recem={recem} />
           </div>
-          <p className="text-center text-xl font-extrabold tracking-[-0.3px]">
+          <p className="text-center text-xl font-bold tracking-[-0.3px]">
             {juntos ? 'Aceito pelos dois lados' : k.meuAceite ? 'Falta a outra parte' : 'Falta o seu aceite'}
           </p>
           <ul className="flex flex-col gap-3">
@@ -121,7 +121,7 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
               <circle cx="18" cy="18" r="14" fill="var(--color-combina-primary)" />
               <circle cx="34" cy="18" r="12.5" fill="none" stroke="var(--color-combina-dark)" strokeWidth="3.5" />
             </svg>
-            <h2 id="titulo-contrato" className="text-[22px] font-extrabold leading-7 tracking-[-0.4px] md:text-[26px] md:leading-8">Prestação de serviços para {c.evento.nome}</h2>
+            <h2 id="titulo-contrato" className="font-display text-[22px] font-bold leading-7 tracking-[-0.4px] md:text-[26px] md:leading-8">Prestação de serviços para {c.evento.nome}</h2>
             <p className="text-sm text-combina-text-muted">
               Contrato nº <strong className="font-bold text-combina-dark">{k.numero}</strong>, emitido em {formatarData(k.criadoEm, false)}
             </p>
@@ -129,14 +129,14 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
 
           <div className="px-5 py-6 md:px-8 md:py-8">
             <Clausula n={1} titulo="As partes">
-              <dl className="grid gap-3 sm:grid-cols-2">
+              <dl className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-combina-background p-4">
                   <dt className="text-xs font-bold text-combina-text-muted">Contratante (organizador)</dt>
-                  <dd className="mt-0.5 font-extrabold">{c.evento.organizador.nome}</dd>
+                  <dd className="mt-0.5 font-bold">{c.evento.organizador.nome}</dd>
                 </div>
                 <div className="rounded-2xl bg-combina-background p-4">
                   <dt className="text-xs font-bold text-combina-text-muted">Contratada (fornecedor)</dt>
-                  <dd className="mt-0.5 font-extrabold">{c.perfilFornecedor.nomeComercial}</dd>
+                  <dd className="mt-0.5 font-bold">{c.perfilFornecedor.nomeComercial}</dd>
                   <dd className="text-sm text-combina-text-muted">{c.perfilFornecedor.cidade}/{c.perfilFornecedor.uf}</dd>
                 </div>
               </dl>
@@ -155,17 +155,17 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
             </Clausula>
 
             <Clausula n={3} titulo="Valores e pagamento">
-              <p className="text-[32px] font-extrabold leading-none tracking-[-0.8px] tabular-nums">{formatarBRL(c.valor)}</p>
+              <p className="text-[32px] font-bold leading-none tracking-[-0.8px] tabular-nums">{formatarBRL(c.valor)}</p>
               <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-full bg-combina-border-light">
                 <span className="block h-full bg-combina-primary" style={{ width: `${sinalPct}%` }} />
               </div>
-              <dl className="grid gap-3 sm:grid-cols-2">
+              <dl className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                 <div className="flex flex-col pl-[18px]">
                   <dt className="relative text-sm text-combina-text-muted">
                     <span aria-hidden="true" className="absolute -left-[18px] top-1.5 block size-2.5 rounded-full bg-combina-primary" />
                     Sinal ({c.percentualSinal}%)
                   </dt>
-                  <dd className="font-extrabold tabular-nums">{formatarBRL(c.valorSinal)}</dd>
+                  <dd className="font-bold tabular-nums">{formatarBRL(c.valorSinal)}</dd>
                   <dd className="text-sm text-combina-text-muted">Fica em custódia no Combina até o serviço ser prestado.</dd>
                 </div>
                 <div className="flex flex-col pl-[18px]">
@@ -173,7 +173,7 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
                     <span aria-hidden="true" className="absolute -left-[18px] top-1.5 block size-2.5 rounded-full bg-combina-border-focus" />
                     Saldo ({100 - c.percentualSinal}%)
                   </dt>
-                  <dd className="font-extrabold tabular-nums">{formatarBRL(c.saldoRestante)}</dd>
+                  <dd className="font-bold tabular-nums">{formatarBRL(c.saldoRestante)}</dd>
                   <dd className="text-sm text-combina-text-muted">Pago até o dia do evento{c.saldoVenceEm ? `, com vencimento em ${formatarData(c.saldoVenceEm, false)}` : ''}.</dd>
                 </div>
               </dl>
@@ -188,7 +188,7 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
                   ['—', 'Depois da data do evento', 'não é possível cancelar'],
                 ] as const).map(([pct, quando, oQue]) => (
                   <li key={quando} className="flex items-center gap-4 px-4 py-3">
-                    <span className="w-14 shrink-0 text-xl font-extrabold tabular-nums">{pct}</span>
+                    <span className="w-14 shrink-0 text-xl font-bold tabular-nums">{pct}</span>
                     <span className="flex flex-col text-[15px] leading-5">
                       <span className="font-semibold">{quando}</span>
                       <span className="text-sm text-combina-text-muted">{oQue}</span>
@@ -238,10 +238,10 @@ export function ResumoContrato({ contrato: k, visao, id }: { contrato: ContratoD
         <circle cx={juntos ? 40 : 48} cy="18" r="12.5" fill="none" stroke="var(--color-combina-dark)" strokeWidth={k.aceiteFornecedorEm ? 3.5 : 2} strokeDasharray={k.aceiteFornecedorEm ? undefined : '4 4'} />
       </svg>
       <div className="flex-1">
-        <h2 className="text-lg font-extrabold">Contrato {k.numero}</h2>
+        <h2 className="font-display text-lg font-bold">Contrato {k.numero}</h2>
         <p className="text-sm text-combina-text-subtle">{texto}</p>
       </div>
-      <Link href={`/${visao}/contratacoes/${id}/contrato`} className={`${juntos || k.meuAceite ? classeBotaoSecundario : 'inline-flex min-h-12 items-center justify-center rounded-xl bg-combina-primary px-5 font-bold text-white hover:bg-combina-primary-hover'} shrink-0`}>
+      <Link href={`/${visao}/contratacoes/${id}/contrato`} className={`${juntos || k.meuAceite ? classeBotaoSecundario : 'inline-flex min-h-12 items-center justify-center rounded-xl bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover'} shrink-0`}>
         {juntos || k.meuAceite ? 'Ver contrato' : 'Ler e aceitar'}
       </Link>
     </section>
