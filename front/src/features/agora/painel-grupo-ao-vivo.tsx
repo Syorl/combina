@@ -18,7 +18,7 @@ import {
   gerarResumoReembolso,
   validarDivisaoManual,
 } from './divisao';
-import { atualizarDivisaoGrupoAgora } from './actions';
+import { atualizarDivisaoGrupoAgora, buscarGrupoAgora } from './actions';
 
 interface Props {
   grupoInicial: GrupoAgora;
@@ -87,10 +87,13 @@ export function PainelGrupoAoVivo({
           socket?.emit('agora:grupo:entrar', { codigo: grupo.codigo });
         });
 
-        socket.on('agora:grupo', (atualizado: GrupoAgora) => {
-          if (atualizado && atualizado.id === grupo.id) {
-            setGrupo(atualizado);
-          }
+        // O evento só avisa o que mudou ({ acao, id, codigo, ...dados }), não traz o grupo inteiro:
+        // busca o grupo de novo em vez de trocar o estado pela carga (que quebrava em participantes.filter).
+        socket.on('agora:grupo', (evento: { id?: string } | null) => {
+          if (evento?.id !== grupo.id) return;
+          void buscarGrupoAgora(grupo.id).then((atualizado) => {
+            if (!encerrado && atualizado) setGrupo(atualizado);
+          });
         });
       } catch {
         // socket opcional
