@@ -11,44 +11,6 @@ interface Props {
   params: Promise<{ codigo: string }>;
 }
 
-function obterConviteFallback(codigo: string) {
-  const dataExpiracao = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-  return {
-    codigo,
-    titulo: 'Link da Galera — Resenha',
-    expiraEm: dataExpiracao,
-    empresa: false,
-    nomeEmpresa: null,
-    limitePorPessoa: null,
-    opcoes: [
-      {
-        id: 'op-1',
-        perfilFornecedorId: 'f-1',
-        nomeComercial: 'Pizzaria Bella Massa',
-        fotoUrl: null,
-        notaMedia: 4.8,
-        distanciaKm: 1.5,
-        tempoPreparoMin: 35,
-        precoAPartirDe: '42.00',
-        votos: 0,
-      },
-      {
-        id: 'op-2',
-        perfilFornecedorId: 'f-2',
-        nomeComercial: 'Hamburgueria Artesanal Prime',
-        fotoUrl: null,
-        notaMedia: 4.9,
-        distanciaKm: 2.1,
-        tempoPreparoMin: 25,
-        precoAPartirDe: '38.00',
-        votos: 0,
-      },
-    ],
-    participantes: [],
-    meuParticipante: null,
-  };
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { codigo } = await params;
   const convite = await buscarConvitePublico(codigo);
@@ -85,12 +47,9 @@ export default async function PaginaConviteAgora({ params }: Props) {
 
   const cookieStore = await cookies();
   const token = cookieStore.get(`agora_convite_${codigo}`)?.value;
-  let convite = await buscarConvitePublico(codigo);
-
-  // Fallback seguro enquanto a API de grupo f8-02 está sendo concluída ou em modo mock/demo
-  if (!convite) {
-    convite = obterConviteFallback(codigo);
-  }
+  const convite = await buscarConvitePublico(codigo);
+  // Código que não existe: 404 (nunca um convite de exemplo no lugar).
+  if (!convite) notFound();
 
   return (
     <div className="min-h-screen bg-combina-background px-4 py-8 text-combina-dark">
