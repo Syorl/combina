@@ -12,4 +12,13 @@ if [ "${MIGRAR_NO_BOOT:-0}" = "1" ]; then
   node dist/scripts/seed-municipios.js
 fi
 
+# Com armazenamento local (ex.: Render grátis, disco efêmero), repõe as fotos da carga de demonstração
+# sem sobrescrever o que já existe.
+if [ "${ARMAZENAMENTO:-local}" = "local" ] && [ -d ./demo-uploads ]; then
+  DESTINO="${UPLOADS_DIR:-/app/uploads}"
+  mkdir -p "$DESTINO"
+  cp -rn ./demo-uploads/* "$DESTINO"/ 2>/dev/null || true
+  echo "[boot] Fotos de demonstração disponíveis em $DESTINO"
+fi
+
 exec node dist/main.js
