@@ -31,6 +31,12 @@ if [[ "${MODO}" == "local" ]]; then
   ARMAZENAMENTO="${ARMAZENAMENTO:-gcs}"
   if [[ "${ARMAZENAMENTO}" == "gcs" ]]; then
     : "${GCS_BUCKET:?Com ARMAZENAMENTO=gcs, defina GCS_BUCKET para enviar as imagens de demo ao Cloud Storage}"
+  elif [[ "${ARMAZENAMENTO}" == "s3" ]]; then
+    : "${S3_ENDPOINT:?Com ARMAZENAMENTO=s3, defina S3_ENDPOINT}"
+    : "${S3_REGIAO:?Com ARMAZENAMENTO=s3, defina S3_REGIAO}"
+    : "${S3_BUCKET:?Com ARMAZENAMENTO=s3, defina S3_BUCKET}"
+    : "${S3_ACCESS_KEY_ID:?Com ARMAZENAMENTO=s3, defina S3_ACCESS_KEY_ID}"
+    : "${S3_SECRET_ACCESS_KEY:?Com ARMAZENAMENTO=s3, defina S3_SECRET_ACCESS_KEY}"
   fi
 
   echo "==> 1/2 Garantindo migrations e municípios..."
@@ -42,6 +48,13 @@ if [[ "${MODO}" == "local" ]]; then
     ARMAZENAMENTO="${ARMAZENAMENTO}" \
     GCS_BUCKET="${GCS_BUCKET:-}" \
     GCS_PREFIXO="${GCS_PREFIXO:-uploads}" \
+    S3_ENDPOINT="${S3_ENDPOINT:-}" \
+    S3_REGIAO="${S3_REGIAO:-}" \
+    S3_BUCKET="${S3_BUCKET:-}" \
+    S3_PREFIXO="${S3_PREFIXO:-uploads}" \
+    S3_ACCESS_KEY_ID="${S3_ACCESS_KEY_ID:-}" \
+    S3_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY:-}" \
+    S3_FORCE_PATH_STYLE="${S3_FORCE_PATH_STYLE:-true}" \
     npm run seed:demo
   )
 

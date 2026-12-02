@@ -1,8 +1,19 @@
-import { interpretarModoArmazenamento } from '../shared/armazenamento';
+import {
+  interpretarForcePathStyle,
+  interpretarModoArmazenamento,
+  validarUrlEndpointS3,
+} from '../shared/armazenamento';
 import { validarLimiteAuth, validarLimitesTurma } from './throttle';
 
 const OBRIGATORIAS = ['DATABASE_URL', 'JWT_SECRET'] as const;
 const OBRIGATORIAS_SMTP = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_REMETENTE'] as const;
+const OBRIGATORIAS_S3 = [
+  'S3_ENDPOINT',
+  'S3_REGIAO',
+  'S3_BUCKET',
+  'S3_ACCESS_KEY_ID',
+  'S3_SECRET_ACCESS_KEY',
+] as const;
 
 /**
  * Falha cedo na inicialização se alguma variável essencial estiver ausente,
@@ -35,6 +46,18 @@ function validarArmazenamento(config: Record<string, unknown>): void {
     if (!bucket) {
       throw new Error('ARMAZENAMENTO=gcs exige GCS_BUCKET.');
     }
+    return;
+  }
+  if (modo === 's3') {
+    const ausentes = OBRIGATORIAS_S3.filter((chave) => {
+      const valor = config[chave];
+      return typeof valor !== 'string' || valor.trim() === '';
+    });
+    if (ausentes.length > 0) {
+      throw new Error(`ARMAZENAMENTO=s3 exige: ${ausentes.join(', ')}`);
+    }
+    validarUrlEndpointS3(String(config.S3_ENDPOINT).trim());
+    interpretarForcePathStyle(config.S3_FORCE_PATH_STYLE);
   }
 }
 

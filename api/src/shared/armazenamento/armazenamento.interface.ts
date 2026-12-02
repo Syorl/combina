@@ -2,7 +2,7 @@ import type { Readable } from 'node:stream';
 
 export const ARMAZENAMENTO_ADAPTADOR = Symbol('ARMAZENAMENTO_ADAPTADOR');
 
-export type ModoArmazenamento = 'local' | 'gcs';
+export type ModoArmazenamento = 'local' | 'gcs' | 's3';
 
 export interface ArquivoAberto {
   fluxo: Readable;
