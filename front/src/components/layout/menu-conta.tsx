@@ -89,13 +89,8 @@ export function MenuConta({
           >
             <Icone nome="download" tamanho={18} className="text-combina-text-muted" /> Instalar o app
           </button>
-<<<<<<< HEAD
-          <form action={sair}>
-            <button type="submit" className={`${linha} text-combina-danger-text hover:bg-combina-danger-bg`}>
-=======
           <form action={sair} onSubmit={() => void limparCacheOffline()}>
-            <button type="submit" className={`${linha} text-combina-danger-text`}>
->>>>>>> origin/main
+            <button type="submit" className={`${linha} text-combina-danger-text hover:bg-combina-danger-bg`}>
               <Icone nome="sair" tamanho={18} /> Sair
             </button>
           </form>
