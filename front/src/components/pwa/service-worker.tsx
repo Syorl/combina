@@ -22,8 +22,11 @@ export function RegistrarServiceWorker({ usuario }: { usuario: string | null }) 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
     let recarregando = false;
+    // Na 1ª instalação o SW assume a página (clients.claim) sem que nada mude para quem está nela: recarregar ali
+    // apagaria o que a pessoa estiver digitando. Só recarrega quando um SW já controlava a página (atualização).
+    const tinhaControlador = Boolean(navigator.serviceWorker.controller);
     const aoTrocar = () => {
-      if (recarregando) return;
+      if (recarregando || !tinhaControlador) return;
       recarregando = true;
       window.location.reload();
     };
