@@ -10,6 +10,8 @@ services:
     name: combina-api
     runtime: docker
     plan: free
+    # Mesma região do banco Neon (AWS us-east-2, Ohio) para baixa latência.
+    region: ohio
     dockerfilePath: ./api/Dockerfile
     dockerContext: ./api
     healthCheckPath: /vivo
