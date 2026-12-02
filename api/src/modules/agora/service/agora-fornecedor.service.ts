@@ -16,6 +16,7 @@ import {
   ReputacaoRepository,
   type ResumoNotaSimples,
 } from '../../avaliacoes/repository/reputacao.repository';
+import { protegerPedido } from '../util/privacidade-pedido';
 import { AtualizarDisponibilidadeDto } from '../dto/disponibilidade.dto';
 import { AtualizarItemAgoraDto, CriarItemAgoraDto } from '../dto/item-agora.dto';
 import { CancelarPedidoAgoraDto, RecusarPedidoAgoraDto } from '../dto/pedido-agora.dto';
@@ -486,7 +487,7 @@ export class AgoraFornecedorService {
       (a) => a.autorPapel === PerfilUsuario.ORGANIZADOR && a.revelada,
     );
 
-    return {
+    return protegerPedido({
       id: pedido.id,
       clienteId: pedido.clienteId,
       clienteNome: pedido.cliente?.nome ?? null,
@@ -536,7 +537,7 @@ export class AgoraFornecedorService {
         criadoEm: h.criadoEm,
       })),
       cliente: pedido.cliente,
-      bairro: pedido.bairro?.nome ?? pedido.bairro ?? null,
-    };
+      bairro: pedido.bairro,
+    }, 'FORNECEDOR');
   }
 }

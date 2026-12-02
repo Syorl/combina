@@ -7,6 +7,8 @@ export async function POST(
   { params }: { params: Promise<{ codigo: string }> },
 ) {
   const { codigo } = await params;
+  // Código do convite: 128 bits em hexadecimal; qualquer outra coisa não chega à API nem vira nome de cookie.
+  if (!/^[0-9a-f]{32}$/.test(codigo)) return NextResponse.json({ erro: 'Convite não encontrado.' }, { status: 404 });
   const cookieStore = await cookies();
   const token = cookieStore.get(`agora_convite_${codigo}`)?.value;
 

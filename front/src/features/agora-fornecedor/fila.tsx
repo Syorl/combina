@@ -77,6 +77,7 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
   const comMotivo = (acao: () => Promise<ResultadoAgora>) => executar(acao, RECARREGAR, true);
 
   const nomeCliente = pedido.clienteNome ?? pedido.cliente?.nome ?? 'Cliente';
+  const nomeBairro = typeof pedido.bairro === 'string' ? pedido.bairro : pedido.bairro?.nome ?? null;
 
   return (
     <li className={`flex flex-col gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card md:p-5 ${aguardando ? 'ring-2 ring-combina-primary/60' : ''}`}>
@@ -96,7 +97,7 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
           </span>
           <span className="text-sm text-combina-text-muted">
             {MODO_PEDIDO_AGORA[pedido.modo]}
-            {pedido.bairro ? ` · ${pedido.bairro}` : ''}
+            {nomeBairro ? ` · ${nomeBairro}` : ''}
             {pedido.horario ? ` · ${horaCurta(pedido.horario)}` : ''}
             {pedido.pessoas ? ` · ${pedido.pessoas} ${pedido.pessoas === 1 ? 'pessoa' : 'pessoas'}` : ''}
           </span>
@@ -249,7 +250,7 @@ function ItemEncerrado({ pedido, executar }: { pedido: PedidoAgora; executar: Ex
 
           <p className="text-sm text-combina-text-muted">
             {MODO_PEDIDO_AGORA[pedido.modo]}
-            {pedido.bairro ? ` · ${pedido.bairro}` : ''}
+            {typeof pedido.bairro === 'string' ? ` · ${pedido.bairro}` : pedido.bairro?.nome ? ` · ${pedido.bairro.nome}` : ''}
             {pedido.endereco ? ` · ${pedido.endereco}` : ''}
           </p>
 

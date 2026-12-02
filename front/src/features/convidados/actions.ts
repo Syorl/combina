@@ -6,7 +6,7 @@ import type { ConviteDoConvidado } from '@/types/dominio';
 import { chamarApi } from '@/lib/api';
 import { enviar, exigirUsuario, exigirUuid, texto } from '@/lib/servidor';
 
-const CODIGO = /^[A-Za-z0-9_-]{8,16}$/;
+const CODIGO = /^[A-Za-z0-9_-]{8,32}$/;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 const caminhoLista = (eventoId: string) => `/organizador/eventos/${eventoId}/convidados`;

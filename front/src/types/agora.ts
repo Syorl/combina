@@ -61,7 +61,7 @@ export interface PedidoAgora {
   itens: ItemPedidoAgora[];
   total: Decimal;
   taxaEntrega?: Decimal;
-  bairro?: string | null;
+  bairro?: string | { id?: string; nome: string } | null;
   endereco?: string | null;
   horario?: string | null;
   pessoas?: number | null;
