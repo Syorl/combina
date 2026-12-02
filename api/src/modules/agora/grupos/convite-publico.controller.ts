@@ -20,8 +20,11 @@ export class ConvitePublicoController {
   constructor(private readonly gruposService: GruposService) {}
 
   @Get(':codigo')
-  async obterConvite(@Param('codigo') codigo: string) {
-    return this.gruposService.obterConvitePublico(codigo.trim());
+  async obterConvite(
+    @Param('codigo') codigo: string,
+    @Headers('x-participante') tokenParticipante?: string,
+  ) {
+    return this.gruposService.obterConvitePublico(codigo.trim(), tokenParticipante);
   }
 
   @Post(':codigo/entrar')

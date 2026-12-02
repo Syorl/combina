@@ -216,15 +216,14 @@ export function normalizarChamado(c: Cru): ChamadoAgora | null {
 const PRESENCAS: PresencaParticipante[] = ['VOU', 'TALVEZ', 'NAO_VOU'];
 
 /**
- * `GET /agora/grupos/:id` devolve as opções planas (`nomeComercial`, `logoUrl`, `votos`), o total em `pedido.total` e
- * não manda `criadoEm`; o painel trabalha com `fornecedor{}`/`totalVotos`. Data de criação = expiraEm − prazo.
+ * `GET /agora/grupos/:id` devolve as opções planas (`nomeComercial`, `logoUrl`, `votos`) e o total em `pedido.total`;
+ * o painel trabalha com `fornecedor{}`/`totalVotos`.
  */
 export function normalizarGrupo(d: Cru): GrupoAgora | null {
   if (!d?.id || !d.codigo) return null;
   const prazo = numero(d.prazoVotacaoMin) ?? 15;
   const expiraEm = texto(d.expiraEm) ?? new Date().toISOString();
-  const fim = new Date(expiraEm).getTime();
-  const criadoEm = texto(d.criadoEm) ?? (Number.isNaN(fim) ? new Date().toISOString() : new Date(fim - prazo * 60_000).toISOString());
+  const criadoEm = texto(d.criadoEm) ?? new Date().toISOString();
   const grupoId = String(d.id);
   return {
     id: grupoId,
