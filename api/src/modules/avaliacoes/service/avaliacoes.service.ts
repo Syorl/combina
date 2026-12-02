@@ -462,6 +462,8 @@ export class AvaliacoesService {
     const avaliacoes = await this.avaliacoes.buscarPorContratacao(contratacaoId);
 
     return avaliacoes.filter((a) => {
+      // Avaliações ocultadas pela moderação nunca saem na listagem (nem comentário nem motivoOcultacao).
+      if (a.ocultadaEm !== null && a.ocultadaEm !== undefined) return false;
       if (a.revelada) return true;
       if (ehOrganizador && a.autor === PapelAvaliacao.ORGANIZADOR) return true;
       if (ehFornecedor && a.autor === PapelAvaliacao.FORNECEDOR) return true;

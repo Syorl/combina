@@ -71,7 +71,7 @@ export function validarEtiquetasContratacao(
     if (!permitidas.includes(e)) {
       return {
         valido: false,
-        motivo: `Etiqueta "${e}" não é permitida para este perfil.`,
+        motivo: 'Etiqueta não permitida para este perfil.',
         sanitizadas: [],
       };
     }

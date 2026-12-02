@@ -73,6 +73,7 @@ interface CacheItem<T> {
 export class RecomendacoesService {
   private cache = new Map<string, CacheItem<any>>();
   private readonly TTL_PADRAO_MS = 10 * 60 * 1000; // 10 minutos
+  static readonly MAX_ENTRADAS_CACHE = 500;
 
   constructor(private readonly repository: RecomendacoesRepository) {}
 
@@ -87,8 +88,19 @@ export class RecomendacoesService {
   }
 
   private salvarNoCache<T>(chave: string, dados: T, ttlMs: number = this.TTL_PADRAO_MS): void {
+    const agora = Date.now();
+    if (this.cache.size >= RecomendacoesService.MAX_ENTRADAS_CACHE && !this.cache.has(chave)) {
+      for (const [k, v] of this.cache) {
+        if (agora > v.expiraEm) this.cache.delete(k);
+      }
+      while (this.cache.size >= RecomendacoesService.MAX_ENTRADAS_CACHE) {
+        const maisAntiga = this.cache.keys().next().value;
+        if (maisAntiga === undefined) break;
+        this.cache.delete(maisAntiga);
+      }
+    }
     this.cache.set(chave, {
-      expiraEm: Date.now() + ttlMs,
+      expiraEm: agora + ttlMs,
       dados,
     });
   }

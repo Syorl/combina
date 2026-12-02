@@ -1,5 +1,6 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ThrottlerGuard, ThrottlerStorage } from '@nestjs/throttler';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module';
 import {
@@ -132,7 +133,19 @@ describe('Reputação nos dois sentidos (f11-01) — autorização, soma e priva
   }
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideGuard(ThrottlerGuard)
+      .useValue({ canActivate: () => true })
+      .overrideProvider(ThrottlerStorage)
+      .useValue({
+        increment: async () => ({
+          totalHits: 0,
+          timeToExpire: 0,
+          isBlocked: false,
+          timeToBlockExpire: 0,
+        }),
+      })
+      .compile();
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(
       new ValidationPipe({
@@ -258,7 +271,7 @@ describe('Reputação nos dois sentidos (f11-01) — autorização, soma e priva
     expect(JSON.stringify(res.body)).not.toContain('Comentário privado');
   });
 
-  it('bloqueia IDOR: fornecedor sem vínculo e outro organizador recebem 403; vinculados e admin recebem 200', async () => {
+  it('bloqueia IDOR com 404 uniforme: fornecedor sem vínculo e outro organizador recebem 404; vinculados e admin recebem 200', async () => {
     // 2 contratações reveladas com fornVinculadoSol + 1 pedido Agora revelado com fornVinculadoAgora
     const { contratacao: c1 } = await criarContratacaoPassada(
       clienteId,
@@ -303,17 +316,24 @@ describe('Reputação nos dois sentidos (f11-01) — autorização, soma e priva
       },
     });
 
-    // 1. Fornecedor SEM vínculo -> 403 Forbidden (IDOR bloqueado)
+    // 1. Fornecedor SEM vínculo -> 404 NotFound (IDOR bloqueado sem vazar existência/perfil do alvo)
     const semVinculo = await request(app.getHttpServer())
       .get(`/usuarios/${clienteId}/reputacao`)
       .set('Authorization', `Bearer ${tokenFornSemVinculo}`);
-    expect(semVinculo.status).toBe(403);
+    expect(semVinculo.status).toBe(404);
 
-    // 2. Outro organizador -> 403 Forbidden
+    // 2. Outro organizador -> 404 NotFound (mesma resposta de UUID inexistente)
     const outroOrg = await request(app.getHttpServer())
       .get(`/usuarios/${clienteId}/reputacao`)
       .set('Authorization', `Bearer ${tokenOutroCliente}`);
-    expect(outroOrg.status).toBe(403);
+    expect(outroOrg.status).toBe(404);
+
+    const inexistente = await request(app.getHttpServer())
+      .get('/usuarios/00000000-0000-4000-8000-000000000000/reputacao')
+      .set('Authorization', `Bearer ${tokenOutroCliente}`);
+    expect(inexistente.status).toBe(404);
+    expect(outroOrg.body.message).toBe(inexistente.body.message);
+    expect(semVinculo.body.message).toBe(inexistente.body.message);
 
     // 3. Fornecedor com solicitação/contratação -> 200 (só campos mínimos, sem comentários nem distribuição)
     const comSol = await request(app.getHttpServer())
@@ -461,5 +481,39 @@ describe('Reputação nos dois sentidos (f11-01) — autorização, soma e priva
     );
     expect(depois.body.total).toBe(1);
     expect(depois.body.etiquetasTop.map((e: { codigo: string }) => e.codigo)).toContain('PONTUAL');
+  });
+
+  it('nunca vaza avaliação ocultada pela moderação em GET /contratacoes/:id nem em GET /contratacoes/:id/avaliacoes', async () => {
+    const { contratacao } = await criarContratacaoPassada(
+      clienteId,
+      fornVinculadoSolPerfilId,
+      'Evento Moderado',
+    );
+
+    await prisma.avaliacao.create({
+      data: {
+        contratacaoId: contratacao.id,
+        autor: PapelAvaliacao.ORGANIZADOR,
+        nota: 1,
+        etiquetas: ['PONTUAL'],
+        comentario: 'Texto abusivo ocultado pela moderação',
+        revelada: true,
+        ocultadaEm: new Date(),
+      },
+    });
+
+    const detalhe = await request(app.getHttpServer())
+      .get(`/contratacoes/${contratacao.id}`)
+      .set('Authorization', `Bearer ${tokenFornVinculadoSol}`);
+    expect(detalhe.status).toBe(200);
+    expect(detalhe.body.avaliacoes).toEqual([]);
+    expect(JSON.stringify(detalhe.body)).not.toContain('Texto abusivo ocultado');
+
+    const listaAv = await request(app.getHttpServer())
+      .get(`/contratacoes/${contratacao.id}/avaliacoes`)
+      .set('Authorization', `Bearer ${tokenFornVinculadoSol}`);
+    expect(listaAv.status).toBe(200);
+    expect(listaAv.body).toEqual([]);
+    expect(JSON.stringify(listaAv.body)).not.toContain('Texto abusivo ocultado');
   });
 });
