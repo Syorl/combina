@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   ModoPagamento,
@@ -21,6 +22,7 @@ import {
 import type { PaginacaoDto, RespostaPaginada } from '../../../shared/dto/paginacao.dto';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { FornecedoresRepository } from '../../fornecedores/repository/fornecedores.repository';
+import { ReputacaoRepository } from '../../avaliacoes/repository/reputacao.repository';
 import { IndicacaoService } from '../../conta/service/indicacao.service';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { gerarNumeroReciboCMB } from '../../propostas/utils/sinal.util';
@@ -39,6 +41,7 @@ export class ContratacoesService {
     private readonly prisma: PrismaService,
     private readonly notificacoes: NotificacoesService,
     private readonly indicacao: IndicacaoService,
+    @Optional() private readonly reputacao?: ReputacaoRepository,
   ) {}
 
   async listar(
@@ -67,22 +70,44 @@ export class ContratacoesService {
         this.contratacoes.contarPorFornecedor(perfilForn.id),
       ]);
 
+      const organizadorIds = dados
+        .map((c) => (c.evento as { organizadorId?: string }).organizadorId)
+        .filter((id): id is string => Boolean(id));
+      const resumosClientes = this.reputacao
+        ? await this.reputacao.obterResumosClientesEmLote(organizadorIds)
+        : null;
+
       // Mascara endereço se a contratação não estiver ATIVA e oculta avaliações não reveladas da outra parte
       const dadosMascarados = dados.map((c) => {
         const avaliacoes = (c.avaliacoes ?? []).filter(
           (a) => a.revelada || a.autor === PapelAvaliacao.FORNECEDOR,
         );
-        if (c.status !== StatusContratacao.ATIVA) {
-          return {
-            ...c,
-            avaliacoes,
-            evento: {
-              ...c.evento,
-              endereco: null,
-            },
-          };
-        }
-        return { ...c, avaliacoes };
+        const { organizadorId, ...eventoBase } = c.evento as typeof c.evento & {
+          organizadorId?: string;
+        };
+        const { usuarioId: _uid, ...perfilFornecedorLimpo } =
+          c.perfilFornecedor as typeof c.perfilFornecedor & { usuarioId?: string };
+        const rep = organizadorId ? resumosClientes?.get(organizadorId) : undefined;
+        const evento = {
+          ...eventoBase,
+          endereco: c.status !== StatusContratacao.ATIVA ? null : eventoBase.endereco,
+          organizador: {
+            ...eventoBase.organizador,
+            ...(rep
+              ? {
+                  notaMedia: rep.notaMedia,
+                  totalAvaliacoes: rep.totalAvaliacoes,
+                  novoNoCombina: rep.novoNoCombina,
+                }
+              : {}),
+          },
+        };
+        return {
+          ...c,
+          avaliacoes,
+          evento,
+          perfilFornecedor: perfilFornecedorLimpo,
+        };
       });
 
       return {
@@ -99,12 +124,31 @@ export class ContratacoesService {
       this.contratacoes.contarPorOrganizador(usuarioId),
     ]);
 
-    const dadosFiltrados = dados.map((c) => ({
-      ...c,
-      avaliacoes: (c.avaliacoes ?? []).filter(
-        (a) => a.revelada || a.autor === PapelAvaliacao.ORGANIZADOR,
-      ),
-    }));
+    const resumosForn = this.reputacao
+      ? await this.reputacao.obterResumosFornecedoresEmLote(
+          dados.map((c) => c.perfilFornecedorId),
+        )
+      : null;
+
+    const dadosFiltrados = dados.map((c) => {
+      const rep = resumosForn?.get(c.perfilFornecedorId);
+      return {
+        ...c,
+        perfilFornecedor: {
+          ...c.perfilFornecedor,
+          ...(rep
+            ? {
+                notaMedia: rep.notaMedia,
+                totalAvaliacoes: rep.totalAvaliacoes,
+                novoNoCombina: rep.novoNoCombina,
+              }
+            : {}),
+        },
+        avaliacoes: (c.avaliacoes ?? []).filter(
+          (a) => a.revelada || a.autor === PapelAvaliacao.ORGANIZADOR,
+        ),
+      };
+    });
 
     return {
       dados: dadosFiltrados,
@@ -141,7 +185,47 @@ export class ContratacoesService {
       return false;
     });
 
-    return { ...contratacao, avaliacoes, evento, perfilFornecedor };
+    const [repClienteMap, repFornMap] = this.reputacao
+      ? await Promise.all([
+          ehFornecedor
+            ? this.reputacao.obterResumosClientesEmLote([organizadorId])
+            : Promise.resolve(null),
+          !ehFornecedor
+            ? this.reputacao.obterResumosFornecedoresEmLote([contratacao.perfilFornecedorId])
+            : Promise.resolve(null),
+        ])
+      : [null, null];
+
+    const repCliente = repClienteMap?.get(organizadorId);
+    const repForn = repFornMap?.get(contratacao.perfilFornecedorId);
+
+    return {
+      ...contratacao,
+      avaliacoes,
+      evento: {
+        ...evento,
+        organizador: {
+          ...evento.organizador,
+          ...(repCliente
+            ? {
+                notaMedia: repCliente.notaMedia,
+                totalAvaliacoes: repCliente.totalAvaliacoes,
+                novoNoCombina: repCliente.novoNoCombina,
+              }
+            : {}),
+        },
+      },
+      perfilFornecedor: {
+        ...perfilFornecedor,
+        ...(repForn
+          ? {
+              notaMedia: repForn.notaMedia,
+              totalAvaliacoes: repForn.totalAvaliacoes,
+              novoNoCombina: repForn.novoNoCombina,
+            }
+          : {}),
+      },
+    };
   }
 
   async pagarSinal(

@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   StatusAprovacaoFornecedor,
@@ -18,6 +19,10 @@ import { FornecedoresRepository } from '../../fornecedores/repository/fornecedor
 import { ServicosRepository } from '../../servicos/repository/servicos.repository';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AvaliacoesRepository } from '../../avaliacoes/repository/avaliacoes.repository';
+import {
+  MINIMO_AVALIACOES_EXIBIR_NOTA,
+  ReputacaoRepository,
+} from '../../avaliacoes/repository/reputacao.repository';
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarSolicitacaoDto } from '../dto/criar-solicitacao.dto';
 import { FiltroSolicitacoesEnviadasDto } from '../dto/filtro-solicitacoes-enviadas.dto';
@@ -45,6 +50,7 @@ export interface SolicitacaoParaFornecedor {
       nome: string;
       notaMedia?: number | null;
       totalAvaliacoes?: number;
+      novoNoCombina?: boolean;
     };
   };
   servico: SolicitacaoComRelacoes['servico'];
@@ -57,7 +63,7 @@ export type SolicitacaoDetalhe = (SolicitacaoComRelacoes | SolicitacaoParaFornec
 
 function sanitizarParaFornecedor(
   solicitacao: SolicitacaoComRelacoes,
-  stats?: { notaMedia: number | null; totalAvaliacoes: number },
+  stats?: { notaMedia: number | null; totalAvaliacoes: number; novoNoCombina?: boolean },
 ): SolicitacaoParaFornecedor {
   return {
     id: solicitacao.id,
@@ -81,6 +87,8 @@ function sanitizarParaFornecedor(
         ...(stats !== undefined && {
           notaMedia: stats.notaMedia,
           totalAvaliacoes: stats.totalAvaliacoes,
+          novoNoCombina:
+            stats.novoNoCombina ?? stats.totalAvaliacoes < MINIMO_AVALIACOES_EXIBIR_NOTA,
         }),
       },
     },
@@ -99,6 +107,7 @@ export class SolicitacoesService {
     private readonly avaliacoes: AvaliacoesRepository,
     private readonly notificacoes: NotificacoesService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly reputacao?: ReputacaoRepository,
   ) {}
 
   async criar(organizadorId: string, dto: CriarSolicitacaoDto): Promise<Solicitacao> {
@@ -212,8 +221,31 @@ export class SolicitacoesService {
       this.solicitacoes.contarEnviadas(organizadorId, filtro.eventoId),
     ]);
 
+    const resumosForn = this.reputacao
+      ? await this.reputacao.obterResumosFornecedoresEmLote(
+          dados.map((s) => s.perfilFornecedorId),
+        )
+      : null;
+
+    const dadosEnriquecidos = resumosForn
+      ? dados.map((s) => {
+          const rep = resumosForn.get(s.perfilFornecedorId);
+          return rep && s.perfilFornecedor
+            ? {
+                ...s,
+                perfilFornecedor: {
+                  ...s.perfilFornecedor,
+                  notaMedia: rep.notaMedia,
+                  totalAvaliacoes: rep.totalAvaliacoes,
+                  novoNoCombina: rep.novoNoCombina,
+                },
+              }
+            : s;
+        })
+      : dados;
+
     return {
-      dados,
+      dados: dadosEnriquecidos,
       total,
       pagina,
       porPagina,
@@ -245,8 +277,16 @@ export class SolicitacoesService {
       this.solicitacoes.contarRecebidas(perfil.id),
     ]);
 
+    const resumosClientes = this.reputacao
+      ? await this.reputacao.obterResumosClientesEmLote(
+          dados.map((s) => s.evento.organizador.id),
+        )
+      : null;
+
     return {
-      dados: dados.map((s) => sanitizarParaFornecedor(s)),
+      dados: dados.map((s) =>
+        sanitizarParaFornecedor(s, resumosClientes?.get(s.evento.organizador.id)),
+      ),
       total,
       pagina,
       porPagina,
@@ -284,14 +324,35 @@ export class SolicitacoesService {
 
     if (ehFornecedor && !ehOrganizador) {
       const stats = await this.avaliacoes.obterStatsOrganizador(solicitacao.evento.organizador.id);
+      const novoNoCombina = stats.totalAvaliacoes < MINIMO_AVALIACOES_EXIBIR_NOTA;
       return {
-        ...sanitizarParaFornecedor(solicitacao, stats),
+        ...sanitizarParaFornecedor(solicitacao, {
+          notaMedia: novoNoCombina ? null : stats.notaMedia,
+          totalAvaliacoes: stats.totalAvaliacoes,
+          novoNoCombina,
+        }),
         silenciada,
       };
     }
 
+    const repForn = this.reputacao
+      ? (await this.reputacao.obterResumosFornecedoresEmLote([solicitacao.perfilFornecedorId])).get(
+          solicitacao.perfilFornecedorId,
+        )
+      : undefined;
+
     return {
       ...solicitacao,
+      ...(repForn && solicitacao.perfilFornecedor
+        ? {
+            perfilFornecedor: {
+              ...solicitacao.perfilFornecedor,
+              notaMedia: repForn.notaMedia,
+              totalAvaliacoes: repForn.totalAvaliacoes,
+              novoNoCombina: repForn.novoNoCombina,
+            },
+          }
+        : {}),
       silenciada,
     };
   }

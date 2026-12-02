@@ -4,8 +4,18 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
-import { Prisma, StatusAprovacaoFornecedor, StatusPedidoAgora } from '../../../generated/prisma/client';
+import {
+  PerfilUsuario,
+  Prisma,
+  StatusAprovacaoFornecedor,
+  StatusPedidoAgora,
+} from '../../../generated/prisma/client';
+import {
+  ReputacaoRepository,
+  type ResumoNotaSimples,
+} from '../../avaliacoes/repository/reputacao.repository';
 import { AtualizarDisponibilidadeDto } from '../dto/disponibilidade.dto';
 import { AtualizarItemAgoraDto, CriarItemAgoraDto } from '../dto/item-agora.dto';
 import { CancelarPedidoAgoraDto, RecusarPedidoAgoraDto } from '../dto/pedido-agora.dto';
@@ -19,6 +29,7 @@ export class AgoraFornecedorService {
     private readonly repo: AgoraRepository,
     private readonly eventos: AgoraEventosService,
     private readonly armazenamento: ArmazenamentoAgoraService,
+    @Optional() private readonly reputacao?: ReputacaoRepository,
   ) {}
 
   private async obterPerfilFornecedorOuFalhar(usuarioId: string) {
@@ -198,10 +209,15 @@ export class AgoraFornecedorService {
     const perfil = await this.obterPerfilFornecedorOuFalhar(usuarioId);
     const pedidos = await this.repo.listarPedidosDoFornecedor(perfil.id, status);
 
+    const resumosClientes = this.reputacao
+      ? await this.reputacao.obterResumosClientesEmLote(pedidos.map((p) => p.clienteId))
+      : null;
+
     const agora = new Date();
     const formatados = [];
 
     for (const pedido of pedidos) {
+      const rep = resumosClientes?.get(pedido.clienteId);
       // Checagem preguiçosa de expiração
       if (pedido.status === StatusPedidoAgora.AGUARDANDO && pedido.expiraEm && pedido.expiraEm <= agora) {
         const expirado = await this.repo.expirarPedido(pedido.id);
@@ -212,13 +228,28 @@ export class AgoraFornecedorService {
           fornecedorUsuarioId: usuarioId,
           total: expirado.total.toFixed(2),
         });
-        formatados.push(this.formatarPedido(expirado));
+        formatados.push(this.formatarPedido(expirado, rep));
       } else {
-        formatados.push(this.formatarPedido(pedido));
+        formatados.push(this.formatarPedido(pedido, rep));
       }
     }
 
     return formatados;
+  }
+
+  async buscarPedidoPorId(usuarioId: string, pedidoId: string) {
+    const perfil = await this.obterPerfilFornecedorOuFalhar(usuarioId);
+    const pedido = await this.repo.buscarPedidoPorId(pedidoId);
+
+    if (!pedido || pedido.perfilFornecedorId !== perfil.id) {
+      throw new NotFoundException('Pedido não encontrado.');
+    }
+
+    const rep = this.reputacao
+      ? (await this.reputacao.obterResumosClientesEmLote([pedido.clienteId])).get(pedido.clienteId)
+      : undefined;
+
+    return this.formatarPedido(pedido, rep);
   }
 
   async aceitarPedido(usuarioId: string, pedidoId: string) {
@@ -442,16 +473,39 @@ export class AgoraFornecedorService {
   // Utilitário de formatação
   // ---------------------------------------------------------------------------
 
-  private formatarPedido(pedido: any) {
+  private formatarPedido(pedido: any, clienteReputacao?: ResumoNotaSimples) {
+    const avaliacoes: Array<{
+      autorPapel: PerfilUsuario;
+      nota: number;
+      etiquetas: string[];
+      revelada: boolean;
+    }> = Array.isArray(pedido.avaliacoes) ? pedido.avaliacoes : [];
+
+    const minha = avaliacoes.find((a) => a.autorPapel === PerfilUsuario.FORNECEDOR);
+    const doCliente = avaliacoes.find(
+      (a) => a.autorPapel === PerfilUsuario.ORGANIZADOR && a.revelada,
+    );
+
     return {
       id: pedido.id,
       clienteId: pedido.clienteId,
+      clienteNome: pedido.cliente?.nome ?? null,
+      ...(clienteReputacao ? { clienteReputacao } : {}),
+      avaliadoPeloFornecedor: Boolean(minha),
+      minhaAvaliacao: minha
+        ? { nota: minha.nota, etiquetas: minha.etiquetas, revelada: minha.revelada }
+        : null,
+      avaliacaoDoCliente: doCliente
+        ? { nota: doCliente.nota, etiquetas: doCliente.etiquetas }
+        : null,
       perfilFornecedorId: pedido.perfilFornecedorId,
       modo: pedido.modo,
       status: pedido.status,
       endereco: pedido.endereco,
       horarioDesejado: pedido.horarioDesejado,
+      horario: pedido.horarioDesejado,
       numeroPessoas: pedido.numeroPessoas,
+      pessoas: pedido.numeroPessoas,
       observacao: pedido.observacao,
       subtotal: Number(pedido.subtotal).toFixed(2),
       taxaEntrega: Number(pedido.taxaEntrega).toFixed(2),
@@ -482,7 +536,7 @@ export class AgoraFornecedorService {
         criadoEm: h.criadoEm,
       })),
       cliente: pedido.cliente,
-      bairro: pedido.bairro,
+      bairro: pedido.bairro?.nome ?? pedido.bairro ?? null,
     };
   }
 }

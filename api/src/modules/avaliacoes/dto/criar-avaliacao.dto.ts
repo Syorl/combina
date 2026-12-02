@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
 
 export class CriarAvaliacaoDto {
   @IsOptional()
@@ -42,6 +42,12 @@ export class CriarAvaliacaoDto {
   @Min(1, { message: 'Custo-benefício deve ser no mínimo 1' })
   @Max(5, { message: 'Custo-benefício deve ser no máximo 5' })
   custoBeneficio?: number;
+
+  @IsOptional()
+  @IsArray({ message: 'Etiquetas deve ser uma lista' })
+  @ArrayMaxSize(3, { message: 'Selecione no máximo 3 etiquetas' })
+  @IsString({ each: true, message: 'Cada etiqueta deve ser uma string' })
+  etiquetas?: string[];
 
   @IsOptional()
   @IsString({ message: 'O comentário deve ser uma string' })

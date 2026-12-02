@@ -1,11 +1,15 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { Prisma, StatusSolicitacao } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
+import { ReputacaoRepository } from '../../avaliacoes/repository/reputacao.repository';
 import type { ListarConversasDto } from '../dto/listar-conversas.dto';
 
 export interface OutraParteConversa {
   nome: string;
   fotoUrl: string | null;
+  notaMedia?: number | null;
+  totalAvaliacoes?: number;
+  novoNoCombina?: boolean;
 }
 
 export interface EventoConversa {
@@ -83,7 +87,10 @@ function decodificarCursor(cursor: string): { data: Date; solicitacaoId: string 
 
 @Injectable()
 export class ConversasRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly reputacao?: ReputacaoRepository,
+  ) {}
 
   async buscarSolicitacaoParaUsuario(solicitacaoId: string, usuarioId: string) {
     const solicitacao = await this.prisma.solicitacao.findUnique({
@@ -395,16 +402,47 @@ export class ConversasRepository {
       naoLidasMap.set(c.solicitacao_id, c.nao_lidas);
     }
 
+    const idsFornecedoresOutraParte = paginaLinhas
+      .filter((r) => r.organizador_id === usuarioId)
+      .map((r) => r.perfil_fornecedor_id);
+    const idsClientesOutraParte = paginaLinhas
+      .filter((r) => r.organizador_id !== usuarioId)
+      .map((r) => r.organizador_id);
+
+    const [resumosFornecedores, resumosClientes] = this.reputacao
+      ? await Promise.all([
+          this.reputacao.obterResumosFornecedoresEmLote(idsFornecedoresOutraParte),
+          this.reputacao.obterResumosClientesEmLote(idsClientesOutraParte),
+        ])
+      : [null, null];
+
     const dados: ConversaItem[] = paginaLinhas.map((row) => {
       const souOrganizador = row.organizador_id === usuarioId;
+      const rep = souOrganizador
+        ? resumosFornecedores?.get(row.perfil_fornecedor_id)
+        : resumosClientes?.get(row.organizador_id);
       const outraParte: OutraParteConversa = souOrganizador
         ? {
             nome: row.fornecedor_nome_comercial,
             fotoUrl: row.fornecedor_logo_url ?? row.fornecedor_usuario_foto_url ?? null,
+            ...(rep
+              ? {
+                  notaMedia: rep.notaMedia,
+                  totalAvaliacoes: rep.totalAvaliacoes,
+                  novoNoCombina: rep.novoNoCombina,
+                }
+              : {}),
           }
         : {
             nome: row.organizador_nome,
             fotoUrl: row.organizador_foto_url ?? null,
+            ...(rep
+              ? {
+                  notaMedia: rep.notaMedia,
+                  totalAvaliacoes: rep.totalAvaliacoes,
+                  novoNoCombina: rep.novoNoCombina,
+                }
+              : {}),
           };
 
       const msg = ultimasMap.get(row.solicitacao_id);

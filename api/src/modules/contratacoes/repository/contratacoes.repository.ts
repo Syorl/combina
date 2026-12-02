@@ -45,10 +45,10 @@ export class ContratacoesRepository {
     });
   }
 
-  listarPorFornecedor(perfilFornecedorId: string, skip: number, take: number): Promise<ContratacaoComRelacoes[]> {
+  listarPorFornecedor(perfilFornecedorId: string, skip: number, take: number): Promise<ContratacaoComDonos[]> {
     return this.prisma.contratacao.findMany({
       where: { perfilFornecedorId },
-      select: SELECT_CONTRATACAO,
+      select: SELECT_COM_DONOS,
       orderBy: { criadoEm: 'desc' },
       skip,
       take,

@@ -5,6 +5,7 @@ import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { JwtOpcionalGuard } from '../../shared/guards/jwt-opcional.guard';
 import { PerfisGuard } from '../../shared/guards/perfis.guard';
 import { ChatModule } from '../chat/chat.module';
+import { AvaliacoesModule } from '../avaliacoes/avaliacoes.module';
 import { NotificacoesModule } from '../notificacoes/notificacoes.module';
 import { AgoraArquivosController } from './controller/agora-arquivos.controller';
 import { AgoraClienteController } from './controller/agora-cliente.controller';
@@ -24,7 +25,7 @@ import { AgoraFornecedorService } from './service/agora-fornecedor.service';
 import { ArmazenamentoAgoraService } from './service/armazenamento-agora.service';
 
 @Module({
-  imports: [NotificacoesModule, ChatModule, CuponsModule, AgoraGrupoModule],
+  imports: [NotificacoesModule, ChatModule, CuponsModule, AgoraGrupoModule, AvaliacoesModule],
   controllers: [
     AgoraFornecedorController,
     AgoraClienteController,

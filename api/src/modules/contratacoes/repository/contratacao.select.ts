@@ -60,6 +60,7 @@ export const SELECT_CONTRATACAO = {
       id: true,
       autor: true,
       nota: true,
+      etiquetas: true,
       comentario: true,
       revelada: true,
       ocultaAte: true,

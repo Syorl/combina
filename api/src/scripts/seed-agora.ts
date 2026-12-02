@@ -900,41 +900,132 @@ export async function popularCombinaAgora(
         },
       });
 
-      // Avaliação 5 estrelas do cliente para o fornecedor
+      // Notas variadas por fornecedor para demonstração realista (mantendo super fornecedores >= 4.8)
+      const notaParaFornecedor =
+        def.slug === 'pizza'
+          ? p === 4
+            ? 4
+            : 5
+          : def.slug === 'adega'
+            ? p === 3 || p === 9
+              ? 4
+              : 5
+            : def.slug === 'burger'
+              ? p % 2 === 0
+                ? 4
+                : 5
+              : def.slug === 'bar'
+                ? p <= 2
+                  ? 4
+                  : 5
+                : p === 1 || p === 3
+                  ? 4
+                  : 5;
+
+      const etiquetasFornecedorPool: EtiquetaAvaliacaoAgora[][] = [
+        [EtiquetaAvaliacaoAgora.PONTUAL, EtiquetaAvaliacaoAgora.QUENTINHA, EtiquetaAvaliacaoAgora.ATENDIMENTO_TOP],
+        [EtiquetaAvaliacaoAgora.PONTUAL, EtiquetaAvaliacaoAgora.BEM_EMBALADO, EtiquetaAvaliacaoAgora.CAPRICHADO],
+        [EtiquetaAvaliacaoAgora.GELADA, EtiquetaAvaliacaoAgora.ATENDIMENTO_TOP, EtiquetaAvaliacaoAgora.PONTUAL],
+      ];
+
+      // Avaliação do cliente para o fornecedor
       await prisma.avaliacaoAgora.create({
         data: {
           pedidoId: pedidoConcluido.id,
           autorId: clienteMarina.id,
           autorPapel: PerfilUsuario.ORGANIZADOR,
-          nota: 5,
-          etiquetas: [
-            EtiquetaAvaliacaoAgora.PONTUAL,
-            EtiquetaAvaliacaoAgora.QUENTINHA,
-            EtiquetaAvaliacaoAgora.ATENDIMENTO_TOP,
-          ],
-          comentario: 'Excelente atendimento, super rápido e muito bem preparado! Recomendo.',
+          nota: notaParaFornecedor,
+          etiquetas: etiquetasFornecedorPool[p % etiquetasFornecedorPool.length],
+          comentario:
+            notaParaFornecedor === 5
+              ? 'Excelente atendimento, super rápido e muito bem preparado! Recomendo.'
+              : 'Muito bom, entrega dentro do previsto e tudo bem organizado.',
           revelada: true,
           reveladaEm: dataConclusao,
           criadoEm: dataConclusao,
         },
       });
 
-      // Avaliação 5 estrelas do fornecedor para o cliente (garante ORGANIZADOR_CONFIAVEL)
+      // Nota variada do fornecedor para a Marina (maioria 5 e algumas 4 → ~4,8, mantendo ORGANIZADOR_CONFIAVEL)
+      const notaParaMarina = p % 5 === 0 ? 4 : 5;
+      const etiquetasClientePool: EtiquetaAvaliacaoAgora[][] = [
+        [EtiquetaAvaliacaoAgora.EDUCADO, EtiquetaAvaliacaoAgora.PAGOU_CERTINHO, EtiquetaAvaliacaoAgora.ENDERECO_CERTO],
+        [EtiquetaAvaliacaoAgora.EDUCADO, EtiquetaAvaliacaoAgora.PONTUAL_NA_RETIRADA, EtiquetaAvaliacaoAgora.PAGOU_CERTINHO],
+      ];
+
       await prisma.avaliacaoAgora.create({
         data: {
           pedidoId: pedidoConcluido.id,
           autorId: usuario.id,
           autorPapel: PerfilUsuario.FORNECEDOR,
-          nota: 5,
-          etiquetas: [
-            EtiquetaAvaliacaoAgora.EDUCADO,
-            EtiquetaAvaliacaoAgora.PAGOU_CERTINHO,
-            EtiquetaAvaliacaoAgora.ENDERECO_CERTO,
-          ],
+          nota: notaParaMarina,
+          etiquetas: etiquetasClientePool[p % etiquetasClientePool.length],
           comentario: 'Cliente exemplar, comunicação direta e educada.',
           revelada: true,
           reveladaEm: dataConclusao,
           criadoEm: dataConclusao,
+        },
+      });
+    }
+
+    // Cria também pedidos concluídos para Carlos Mendonça (se existir) para reputação variada (~4,3)
+    const clienteCarlos = await prisma.usuario.findUnique({
+      where: { email: `carlos.mendonca${SUFIXO_AGORA}` },
+    });
+    if (clienteCarlos && (def.slug === 'pizza' || def.slug === 'adega')) {
+      const itemCarlos = itensCriados[0];
+      const subtotalCarlos = Number(itemCarlos.preco) * 2;
+      const totalCarlos = subtotalCarlos + def.taxaEntrega;
+      const dtCriacao = new Date(Date.now() - 3 * 3600 * 1000);
+      const dtConclusao = new Date(Date.now() - 2 * 3600 * 1000);
+
+      const pedidoCarlos = await prisma.pedidoAgora.create({
+        data: {
+          clienteId: clienteCarlos.id,
+          perfilFornecedorId: perfil.id,
+          modo: ModoPedidoAgora.ENTREGA,
+          status: StatusPedidoAgora.CONCLUIDO,
+          endereco: 'Av. Paulista, 1842 - Bela Vista, São Paulo - SP',
+          bairroId: bairroId ?? null,
+          municipioId: SP_IBGE,
+          horarioDesejado: 'agora',
+          numeroPessoas: 6,
+          subtotal: new Prisma.Decimal(subtotalCarlos),
+          taxaEntrega: new Prisma.Decimal(def.taxaEntrega),
+          total: new Prisma.Decimal(totalCarlos),
+          criadoEm: dtCriacao,
+          itens: {
+            create: {
+              itemAgoraId: itemCarlos.id,
+              nome: itemCarlos.nome,
+              quantidade: 2,
+              precoUnitario: itemCarlos.preco,
+              subtotal: new Prisma.Decimal(subtotalCarlos),
+            },
+          },
+          historico: {
+            createMany: {
+              data: [
+                { statusAnterior: null, statusNovo: StatusPedidoAgora.AGUARDANDO, autorDescricao: 'CLIENTE', criadoEm: dtCriacao },
+                { statusAnterior: StatusPedidoAgora.AGUARDANDO, statusNovo: StatusPedidoAgora.CONCLUIDO, autorDescricao: 'FORNECEDOR', criadoEm: dtConclusao },
+              ],
+            },
+          },
+        },
+      });
+
+      const notaCarlos = def.slug === 'pizza' ? 4 : 5;
+      await prisma.avaliacaoAgora.create({
+        data: {
+          pedidoId: pedidoCarlos.id,
+          autorId: usuario.id,
+          autorPapel: PerfilUsuario.FORNECEDOR,
+          nota: notaCarlos,
+          etiquetas: [EtiquetaAvaliacaoAgora.PAGOU_CERTINHO, EtiquetaAvaliacaoAgora.ENDERECO_CERTO],
+          comentario: 'Pedido tranquilo, endereço certinho.',
+          revelada: true,
+          reveladaEm: dtConclusao,
+          criadoEm: dtConclusao,
         },
       });
     }
