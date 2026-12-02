@@ -108,7 +108,7 @@ export function CartaoPedidoVerificacao({
 
       <div className="flex flex-col gap-2 rounded-xl border border-combina-border-base bg-combina-background p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-combina-text-muted">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-combina-text-muted">
             <Icone nome="camera" tamanho={15} />
             Fotos do portfólio ({fotos.length})
           </span>

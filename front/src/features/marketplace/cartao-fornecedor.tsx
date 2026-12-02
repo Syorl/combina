@@ -5,6 +5,7 @@ import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { Carrossel } from '@/components/ui/carrossel';
 import { SelosConfianca } from '@/components/ui/selos-confianca';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { CATEGORIAS, formatarBRL, rotuloDistancia } from '@/lib/formatar';
 import type { FornecedorPublico, FotoPublica } from '@/types/dominio';
 
@@ -29,7 +30,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
   const categorias = [...new Set(f.servicos.map((s) => CATEGORIAS[s.categoria]))];
 
   return (
-    <li className="anim-entrar flex flex-col overflow-hidden rounded-[24px] bg-combina-surface shadow-card transition-shadow focus-within:shadow-marca hover:shadow-marca" style={{ ['--i' as string]: indice }}>
+    <li className="anim-entrar flex flex-col overflow-hidden rounded-[18px] border border-combina-border-base bg-combina-surface transition-colors focus-within:border-[var(--cor-acao)] hover:border-[var(--cor-acao)]" style={{ ['--i' as string]: indice }}>
       <div className="relative">
         <ViewTransition name={`loja-${f.id}`} share="morph" default="none">
           <div className="aspect-[16/10] w-full overflow-hidden bg-combina-border-light">
@@ -56,10 +57,10 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
           <CoracaoFavorito fornecedorId={f.id} nome={f.nomeComercial} inicial={favorito} sobreFoto />
         </div>
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-          <span className="rounded-full bg-white/95 px-2.5 py-1 text-xs font-extrabold text-[#16181d] shadow-card">
-            {temNota ? <>★ {f.notaMedia!.toFixed(1).replace('.', ',')} <span className="font-semibold text-[#5b6170]">({f.totalAvaliacoes})</span></> : 'Novo no Combina'}
+          <span className="inline-flex items-center rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-combina-dark">
+            {temNota ? <SeloNota nota={f.notaMedia} total={f.totalAvaliacoes} variante="compacto" /> : 'Novo no Combina'}
           </span>
-          {aDistancia ? <span className="rounded-full bg-[#16181d]/90 px-2.5 py-1 text-xs font-bold text-white">{aDistancia}</span> : null}
+          {aDistancia ? <span className="rounded-full bg-combina-dark/90 px-2.5 py-1 text-xs font-bold text-white">{aDistancia}</span> : null}
         </div>
       </div>
 

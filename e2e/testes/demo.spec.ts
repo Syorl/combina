@@ -7,8 +7,8 @@ test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
     await abrir(page, '/demo');
 
     // Confere cabeçalho da página de demonstração
-    await expect(page.getByRole('heading', { name: 'Demo em 1 Clique', level: 1 })).toBeVisible();
-    await expect(page.getByText('Ambiente de Demonstração & Apresentação')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Demo em 1 clique', level: 1 })).toBeVisible();
+    await expect(page.getByText('Ambiente de demonstração e apresentação')).toBeVisible();
 
     // 2. Clica no botão "Montar cenário"
     const botaoMontar = page.getByRole('button', { name: /Montar cenário/i });
@@ -44,7 +44,7 @@ test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
 
     // 5. Segue 3 passos do roteiro
     // Passo 1 do roteiro: Navega para o próximo passo (Passo 2 - Encontrar Fornecedores)
-    await painelRoteiro.getByRole('button', { name: 'Próximo →' }).click();
+    await painelRoteiro.getByRole('button', { name: 'Próximo', exact: true }).click();
     await expect(painelRoteiro.getByText(/Passo 2 de/i)).toBeVisible();
     await expect(painelRoteiro.getByText('Encontrar Fornecedores')).toBeVisible();
 
@@ -53,7 +53,7 @@ test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
     await expect(page).toHaveURL(/\/fornecedores/);
 
     // Passo 2 do roteiro: Navega para o próximo passo (Passo 3 - Comparador & Contrato)
-    await painelRoteiro.getByRole('button', { name: 'Próximo →' }).click();
+    await painelRoteiro.getByRole('button', { name: 'Próximo', exact: true }).click();
     await expect(painelRoteiro.getByText(/Passo 3 de/i)).toBeVisible();
     await expect(painelRoteiro.getByText('Comparador & Contrato')).toBeVisible();
 
@@ -62,7 +62,7 @@ test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
     await expect(page).toHaveURL(/\/organizador\/eventos/);
 
     // Passo 3 do roteiro: Navega para o próximo passo (Passo 4 - Conversas em Tempo Real)
-    await painelRoteiro.getByRole('button', { name: 'Próximo →' }).click();
+    await painelRoteiro.getByRole('button', { name: 'Próximo', exact: true }).click();
     await expect(painelRoteiro.getByText(/Passo 4 de/i)).toBeVisible();
     await expect(painelRoteiro.getByText('Conversas em Tempo Real')).toBeVisible();
 

@@ -103,9 +103,9 @@ export default async function Fila({
         />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-surface p-4 shadow-card">
+      <div className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-surface p-4">
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">Tipo de item</span>
+          <span className="text-[13px] font-semibold text-combina-text-muted">Tipo de item</span>
           <nav aria-label="Filtrar por tipo" className="flex flex-wrap gap-2">
             <Link href={href(undefined, prioridade)} aria-current={!tipo ? 'page' : undefined} className={chip(!tipo)}>
               Todos
@@ -127,7 +127,7 @@ export default async function Fila({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">Prioridade</span>
+          <span className="text-[13px] font-semibold text-combina-text-muted">Prioridade</span>
           <nav aria-label="Filtrar por prioridade" className="flex flex-wrap gap-2">
             <Link href={href(tipo)} aria-current={!prioridade ? 'page' : undefined} className={chip(!prioridade)}>
               Qualquer prioridade
@@ -174,7 +174,7 @@ export default async function Fila({
             return (
               <li
                 key={`${i.tipo}-${i.id}`}
-                className="anim-entrar flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-surface p-4 shadow-card"
+                className="anim-entrar flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-surface p-4"
                 style={{ ['--i' as string]: n }}
               >
                 <div className="flex flex-wrap items-center gap-2">

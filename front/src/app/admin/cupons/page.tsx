@@ -27,7 +27,7 @@ export default async function CuponsAdmin({ searchParams }: { searchParams: Prom
       ) : (
         <ul className="flex flex-col gap-3">
           {r.dados.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card">
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-4">
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="break-all font-extrabold tracking-wider tabular-nums">{c.codigo}</span>
                 <span className="text-sm text-combina-text-muted">

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
+import { Icone, Logo } from '@/components/ui/icones';
 import { buscarConvitePublico } from '@/features/agora/actions';
 import { ConviteAoVivo } from '@/features/agora/convite-ao-vivo';
 import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
@@ -95,21 +96,18 @@ export default async function PaginaConviteAgora({ params }: Props) {
     <div className="min-h-screen bg-combina-background px-4 py-8 text-combina-dark">
       <main className="mx-auto flex w-full max-w-md flex-col gap-6">
         <header className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="text-lg font-black tracking-tight text-combina-primary transition hover:opacity-80"
-          >
-            Combina <span className="text-combina-dark">Agora</span>
+          <Link href="/" aria-label="Combina Agora, ir para o início" className="inline-flex min-h-11 items-center gap-2">
+            <Logo />
+            <span aria-hidden="true" className="inline-flex items-center gap-1 rounded-full bg-combina-primary-light px-2.5 py-1 text-[13px] font-semibold text-combina-primary-dark">
+              <Icone nome="raio" tamanho={14} /> Agora
+            </span>
           </Link>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-combina-surface px-3 py-1 text-xs font-bold text-combina-text-muted border border-combina-border-light">
-              Convite público
-            </span>
-            <BotaoCompartilhar
+                        <BotaoCompartilhar
               titulo={convite.titulo}
               texto="Bora pedir no Combina Agora! Vote na sua opção favorita e confirme presença:"
               iconeApenas
-              className="inline-flex size-8 items-center justify-center rounded-full border border-combina-border-light bg-combina-surface text-combina-dark hover:bg-combina-background"
+              className="inline-flex size-11 items-center justify-center rounded-full border border-combina-border-base bg-combina-surface text-combina-dark hover:bg-combina-background"
             />
           </div>
         </header>

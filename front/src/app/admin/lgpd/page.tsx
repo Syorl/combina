@@ -11,7 +11,7 @@ const TIPOS = { EXPORTACAO: 'Exportação de dados', EXCLUSAO: 'Exclusão de con
 const STATUS = { PENDENTE: 'Pendente', CONCLUIDO: 'Concluído', CANCELADO: 'Cancelado' } as const;
 
 const chip = (ativo: boolean) =>
-  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
+  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
 
 function prazo(p: PedidoLgpd) {
   if (p.status !== 'PENDENTE') return <span className="text-combina-text-muted">{p.concluidoEm ? `Atendido em ${formatarData(p.concluidoEm, false)}` : '—'}</span>;

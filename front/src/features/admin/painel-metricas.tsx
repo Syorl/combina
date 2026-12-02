@@ -90,7 +90,7 @@ function GraficoSerieCompacto({
   return (
     <div className="flex flex-col justify-between gap-3 rounded-2xl border border-combina-border-light bg-combina-background p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-extrabold uppercase tracking-wide text-combina-text-muted">{titulo}</span>
+        <span className="text-[13px] font-semibold text-combina-text-muted">{titulo}</span>
         <span className="text-xs font-semibold text-combina-text-muted tabular-nums">pico: {pico}</span>
       </div>
       <div className="text-2xl font-extrabold tracking-[-0.5px] text-combina-dark tabular-nums">{total}</div>
@@ -211,7 +211,7 @@ export function PainelMetricasAdmin({
                   aria-current={ativo ? 'page' : undefined}
                   className={`inline-flex min-h-9 items-center rounded-full px-3.5 py-1 text-xs font-extrabold transition-colors ${
                     ativo
-                      ? 'bg-combina-primary text-white shadow-card'
+                      ? 'bg-combina-primary text-combina-on-primary'
                       : 'text-combina-text-muted hover:text-combina-dark'
                   }`}
                 >
@@ -226,7 +226,7 @@ export function PainelMetricasAdmin({
           {cartoesKpi.map((c) => {
             const miolo = (
               <>
-                <span className="text-xs font-extrabold uppercase tracking-wide text-combina-text-muted">{c.rotulo}</span>
+                <span className="text-[13px] font-semibold text-combina-text-muted">{c.rotulo}</span>
                 <span className="text-2xl font-extrabold leading-8 tracking-[-0.5px] text-combina-dark tabular-nums">
                   {c.valor}
                 </span>

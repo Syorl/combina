@@ -14,7 +14,7 @@ const BORDA: Record<StatusSaude, string> = { OPERACIONAL: 'bg-combina-success-te
 /** Semáforo: cor + palavra + ponto (o estado nunca depende só da cor). */
 function Semaforo({ nome, status, detalhe }: { nome: string; status: StatusSaude; detalhe: string }) {
   return (
-    <div className="flex flex-col gap-2 rounded-[20px] bg-combina-surface p-4 shadow-card md:p-5">
+    <div className="flex flex-col gap-2 rounded-[18px] border border-combina-border-base bg-combina-surface p-4 md:p-5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold text-combina-text-muted">{nome}</span>
         <span className={`size-3 rounded-full ${BORDA[status]}`} aria-hidden="true" />

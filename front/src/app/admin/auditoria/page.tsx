@@ -6,7 +6,7 @@ import { ACOES_AUDITORIA, ehUuid, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Pagina as PaginaApi, RegistroAuditoria } from '@/types/dominio';
 
-const campo = 'rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
+const campo = 'rounded-[12px] border border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export default async function Auditoria({
@@ -34,7 +34,7 @@ export default async function Auditoria({
 
   return (
     <Pagina titulo="Auditoria">
-      <form method="get" role="search" className="grid grid-cols-1 gap-3 rounded-2xl border border-combina-border-base bg-white p-4 sm:grid-cols-2">
+      <form method="get" role="search" className="grid grid-cols-1 gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-4 sm:grid-cols-2">
         <Selecao
           id="acao"
           name="acao"
@@ -55,7 +55,7 @@ export default async function Auditoria({
       {resposta.dados.length === 0 ? (
         <Vazio icone="olho">Nenhum registro com esses filtros.</Vazio>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-combina-border-base bg-white">
+        <div className="overflow-x-auto rounded-[18px] border border-combina-border-base bg-combina-surface">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <caption className="sr-only">Registros de auditoria, do mais recente ao mais antigo</caption>
             <thead className="bg-combina-background">

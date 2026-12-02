@@ -44,7 +44,7 @@ function ModalAcaoFornecedor({
     <form
       action={acao}
       className={`flex flex-col gap-3 rounded-2xl border p-4 text-sm ${
-        tipo === 'pausar' ? 'border-red-200 bg-red-50/60' : 'border-amber-200 bg-amber-50/60'
+        tipo === 'pausar' ? 'border-combina-danger-text/25 bg-combina-danger-bg' : 'border-combina-warning-text/25 bg-combina-warning-bg'
       }`}
     >
       <div className="flex items-center justify-between">
@@ -77,15 +77,15 @@ function ModalAcaoFornecedor({
           className="rounded-xl border border-combina-border-focus bg-white px-3 py-2 text-sm text-combina-dark focus:outline-none focus:ring-2 focus:ring-combina-primary"
         />
       </label>
-      {estado?.erro ? <p className="text-xs font-bold text-red-600">{estado.erro}</p> : null}
-      {estado?.mensagem ? <p className="text-xs font-bold text-green-700">{estado.mensagem}</p> : null}
+      {estado?.erro ? <p className="text-xs font-bold text-combina-danger-text">{estado.erro}</p> : null}
+      {estado?.mensagem ? <p className="text-xs font-bold text-combina-success-text">{estado.mensagem}</p> : null}
       <button
         type="submit"
         disabled={pendente}
-        className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 py-2 font-bold text-white transition disabled:opacity-50 ${
+        className={`inline-flex min-h-10 items-center justify-center rounded-full px-4 py-2 font-bold text-combina-surface transition disabled:opacity-50 ${
           tipo === 'pausar'
-            ? 'bg-red-600 hover:bg-red-700'
-            : 'bg-amber-600 hover:bg-amber-700'
+            ? 'bg-combina-danger-text hover:bg-combina-danger-dark'
+            : 'bg-combina-warning-text hover:opacity-90'
         }`}
       >
         {pendente
@@ -113,7 +113,7 @@ function LinhaAvaliacaoDenunciada({ avaliacao }: { avaliacao: AvaliacaoDenunciad
 
   if (oculta) {
     return (
-      <li className="rounded-xl bg-gray-50 p-3 text-xs text-combina-text-muted">
+      <li className="rounded-xl bg-combina-background p-3 text-xs text-combina-text-muted">
         Avaliação #{avaliacao.id.slice(0, 8)} ocultada da vitrine pública.
       </li>
     );
@@ -141,11 +141,11 @@ function LinhaAvaliacaoDenunciada({ avaliacao }: { avaliacao: AvaliacaoDenunciad
         </span>
         <form action={acao} className="flex items-center gap-2">
           <input type="hidden" name="motivo" value="Moderação admin: violação de diretrizes" />
-          {estado?.erro ? <span className="font-bold text-red-600">{estado.erro}</span> : null}
+          {estado?.erro ? <span className="font-bold text-combina-danger-text">{estado.erro}</span> : null}
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-full border border-red-300 px-3 py-1 font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+            className="rounded-full border border-combina-danger-text/40 px-3 py-1 font-bold text-combina-danger-text transition hover:bg-combina-danger-bg disabled:opacity-50"
           >
             {pendente ? 'Ocultando...' : 'Ocultar avaliação'}
           </button>
@@ -170,7 +170,7 @@ function LinhaOfertaAtiva({ oferta }: { oferta: OfertaAtiva }) {
 
   if (encerrada) {
     return (
-      <tr className="bg-gray-50 text-xs text-combina-text-muted">
+      <tr className="bg-combina-background text-xs text-combina-text-muted">
         <td colSpan={5} className="py-2.5 text-center">
           Oferta &ldquo;{oferta.titulo}&rdquo; encerrada com sucesso.
         </td>
@@ -205,7 +205,7 @@ function LinhaOfertaAtiva({ oferta }: { oferta: OfertaAtiva }) {
           <button
             type="submit"
             disabled={pendente}
-            className="rounded-full border border-combina-border-focus px-3 py-1 text-xs font-bold text-combina-text-subtle transition hover:border-red-400 hover:text-red-600 disabled:opacity-50"
+            className="rounded-full border border-combina-border-focus px-3 py-1 text-xs font-bold text-combina-text-subtle transition hover:border-combina-danger-text hover:text-combina-danger-text disabled:opacity-50"
           >
             {pendente ? 'Encerrando...' : 'Encerrar oferta'}
           </button>
@@ -263,7 +263,7 @@ export function PainelQualidade({ dados }: Props) {
                     <td className="py-3 pr-3 tabular-nums text-combina-text-muted">
                       {f.totalPedidos}
                     </td>
-                    <td className="py-3 pr-3 tabular-nums font-semibold text-red-600">
+                    <td className="py-3 pr-3 tabular-nums font-semibold text-combina-danger-text">
                       {f.totalRecusas} recusas / {f.totalExpiracoes} expirações
                     </td>
                     <td className="py-3 pr-3">
@@ -276,14 +276,14 @@ export function PainelQualidade({ dados }: Props) {
                         <button
                           type="button"
                           onClick={() => setAcaoFornecedor({ fornecedor: f, tipo: 'advertir' })}
-                          className="rounded-full border border-amber-300 px-2.5 py-1 text-xs font-bold text-amber-700 transition hover:bg-amber-50"
+                          className="rounded-full border border-combina-warning-text/40 px-2.5 py-1 text-xs font-bold text-combina-warning-text transition hover:bg-combina-warning-bg"
                         >
                           Advertir
                         </button>
                         <button
                           type="button"
                           onClick={() => setAcaoFornecedor({ fornecedor: f, tipo: 'pausar' })}
-                          className="rounded-full border border-red-300 px-2.5 py-1 text-xs font-bold text-red-600 transition hover:bg-red-50"
+                          className="rounded-full border border-combina-danger-text/40 px-2.5 py-1 text-xs font-bold text-combina-danger-text transition hover:bg-combina-danger-bg"
                         >
                           Pausar Agora
                         </button>

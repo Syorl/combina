@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import QRCode from 'qrcode';
 import { Icone } from '@/components/ui/icones';
+import { Ingresso } from '@/components/ui/ingresso';
 import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
 import { responderConvite } from '@/features/convidados/actions';
 import { BotaoCalendario, FormRsvp } from '@/features/convidados/convite-publico';
@@ -29,6 +30,8 @@ const carregarConvidado = cache(async (codigo: string, token: string) => {
   const r = await chamarApi<ConviteDoConvidado>(`/publico/convites/${codigo}/acesso`, { metodo: 'POST', corpo: { token } });
   return r.ok ? r.dados : null;
 });
+
+const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const dataLonga = (iso: string) =>
   new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
@@ -85,45 +88,40 @@ export default async function Convite({ params, searchParams }: Props) {
   return (
     <main className="min-h-dvh bg-[radial-gradient(120%_70%_at_50%_0%,var(--color-combina-primary-light),var(--color-combina-background)_70%)] px-4 py-8 md:py-14">
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-5">
-        <p className="text-center text-sm font-bold uppercase tracking-[0.18em] text-combina-primary-dark">{dados.tipoEvento ?? 'Convite'}</p>
+        <p className="text-center font-display text-lg font-semibold text-combina-primary-dark">{dados.tipoEvento ?? 'Convite'}</p>
 
-        <article className="flex flex-col gap-6 overflow-hidden rounded-[32px] bg-combina-surface p-6 shadow-card md:p-9">
+        <article className="flex flex-col gap-6 overflow-hidden rounded-[28px] border border-combina-border-base bg-combina-surface p-5 md:p-9">
           <header className="flex flex-col gap-3 text-center">
             {convite ? <p className="text-[15px] text-combina-text-subtle">Olá, <span className="font-bold text-combina-dark">{convite.convidado.nome}</span>. Você está convidado para</p> : <p className="text-[15px] text-combina-text-subtle">Você está convidado para</p>}
-            <h1 className="text-balance text-[32px] font-extrabold leading-[38px] tracking-[-1px] text-combina-dark md:text-[44px] md:leading-[50px]">{dados.nome}</h1>
+            <h1 className="text-balance font-display text-[36px] font-bold leading-[40px] tracking-[-0.02em] text-combina-dark md:text-[48px] md:leading-[52px]">{dados.nome}</h1>
           </header>
 
           {dados.cancelado ? (
             <p role="alert" className="rounded-2xl bg-combina-danger-bg px-4 py-3 text-center font-bold text-combina-danger-text">Este evento foi cancelado.</p>
           ) : null}
 
-          <dl className="grid gap-3 rounded-[24px] bg-combina-background p-5 sm:grid-cols-2">
-            {dados.data ? (
-              <div className="flex items-start gap-3">
-                <Icone nome="calendario" tamanho={20} />
-                <div><dt className="text-xs font-semibold uppercase tracking-wide text-combina-text-muted">Data</dt><dd className="font-bold first-letter:uppercase">{dataLonga(dados.data)}</dd></div>
+          {dados.data ? (
+            <Ingresso
+              data={dados.data}
+              titulo={capitalizar(dataLonga(dados.data))}
+              detalhe={quando ? (dados.horarioFim ? `Das ${quando}` : `A partir das ${quando}`) : 'Horário a confirmar'}
+              confirmado={confirmado}
+            />
+          ) : null}
+
+          {local ? (
+            <dl className="flex items-start gap-3 rounded-[18px] bg-combina-background p-4">
+              <Icone nome="pino" tamanho={20} className="mt-0.5 shrink-0 text-combina-primary-dark" />
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-[13px] font-semibold text-combina-text-muted">{confirmado && dados.endereco ? 'Endereço' : 'Bairro'}</dt>
+                <dd className="font-semibold">{confirmado && dados.endereco ? `${dados.endereco}, ${local}` : local}</dd>
+                {!confirmado ? <dd className="text-sm text-combina-text-muted">O endereço completo aparece depois que você confirmar.</dd> : null}
               </div>
-            ) : null}
-            {quando ? (
-              <div className="flex items-start gap-3">
-                <Icone nome="sino" tamanho={20} />
-                <div><dt className="text-xs font-semibold uppercase tracking-wide text-combina-text-muted">Horário</dt><dd className="font-bold">{quando}</dd></div>
-              </div>
-            ) : null}
-            {local ? (
-              <div className="flex items-start gap-3 sm:col-span-2">
-                <Icone nome="pino" tamanho={20} />
-                <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-combina-text-muted">{confirmado && dados.endereco ? 'Endereço' : 'Bairro'}</dt>
-                  <dd className="font-bold">{confirmado && dados.endereco ? `${dados.endereco} · ${local}` : local}</dd>
-                  {!confirmado ? <dd className="text-sm text-combina-text-muted">O endereço completo aparece depois que você confirmar.</dd> : null}
-                </div>
-              </div>
-            ) : null}
-          </dl>
+            </dl>
+          ) : null}
 
           {dados.mensagem ? (
-            <blockquote className="whitespace-pre-line border-l-4 border-combina-primary pl-4 text-[17px] leading-7 text-combina-dark">{dados.mensagem}</blockquote>
+            <blockquote className="whitespace-pre-line border-l-4 border-combina-primary pl-4 text-[17px] leading-[1.6] text-combina-dark">{dados.mensagem}</blockquote>
           ) : null}
 
           {convite ? (

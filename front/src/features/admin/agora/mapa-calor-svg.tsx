@@ -33,13 +33,13 @@ export function MapaCalorSvg({ bairros }: Props) {
   const alturaSvg = linhas * celulaAltura + (linhas - 1) * espaco;
 
   const obterCor = (intensidade: number) => {
-    // Escala de cor baseada no vermelho/coral do Combina (#D9381E)
+    // Escala na cor de ação do perfil (tinta no admin), nos dois modos de cor
     const opacidade = Math.max(0.12, Math.min(0.95, 0.12 + intensidade * 0.83));
-    return `rgba(217, 56, 30, ${opacidade.toFixed(2)})`;
+    return `color-mix(in srgb, var(--cor-acao) ${Math.round(opacidade * 100)}%, transparent)`;
   };
 
   const obterCorTexto = (intensidade: number) => {
-    return intensidade > 0.45 ? '#ffffff' : '#1e1e1e';
+    return intensidade > 0.45 ? 'var(--color-combina-surface)' : 'var(--color-combina-dark)';
   };
 
   return (
@@ -49,10 +49,10 @@ export function MapaCalorSvg({ bairros }: Props) {
         <div className="flex items-center gap-1.5">
           <span>Menor</span>
           <div className="flex h-3 w-28 overflow-hidden rounded-full border border-combina-border-focus">
-            <div className="flex-1 bg-[rgba(217,56,30,0.15)]" />
-            <div className="flex-1 bg-[rgba(217,56,30,0.4)]" />
-            <div className="flex-1 bg-[rgba(217,56,30,0.7)]" />
-            <div className="flex-1 bg-[rgba(217,56,30,0.95)]" />
+            <div className="flex-1 bg-combina-primary/15" />
+            <div className="flex-1 bg-combina-primary/40" />
+            <div className="flex-1 bg-combina-primary/70" />
+            <div className="flex-1 bg-combina-primary/95" />
           </div>
           <span>Maior</span>
         </div>
@@ -93,14 +93,13 @@ export function MapaCalorSvg({ bairros }: Props) {
                   width={celulaLargura}
                   height={celulaAltura}
                   rx={8}
-                  fill={corFundo}
-                  stroke={ativo ? '#1e1e1e' : 'rgba(0,0,0,0.08)'}
+                  style={{ fill: corFundo, stroke: ativo ? 'var(--color-combina-dark)' : 'var(--color-combina-border-base)' }}
                   strokeWidth={ativo ? 2.5 : 1}
                 />
                 <text
                   x={x + 10}
                   y={y + 24}
-                  fill={corTexto}
+                  style={{ fill: corTexto }}
                   fontSize="12"
                   fontWeight="bold"
                   className="select-none"
@@ -110,7 +109,7 @@ export function MapaCalorSvg({ bairros }: Props) {
                 <text
                   x={x + 10}
                   y={y + 45}
-                  fill={corTexto}
+                  style={{ fill: corTexto }}
                   fontSize="15"
                   fontWeight="800"
                   className="select-none"
@@ -120,7 +119,7 @@ export function MapaCalorSvg({ bairros }: Props) {
                 <text
                   x={x + 10}
                   y={y + 64}
-                  fill={corTexto}
+                  style={{ fill: corTexto }}
                   fontSize="11"
                   opacity={0.9}
                   className="select-none"
