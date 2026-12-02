@@ -11,3 +11,6 @@ backups/
 
 # Anotações locais (contas de teste etc.) — nunca versionar
 *.local.md
+
+# Capturas em vídeo do roteiro (f11-08b): material bruto pesado, fica fora do git
+docs/apresentacao/capturas/*.webm
