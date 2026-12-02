@@ -58,16 +58,16 @@ export default async function Painel() {
   // O organizador tem o Início no formato dos apps de entrega (topo com o bairro, busca grande, vitrine).
   if (usuario.perfil === 'ORGANIZADOR') {
     return (
-      <>
+      <div data-perfil="organizador" className="min-h-dvh">
         <Cabecalho usuario={usuario} inicio />
         <BoasVindas perfil={usuario.perfil} nome={usuario.nome} />
         <InicioOrganizador primeiroNome={primeiroNome} />
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div data-perfil="fornecedor" className="min-h-dvh">
       <Cabecalho usuario={usuario} />
       <BoasVindas perfil={usuario.perfil} nome={usuario.nome} />
       <Pagina titulo={`Olá, ${primeiroNome}`}>
@@ -100,7 +100,7 @@ export default async function Painel() {
           </ul>
         </Secao>
       </Pagina>
-    </>
+    </div>
   );
 }
 

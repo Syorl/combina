@@ -21,7 +21,7 @@ export function AcaoPrincipalFixa({ children, semBarra = false }: { children: Re
         data-barra-oculta={barraOculta && !semBarra ? '' : undefined}
         className={`acao-fixa fixed inset-x-0 z-[29] px-4 md:static md:z-auto md:flex md:justify-end md:px-0 ${semBarra ? 'bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]' : 'sobre-barra'}`}
       >
-        <div className="vidro-fino rounded-full p-1 shadow-dropdown md:p-0 md:shadow-none md:[background:none] md:[backdrop-filter:none] [&>*]:w-full md:[&>*]:w-auto">{children}</div>
+        <div className="vidro-fino rounded-[16px] p-1 shadow-dropdown md:p-0 md:shadow-none md:[background:none] md:[backdrop-filter:none] [&>*]:w-full md:[&>*]:w-auto">{children}</div>
       </div>
     </>
   );

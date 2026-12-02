@@ -58,10 +58,10 @@ export function BotaoArquivo({
 
   const classesVariante =
     variante === 'primario'
-      ? 'bg-combina-primary font-bold text-white shadow-card hover:bg-combina-primary-hover'
+      ? 'bg-combina-primary font-semibold text-combina-on-primary hover:bg-combina-primary-hover'
       : variante === 'fantasma'
         ? 'border border-transparent bg-transparent font-semibold text-combina-text-muted hover:bg-combina-background hover:text-combina-dark'
-        : 'border-[1.5px] border-combina-border-focus bg-combina-surface font-semibold text-combina-dark hover:border-combina-primary hover:bg-combina-primary-light/40';
+        : 'border border-combina-border-focus bg-combina-surface font-semibold text-combina-dark hover:border-combina-primary hover:bg-combina-primary-light/40';
 
   return (
     <label
@@ -72,7 +72,7 @@ export function BotaoArquivo({
       }}
       onDragLeave={() => setArrastando(false)}
       onDrop={aoSoltar}
-      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm transition-all select-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-combina-primary ${classesVariante} ${
+      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[12px] px-4 py-2 text-sm transition-all select-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-combina-primary ${classesVariante} ${
         arrastando
           ? 'border-combina-primary bg-combina-primary-light ring-2 ring-combina-primary/25'
           : ''

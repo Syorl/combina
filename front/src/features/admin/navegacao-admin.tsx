@@ -29,12 +29,12 @@ function Lista({ itens, aoNavegar }: { itens: ItemAdmin[]; aoNavegar?: () => voi
              
               onClick={aoNavegar}
               aria-current={atual ? 'page' : undefined}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-combina-primary ${atual ? 'bg-combina-primary-light font-bold text-combina-primary-dark' : 'font-semibold text-combina-text-subtle hover:bg-combina-background hover:text-combina-dark'}`}
+              className={`flex min-h-11 items-center gap-3 rounded-[12px] px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-combina-primary ${atual ? 'bg-combina-primary-light font-semibold text-combina-primary-dark' : 'font-medium text-combina-text-subtle hover:bg-combina-background hover:text-combina-dark'}`}
             >
               <Icone nome={i.icone} tamanho={18} />
               <span className="flex-1">{i.rotulo}</span>
               {i.contador ? (
-                <span className="min-w-6 rounded-full bg-combina-primary px-1.5 py-0.5 text-center text-[11px] font-extrabold leading-4 text-white tabular-nums">
+                <span className="min-w-6 rounded-full bg-combina-primary px-1.5 py-0.5 text-center text-[11px] font-bold leading-4 text-combina-on-primary tabular-nums">
                   <span className="sr-only">{i.contador} pendentes: </span>
                   <span aria-hidden="true">{i.contador > 99 ? '99+' : i.contador}</span>
                 </span>

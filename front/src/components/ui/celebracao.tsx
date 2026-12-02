@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { vibrar } from '@/lib/vibrar';
 
-const CORES = ['#D9381E', '#16181D', '#FCEBE7', '#17663F', '#8A4B00'];
+const CORES = ['#D6246E', '#FFC23D', '#0B7A71', '#22163A', '#FF6FA8'];
 
 // Posições fixas (sem Math.random: a renderização no servidor e no cliente precisa ser igual).
 const PECAS = Array.from({ length: 14 }, (_, i) => {

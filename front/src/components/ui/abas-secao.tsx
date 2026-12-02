@@ -41,7 +41,7 @@ export function AbasSecao({ secoes, rotulo = 'Seções' }: { secoes: Array<{ id:
 
   if (secoes.length < 2) return null;
   return (
-    <nav aria-label={rotulo} className="abas-secao vidro-regular vidro-barra sticky z-[15] -mx-4 border-b border-combina-border-base md:mx-0 md:rounded-2xl md:border">
+    <nav aria-label={rotulo} className="abas-secao vidro-regular vidro-barra sticky z-[15] -mx-4 border-b border-combina-border-base md:mx-0 md:rounded-[18px] md:border">
       <ul ref={lista} className="carrossel gap-1 px-3 py-1.5">
         {secoes.map((s) => {
           const atual = s.id === ativa;

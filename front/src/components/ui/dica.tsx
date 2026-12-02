@@ -36,7 +36,7 @@ export function Dica({ id, titulo, children }: { id: string; titulo: string; chi
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="flex items-start gap-3 rounded-2xl border border-combina-primary/30 bg-combina-primary-light p-4 text-sm text-combina-dark"
+          className="flex items-start gap-3 rounded-[18px] border border-combina-primary/30 bg-combina-primary-light p-4 text-sm text-combina-dark"
         >
           <Icone nome="ajuda" tamanho={20} className="mt-0.5 shrink-0 text-combina-primary-dark" />
           <div className="flex-1">

@@ -12,28 +12,28 @@ import { BuscaGlobal } from '@/features/busca/busca-global';
 import { Trilha } from './trilha';
 import { PuxarParaAtualizar } from './puxar-atualizar';
 import { ConversasAoVivo } from './conversas-ao-vivo';
-import { BarraInferior, NavegacaoDesktop, type ItemNavegacao } from './navegacao';
+import { BarraInferior, TrilhoLateral, type ItemNavegacao } from './navegacao';
 import { CampoBusca } from './campo-busca';
 import { BarraSacola, BotaoSacola, PainelSacola } from '@/features/sacola/barra-sacola';
 
-/** Navegação do computador (o perfil fica no avatar e a busca no campo do centro). */
+/** Navegação principal no trilho lateral do computador. */
 const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/agora', rotulo: 'Agora', icone: 'raio' },
+    { href: '/agora', rotulo: 'Agora', icone: 'raio', destaque: true },
     { href: '/organizador/eventos', rotulo: 'Eventos', icone: 'calendario' },
     { href: '/organizador/pedidos', rotulo: 'Pedidos', icone: 'documento', tambem: ['/organizador/contratacoes', '/organizador/solicitacoes'] },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
   ],
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
+    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio', destaque: true, tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons', '/fornecedor/combos'] },
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
   ],
-  // O admin tem barra lateral própria (features/admin/navegacao-admin.tsx); o cabeçalho fica só com a marca.
+  // O admin tem barra lateral própria (features/admin/navegacao-admin.tsx).
   ADMIN: [],
 };
 
@@ -48,45 +48,68 @@ async function filaAgora(): Promise<number> {
   return Array.isArray(d) ? d.length : (d.total ?? d.dados?.length ?? 0);
 }
 
+interface DadosContaTopo {
+  fotoUrl: string | null;
+  notaMedia?: number | null;
+  totalAvaliacoes?: number | null;
+}
+
+interface NotaFornecedor {
+  notaMedia?: number | null;
+  totalAvaliacoes?: number | null;
+}
+
 /**
- * Cabeçalho e, no celular, a barra inferior.
- * - Computador: logo, bairro (organizador), navegação, busca no centro, sino, sacola (organizador) e avatar.
- * - Celular: logo (ou, no Início do organizador, o endereço com seta), sino e avatar; a navegação vai para a barra de baixo.
- * `inicio`: o Início do organizador, que traz a busca grande logo abaixo do topo.
- * `barraInferior`: substitui a barra padrão (o admin usa a sua, com o "Mais").
+ * Casca de navegação:
+ * - Computador: trilho lateral esquerdo recolhível + barra superior enxuta com logo, bairro (organizador),
+ *   busca Ctrl+K, sino, sacola (organizador) e menu da conta (com nota do usuário).
+ * - Celular: topo compacto + barra inferior fixa com 4 destinos e botão central elevado "Agora".
  */
 export async function Cabecalho({ usuario, inicio = false, barraInferior }: { usuario: Usuario; inicio?: boolean; barraInferior?: React.ReactNode }) {
-  // Falha nos contadores não deve derrubar a página: cai para 0.
   const ehOrganizador = usuario.perfil === 'ORGANIZADOR';
-  const [contagem, conversas, conta, fila, local] = await Promise.all([
+  const ehFornecedor = usuario.perfil === 'FORNECEDOR';
+  const [contagem, conversas, conta, perfilFornecedor, fila, local] = await Promise.all([
     chamarApi<{ naoLidas: number }>('/notificacoes/contagem'),
     usuario.perfil === 'ADMIN' ? null : chamarApi<{ total: number }>('/conversas/nao-lidas'),
-    chamarApi<{ fotoUrl: string | null }>('/conta'),
-    usuario.perfil === 'FORNECEDOR' ? filaAgora() : 0,
-    // O organizador escolhe a cidade/bairro do evento; o fornecedor tem a cidade-base no perfil da loja.
+    chamarApi<DadosContaTopo>('/conta'),
+    ehFornecedor ? chamarApi<NotaFornecedor>('/fornecedores/meu-perfil') : null,
+    ehFornecedor ? filaAgora() : 0,
     ehOrganizador ? lerLocal() : null,
   ]);
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
   const conversasNaoLidas = conversas?.ok ? (conversas.dados?.total ?? 0) : 0;
   const fotoUrl = conta.ok ? (conta.dados?.fotoUrl ?? null) : null;
+  const notaMedia =
+    (conta.ok ? conta.dados?.notaMedia : undefined) ??
+    (perfilFornecedor?.ok ? perfilFornecedor.dados?.notaMedia : undefined) ??
+    null;
+  const totalAvaliacoes =
+    (conta.ok ? conta.dados?.totalAvaliacoes : undefined) ??
+    (perfilFornecedor?.ok ? perfilFornecedor.dados?.totalAvaliacoes : undefined) ??
+    null;
+
   const comContadores = (lista: ItemNavegacao[]) =>
     lista.map((i) => (i.aoVivo === 'conversas' ? { ...i, contador: conversasNaoLidas } : i.href === '/fornecedor/agora' ? { ...i, contador: fila } : i));
   const itens = comContadores(MENUS[usuario.perfil]);
   const itensCelular = comContadores(MENUS_CELULAR[usuario.perfil]);
   const rotuloLocal = local ? (local.bairro ? `${local.bairro.nome}, ${local.rotulo}` : local.rotulo) : null;
   const inicioOrganizador = inicio && ehOrganizador;
+
   return (
     <>
+      <TrilhoLateral itens={itens} perfil={usuario.perfil} />
       <header className="cabecalho-global vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-4 md:px-8">
-          <Link href="/painel" aria-label="Combina, ir para o início" className={`min-h-11 min-w-11 shrink-0 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0 ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}>
+        <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-4 md:px-8">
+          <Link
+            href="/painel"
+            aria-label="Combina, ir para o início"
+            className={`min-h-11 min-w-11 shrink-0 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0 ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}
+          >
             <Logo textoSoDesktop />
           </Link>
           {ehOrganizador ? <SeletorLocal rotulo={rotuloLocal} variante={inicioOrganizador ? 'endereco' : 'pilula'} /> : null}
-          <NavegacaoDesktop itens={itens} />
-          <div className="ml-auto flex min-w-0 items-center md:mx-auto md:max-w-md md:flex-1">
+          <div className="ml-auto flex min-w-0 items-center md:mx-auto md:max-w-lg md:flex-1">
             <CampoBusca />
-            {/* A lupa da busca global (f9-03) só aparece no celular; no Início ela dá lugar à busca grande. */}
             <span className={inicioOrganizador ? '[&>button]:hidden' : 'md:[&>button]:hidden'}>
               <BuscaGlobal perfil={usuario.perfil} />
             </span>
@@ -102,14 +125,24 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
                 <span
                   key={naoLidas}
                   aria-hidden="true"
-                  className="anim-salto absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full border-2 border-combina-surface bg-combina-primary px-1 text-[10px] font-extrabold leading-4 text-white"
+                  className="anim-salto absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full border-2 border-combina-surface bg-combina-primary px-1 text-[10px] font-bold leading-4 text-combina-on-primary"
                 >
                   {naoLidas > 99 ? '99+' : naoLidas}
                 </span>
               ) : null}
             </Link>
             {ehOrganizador ? <BotaoSacola /> : null}
-            <MenuConta atalhos={ATALHOS_CONTA[usuario.perfil]} nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} tema={lerTema((await cookies()).get('tema')?.value)} sair={sair} />
+            <MenuConta
+              atalhos={ATALHOS_CONTA[usuario.perfil]}
+              nome={usuario.nome}
+              email={usuario.email}
+              fotoUrl={fotoUrl}
+              notaMedia={notaMedia}
+              totalAvaliacoes={totalAvaliacoes}
+              perfil={usuario.perfil}
+              tema={lerTema((await cookies()).get('tema')?.value)}
+              sair={sair}
+            />
           </div>
         </div>
       </header>
@@ -126,10 +159,9 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
   );
 }
 
-/** Corpo da página: título (h1), ações opcionais e conteúdo, no contêiner de 1200 px do design. */
 /**
- * Corpo da página: migalhas (computador) ou cabeçalho secundário com ← (celular), título (h1) com descrição de contexto
- * opcional e a ação principal à direita, no contêiner de 1200 px. O título segue a escala da página inicial.
+ * Corpo da página: migalhas/voltar (Trilha), título em Bricolage 28/36 alinhado à esquerda (sem eyebrow)
+ * com ação principal à direita, no contêiner de 1200 px.
  * `trilha`: nomes dos níveis de cima (href → nome, ex.: o evento) e o nome curto desta página na migalha;
  * `acaoTopo`: ação secundária no canto do cabeçalho do celular.
  */
@@ -155,8 +187,8 @@ export function Pagina({
       <Trilha titulo={titulo} rotulo={trilha?.rotulo} nomes={trilha?.nomes} acao={acaoTopo} />
       <header className={tituloOculto && !acoes ? 'sr-only' : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3'}>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 data-titulo-pagina className="text-[28px] font-extrabold leading-[34px] tracking-[-0.8px] md:text-[38px] md:leading-[44px] md:tracking-[-1.2px]">{titulo}</h1>
-          {descricao ? <p className="max-w-[60ch] text-[15px] leading-[23px] text-combina-text-subtle md:text-base md:leading-6">{descricao}</p> : null}
+          <h1 data-titulo-pagina className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.02em] md:text-[36px] md:leading-[42px]">{titulo}</h1>
+          {descricao ? <p className="max-w-[60ch] text-base leading-[1.55] text-combina-text-subtle">{descricao}</p> : null}
         </div>
         {acoes ? <div className="flex flex-wrap items-center gap-2">{acoes}</div> : null}
       </header>
@@ -165,20 +197,19 @@ export function Pagina({
   );
 }
 
-/** Barra inferior do celular: 5 itens por perfil (o admin monta a sua no layout, com o "Mais"). O resto mora no Perfil. */
+/** Barra inferior do celular: 4 destinos + botão central elevado "Agora" (índice 2). */
 const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ORGANIZADOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa', tambem: ['/organizador/eventos'] },
-    { href: '/agora', rotulo: 'Agora', icone: 'raio' },
     { href: '/organizador/marketplace', rotulo: 'Busca', icone: 'busca' },
-    // Conversas são de pedidos: o selo de não lidas fica em Pedidos.
+    { href: '/agora', rotulo: 'Agora', icone: 'raio', destaque: true },
     { href: '/organizador/pedidos', rotulo: 'Pedidos', icone: 'documento', aoVivo: 'conversas', tambem: ['/organizador/contratacoes', '/organizador/solicitacoes', '/conversas'] },
     { href: '/conta', rotulo: 'Perfil', icone: 'usuario', tambem: ['/organizador/favoritos', '/notificacoes', '/suporte'] },
   ],
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
-    { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons', '/fornecedor/combos'] },
+    { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio', destaque: true, tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/conta', rotulo: 'Perfil', icone: 'usuario', tambem: ['/fornecedor/perfil', '/fornecedor/agenda', '/notificacoes', '/suporte'] },
   ],

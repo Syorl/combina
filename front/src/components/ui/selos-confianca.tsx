@@ -59,7 +59,7 @@ const CORES: Record<TipoSelo, string> = {
 export function SeloConfianca({ tipo, sobreFoto = false, className = '' }: { tipo: TipoSelo; sobreFoto?: boolean; className?: string }) {
   const id = `selo-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const t = TEXTOS[tipo];
-  const cor = sobreFoto ? 'bg-white text-combina-dark shadow-card [--selo-vazado:var(--color-combina-surface-2)]' : CORES[tipo];
+  const cor = sobreFoto ? 'border border-combina-border-base bg-combina-surface text-combina-dark [--selo-vazado:var(--color-combina-surface)]' : CORES[tipo];
   return (
     <>
       <button

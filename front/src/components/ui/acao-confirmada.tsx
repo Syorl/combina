@@ -34,14 +34,14 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo,
   }, [pendente, estado.erro]);
   const exigeConfirmar = Boolean(confirmacao || campoMotivo);
   const cor = perigo
-    ? 'border border-combina-danger-text/40 text-combina-danger-text hover:bg-combina-danger-bg'
-    : 'bg-combina-primary text-white hover:bg-combina-primary-hover';
+    ? 'border border-combina-danger-text/35 bg-combina-surface text-combina-danger-text hover:bg-combina-danger-bg'
+    : 'bg-combina-primary text-combina-on-primary hover:bg-combina-primary-hover';
 
   if (!exigeConfirmar) {
     return (
       <form action={executar} className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="submit" disabled={pendente} className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
+        <button type="submit" disabled={pendente} className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-[12px] px-5 py-2 font-semibold disabled:opacity-60 ${cor} ${foco}`}>
           {pendente ? 'Aguarde...' : miolo}
         </button>
       </form>
@@ -52,7 +52,7 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo,
     <>
       <div className="flex flex-col gap-2">
         <Alerta erro={estado.erro} />
-        <button type="button" onClick={() => setAberto(true)} className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl px-5 py-2 font-bold ${cor} ${foco}`}>
+        <button type="button" onClick={() => setAberto(true)} className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-[12px] px-5 py-2 font-semibold ${cor} ${foco}`}>
           {miolo}
         </button>
       </div>
@@ -70,16 +70,16 @@ export function AcaoConfirmada({ acao, rotulo, confirmacao, perigo, campoMotivo,
                 maxLength={500}
                 minLength={campoMotivo.obrigatorio ? 3 : undefined}
                 rows={3}
-                className={`rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base ${foco}`}
+                className={`rounded-[12px] border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base ${foco}`}
               />
             </div>
           ) : null}
           <Alerta erro={estado.erro} />
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={pendente} className={`min-h-12 rounded-xl px-5 py-2 font-bold disabled:opacity-60 ${cor} ${foco}`}>
+            <button type="submit" disabled={pendente} className={`min-h-12 rounded-[12px] px-5 py-2 font-semibold disabled:opacity-60 ${cor} ${foco}`}>
               {pendente ? 'Aguarde...' : `Confirmar: ${rotulo.toLowerCase()}`}
             </button>
-            <button type="button" onClick={() => setAberto(false)} className={`min-h-12 rounded-xl border-[1.5px] border-combina-border-focus bg-white px-5 py-2 font-bold ${foco}`}>
+            <button type="button" onClick={() => setAberto(false)} className={`min-h-12 rounded-[12px] border border-combina-border-focus bg-combina-surface px-5 py-2 font-semibold hover:border-combina-primary ${foco}`}>
               Voltar
             </button>
           </div>

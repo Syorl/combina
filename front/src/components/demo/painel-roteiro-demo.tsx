@@ -220,7 +220,7 @@ export function PainelRoteiroDemo() {
   // Versão Recolhida (Botão flutuante compacto)
   if (recolhido) {
     return (
-      <div className="fixed bottom-6 right-6 z-[80] flex flex-col items-end gap-2">
+      <div className="fixed right-4 top-[calc(4.5rem+env(safe-area-inset-top))] z-[80] md:bottom-6 md:right-6 md:top-auto flex flex-col items-end gap-2">
         <button
           type="button"
           onClick={alternarRecolhido}
@@ -228,7 +228,8 @@ export function PainelRoteiroDemo() {
           title="Abrir Roteiro da Apresentação"
         >
           <span className="flex size-2 rounded-full bg-combina-primary animate-pulse" />
-          <span>🎬 Roteiro Demo ({passoAtualIdx + 1}/{PASSOS_ROTEIRO.length})</span>
+          <span aria-hidden="true">🎬</span>
+          <span className="sr-only md:not-sr-only">Roteiro Demo ({passoAtualIdx + 1}/{PASSOS_ROTEIRO.length})</span>
         </button>
       </div>
     );
@@ -238,7 +239,7 @@ export function PainelRoteiroDemo() {
   return (
     <aside
       aria-label="Roteiro da Apresentação"
-      className="fixed bottom-4 right-4 z-[80] w-[340px] max-w-[calc(100vw-32px)] rounded-3xl border border-combina-border-base bg-combina-surface/95 backdrop-blur-md p-4 shadow-dropdown text-combina-dark"
+      className="fixed right-4 top-[calc(4.5rem+env(safe-area-inset-top))] z-[80] md:bottom-4 md:top-auto w-[340px] max-w-[calc(100vw-32px)] rounded-3xl border border-combina-border-base bg-combina-surface/95 backdrop-blur-md p-4 shadow-dropdown text-combina-dark"
     >
       {/* Topo do Card */}
       <div className="flex items-center justify-between border-b border-combina-border-base pb-3">
@@ -313,7 +314,7 @@ export function PainelRoteiroDemo() {
             href={passoAtual.href}
             className="flex-1 rounded-xl bg-combina-primary px-3 py-2 text-center text-xs font-extrabold text-white shadow-marca hover:bg-combina-primary-hover active:scale-95 transition"
           >
-            Ir para esta tela →
+            Ir para esta tela
           </Link>
         </div>
       </div>
@@ -351,7 +352,7 @@ export function PainelRoteiroDemo() {
           disabled={passoAtualIdx === PASSOS_ROTEIRO.length - 1}
           className="rounded-lg px-2.5 py-1 text-xs font-bold text-combina-primary hover:bg-combina-primary-light disabled:opacity-40 transition"
         >
-          Próximo →
+          Próximo
         </button>
       </div>
     </aside>
