@@ -37,16 +37,16 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const principais: ItemNavegacao[] = [
     { href: '/admin/atencao', rotulo: 'Painel', icone: 'casa', contador: c?.total, tambem: ['/admin/metricas'] },
     { href: '/admin/fila', rotulo: 'Fila', icone: 'inbox', contador: fila, tambem: ['/admin/denuncias', '/admin/ocorrencias'] },
-    { href: '/admin/agora', rotulo: 'Agora', icone: 'raio' },
+    { href: '/admin/agora', rotulo: 'Agora', icone: 'raio', destaque: true },
     { href: '/admin/usuarios', rotulo: 'Usuários', icone: 'usuarios' },
   ];
   return (
-    <>
+    <div data-perfil="admin" className="min-h-dvh">
       <Cabecalho usuario={usuario} barraInferior={<BarraInferiorAdmin principais={principais} itens={itens} />} />
       <div className="mx-auto flex w-full max-w-[1440px] md:px-4">
         <BarraLateralAdmin itens={itens} />
         <div className="min-w-0 flex-1">{children}</div>
       </div>
-    </>
+    </div>
   );
 }

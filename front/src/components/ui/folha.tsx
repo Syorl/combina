@@ -141,8 +141,8 @@ export function Folha({ aberta, aoFechar, titulo, children, lado = 'baixo', volt
       </div>
       <div className="flex flex-col gap-4 px-5 pb-6 pt-2 md:pt-6">
         <div className="flex items-start justify-between gap-3">
-          <h2 id={idTitulo} className="text-xl font-extrabold tracking-[-0.3px]">{titulo}</h2>
-          <button type="button" onClick={aoFechar} aria-label="Fechar" className="sem-pilula -mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-combina-background/70 text-combina-text-muted hover:text-combina-dark">
+          <h2 id={idTitulo} className="font-display text-[22px] font-bold leading-7 tracking-[-0.02em]">{titulo}</h2>
+          <button type="button" onClick={aoFechar} aria-label="Fechar" className="sem-pilula -mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full border border-combina-border-base bg-combina-background/70 text-combina-text-muted hover:border-combina-primary hover:text-combina-dark">
             <Icone nome="fechar" tamanho={18} />
           </button>
         </div>

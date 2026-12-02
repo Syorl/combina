@@ -45,6 +45,8 @@ export const CAMINHOS = {
   sacola: ['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z', 'M3 6h18', 'M16 10a4 4 0 0 1-8 0'],
   chevronBaixo: ['m6 9 6 6 6-6'],
   chevronDireita: ['m9 18 6-6-6-6'],
+  chevronEsquerda: ['m15 18-6-6 6-6'],
+  menuLateral: ['M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 3v18'],
   menos: ['M5 12h14'],
   moto: ['M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M5 15h4l3-6h4l3 6', 'M14 6h3'],
   repetir: ['M17 2l4 4-4 4', 'M3 11V9a3 3 0 0 1 3-3h15', 'M7 22l-4-4 4-4', 'M21 13v2a3 3 0 0 1-3 3H3'],
@@ -85,10 +87,10 @@ export function Logo({ comTexto = true, className = '', textoSoDesktop = false }
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <svg width="30" height="22" viewBox="0 0 30 22" fill="none" aria-hidden={comTexto ? true : undefined} aria-label={comTexto ? undefined : 'Combina'} role={comTexto ? undefined : 'img'}>
-        <circle cx="11" cy="11" r="9" fill="#D9381E" />
+        <circle cx="11" cy="11" r="9" fill="var(--cor-acao, #D6246E)" />
         <circle cx="19" cy="11" r="8" fill="none" stroke="var(--color-combina-dark)" strokeWidth="2.5" />
       </svg>
-      {comTexto ? <span className={`text-xl font-extrabold tracking-[-0.5px] text-combina-dark ${textoSoDesktop ? 'hidden sm:inline' : ''}`}>combina</span> : null}
+      {comTexto ? <span className={`font-display text-xl font-bold tracking-[-0.02em] text-combina-dark ${textoSoDesktop ? 'hidden sm:inline' : ''}`}>combina</span> : null}
     </span>
   );
 }

@@ -329,7 +329,7 @@ export function Selecao({
           aria-labelledby={idRotulo}
           aria-describedby={descritores}
           aria-required={required || undefined}
-          className={`grid ${colunas} gap-1 rounded-full border-[1.5px] border-combina-border-focus bg-combina-background p-1`}
+          className={`grid ${colunas} gap-1 rounded-[12px] border-[1.5px] border-combina-border-focus bg-combina-background p-1`}
         >
           {opcoesBase.map((op, i) => {
             const ativo = op.valor === valorAtual;
@@ -357,9 +357,9 @@ export function Selecao({
                     (e.currentTarget.parentElement?.children[proximo] as HTMLElement | undefined)?.focus();
                   }
                 }}
-                className={`sem-pilula inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
+                className={`sem-pilula inline-flex min-h-11 items-center justify-center gap-2 rounded-[9px] px-4 py-2 text-sm font-semibold transition ${
                   ativo
-                    ? 'bg-combina-primary text-white shadow-card'
+                    ? 'bg-combina-primary text-combina-on-primary'
                     : 'text-combina-text-subtle hover:text-combina-dark'
                 } disabled:opacity-60 ${foco}`}
               >
@@ -455,7 +455,7 @@ export function Selecao({
           else abrirLista();
         }}
         onKeyDown={tratarTecladoCombobox}
-        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-full border-[1.5px] bg-combina-surface px-4 py-2.5 text-left text-base transition ${
+        className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-[12px] border-[1.5px] bg-combina-surface px-3.5 py-2.5 text-left text-base transition ${
           aberto
             ? 'border-combina-primary ring-2 ring-combina-primary/15'
             : 'border-combina-border-focus hover:border-combina-primary'
@@ -505,7 +505,7 @@ export function Selecao({
                 ? { duration: 0.08 }
                 : { duration: 0.15, ease: [0.16, 1, 0.3, 1] }
             }
-            className="vidro-espesso vidro-pop absolute left-0 right-0 top-full z-30 mt-1.5 flex max-h-72 flex-col gap-0.5 overflow-auto rounded-2xl border border-combina-border-base p-1.5 shadow-dropdown"
+            className="vidro-espesso vidro-pop absolute left-0 right-0 top-full z-30 mt-1.5 flex max-h-72 flex-col gap-0.5 overflow-auto rounded-[18px] border border-combina-border-base p-1.5 shadow-dropdown"
           >
             {renderizarItens(false)}
           </m.ul>

@@ -98,7 +98,7 @@ export function FormAcao({ acao, enviar, children, icone, rascunho = true, onSuc
             </span>
           )}
           {statusSalvamento === 'salvo' && horarioSalvo && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-combina-success-bg px-2.5 py-0.5 text-xs font-semibold text-combina-success-text">
               <Icone nome="check" tamanho={14} />
               Rascunho salvo às {horarioSalvo}
             </span>
@@ -184,7 +184,7 @@ export function AreaTexto({
         name={id}
         rows={4}
         defaultValue={defaultValue}
-        className="rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
+        className="rounded-[12px] border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base text-combina-dark hover:border-combina-primary/60 focus:border-combina-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
         onInput={(e) => {
           try {
             const v = e.currentTarget.value;

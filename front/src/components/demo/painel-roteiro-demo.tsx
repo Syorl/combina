@@ -313,7 +313,7 @@ export function PainelRoteiroDemo() {
             href={passoAtual.href}
             className="flex-1 rounded-xl bg-combina-primary px-3 py-2 text-center text-xs font-extrabold text-white shadow-marca hover:bg-combina-primary-hover active:scale-95 transition"
           >
-            Ir para esta tela →
+            Ir para esta tela
           </Link>
         </div>
       </div>
@@ -351,7 +351,7 @@ export function PainelRoteiroDemo() {
           disabled={passoAtualIdx === PASSOS_ROTEIRO.length - 1}
           className="rounded-lg px-2.5 py-1 text-xs font-bold text-combina-primary hover:bg-combina-primary-light disabled:opacity-40 transition"
         >
-          Próximo →
+          Próximo
         </button>
       </div>
     </aside>

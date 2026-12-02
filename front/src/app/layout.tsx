@@ -14,11 +14,18 @@ import { SITE_URL } from '@/lib/site';
 import { lerTema } from '@/lib/tema';
 import '../styles/globals.css';
 
-// Plus Jakarta Sans (variável, 200–800), servida do próprio site: sem pedido a terceiros e sem rede no build.
-const jakarta = localFont({
-  src: './fonts/PlusJakartaSans-latin.woff2',
-  weight: '200 800',
-  variable: '--font-jakarta',
+// Fontes locais servidas do próprio site: Bricolage Grotesque (títulos) e Instrument Sans (texto e interface).
+const bricolage = localFont({
+  src: './fonts/BricolageGrotesque-latin.woff2',
+  weight: '600 800',
+  variable: '--font-bricolage',
+  display: 'swap',
+});
+
+const instrument = localFont({
+  src: './fonts/InstrumentSans-latin.woff2',
+  weight: '400 700',
+  variable: '--font-instrument',
   display: 'swap',
 });
 
@@ -37,7 +44,7 @@ export const metadata: Metadata = {
 /** `theme-color` do PWA acompanha o tema escolhido (Sistema muda com o aparelho). */
 export async function generateViewport(): Promise<Viewport> {
   const tema = lerTema((await cookies()).get('tema')?.value);
-  const themeColor = tema === 'claro' ? '#D9381E' : tema === 'escuro' ? '#0F1115' : [{ media: '(prefers-color-scheme: light)', color: '#D9381E' }, { media: '(prefers-color-scheme: dark)', color: '#0F1115' }];
+  const themeColor = tema === 'claro' ? '#D6246E' : tema === 'escuro' ? '#14101C' : [{ media: '(prefers-color-scheme: light)', color: '#D6246E' }, { media: '(prefers-color-scheme: dark)', color: '#14101C' }];
   return { themeColor, width: 'device-width', initialScale: 1 };
 }
 
@@ -45,7 +52,7 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   const tema = lerTema((await cookies()).get('tema')?.value);
   return (
-    <html lang="pt-BR" data-tema={tema} className={jakarta.variable}>
+    <html lang="pt-BR" data-tema={tema} className={`${instrument.variable} ${bricolage.variable}`}>
       <body className="font-sans antialiased">
         {/* Transição de página: fade + leve deslize (CSS em globals.css); elementos com `name` fazem o morph entre telas. */}
         <Movimento>

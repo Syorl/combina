@@ -35,7 +35,7 @@ export function CaixaMarcar({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none flex size-5 items-center justify-center rounded-[6px] border-2 border-combina-text-muted/55 bg-combina-surface text-transparent transition-all duration-150 peer-checked:border-combina-primary peer-checked:bg-combina-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-combina-primary peer-disabled:opacity-50"
+        className="pointer-events-none flex size-5 items-center justify-center rounded-[6px] border-2 border-combina-text-muted/55 bg-combina-surface text-transparent transition-all duration-150 peer-checked:border-combina-primary peer-checked:bg-combina-primary peer-checked:text-combina-on-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-combina-primary peer-disabled:opacity-50"
       >
         <Icone nome="check" tamanho={13} />
       </span>

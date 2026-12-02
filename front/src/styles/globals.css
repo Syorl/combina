@@ -1,47 +1,139 @@
 @import 'tailwindcss';
 
-/* Tokens do Combina (docs/design/combina/README.md). Tailwind v4: cada --color-* vira bg-/text-/border-combina-*. */
+/* Tokens do Combina — base visual "Convite de festa" (f11-03a).
+   Mantemos os nomes --color-combina-* usados pelas telas existentes e expomos aliases semânticos (--cor-*). */
 @theme {
   /* Cada cor tem o par claro/escuro em light-dark(): vale o color-scheme do <html> (Sistema / Claro / Escuro). */
-  --color-combina-primary: #d9381e;
-  --color-combina-primary-hover: #b02a13;
-  --color-combina-primary-dark: light-dark(#a82a14, #ff8f78);
-  --color-combina-primary-light: light-dark(#fcebe7, #3b1f19);
-  --color-combina-dark: light-dark(#16181d, #f1f2f5);
-  --color-combina-dark-surface: light-dark(#2c2f38, #3a3f4b);
-  --color-combina-surface: light-dark(#ffffff, #181b21);
-  --color-combina-surface-2: light-dark(#ffffff, #20242c);
-  --color-combina-background: light-dark(#f4f5f7, #0f1115);
-  --color-combina-text-muted: light-dark(#5b6170, #a3aab8);
-  --color-combina-text-subtle: light-dark(#3f4450, #c5cad4);
-  --color-combina-border-light: light-dark(#ecedf1, #262a33);
-  --color-combina-border-base: light-dark(#e3e5ea, #2e333d);
-  --color-combina-border-focus: light-dark(#dadde3, #434957);
-  --color-combina-success-text: light-dark(#17663f, #6fd39a);
-  --color-combina-success-bg: light-dark(#e6f4ec, #12301f);
-  --color-combina-info-text: light-dark(#1d4ed8, #8fb2ff);
-  --color-combina-info-bg: light-dark(#e8eefd, #182648);
-  --color-combina-warning-text: light-dark(#8a4b00, #f3b560);
-  --color-combina-warning-bg: light-dark(#fff1db, #3a2a10);
-  --color-combina-danger-text: light-dark(#b42318, #ff9288);
-  --color-combina-danger-dark: light-dark(#8e1b12, #ffb4ac);
-  --color-combina-danger-bg: light-dark(#fdecea, #3b1b18);
+  --color-combina-primary: light-dark(#d6246e, #ff6fa8);
+  --color-combina-primary-hover: light-dark(#b51c5c, #ff8fba);
+  --color-combina-primary-dark: light-dark(#9e154e, #ff99c2);
+  --color-combina-primary-light: light-dark(#fce8f1, #38192b);
+  --color-combina-on-primary: light-dark(#ffffff, #14101c);
 
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  /* Identidade por papel e destaque. */
+  --color-combina-festa: light-dark(#d6246e, #ff6fa8);
+  --color-combina-mare: light-dark(#0b7a71, #4fd1c5);
+  --color-combina-serpentina: #ffc23d;
 
+  /* Papel (lilás-papel), superfície e tinta (ameixa), sem cinza neutro. */
+  --color-combina-dark: light-dark(#22163a, #f1ecf8);
+  --color-combina-dark-surface: light-dark(#2c1e4a, #2f2447);
+  --color-combina-surface: light-dark(#ffffff, #1e1828);
+  --color-combina-surface-2: light-dark(#ffffff, #272035);
+  --color-combina-background: light-dark(#f6f3fa, #14101c);
+
+  /* Muted e bordas derivados da tinta ameixa. */
+  --color-combina-text-muted: light-dark(#6b5f80, #b3a8c6);
+  --color-combina-text-subtle: light-dark(#44365c, #d2c9e2);
+  --color-combina-border-light: light-dark(#efeaf7, #261e36);
+  --color-combina-border-base: light-dark(#e6dff0, #2e2540);
+  --color-combina-border-focus: light-dark(#d5cae6, #43375a);
+
+  /* Status harmonizados com a paleta ameixa/lilás (todos em contraste AA). */
+  --color-combina-success-text: light-dark(#0e6b4f, #6ee0b8);
+  --color-combina-success-bg: light-dark(#e3f6ef, #133029);
+  --color-combina-info-text: light-dark(#4338ca, #a5b4fc);
+  --color-combina-info-bg: light-dark(#ebe9fe, #221e47);
+  --color-combina-warning-text: light-dark(#8a5300, #ffd166);
+  --color-combina-warning-bg: light-dark(#fff4d6, #3a2c12);
+  --color-combina-danger-text: light-dark(#b91c3c, #ff8fa3);
+  --color-combina-danger-dark: light-dark(#8e132c, #ffb3c1);
+  --color-combina-danger-bg: light-dark(#fde8ee, #3b1924);
+
+  /* Tipografia: Instrument Sans no corpo/UI, Bricolage Grotesque nos títulos. */
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+
+  /* Hierarquia de raios: campos/botões 12px, cartões 18px, folhas/modais 28px. */
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 18px;
   --radius-3xl: 28px;
 
-  --shadow-card: 0 1px 3px light-dark(rgba(22, 24, 29, 0.04), rgba(0, 0, 0, 0.5));
-  --shadow-hover: 0 4px 14px light-dark(rgba(22, 24, 29, 0.06), rgba(0, 0, 0, 0.5));
-  --shadow-dropdown: 0 12px 32px light-dark(rgba(22, 24, 29, 0.12), rgba(0, 0, 0, 0.6));
-  /* Sombras tingidas com o terracota da marca (~10%): cartões em foco/hover; folha e diálogo sobem mais. */
-  --shadow-marca: 0 8px 24px light-dark(rgba(217, 56, 30, 0.1), rgba(0, 0, 0, 0.55)), 0 1px 3px light-dark(rgba(22, 24, 29, 0.04), rgba(0, 0, 0, 0.5));
-  --shadow-folha: 0 -16px 48px light-dark(rgba(22, 24, 29, 0.22), rgba(0, 0, 0, 0.7)), 0 -2px 12px light-dark(rgba(217, 56, 30, 0.08), rgba(0, 0, 0, 0.4));
+  /* Cartões sem sombra cinza difusa: em repouso usam borda de 1 px; modais/menus têm sombra tingida de ameixa. */
+  --shadow-card: 0 0 0 1px var(--color-combina-border-base);
+  --shadow-hover: 0 0 0 1.5px var(--cor-acao);
+  --shadow-marca: 0 0 0 1.5px var(--cor-acao);
+  --shadow-dropdown: 0 14px 36px -6px light-dark(rgba(34, 22, 58, 0.18), rgba(8, 5, 16, 0.72));
+  --shadow-folha: 0 -16px 48px light-dark(rgba(34, 22, 58, 0.18), rgba(8, 5, 16, 0.72));
+}
+
+/* Aliases semânticos e cor de ação por perfil (a cor informa onde o usuário está). */
+:root {
+  --cor-papel: var(--color-combina-background);
+  --cor-superficie: var(--color-combina-surface);
+  --cor-tinta: var(--color-combina-dark);
+  --cor-festa: light-dark(#d6246e, #ff6fa8);
+  /* Maré claro escurecido de #0E8C82 (4,12:1) para #0B7A71 (5,20:1 sobre branco e 4,77:1 sobre papel) para passar AA. */
+  --cor-mare: light-dark(#0b7a71, #4fd1c5);
+  --cor-serpentina: #ffc23d;
+  --cor-muted: var(--color-combina-text-muted);
+  --cor-borda: var(--color-combina-border-base);
+
+  /* Padrão (organizador / cliente / público): festa. */
+  --cor-acao: light-dark(#d6246e, #ff6fa8);
+  --cor-acao-texto: light-dark(#c41d62, #ff6fa8);
+  --cor-acao-hover: light-dark(#b51c5c, #ff8fba);
+  --cor-acao-escura: light-dark(#9e154e, #ff99c2);
+  --cor-acao-suave: light-dark(#fce8f1, #38192b);
+  --cor-sobre-acao: light-dark(#ffffff, #14101c);
+
+  /* Hierarquia explícita de raios. */
+  --raio-controle: 12px;
+  --raio-cartao: 18px;
+  --raio-folha: 28px;
+  --raio-pilula: 9999px;
+
+  /* Largura do trilho lateral no desktop. */
+  --largura-trilho: 14.5rem;
+}
+
+html[data-trilho='recolhido'] {
+  --largura-trilho: 4.75rem;
+}
+
+[data-perfil='organizador'] {
+  --cor-acao: light-dark(#d6246e, #ff6fa8);
+  --cor-acao-texto: light-dark(#c41d62, #ff6fa8);
+  --cor-acao-hover: light-dark(#b51c5c, #ff8fba);
+  --cor-acao-escura: light-dark(#9e154e, #ff99c2);
+  --cor-acao-suave: light-dark(#fce8f1, #38192b);
+  --cor-sobre-acao: light-dark(#ffffff, #14101c);
+  --color-combina-primary: var(--cor-acao);
+  --color-combina-primary-hover: var(--cor-acao-hover);
+  --color-combina-primary-dark: var(--cor-acao-escura);
+  --color-combina-primary-light: var(--cor-acao-suave);
+  --color-combina-on-primary: var(--cor-sobre-acao);
+}
+
+[data-perfil='fornecedor'] {
+  --cor-acao: light-dark(#0b7a71, #4fd1c5);
+  --cor-acao-texto: light-dark(#0b7a71, #4fd1c5);
+  --cor-acao-hover: light-dark(#08635b, #74ded4);
+  --cor-acao-escura: light-dark(#075d56, #7be0d7);
+  --cor-acao-suave: light-dark(#e1f4f2, #123130);
+  --cor-sobre-acao: light-dark(#ffffff, #14101c);
+  --color-combina-primary: var(--cor-acao);
+  --color-combina-primary-hover: var(--cor-acao-hover);
+  --color-combina-primary-dark: var(--cor-acao-escura);
+  --color-combina-primary-light: var(--cor-acao-suave);
+  --color-combina-on-primary: var(--cor-sobre-acao);
+}
+
+[data-perfil='admin'] {
+  --cor-acao: light-dark(#22163a, #f1ecf8);
+  --cor-acao-texto: light-dark(#22163a, #f1ecf8);
+  --cor-acao-hover: light-dark(#352358, #dcd3ee);
+  --cor-acao-escura: light-dark(#22163a, #f1ecf8);
+  --cor-acao-suave: light-dark(#ebe5f6, #2d2342);
+  --cor-sobre-acao: light-dark(#ffffff, #14101c);
+  --color-combina-primary: var(--cor-acao);
+  --color-combina-primary-hover: var(--cor-acao-hover);
+  --color-combina-primary-dark: var(--cor-acao-escura);
+  --color-combina-primary-light: var(--cor-acao-suave);
+  --color-combina-on-primary: var(--cor-sobre-acao);
 }
 
 /* Modo de cor: o <html data-tema> vem do cookie lido no servidor (sem piscar); "sistema" segue o aparelho. */
@@ -53,20 +145,23 @@ html[data-tema='escuro'] { color-scheme: dark; }
 /* Ajustes que os tokens não alcançam: classes do Tailwind com cor fixa. Valem nos dois modos graças ao light-dark().
    Ficam em @layer utilities para as variantes (hover:, focus:) continuarem vencendo pela especificidade. */
 @layer utilities {
-.bg-white { background-color: var(--color-combina-surface-2); }
-.bg-white\/60 { background-color: light-dark(rgb(255 255 255 / 0.6), rgb(32 36 44 / 0.6)); }
-.bg-white\/95 { background-color: light-dark(rgb(255 255 255 / 0.95), rgb(24 27 33 / 0.92)); }
-.border-white { border-color: var(--color-combina-surface); }
-.bg-combina-dark { background-color: light-dark(#16181d, #2c3039); }
-.border-combina-dark { border-color: light-dark(#16181d, #2c3039); }
-.text-combina-primary-light { color: light-dark(#fcebe7, #ffb9a8); }
-.text-combina-primary { color: light-dark(var(--color-combina-primary), #ff7a5c); }
-.hover\:text-combina-primary-hover:hover { color: light-dark(var(--color-combina-primary-hover), #ffa28f); }
-/* Degradê sobre foto continua escuro nos dois modos (o texto em cima é branco). */
-.from-combina-dark\/85 { --tw-gradient-from: rgb(22 24 29 / 0.85); }
-.via-combina-dark\/40 { --tw-gradient-via: rgb(22 24 29 / 0.4); }
-.bg-combina-dark\/90 { background-color: rgb(22 24 29 / 0.9); }
+  .bg-white { background-color: var(--color-combina-surface-2); }
+  .bg-white\/60 { background-color: light-dark(rgb(255 255 255 / 0.6), rgb(39 32 53 / 0.6)); }
+  .bg-white\/95 { background-color: light-dark(rgb(255 255 255 / 0.95), rgb(30 24 40 / 0.94)); }
+  .border-white { border-color: var(--color-combina-surface); }
+  .bg-combina-dark { background-color: light-dark(#22163a, #32274a); }
+  .border-combina-dark { border-color: light-dark(#22163a, #32274a); }
+  .text-combina-primary-light { color: light-dark(#fce8f1, #ffb5d2); }
+  .text-combina-primary { color: var(--cor-acao-texto); }
+  .hover\:text-combina-primary-hover:hover { color: var(--cor-acao-hover); }
+  /* Garante contraste AA em botões existentes que usam `bg-combina-primary text-white` no modo escuro. */
+  .bg-combina-primary.text-white { color: var(--cor-sobre-acao); }
+  /* Degradê sobre foto continua ameixa-escuro nos dois modos (o texto em cima é branco). */
+  .from-combina-dark\/85 { --tw-gradient-from: rgb(34 22 58 / 0.85); }
+  .via-combina-dark\/40 { --tw-gradient-via: rgb(34 22 58 / 0.4); }
+  .bg-combina-dark\/90 { background-color: rgb(34 22 58 / 0.9); }
 }
+
 /* Mapa: tiles claros ficam escuros só no modo escuro. */
 @media (prefers-color-scheme: dark) {
   html[data-tema='sistema'] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9); }
@@ -80,7 +175,7 @@ html[data-tema='escuro'] img:not(.sem-escurecer):not(.leaflet-tile) { filter: br
 
 @layer base {
   :root {
-    accent-color: var(--color-combina-primary);
+    accent-color: var(--cor-acao);
     scrollbar-width: thin;
     scrollbar-color: var(--color-combina-border-focus) transparent;
   }
@@ -88,6 +183,8 @@ html[data-tema='escuro'] img:not(.sem-escurecer):not(.leaflet-tile) { filter: br
   body {
     background: var(--color-combina-background);
     color: var(--color-combina-dark);
+    font-size: 1rem;
+    line-height: 1.55;
   }
 
   ::selection {
@@ -95,13 +192,13 @@ html[data-tema='escuro'] img:not(.sem-escurecer):not(.leaflet-tile) { filter: br
     color: var(--color-combina-primary-dark);
   }
 
-  /* Foco visível como no design: contorno terracota de 2 px (sem anel azul nativo do navegador). */
+  /* Foco visível: contorno de 2 px na cor de ação do perfil atual. */
   :focus {
     outline: none;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-combina-primary);
+    outline: 2px solid var(--cor-acao);
     outline-offset: 2px;
   }
 
@@ -134,7 +231,7 @@ html[data-tema='escuro'] img:not(.sem-escurecer):not(.leaflet-tile) { filter: br
     -webkit-text-fill-color: var(--color-combina-dark);
     -webkit-box-shadow: 0 0 0 1000px var(--color-combina-surface) inset;
     box-shadow: 0 0 0 1000px var(--color-combina-surface) inset;
-    caret-color: var(--color-combina-primary);
+    caret-color: var(--cor-acao);
     transition: background-color 9999s ease-out 0s;
   }
 
@@ -155,7 +252,147 @@ html[data-tema='escuro'] img:not(.sem-escurecer):not(.leaflet-tile) { filter: br
   h1,
   h2,
   h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
     color: var(--color-combina-dark);
+  }
+
+  h1 {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Trilho lateral recolhível no desktop: desloca o conteúdo suavemente sem alterar o layout de cada página. */
+@media (min-width: 768px) {
+  body:has(.trilho-lateral) {
+    padding-left: var(--largura-trilho);
+    transition: padding-left var(--mov-150) var(--ease-saida);
+  }
+}
+
+/* Cartão clicável: em repouso usa borda de 1 px; no hover/foco, borda na cor de ação e leve elevação de -2 px. */
+@layer components {
+  .cartao-superficie {
+    background: var(--color-combina-surface);
+    border: 1px solid var(--color-combina-border-base);
+    border-radius: var(--raio-cartao);
+  }
+
+  .cartao-clicavel {
+    background: var(--color-combina-surface);
+    border: 1px solid var(--color-combina-border-base);
+    border-radius: var(--raio-cartao);
+    transition: transform var(--mov-150) var(--ease-saida), border-color var(--mov-150) var(--ease-saida), background-color var(--mov-150) var(--ease-saida);
+  }
+
+  .cartao-clicavel:hover,
+  .cartao-clicavel:focus-visible {
+    border-color: var(--cor-acao);
+    transform: translateY(-2px);
+  }
+}
+
+/* ===== Elemento-assinatura: Ingresso =====
+   Dois corpos separados por um picote (vertical no desktop, horizontal no celular) com dois recortes
+   semicirculares feitos em mask/radial-gradient. O único momento orquestrado: rasga de leve em 120 ms ao confirmar. */
+.ingresso {
+  --ingresso-borda: var(--color-combina-border-base);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  transition: transform var(--mov-150) var(--ease-saida);
+}
+
+.ingresso-clicavel:hover,
+.ingresso-clicavel:focus-visible {
+  --ingresso-borda: var(--cor-acao);
+  transform: translateY(-2px);
+}
+
+.ingresso-canhoto,
+.ingresso-corpo {
+  position: relative;
+  background: var(--color-combina-surface);
+  border: 1px solid var(--ingresso-borda);
+  transition: border-color var(--mov-150) var(--ease-saida), transform 120ms var(--ease-saida);
+}
+
+/* Celular (< 640 px): picote horizontal entre canhoto (em cima) e corpo (embaixo). */
+.ingresso-canhoto {
+  border-radius: 18px 18px 0 0;
+  border-bottom: 0;
+  -webkit-mask-image:
+    radial-gradient(circle 9px at 0 100%, transparent 96%, #000 100%),
+    radial-gradient(circle 9px at 100% 100%, transparent 96%, #000 100%);
+  mask-image:
+    radial-gradient(circle 9px at 0 100%, transparent 96%, #000 100%),
+    radial-gradient(circle 9px at 100% 100%, transparent 96%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.ingresso-corpo {
+  border-radius: 0 0 18px 18px;
+  border-top: 1.5px dashed var(--color-combina-border-focus);
+  -webkit-mask-image:
+    radial-gradient(circle 9px at 0 0, transparent 96%, #000 100%),
+    radial-gradient(circle 9px at 100% 0, transparent 96%, #000 100%);
+  mask-image:
+    radial-gradient(circle 9px at 0 0, transparent 96%, #000 100%),
+    radial-gradient(circle 9px at 100% 0, transparent 96%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Desktop/tablet (>= 640 px): picote vertical entre canhoto à esquerda e corpo à direita. */
+@media (min-width: 640px) {
+  .ingresso {
+    flex-direction: row;
+  }
+
+  .ingresso-canhoto {
+    border-radius: 18px 0 0 18px;
+    border-bottom: 1px solid var(--ingresso-borda);
+    border-right: 0;
+    -webkit-mask-image:
+      radial-gradient(circle 9px at 100% 0, transparent 96%, #000 100%),
+      radial-gradient(circle 9px at 100% 100%, transparent 96%, #000 100%);
+    mask-image:
+      radial-gradient(circle 9px at 100% 0, transparent 96%, #000 100%),
+      radial-gradient(circle 9px at 100% 100%, transparent 96%, #000 100%);
+  }
+
+  .ingresso-corpo {
+    border-radius: 0 18px 18px 0;
+    border-top: 1px solid var(--ingresso-borda);
+    border-left: 1.5px dashed var(--color-combina-border-focus);
+    -webkit-mask-image:
+      radial-gradient(circle 9px at 0 0, transparent 96%, #000 100%),
+      radial-gradient(circle 9px at 0 100%, transparent 96%, #000 100%);
+    mask-image:
+      radial-gradient(circle 9px at 0 0, transparent 96%, #000 100%),
+      radial-gradient(circle 9px at 0 100%, transparent 96%, #000 100%);
+  }
+}
+
+/* Momento orquestrado único: o picote do ingresso rasga levemente em 120 ms quando o pedido é confirmado. */
+@keyframes ingresso-rasgar-v {
+  0% { transform: none; }
+  55% { transform: translateY(-3px) rotate(-0.8deg); }
+  100% { transform: translateY(-1px); }
+}
+@keyframes ingresso-rasgar-h {
+  0% { transform: none; }
+  55% { transform: translateX(-4px) rotate(-1.2deg); }
+  100% { transform: translateX(-1.5px); }
+}
+
+.ingresso-rasga .ingresso-canhoto {
+  animation: ingresso-rasgar-v 120ms var(--ease-saida) both;
+}
+@media (min-width: 640px) {
+  .ingresso-rasga .ingresso-canhoto {
+    animation: ingresso-rasgar-h 120ms var(--ease-saida) both;
   }
 }
 
@@ -166,6 +403,12 @@ html[data-tema='escuro'] img:not(.sem-escurecer):not(.leaflet-tile) { filter: br
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+  body:has(.trilho-lateral) { transition: none; }
+  .cartao-clicavel:hover,
+  .cartao-clicavel:focus-visible,
+  .ingresso-clicavel:hover,
+  .ingresso-clicavel:focus-visible { transform: none; }
+  .ingresso-rasga .ingresso-canhoto { animation: none; transform: none; }
 }
 
 /* Offline: a faixa fixa (src/components/pwa/rede.tsx) empurra a página e o cabeçalho fixo; envios ficam com aspecto de bloqueados. */
@@ -173,6 +416,7 @@ html[data-tema='escuro'] img:not(.sem-escurecer):not(.leaflet-tile) { filter: br
   --altura-faixa: 2.5rem;
   /* Tokens de movimento: só estas durações; entrada em ease-out, saída em ease-in (mais curta); sem bounce nem mola. */
   --mov-100: 100ms;
+  --mov-120: 120ms;
   --mov-150: 150ms;
   --mov-200: 200ms;
   --mov-300: 300ms;
@@ -219,14 +463,18 @@ html[data-sem-rede] form:not([method='get']):not([role='search']):not([data-offl
 .anim-salto { animation: salto var(--mov-200) var(--ease-saida); }
 .anim-anel { animation: anel 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
-/* Esqueleto com brilho sutil no lugar de spinner. */
-.esqueleto { position: relative; overflow: hidden; background: var(--color-combina-border-light); }
+/* Esqueleto tingido de lilás com brilho sutil no lugar de spinner. */
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background: light-dark(#eae2f5, #2a213b);
+}
 .esqueleto::after {
   content: '';
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  background: linear-gradient(90deg, transparent, light-dark(rgba(255, 255, 255, 0.72), rgba(241, 236, 248, 0.12)), transparent);
   animation: brilho 1.4s ease-in-out infinite;
 }
 
@@ -240,7 +488,7 @@ a.comprime:active {
   transform: scale(0.98);
 }
 
-/* Folha (dialog): celular = sobe de baixo com mola curta; computador = diálogo centrado. */
+/* Folha (dialog): celular = sobe de baixo; computador = diálogo centrado. Raio 28 px. */
 dialog.folha {
   margin: auto auto 0;
   width: 100%;
@@ -271,11 +519,11 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
 
 /* ===== Rodapé do celular: barra inferior, barra da sacola e ação principal fixa =====
    A barra some ao rolar para baixo (só transform); o que flutua acima dela desce junto. */
-:root { --altura-barra: 4.25rem; }
+:root { --altura-barra: 4.5rem; }
 .barra-inferior { transition: transform var(--mov-200) var(--ease-saida); }
-.barra-inferior[data-oculta]:not(:focus-within) { transform: translateY(100%); transition-timing-function: var(--ease-entrada); }
+.barra-inferior[data-oculta]:not(:focus-within) { transform: translateY(130%); transition-timing-function: var(--ease-entrada); }
 .sobre-barra {
-  bottom: calc(var(--altura-barra) + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  bottom: calc(var(--altura-barra) + env(safe-area-inset-bottom, 0px) + 0.75rem);
   transition: transform var(--mov-200) var(--ease-saida), opacity var(--mov-150) var(--ease-saida);
 }
 .sobre-barra[data-barra-oculta] { transform: translateY(calc(var(--altura-barra) + 0.25rem)); }
@@ -293,9 +541,8 @@ html[data-sem-rede] .abas-secao { top: calc(var(--altura-topo, 3.75rem) + var(--
 @media (prefers-reduced-motion: reduce) {
   .barra-inferior, .sobre-barra { transition: none; }
   .barra-inferior[data-oculta]:not(:focus-within), .sobre-barra[data-barra-oculta] { transform: none; }
-  /* Toasts sobem acima da barra da sacola quando ela está na tela (celular). */
-@media (max-width: 767px) { html:has(.barra-sacola) .pilha-toasts { translate: 0 -4.25rem; } }
-.anim-sacola { animation: fade-entra var(--mov-100) linear both; }
+  @media (max-width: 767px) { html:has(.barra-sacola) .pilha-toasts { translate: 0 -4.25rem; } }
+  .anim-sacola { animation: fade-entra var(--mov-100) linear both; }
   dialog.folha[data-lado='direita'][open] { animation: fade-entra var(--mov-100) linear both; }
 }
 
@@ -315,8 +562,7 @@ html[data-sem-rede] .abas-secao { top: calc(var(--altura-topo, 3.75rem) + var(--
   .carrossel[data-arrastando] { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
 }
 
-/* Reduced motion: nada de deslocamento, escala ou confete; mudanças de estado viram fade de até 150 ms (ou instantâneas).
-   O significado nunca depende só do movimento: toasts e erros têm texto e ícone; carregando tem texto e aria-busy. */
+/* Reduced motion: nada de deslocamento, escala ou confete; mudanças de estado viram fade de até 150 ms (ou instantâneas). */
 @media (prefers-reduced-motion: reduce) {
   .anim-entrar, .anim-subir { animation: fade-entra var(--mov-150) linear both; animation-delay: 0ms; }
   .anim-cascata { animation: fade-entra var(--mov-150) linear backwards; animation-delay: 0ms; }
@@ -328,13 +574,6 @@ html[data-sem-rede] .abas-secao { top: calc(var(--altura-topo, 3.75rem) + var(--
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   button:not(:disabled):active, a.comprime:active { transform: none; }
   .carrossel { scroll-behavior: auto; }
-}
-
-/* ===== Linguagem visual: botões em pílula e campos arredondados ===== */
-/* Botões (e links com cara de botão) viram pílula; cartões clicáveis marcam .sem-pilula ou usam raio maior. */
-button:not(.sem-pilula):not([class*='rounded-2xl']):not([class*='rounded-3xl']):not([class*='rounded-full']),
-a[class*='rounded-xl'][class*='justify-center'][class*='min-h-1'] {
-  border-radius: 9999px;
 }
 
 @keyframes girar { to { transform: rotate(360deg); } }
@@ -355,49 +594,45 @@ a, summary, [role='tab'], input, textarea, select { transition: color var(--mov-
   a, summary, [role='tab'], input, textarea, select { transition: none; }
 }
 
-/* ===== Material de vidro (estilo Apple) =====
-   Três espessuras. Sem suporte a backdrop-filter, ou com "reduzir transparência", ficam opacas (fundo sólido do tema).
-   O blur só vale para poucas camadas (popup, menus, barras, toasts): nunca em listas nem cartões repetidos,
-   e o valor do blur nunca é animado — só opacity/transform entram e saem. */
+/* ===== Material de vidro tingido de lilás =====
+   Três espessuras. Sem suporte a backdrop-filter, ou com "reduzir transparência", ficam opacas.
+   Sombras de modais e menus tingidas de ameixa (rgba(34,22,58,.18)). */
 :root {
-  --vidro-fino: light-dark(rgba(255, 255, 255, 0.62), rgba(34, 38, 46, 0.58));
-  --vidro-regular: light-dark(rgba(255, 255, 255, 0.78), rgba(24, 27, 33, 0.74));
-  --vidro-espesso: light-dark(rgba(255, 255, 255, 0.9), rgba(22, 25, 31, 0.88));
-  --vidro-cortina: light-dark(rgba(22, 24, 29, 0.28), rgba(0, 0, 0, 0.5));
-  /* Reflexo: borda interna clara de 1 px no topo e fio claro em volta. */
-  --vidro-borda: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.14));
-  --vidro-contorno: light-dark(rgba(22, 24, 29, 0.1), rgba(255, 255, 255, 0.1));
-  --vidro-sombra: 0 1px 0 var(--vidro-borda) inset, 0 0 0 1px var(--vidro-contorno), 0 2px 6px rgba(22, 24, 29, 0.06), 0 18px 48px -8px light-dark(rgba(22, 24, 29, 0.28), rgba(0, 0, 0, 0.7));
+  --vidro-fino: light-dark(rgba(250, 248, 253, 0.72), rgba(30, 24, 40, 0.68));
+  --vidro-regular: light-dark(rgba(250, 248, 253, 0.84), rgba(26, 20, 36, 0.82));
+  --vidro-espesso: light-dark(rgba(252, 250, 255, 0.94), rgba(30, 24, 40, 0.92));
+  --vidro-cortina: light-dark(rgba(34, 22, 58, 0.34), rgba(10, 6, 18, 0.62));
+  --vidro-borda: light-dark(rgba(255, 255, 255, 0.82), rgba(241, 236, 248, 0.12));
+  --vidro-contorno: light-dark(rgba(34, 22, 58, 0.10), rgba(241, 236, 248, 0.12));
+  --vidro-sombra: 0 1px 0 var(--vidro-borda) inset, 0 0 0 1px var(--vidro-contorno), 0 18px 44px -8px light-dark(rgba(34, 22, 58, 0.18), rgba(8, 5, 16, 0.72));
   --vidro-sombra-barra: 0 1px 0 var(--vidro-borda) inset, 0 1px 0 var(--vidro-contorno);
 }
 .vidro-fino, .vidro-regular, .vidro-espesso { background: var(--color-combina-surface); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .vidro-fino { background: var(--vidro-fino); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
-  .vidro-regular { background: var(--vidro-regular); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
-  .vidro-espesso { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
-  dialog.folha { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
+  .vidro-fino { background: var(--vidro-fino); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+  .vidro-regular { background: var(--vidro-regular); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+  .vidro-espesso { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.6); backdrop-filter: blur(32px) saturate(1.6); }
+  dialog.folha { background: var(--vidro-espesso); -webkit-backdrop-filter: blur(32px) saturate(1.6); backdrop-filter: blur(32px) saturate(1.6); }
   dialog.folha::backdrop { -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15); }
 }
 dialog.folha { box-shadow: var(--vidro-sombra); }
 .vidro-barra { box-shadow: var(--vidro-sombra-barra); }
-.vidro-pop { border-radius: 1rem; box-shadow: var(--vidro-sombra); }
-/* Alto contraste: bordas mais firmes no vidro. */
+.vidro-pop { border-radius: 18px; box-shadow: var(--vidro-sombra); }
 @media (prefers-contrast: more) {
-  :root { --vidro-contorno: light-dark(rgba(22, 24, 29, 0.6), rgba(255, 255, 255, 0.6)); }
+  :root { --vidro-contorno: light-dark(rgba(34, 22, 58, 0.6), rgba(241, 236, 248, 0.6)); }
 }
-/* Com popup aberto, o fundo não rola (o <dialog> modal já deixa o resto inerte). */
 html:has(dialog:modal) { overflow: hidden; }
 
-/* Toasts: vidro escuro (ou colorido) com texto branco; opaco quando não há transparência. */
+/* Toasts: vidro ameixa (ou colorido) com texto branco; opaco quando não há transparência. */
 .toast { box-shadow: var(--vidro-sombra); }
-.toast[data-tipo='sucesso'] { background: rgb(22, 24, 29); }
-.toast[data-tipo='erro'] { background: rgb(180, 35, 24); }
-.toast[data-tipo='info'] { background: rgb(29, 78, 216); }
+.toast[data-tipo='sucesso'] { background: rgb(34, 22, 58); }
+.toast[data-tipo='erro'] { background: rgb(166, 24, 54); }
+.toast[data-tipo='info'] { background: rgb(67, 56, 202); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .toast { -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); }
-  .toast[data-tipo='sucesso'] { background: rgba(22, 24, 29, 0.78); }
-  .toast[data-tipo='erro'] { background: rgba(180, 35, 24, 0.84); }
-  .toast[data-tipo='info'] { background: rgba(29, 78, 216, 0.84); }
+  .toast { -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+  .toast[data-tipo='sucesso'] { background: rgba(34, 22, 58, 0.88); }
+  .toast[data-tipo='erro'] { background: rgba(166, 24, 54, 0.9); }
+  .toast[data-tipo='info'] { background: rgba(67, 56, 202, 0.9); }
 }
 
 /* Galeria ampliada: mesmo cortina com blur. */
@@ -406,24 +641,23 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   dialog.galeria::backdrop { backdrop-filter: blur(10px) saturate(1.15); }
 }
 
-/* Reduzir transparência: volta tudo para superfícies opacas, sem blur (vem depois do vidro para vencer). */
+/* Reduzir transparência: volta tudo para superfícies opacas, sem blur. */
 @media (prefers-reduced-transparency: reduce) {
   .vidro-fino, .vidro-regular, .vidro-espesso, dialog.folha { background: var(--color-combina-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   dialog.folha::backdrop, dialog.galeria::backdrop, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .toast[data-tipo='sucesso'] { background: rgb(22, 24, 29); }
-  .toast[data-tipo='erro'] { background: rgb(180, 35, 24); }
-  .toast[data-tipo='info'] { background: rgb(29, 78, 216); }
-  dialog.folha::backdrop { background: rgba(8, 9, 12, 0.6); }
+  .toast[data-tipo='sucesso'] { background: rgb(34, 22, 58); }
+  .toast[data-tipo='erro'] { background: rgb(166, 24, 54); }
+  .toast[data-tipo='info'] { background: rgb(67, 56, 202); }
+  dialog.folha::backdrop { background: rgba(20, 16, 28, 0.65); }
 }
 
-/* Comparador de propostas (f7-06): no celular os cartões deslizam um a um e encaixam logo depois da coluna de critérios,
-   que é `sticky`; sobra uma fresta do próximo cartão para indicar que há mais. No computador, colunas lado a lado. */
+/* Comparador de propostas (f7-06). */
 @media (max-width: 767px) {
   .comparador { scroll-snap-type: x mandatory; scroll-padding-inline-start: calc(16px + 12px + 104px + 12px); }
   .comparador-cartao { scroll-snap-align: start; width: calc(100vw - 180px); min-width: 200px; max-width: 300px; }
 }
-/* Loja (f7-07): paralaxe leve da capa (o contêiner usa overflow: clip; com hidden ele viraria scroll container e a timeline não andaria). Enquanto a capa sai da tela, a imagem desce mais devagar que a página.
-   Só transform, só com scroll-driven animations e sem prefers-reduced-motion; sem suporte, a capa fica parada. */
+
+/* Loja (f7-07): paralaxe leve da capa. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .capa-paralaxe { animation: capa-paralaxe linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
@@ -431,8 +665,7 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
 }
 @keyframes capa-paralaxe { from { transform: scale(1.06); } to { transform: scale(1.06) translateY(14%); } }
 
-/* Agenda do fornecedor (f7-12): marcas que não dependem só de cor. Bloqueio = hachura a 45°; contratado = ponto cheio;
-   pré-reservado = meio ponto. Tudo em tokens, então o escuro sai sozinho; em alto contraste a hachura vira contorno. */
+/* Agenda do fornecedor (f7-12): marcas que não dependem só de cor. */
 .agenda-hachura {
   background-color: var(--color-combina-background);
   background-image: repeating-linear-gradient(45deg, var(--color-combina-border-focus) 0 1.5px, transparent 1.5px 7px);
@@ -448,13 +681,12 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   margin: auto;
   padding: 14px 16px;
   border: 0;
-  border-radius: 1rem;
+  border-radius: 18px;
   color: var(--color-combina-dark);
   background: var(--color-combina-surface);
   box-shadow: var(--vidro-sombra);
 }
 .selo-pop:popover-open { animation: fade-entra var(--mov-150) var(--ease-saida) both; }
-/* Com anchor positioning, o popup sai logo abaixo do selo e troca de lado se faltar espaço. */
 @supports (position-area: bottom) {
   .selo-pop {
     margin: 8px 0;
@@ -477,22 +709,28 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
 @keyframes contrato-disco { from { transform: translateX(-26px); } }
 @keyframes contrato-anel { from { transform: translateX(26px); } }
 
-/* ===== Combina Agora (f8-04) =====
-   Uma assinatura visual só: o "pulso" de quem está aberto (radar, pontos ao vivo, espera do aceite).
-   Tudo em transform/opacity; com prefers-reduced-motion nada pulsa nem gira (o estado continua escrito em texto). */
-.agora-ceu { background:
-  radial-gradient(120% 80% at 100% 0%, light-dark(rgba(217, 56, 30, 0.16), rgba(255, 122, 92, 0.16)), transparent 60%),
-  radial-gradient(90% 70% at 0% 100%, light-dark(rgba(243, 181, 96, 0.22), rgba(243, 181, 96, 0.08)), transparent 65%),
-  var(--color-combina-background); }
-.agora-capa { background:
-  radial-gradient(80% 120% at 20% 10%, #ff8f78, transparent 60%),
-  radial-gradient(70% 100% at 90% 80%, #f3b560, transparent 60%),
-  linear-gradient(135deg, #d9381e, #8e1b12); }
-.agora-faisca { background: radial-gradient(circle, rgba(255, 122, 92, 0.55), transparent 70%); }
-.agora-radar { background: radial-gradient(circle, light-dark(rgba(217, 56, 30, 0.07), rgba(255, 122, 92, 0.1)), transparent 70%), var(--color-combina-surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--color-combina-border-light); }
+/* ===== Combina Agora (f8-04) — atualizado para a paleta festa + serpentina ===== */
+.agora-ceu {
+  background:
+    radial-gradient(120% 80% at 100% 0%, light-dark(rgba(214, 36, 110, 0.14), rgba(255, 111, 168, 0.16)), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, light-dark(rgba(255, 194, 61, 0.22), rgba(255, 194, 61, 0.08)), transparent 65%),
+    var(--color-combina-surface);
+  border: 1px solid var(--color-combina-border-base);
+}
+.agora-capa {
+  background:
+    radial-gradient(80% 120% at 20% 10%, #ff6fa8, transparent 60%),
+    radial-gradient(70% 100% at 90% 80%, #ffc23d, transparent 60%),
+    linear-gradient(135deg, #d6246e, #4a154b);
+}
+.agora-faisca { background: radial-gradient(circle, rgba(255, 111, 168, 0.5), transparent 70%); }
+.agora-radar {
+  background: radial-gradient(circle, light-dark(rgba(214, 36, 110, 0.07), rgba(255, 111, 168, 0.1)), transparent 70%), var(--color-combina-surface);
+  border: 1px solid var(--color-combina-border-base);
+}
 .agora-anel { transition: stroke-dashoffset 1s linear; }
 @keyframes agora-pulso { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
-@keyframes agora-onda { 0% { box-shadow: 0 0 0 0 light-dark(rgba(217, 56, 30, 0.35), rgba(255, 122, 92, 0.35)); } 100% { box-shadow: 0 0 0 22px rgba(217, 56, 30, 0); } }
+@keyframes agora-onda { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-acao) 35%, transparent); } 100% { box-shadow: 0 0 0 22px transparent; } }
 @keyframes agora-varrer { to { transform: rotate(360deg); } }
 @keyframes agora-raio { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-14deg) scale(1.2); } 96% { transform: rotate(10deg); } }
 .agora-pulso { animation: agora-pulso 1.8s var(--ease-saida) infinite; }
@@ -505,7 +743,7 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   .agora-anel { transition: none; }
 }
 
-/* Paleta de comandos (Ctrl+K): tela cheia no celular, painel centrado no computador. */
+/* Paleta de comandos (Ctrl+K): tela cheia no celular, painel centrado (28 px) no computador. */
 dialog.paleta {
   margin: 0;
   width: 100dvw;
@@ -520,7 +758,15 @@ dialog.paleta {
 }
 dialog.paleta::backdrop { background: var(--vidro-cortina); }
 @media (min-width: 768px) {
-  dialog.paleta { margin: 12vh auto auto; width: 40rem; max-width: calc(100dvw - 2rem); height: auto; max-height: 70dvh; border-radius: 24px; box-shadow: var(--shadow-folha); }
+  dialog.paleta {
+    margin: 12vh auto auto;
+    width: 40rem;
+    max-width: calc(100dvw - 2rem);
+    height: auto;
+    max-height: 70dvh;
+    border-radius: 28px;
+    box-shadow: var(--vidro-sombra);
+  }
 }
 
 /* ===== Modo Apresentação (f9-10) ===== */
@@ -529,7 +775,6 @@ html.modo-apresentacao {
 }
 
 html.modo-apresentacao * {
-  /* Animações longas são encurtadas */
   animation-duration: 0.35s !important;
   transition-duration: 0.15s !important;
 }
@@ -537,7 +782,7 @@ html.modo-apresentacao * {
 html.modo-apresentacao .toast {
   font-size: 1rem !important;
   padding: 1rem 1.5rem !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 10px 30px rgba(34, 22, 58, 0.35) !important;
 }
 
 /* Círculo que se expande a cada toque ou clique */
@@ -545,8 +790,8 @@ html.modo-apresentacao .toast {
   position: fixed;
   pointer-events: none;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(217, 56, 30, 0.4) 0%, rgba(217, 56, 30, 0.1) 70%, transparent 100%);
-  border: 2.5px solid rgba(217, 56, 30, 0.8);
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor-acao) 40%, transparent) 0%, color-mix(in srgb, var(--cor-acao) 10%, transparent) 70%, transparent 100%);
+  border: 2.5px solid color-mix(in srgb, var(--cor-acao) 80%, transparent);
   transform: translate(-50%, -50%) scale(0);
   animation: ripple-expande 0.5s cubic-bezier(0, 0, 0.2, 1) forwards;
   z-index: 999999;
@@ -569,4 +814,3 @@ html.modo-apresentacao .toast {
     transform: translate(-50%, -50%) scale(1);
   }
 }
-

@@ -270,7 +270,7 @@ export function CampoHora({
 
       <div className="grid grid-cols-2 gap-2.5 border-t border-combina-border-light pt-2.5">
         <div>
-          <p className="mb-1.5 text-[11px] font-bold tracking-wider text-combina-text-muted uppercase">
+          <p className="mb-1.5 text-xs font-semibold text-combina-text-muted">
             Hora
           </p>
           <div
@@ -287,9 +287,9 @@ export function CampoHora({
                   role="option"
                   aria-selected={ativo}
                   onClick={() => selecionarHora(h)}
-                  className={`sem-pilula min-h-0 rounded-xl py-1.5 text-xs font-semibold tabular-nums transition-colors ${
+                  className={`sem-pilula min-h-0 rounded-[10px] py-1.5 text-xs font-semibold tabular-nums transition-colors ${
                     ativo
-                      ? 'bg-combina-primary font-bold text-white shadow-card'
+                      ? 'bg-combina-primary font-bold text-combina-on-primary'
                       : 'text-combina-dark hover:bg-combina-background'
                   }`}
                 >
@@ -301,7 +301,7 @@ export function CampoHora({
         </div>
 
         <div>
-          <p className="mb-1.5 text-[11px] font-bold tracking-wider text-combina-text-muted uppercase">
+          <p className="mb-1.5 text-xs font-semibold text-combina-text-muted">
             Minutos
           </p>
           <div
@@ -318,9 +318,9 @@ export function CampoHora({
                   role="option"
                   aria-selected={ativo}
                   onClick={() => selecionarMinuto(min)}
-                  className={`sem-pilula min-h-0 rounded-xl py-2 text-xs font-semibold tabular-nums transition-colors ${
+                  className={`sem-pilula min-h-0 rounded-[10px] py-2 text-xs font-semibold tabular-nums transition-colors ${
                     ativo
-                      ? 'bg-combina-primary font-bold text-white shadow-card'
+                      ? 'bg-combina-primary font-bold text-combina-on-primary'
                       : 'border border-combina-border-light bg-combina-background/60 text-combina-dark hover:border-combina-primary/40 hover:bg-combina-background'
                   }`}
                 >
@@ -369,7 +369,7 @@ export function CampoHora({
         />
       )}
       <div
-        className={`flex min-h-12 w-full items-center gap-1.5 rounded-full border-[1.5px] bg-combina-surface px-4 py-2 text-base text-combina-dark transition-colors duration-150 ${
+        className={`flex min-h-12 w-full items-center gap-1.5 rounded-[12px] border-[1.5px] bg-combina-surface px-3.5 py-2 text-base text-combina-dark transition-colors duration-150 ${
           disabled ? 'cursor-not-allowed opacity-60' : ''
         } ${
           erro

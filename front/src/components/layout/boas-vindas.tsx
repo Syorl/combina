@@ -84,7 +84,7 @@ export function BoasVindas({ perfil, nome }: { perfil: 'ORGANIZADOR' | 'FORNECED
         <button
           type="button"
           onClick={explorarExemplo}
-          className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-combina-primary-dark/20 bg-combina-primary-light px-4 text-sm font-bold text-combina-primary-dark transition-colors hover:bg-combina-primary hover:text-white"
+          className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] border border-combina-primary/25 bg-combina-primary-light px-4 text-sm font-semibold text-combina-primary-dark transition-colors hover:bg-combina-primary hover:text-combina-on-primary"
         >
           <Icone nome="olho" tamanho={18} />
           Explorar com um evento de exemplo
@@ -92,7 +92,7 @@ export function BoasVindas({ perfil, nome }: { perfil: 'ORGANIZADOR' | 'FORNECED
       </div>
 
       <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-combina-border-light pt-3">
-        <button type="button" onClick={fechar} className="min-h-12 px-5 font-bold text-combina-text-muted underline">
+        <button type="button" onClick={fechar} className="min-h-12 rounded-[12px] px-4 font-semibold text-combina-text-muted hover:bg-combina-background hover:text-combina-dark">
           Pular
         </button>
         <span className="flex gap-2">
@@ -100,7 +100,7 @@ export function BoasVindas({ perfil, nome }: { perfil: 'ORGANIZADOR' | 'FORNECED
             <button
               type="button"
               onClick={() => setPasso((p) => p - 1)}
-              className="min-h-12 rounded-full border-[1.5px] border-combina-border-focus bg-white px-5 font-bold"
+              className="min-h-12 rounded-[12px] border border-combina-border-focus bg-combina-surface px-5 font-semibold hover:border-combina-primary"
             >
               Voltar
             </button>
@@ -108,7 +108,7 @@ export function BoasVindas({ perfil, nome }: { perfil: 'ORGANIZADOR' | 'FORNECED
           <button
             type="button"
             onClick={() => (ultimo ? fechar() : setPasso((p) => p + 1))}
-            className="min-h-12 rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover"
+            className="min-h-12 rounded-[12px] bg-combina-primary px-6 font-semibold text-combina-on-primary hover:bg-combina-primary-hover"
           >
             {ultimo ? 'Começar' : 'Próximo'}
           </button>

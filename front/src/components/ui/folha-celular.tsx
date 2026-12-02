@@ -39,7 +39,7 @@ export function FolhaNoCelular({ rotulo, titulo, botao = 'inline', children }: P
     <button
       type="button"
       onClick={() => setAberta(true)}
-      className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-combina-primary px-6 font-bold text-white shadow-marca hover:bg-combina-primary-hover"
+      className="inline-flex min-h-12 w-full items-center justify-center rounded-[12px] bg-combina-primary px-6 font-semibold text-combina-on-primary hover:bg-combina-primary-hover"
     >
       {rotulo}
     </button>
