@@ -27,23 +27,23 @@ function Abertura({ disp, horas, aoMudarHoras, ligando, aoAlternar, conectado }:
   const ate = disp.abertoAte ? new Date(disp.abertoAte).getTime() : 0;
   const aberta = disp.aberto && agora !== null ? ate > agora : disp.aberto;
   return (
-    <section aria-label="Abertura da loja" className={`flex flex-col gap-4 rounded-[24px] p-5 shadow-card transition-colors duration-300 md:rounded-[28px] md:p-7 ${aberta ? 'bg-combina-success-bg' : 'bg-combina-surface'}`}>
+    <section aria-label="Abertura da loja" className={`flex flex-col gap-4 rounded-[28px] border p-5 transition-colors duration-300 md:p-7 ${aberta ? 'border-combina-primary bg-combina-primary-light' : 'border-combina-border-base bg-combina-surface'}`}>
       <button
         type="button"
         role="switch"
         aria-checked={aberta}
         disabled={ligando}
         onClick={aoAlternar}
-        className={`group flex min-h-20 w-full items-center justify-between gap-4 rounded-[20px] px-5 py-4 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary disabled:opacity-70 ${aberta ? 'bg-combina-success-text text-white' : 'bg-combina-dark text-white'}`}
+        className={`group flex min-h-20 w-full items-center justify-between gap-4 rounded-[20px] px-5 py-4 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary disabled:opacity-70 ${aberta ? 'bg-combina-primary text-combina-on-primary' : 'bg-combina-dark text-combina-surface'}`}
       >
         <span className="flex min-w-0 flex-col">
-          <span className="text-xl font-extrabold leading-7 md:text-2xl">{aberta ? 'Estou aberto agora' : 'Estou fechado'}</span>
+          <span className="font-display text-[22px] font-bold leading-7 tracking-[-0.02em] md:text-[28px] md:leading-9">{aberta ? 'Estou aberto agora' : 'Estou fechado'}</span>
           <span className="text-sm font-medium opacity-90">
             {ligando ? 'Aguarde...' : aberta ? `Recebendo pedidos até ${horaCurta(disp.abertoAte)}. Toque para fechar.` : 'Toque para abrir e receber pedidos.'}
           </span>
         </span>
-        <span aria-hidden="true" className={`relative inline-flex h-10 w-[72px] shrink-0 items-center rounded-full transition-colors duration-300 ${aberta ? 'bg-white/35' : 'bg-white/20'}`}>
-          <span className={`absolute left-1 top-1 flex size-8 items-center justify-center rounded-full bg-white shadow transition-transform duration-300 ease-out motion-reduce:transition-none ${aberta ? 'translate-x-8 text-combina-success-text' : 'translate-x-0 text-combina-dark'}`}>
+        <span aria-hidden="true" className={`relative inline-flex h-10 w-[72px] shrink-0 items-center rounded-full transition-colors duration-300 ${aberta ? 'bg-black/15' : 'bg-white/20'}`}>
+          <span className={`absolute left-1 top-1 flex size-8 items-center justify-center rounded-full bg-white transition-transform duration-300 ease-out motion-reduce:transition-none ${aberta ? 'translate-x-8 text-combina-primary-dark' : 'translate-x-0 text-combina-dark'}`}>
             <Icone nome={aberta ? 'check' : 'raio'} tamanho={18} />
           </span>
         </span>
@@ -56,11 +56,11 @@ function Abertura({ disp, horas, aoMudarHoras, ligando, aoAlternar, conectado }:
       )}
 
       <ul className="flex flex-wrap gap-2 text-sm font-semibold" aria-label="Resumo da loja">
-        <li className="rounded-full bg-combina-background px-3 py-1.5">Raio de {disp.raioKm} km</li>
-        <li className="rounded-full bg-combina-background px-3 py-1.5">Até {disp.capacidadePedidosSimultaneos} {disp.capacidadePedidosSimultaneos === 1 ? 'pedido' : 'pedidos'} ao mesmo tempo</li>
-        <li className="rounded-full bg-combina-background px-3 py-1.5">{[disp.entrega ? 'Entrega' : null, disp.retirada ? 'Retirada' : null].filter(Boolean).join(' e ') || 'Sem entrega nem retirada'}</li>
-        {disp.entrega ? <li className="rounded-full bg-combina-background px-3 py-1.5">{Number(disp.taxaEntrega) > 0 ? `Taxa ${formatarBRL(disp.taxaEntrega)}` : 'Entrega grátis'}</li> : null}
-        {disp.pedidoMinimo ? <li className="rounded-full bg-combina-background px-3 py-1.5">Mínimo {formatarBRL(disp.pedidoMinimo)}</li> : null}
+        <li className="rounded-full border border-combina-border-base bg-combina-surface px-3 py-1.5">Raio de {disp.raioKm} km</li>
+        <li className="rounded-full border border-combina-border-base bg-combina-surface px-3 py-1.5">Até {disp.capacidadePedidosSimultaneos} {disp.capacidadePedidosSimultaneos === 1 ? 'pedido' : 'pedidos'} ao mesmo tempo</li>
+        <li className="rounded-full border border-combina-border-base bg-combina-surface px-3 py-1.5">{[disp.entrega ? 'Entrega' : null, disp.retirada ? 'Retirada' : null].filter(Boolean).join(' e ') || 'Sem entrega nem retirada'}</li>
+        {disp.entrega ? <li className="rounded-full border border-combina-border-base bg-combina-surface px-3 py-1.5">{Number(disp.taxaEntrega) > 0 ? `Taxa ${formatarBRL(disp.taxaEntrega)}` : 'Entrega grátis'}</li> : null}
+        {disp.pedidoMinimo ? <li className="rounded-full border border-combina-border-base bg-combina-surface px-3 py-1.5">Mínimo {formatarBRL(disp.pedidoMinimo)}</li> : null}
         {aberta ? <li className={`rounded-full px-3 py-1.5 ${conectado ? 'bg-combina-success-bg text-combina-success-text' : 'bg-combina-warning-bg text-combina-warning-text'}`}>{conectado ? 'Ao vivo' : 'Reconectando…'}</li> : null}
       </ul>
     </section>
@@ -218,11 +218,11 @@ export function PainelAgora({ inicial }: { inicial: { disp: DisponibilidadeAgora
             tabIndex={aba === a.id ? 0 : -1}
             onClick={() => setAba(a.id)}
             onKeyDown={(e) => teclaAba(e, i)}
-            className={`relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary ${aba === a.id ? 'bg-combina-primary text-white' : 'bg-combina-surface text-combina-text-subtle shadow-card hover:text-combina-dark'}`}
+            className={`relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary ${aba === a.id ? 'bg-combina-dark text-combina-surface' : 'border border-combina-border-base bg-combina-surface text-combina-text-subtle hover:border-combina-primary hover:text-combina-dark'}`}
           >
             {a.rotulo}
             {a.aviso ? (
-              <span key={a.aviso} className={`anim-salto flex min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-extrabold leading-5 ${aba === a.id ? 'bg-white text-combina-primary-hover' : 'bg-combina-primary text-white'}`}>
+              <span key={a.aviso} className={`anim-salto flex min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-extrabold leading-5 ${aba === a.id ? 'bg-combina-surface text-combina-dark' : 'bg-combina-primary text-combina-on-primary'}`}>
                 <span aria-hidden="true">{a.aviso}</span>
                 <span className="sr-only">{a.aviso} {a.aviso === 1 ? 'novo' : 'novos'}</span>
               </span>

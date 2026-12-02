@@ -17,7 +17,7 @@ export function GraficoArea({ titulo, total, valores, rotulos, textos, maxTexto 
   const pontos = valores.map((v, i) => ({ x: x(i), y: y(v, max), rotulo: rotulos[i], texto: textos[i] }));
 
   return (
-    <figure className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
+    <figure className="flex flex-col gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-5">
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="text-[15px] font-bold text-combina-text-subtle">{titulo}</span>
         <span className="text-[22px] font-extrabold tabular-nums tracking-[-0.3px]">{total}</span>

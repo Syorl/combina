@@ -36,14 +36,14 @@ function FolhaMotivo({ aberta, aoFechar, titulo, aviso, sugestoes, rotuloBotao, 
         <Alerta erro={erro} />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Motivos rápidos">
           {sugestoes.map((s) => (
-            <button key={s} type="button" aria-pressed={motivo === s} onClick={() => setMotivo(s)} className={`min-h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold ${motivo === s ? 'border-combina-primary bg-combina-primary-light text-combina-primary-dark' : 'border-combina-border-focus bg-white text-combina-dark'}`}>
+            <button key={s} type="button" aria-pressed={motivo === s} onClick={() => setMotivo(s)} className={`min-h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold ${motivo === s ? 'border-combina-primary bg-combina-primary-light text-combina-primary-dark' : 'border-combina-border-focus bg-combina-surface text-combina-dark'}`}>
               {s}
             </button>
           ))}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="agora-motivo" className="text-sm font-semibold">Motivo (o cliente vê)</label>
-          <textarea id="agora-motivo" rows={3} maxLength={200} value={motivo} onChange={(e) => setMotivo(e.target.value)} className="w-full resize-none rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
+          <textarea id="agora-motivo" rows={3} maxLength={200} value={motivo} onChange={(e) => setMotivo(e.target.value)} className="w-full resize-none rounded-[12px] border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={ocupado} onClick={confirmar} className={botaoPerigo}>{ocupado ? 'Aguarde...' : rotuloBotao}</button>
@@ -74,10 +74,22 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
   const comMotivo = (acao: () => Promise<ResultadoAgora>) => executar(acao, RECARREGAR, true);
 
   return (
-    <li className={`flex flex-col gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card md:p-5 ${aguardando ? 'ring-2 ring-combina-primary/60' : ''}`}>
+    <li
+      className="ingresso"
+      style={aguardando ? ({ ['--ingresso-borda' as string]: 'var(--cor-acao)' } as React.CSSProperties) : undefined}
+    >
+      {/* Canhoto do ingresso: a hora do pedido em destaque (o Agora é sempre para hoje). */}
+      <div className="ingresso-canhoto flex items-center justify-between gap-3 px-4 py-3 sm:w-[7.25rem] sm:shrink-0 sm:flex-col sm:justify-center sm:gap-2 sm:px-3 sm:text-center">
+        <span className="flex items-baseline gap-1.5 sm:flex-col sm:items-center sm:gap-0.5">
+          <span className="font-display text-[28px] font-bold leading-none tracking-[-0.02em] tabular-nums text-combina-primary-dark">{horaCurta(pedido.horario ?? pedido.criadoEm)}</span>
+          <span className="text-sm font-semibold text-combina-text-muted">{pedido.horario ? 'para hoje' : 'pedido hoje'}</span>
+        </span>
+        <Selo cor={COR_STATUS[pedido.status]}>{STATUS_PEDIDO_AGORA[pedido.status]}</Selo>
+      </div>
+      <div className="ingresso-corpo flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-base font-extrabold">{pedido.clienteNome ?? 'Cliente'}</span>
+          <span className="font-display text-[17px] font-bold tracking-[-0.01em]">{pedido.clienteNome ?? 'Cliente'}</span>
           <span className="text-sm text-combina-text-muted">
             {MODO_PEDIDO_AGORA[pedido.modo]}
             {pedido.bairro ? ` · ${pedido.bairro}` : ''}
@@ -85,7 +97,6 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
             {pedido.pessoas ? ` · ${pedido.pessoas} ${pedido.pessoas === 1 ? 'pessoa' : 'pessoas'}` : ''}
           </span>
         </div>
-        <Selo cor={COR_STATUS[pedido.status]}>{STATUS_PEDIDO_AGORA[pedido.status]}</Selo>
       </div>
 
       <ul className="flex flex-col gap-1 text-[15px]" aria-label="Itens do pedido">
@@ -97,10 +108,10 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
         ))}
       </ul>
       {pedido.endereco && pedido.modo === 'ENTREGA' ? <p className="text-sm text-combina-text-subtle">Entregar em: {pedido.endereco}</p> : null}
-      {pedido.observacao ? <p className="rounded-xl bg-combina-background px-3 py-2 text-sm">“{pedido.observacao}”</p> : null}
+      {pedido.observacao ? <p className="rounded-[12px] bg-combina-background px-3 py-2 text-sm">“{pedido.observacao}”</p> : null}
       <p className="flex items-baseline justify-between border-t border-combina-border-light pt-2 text-sm">
         <span className="text-combina-text-muted">Total{pedido.taxaEntrega && Number(pedido.taxaEntrega) > 0 ? ` (com entrega ${formatarBRL(pedido.taxaEntrega)})` : ''}</span>
-        <span className="text-lg font-extrabold tabular-nums">{formatarBRL(pedido.total)}</span>
+        <span className="font-display text-lg font-semibold tabular-nums">{formatarBRL(pedido.total)}</span>
       </p>
 
       {aguardando ? (
@@ -147,6 +158,7 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
           />
         </>
       ) : null}
+      </div>
     </li>
   );
 }
@@ -170,24 +182,24 @@ export function Fila({ pedidos, executar, silenciado, aoAlternarSom }: { pedidos
 
       {aguardando.length > 0 ? (
         <section aria-label="Aguardando você" className="flex flex-col gap-3">
-          <h3 className="text-lg font-extrabold">Aguardando você ({aguardando.length})</h3>
+          <h3 className="font-display text-lg font-bold tracking-[-0.01em]">Aguardando você ({aguardando.length})</h3>
           <ul className="grid gap-3 md:grid-cols-2">{aguardando.map((p) => <CartaoPedido key={p.id} pedido={p} agora={agora} executar={executar} />)}</ul>
         </section>
       ) : null}
 
       {andamento.length > 0 ? (
         <section aria-label="Em andamento" className="flex flex-col gap-3">
-          <h3 className="text-lg font-extrabold">Em andamento ({andamento.length})</h3>
+          <h3 className="font-display text-lg font-bold tracking-[-0.01em]">Em andamento ({andamento.length})</h3>
           <ul className="grid gap-3 md:grid-cols-2">{andamento.map((p) => <CartaoPedido key={p.id} pedido={p} agora={agora} executar={executar} />)}</ul>
         </section>
       ) : null}
 
       {encerrados.length > 0 ? (
         <section aria-label="Encerrados" className="flex flex-col gap-3">
-          <h3 className="text-lg font-extrabold">Encerrados hoje ({encerrados.length})</h3>
-          <ul className="flex flex-col gap-2">
+          <h3 className="font-display text-lg font-bold tracking-[-0.01em]">Encerrados hoje ({encerrados.length})</h3>
+          <ul className="flex flex-col divide-y divide-combina-border-light rounded-[18px] border border-combina-border-base bg-combina-surface">
             {encerrados.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-combina-surface px-4 py-3 text-sm shadow-card">
+              <li key={p.id} className="flex min-h-12 flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                 <span className="min-w-0 font-semibold">{p.clienteNome ?? 'Cliente'} · {p.itens.reduce((s, i) => s + i.quantidade, 0)} {p.itens.reduce((s, i) => s + i.quantidade, 0) === 1 ? 'item' : 'itens'}</span>
                 <span className="flex items-center gap-3"><span className="tabular-nums">{formatarBRL(p.total)}</span><Selo cor={COR_STATUS[p.status]}>{STATUS_PEDIDO_AGORA[p.status]}</Selo></span>
               </li>

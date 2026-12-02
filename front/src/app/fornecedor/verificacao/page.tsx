@@ -60,7 +60,7 @@ export default async function Verificacao() {
             <section aria-label="Selo ativo" className="flex items-center gap-4 rounded-[28px] bg-combina-info-bg p-6 text-combina-info-text [--selo-vazado:var(--color-combina-info-bg)]">
               <DesenhoSelo tipo="verificado" tamanho={56} className="shrink-0" />
               <div>
-                <h2 className="text-xl font-extrabold">Sua empresa está verificada</h2>
+                <h2 className="text-xl font-display font-bold">Sua empresa está verificada</h2>
                 <p className="text-sm text-combina-dark">O selo aparece na sua loja, na busca, no comparador de propostas e na vitrine pública.</p>
               </div>
             </section>
@@ -97,7 +97,7 @@ export default async function Verificacao() {
                     </span>
                   ))}
                 </span>
-                <h2 className="font-extrabold">Faltam {faltamFotos} {faltamFotos === 1 ? 'foto descrita' : 'fotos descritas'}</h2>
+                <h2 className="font-display font-bold tracking-[-0.01em]">Faltam {faltamFotos} {faltamFotos === 1 ? 'foto descrita' : 'fotos descritas'}</h2>
               </div>
               <p className="text-sm">
                 O pedido só é aceito com pelo menos {MINIMO_FOTOS} fotos do portfólio que tenham descrição (o que aparece na foto, em uma frase). As descrições mostram trabalho real
@@ -115,8 +115,8 @@ export default async function Verificacao() {
           ) : null}
         </div>
 
-        <aside aria-label="Como o selo aparece" className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card lg:sticky lg:top-6">
-          <h2 className="text-lg font-extrabold">Como o selo aparece</h2>
+        <aside aria-label="Como o selo aparece" className="flex flex-col gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-5 lg:sticky lg:top-6">
+          <h2 className="text-lg font-display font-bold">Como o selo aparece</h2>
           <p className="text-sm text-combina-text-subtle">Na busca e na sua loja, ao lado do nome. Toque nele para ver a explicação que o organizador lê:</p>
           <div className="flex flex-wrap gap-2 rounded-2xl bg-combina-background p-4">
             <SeloConfianca tipo="verificado" />

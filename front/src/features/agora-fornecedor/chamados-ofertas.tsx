@@ -42,7 +42,7 @@ function CartaoChamado({ chamado, agora, executar }: { chamado: ChamadoAgora; ag
   }
 
   return (
-    <li className={`flex flex-col gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card md:p-5 ${aberto ? 'ring-2 ring-combina-primary/60' : ''}`}>
+    <li className={`flex flex-col gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-4 md:p-5 ${aberto ? '!border-combina-primary' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="min-w-0 flex-1 break-words text-base font-bold">{chamado.descricao}</p>
         <Selo cor={sit.cor}>{sit.rotulo}</Selo>
@@ -84,13 +84,13 @@ export function Chamados({ chamados, executar }: { chamados: ChamadoAgora[]; exe
       {chamados.length === 0 ? <Vazio icone="inbox">Nenhum chamado agora. Com a loja aberta, os chamados do seu bairro chegam aqui.</Vazio> : null}
       {abertos.length > 0 ? (
         <section aria-label="Chamados abertos" className="flex flex-col gap-3">
-          <h3 className="text-lg font-extrabold">Abertos ({abertos.length})</h3>
+          <h3 className="text-lg font-display font-bold">Abertos ({abertos.length})</h3>
           <ul className="grid gap-3 md:grid-cols-2">{abertos.map((c) => <CartaoChamado key={c.id} chamado={c} agora={agora} executar={executar} />)}</ul>
         </section>
       ) : null}
       {outros.length > 0 ? (
         <section aria-label="Chamados anteriores" className="flex flex-col gap-3">
-          <h3 className="text-lg font-extrabold">Anteriores</h3>
+          <h3 className="text-lg font-display font-bold">Anteriores</h3>
           <ul className="grid gap-3 md:grid-cols-2">{outros.map((c) => <CartaoChamado key={c.id} chamado={c} agora={agora} executar={executar} />)}</ul>
         </section>
       ) : null}
@@ -127,7 +127,7 @@ function FormOferta({ itens, executar, aoFechar }: { itens: ItemAgora[]; executa
       <Campo id="agora-oferta-titulo" rotulo="Título da oferta" ajuda="Ex.: Pizza grande pela metade do preço." value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={60} required />
       <div className="flex flex-col gap-1.5">
         <label htmlFor="agora-oferta-descricao" className="text-sm font-semibold">Descrição (opcional)</label>
-        <textarea id="agora-oferta-descricao" rows={2} maxLength={200} value={descricao} onChange={(e) => setDescricao(e.target.value)} className="w-full resize-none rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
+        <textarea id="agora-oferta-descricao" rows={2} maxLength={200} value={descricao} onChange={(e) => setDescricao(e.target.value)} className="w-full resize-none rounded-2xl border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
       </div>
       <Selecao id="agora-oferta-item" rotulo="Item da oferta (opcional)" vazio="Oferta geral da loja" opcoes={itens.filter((i) => i.ativo).map((i) => [i.id, i.nome] as const)} value={itemId} aoMudar={setItemId} />
       <Selecao id="agora-oferta-tipo" rotulo="Tipo de desconto" opcoes={[['PERCENTUAL', 'Percentual'], ['PRECO', 'Preço promocional']]} value={tipo} aoMudar={(v) => { setTipo(v as 'PRECO' | 'PERCENTUAL'); setValor(''); }} />
@@ -158,9 +158,9 @@ export function Ofertas({ ofertas, itens, executar }: { ofertas: OfertaAgora[]; 
           {ofertas.map((o) => {
             const prazo = restante(o.validaAte, agora);
             return (
-              <li key={o.id} className="flex flex-col gap-2 rounded-[20px] bg-combina-surface p-4 shadow-card">
+              <li key={o.id} className="flex flex-col gap-2 rounded-[18px] border border-combina-border-base bg-combina-surface p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="min-w-0 break-words text-base font-extrabold">{o.titulo}</h4>
+                  <h4 className="min-w-0 break-words text-base font-display font-bold">{o.titulo}</h4>
                   <Selo cor="terracota">{o.descontoPercentual ? `${o.descontoPercentual}% off` : formatarBRL(o.precoPromocional)}</Selo>
                 </div>
                 {o.descricao ? <p className="text-sm text-combina-text-subtle">{o.descricao}</p> : null}

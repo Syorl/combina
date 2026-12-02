@@ -19,25 +19,32 @@ export default async function Financeiro({ searchParams }: { searchParams: Promi
     buscar<ExtratoFinanceiro>('/fornecedores/financeiro/extrato', { query: { pagina, limite: 15 } }),
   ]);
 
-  const cartoes: Array<[string, string, string]> = [
+  const secundarios: Array<[string, string, string]> = [
     ['Recebido', resumo.recebido, 'Já repassado a você'],
-    ['A receber', resumo.aReceber, 'Em custódia até o repasse'],
     ['Em pré-reserva', resumo.emPreReserva, 'Sinais aguardando pagamento'],
     ['Total contratado', resumo.totalContratado, 'Contratações ativas'],
     ['Reembolsado', resumo.reembolsado, 'Devolvido a organizadores'],
   ];
 
   return (
-    <Pagina titulo="Financeiro">
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {cartoes.map(([rotulo, valor, ajuda], i) => (
-          <li key={rotulo} className="anim-entrar flex flex-col gap-1 rounded-2xl bg-combina-surface p-4 shadow-card" style={{ ['--i' as string]: i }}>
-            <span className="text-xs font-semibold text-combina-text-muted">{rotulo}</span>
-            <span className="text-xl font-extrabold tabular-nums tracking-[-0.3px]">{formatarBRL(valor)}</span>
-            <span className="text-xs text-combina-text-muted">{ajuda}</span>
-          </li>
-        ))}
-      </ul>
+    <Pagina titulo="Financeiro" descricao="Quanto já entrou, quanto está a caminho e cada lançamento das suas contratações.">
+      {/* Uma folha só: o número que importa (a receber) em destaque e os demais calmos, separados por divisores. */}
+      <section aria-label="Resumo financeiro" className="anim-entrar flex flex-col overflow-hidden rounded-[18px] border border-combina-border-base bg-combina-surface md:flex-row">
+        <div className="flex flex-col gap-1 bg-combina-primary-light p-5 md:w-[38%] md:p-6">
+          <span className="text-sm font-semibold text-combina-primary-dark">A receber</span>
+          <span className="font-display text-[36px] font-bold leading-[1.1] tracking-[-0.02em] tabular-nums text-combina-dark">{formatarBRL(resumo.aReceber)}</span>
+          <span className="text-sm text-combina-text-muted">Em custódia até o repasse, 2 dias úteis depois do evento.</span>
+        </div>
+        <dl className="grid flex-1 grid-cols-2 divide-combina-border-light max-md:divide-y md:grid-cols-4 md:divide-x">
+          {secundarios.map(([rotulo, valor, ajuda]) => (
+            <div key={rotulo} className="flex flex-col gap-0.5 p-4 md:p-5">
+              <dt className="text-xs font-semibold text-combina-text-muted">{rotulo}</dt>
+              <dd className="font-display text-lg font-semibold tabular-nums text-combina-dark">{formatarBRL(valor)}</dd>
+              <dd className="text-xs text-combina-text-muted">{ajuda}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <Secao titulo="Próximos repasses">
         {resumo.proximosRepasses.length === 0 ? (
@@ -47,14 +54,14 @@ export default async function Financeiro({ searchParams }: { searchParams: Promi
             {resumo.proximosRepasses.map((r) => (
               <li key={r.contratacaoId}>
                 <Link href={`/fornecedor/contratacoes/${r.contratacaoId}`} className="group flex min-h-16 items-center gap-3 py-3 first:pt-0">
-                  <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-combina-success-bg text-combina-success-text">
+                  <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-combina-success-bg text-combina-success-text">
                     <Icone nome="carteira" tamanho={18} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-bold group-hover:underline">{r.eventoNome}</span>
                     <span className="text-sm text-combina-text-muted">Previsto para {formatarData(r.dataPrevista, false)}</span>
                   </span>
-                  <span className="text-[17px] font-extrabold tabular-nums">{formatarBRL(r.valor)}</span>
+                  <span className="font-display text-[17px] font-semibold tabular-nums">{formatarBRL(r.valor)}</span>
                 </Link>
               </li>
             ))}
@@ -64,7 +71,7 @@ export default async function Financeiro({ searchParams }: { searchParams: Promi
 
       <Secao titulo="Extrato">
         {extrato.dados.length === 0 ? (
-          <Vazio icone="lista">Nenhum lançamento ainda.</Vazio>
+          <Vazio icone="lista">Nenhum lançamento ainda. Os sinais e saldos pagos pelos organizadores aparecem aqui.</Vazio>
         ) : (
           <div className="-mx-5 overflow-x-auto px-5 md:-mx-7 md:px-7">
             <table className="w-full min-w-[620px] text-left text-sm">

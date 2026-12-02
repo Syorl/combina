@@ -1,6 +1,7 @@
 import { Pagina } from '@/components/layout/pagina';
 import Link from 'next/link';
-import { Secao, Selo, classeBotaoSecundario } from '@/components/ui/blocos';
+import { Secao, Selo, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { salvarPerfil } from '@/features/fornecedores/actions';
 import { MarcaLoja } from '@/features/fornecedores/marca-loja';
 import { FormPerfil } from '@/features/fornecedores/formularios';
@@ -18,30 +19,44 @@ export default async function MeuPerfil() {
   if (!perfil && resposta.status !== 404) await buscar('/fornecedores/meu-perfil');
 
   return (
-    <Pagina titulo="Meu perfil">
+    <Pagina titulo="Meu perfil" descricao="O que os organizadores veem da sua loja: nome, região, logo, capa e portfólio.">
       {perfil ? (
         <section
           aria-label="Status de aprovação"
-          className={`flex flex-col gap-2 rounded-2xl border-2 p-4 ${perfil.statusAprovacao === 'APROVADO' ? 'border-combina-success-text/40 bg-combina-success-bg' : perfil.statusAprovacao === 'PENDENTE' ? 'border-combina-warning-text/40 bg-combina-warning-bg' : 'border-combina-danger-text/40 bg-combina-danger-bg'}`}
+          className={`flex flex-col gap-3 rounded-[18px] border bg-combina-surface p-5 ${perfil.statusAprovacao === 'APROVADO' ? 'border-combina-border-base' : perfil.statusAprovacao === 'PENDENTE' ? 'border-combina-warning-text/40' : 'border-combina-danger-text/40'}`}
         >
-          <p className="text-lg font-semibold">
-            Status: <Selo cor={COR[perfil.statusAprovacao]}>{STATUS_APROVACAO[perfil.statusAprovacao]}</Selo>
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="truncate font-display text-[22px] font-bold leading-7 tracking-[-0.02em] text-combina-dark">{perfil.nomeComercial}</p>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-combina-text-muted">
+                <span>{perfil.cidade}, {perfil.uf}</span>
+                <span aria-hidden="true">·</span>
+                {/* Pronto para a reputação da f11-01: sem nota na resposta, mostra o selo "Novo". */}
+                <SeloNota nota={perfil.notaMedia} total={perfil.totalAvaliacoes} variante="compacto" />
+              </p>
+            </div>
+            <p className="text-sm font-semibold">
+              Status: <Selo cor={COR[perfil.statusAprovacao]}>{STATUS_APROVACAO[perfil.statusAprovacao]}</Selo>
+            </p>
+          </div>
+          {perfil.statusAprovacao === 'APROVADO' ? (
+            <Link href={`/fornecedores/loja/${perfil.id}`} className={`${classeLink} inline-flex min-h-11 w-fit items-center text-sm font-semibold`}>Ver a loja como o cliente vê</Link>
+          ) : null}
           {perfil.statusAprovacao === 'PENDENTE' ? (
-            <p className="text-sm">Seu perfil está em análise. Você só aparece no marketplace depois de aprovado.</p>
+            <p className="text-sm text-combina-text-subtle">Seu perfil está em análise. Você só aparece no marketplace depois de aprovado.</p>
           ) : null}
           {perfil.motivoStatus && (perfil.statusAprovacao === 'REJEITADO' || perfil.statusAprovacao === 'SUSPENSO') ? (
-            <p className="text-sm"><strong>Motivo:</strong> {perfil.motivoStatus}</p>
+            <p className="text-sm text-combina-text-subtle"><strong>Motivo:</strong> {perfil.motivoStatus}</p>
           ) : null}
           {perfil.statusAprovacao === 'REJEITADO' ? (
-            <p className="text-sm">Ajuste seu perfil abaixo e salve para pedir nova análise.</p>
+            <p className="text-sm text-combina-text-subtle">Ajuste seu perfil abaixo e salve para pedir nova análise.</p>
           ) : null}
           {perfil.statusAprovacao === 'SUSPENSO' ? (
-            <p className="text-sm">Perfis suspensos não podem ser alterados. Fale com o suporte.</p>
+            <p className="text-sm text-combina-text-subtle">Perfis suspensos não podem ser alterados. Fale com o suporte.</p>
           ) : null}
         </section>
       ) : (
-        <p className="rounded-xl border border-combina-warning-text/40 bg-combina-warning-bg p-3 text-sm">
+        <p className="rounded-[18px] border border-combina-warning-text/40 bg-combina-warning-bg p-4 text-sm">
           Você ainda não tem perfil. Preencha os dados abaixo para enviar à aprovação.
         </p>
       )}

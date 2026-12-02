@@ -113,7 +113,7 @@ function FormItem({ tipo, item, aoSalvar, aoFechar }: { tipo: TipoItemAgora; ite
       <Campo id="agora-nome" rotulo={reserva ? 'Nome da reserva (ex.: Mesa para 4)' : 'Nome do item'} value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} required />
       <div className="flex flex-col gap-1.5">
         <label htmlFor="agora-descricao" className="text-sm font-semibold">Descrição (opcional)</label>
-        <textarea id="agora-descricao" rows={2} maxLength={300} value={descricao} onChange={(e) => setDescricao(e.target.value)} className="w-full resize-none rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
+        <textarea id="agora-descricao" rows={2} maxLength={300} value={descricao} onChange={(e) => setDescricao(e.target.value)} className="w-full resize-none rounded-2xl border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <CampoMoeda id="agora-preco" rotulo={reserva ? 'Valor por pessoa (R$)' : 'Preço (R$)'} value={preco} onChange={(e) => setPreco(e.target.value)} required />
@@ -162,18 +162,18 @@ function CartaoItem({ item, executar, aoEditar }: { item: ItemAgora; executar: E
     setOcupado(false);
   }
   return (
-    <li className={`flex flex-col gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card ${item.ativo ? '' : 'opacity-80'}`}>
+    <li className={`flex flex-col gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-4 ${item.ativo ? '' : 'opacity-80'}`}>
       <div className="flex gap-3">
         <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-combina-background text-combina-text-muted">
           {src ? <img src={src} alt={`Foto de ${item.nome}`} loading="lazy" className="size-full object-cover" /> : <Icone nome={reserva ? 'calendario' : 'caixa'} tamanho={28} />}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h4 className="min-w-0 break-words text-base font-extrabold">{item.nome}</h4>
+            <h4 className="min-w-0 break-words text-base font-display font-bold">{item.nome}</h4>
             {item.ativo ? null : <Selo cor="cinza">Pausado</Selo>}
           </div>
           <p className="text-sm text-combina-text-muted">{CATEGORIAS_AGORA[item.categoria]} · {item.unidade}</p>
-          <p className="text-lg font-extrabold tabular-nums">{formatarBRL(item.preco)}</p>
+          <p className="font-display text-lg font-semibold tabular-nums">{formatarBRL(item.preco)}</p>
         </div>
       </div>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-combina-text-subtle">
@@ -216,12 +216,12 @@ export function Cardapio({ itens, executar, aoMudar }: { itens: ItemAgora[]; exe
       </div>
 
       <section aria-label="Itens de pronta entrega" className="flex flex-col gap-3">
-        <h3 className="text-lg font-extrabold">Pronta entrega ({produtos.length})</h3>
+        <h3 className="text-lg font-display font-bold">Pronta entrega ({produtos.length})</h3>
         {produtos.length === 0 ? <Vazio icone="caixa">Cadastre o que você consegue entregar ou servir hoje. Com foto e preço, o cliente decide mais rápido.</Vazio> : <ul className="grid gap-3 md:grid-cols-2">{produtos.map((i) => <CartaoItem key={i.id} item={i} executar={executar} aoEditar={() => setForm({ tipo: i.tipo, item: i })} />)}</ul>}
       </section>
 
       <section aria-label="Reservas de mesa" className="flex flex-col gap-3">
-        <h3 className="text-lg font-extrabold">Reservas de mesa ({reservas.length})</h3>
+        <h3 className="text-lg font-display font-bold">Reservas de mesa ({reservas.length})</h3>
         {reservas.length === 0 ? <Vazio icone="calendario">Tem bar ou restaurante? Crie reservas com horários e vagas para hoje.</Vazio> : <ul className="grid gap-3 md:grid-cols-2">{reservas.map((i) => <CartaoItem key={i.id} item={i} executar={executar} aoEditar={() => setForm({ tipo: i.tipo, item: i })} />)}</ul>}
       </section>
 

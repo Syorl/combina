@@ -14,9 +14,9 @@ export type Parte = 'fila' | 'itens' | 'resumo' | 'loja';
 export type Executar = (acao: () => Promise<ResultadoAgora>, recarregar?: Parte[], silencioso?: boolean) => Promise<string | null>;
 
 export const classeBotaoPequeno = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary disabled:opacity-60';
-export const botaoPrimario = `${classeBotaoPequeno} bg-combina-primary text-white hover:bg-combina-primary-hover`;
-export const botaoContorno = `${classeBotaoPequeno} border-[1.5px] border-combina-border-focus bg-white text-combina-dark hover:bg-combina-background`;
-export const botaoPerigo = `${classeBotaoPequeno} border-[1.5px] border-combina-danger-text/40 bg-white text-combina-danger-text hover:bg-combina-danger-bg`;
+export const botaoPrimario = `${classeBotaoPequeno} bg-combina-primary text-combina-on-primary hover:bg-combina-primary-hover`;
+export const botaoContorno = `${classeBotaoPequeno} border-[1.5px] border-combina-border-focus bg-combina-surface text-combina-dark hover:bg-combina-background`;
+export const botaoPerigo = `${classeBotaoPequeno} border-[1.5px] border-combina-danger-text/40 bg-combina-surface text-combina-danger-text hover:bg-combina-danger-bg`;
 
 /** Relógio de 1 s para contagens regressivas; parado quando não há nada a contar. `null` até o primeiro tique (evita divergência com o servidor). */
 export function useRelogio(ativo: boolean): number | null {

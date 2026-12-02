@@ -60,7 +60,7 @@ function FormCupom({ aoSalvar, aoFechar }: { aoSalvar: () => void; aoFechar: () 
       <Selecao id="cupom-escopo" rotulo="Onde vale" opcoes={ESCOPOS} value={escopo} aoMudar={(v) => setEscopo(v as EscopoCupom)} />
       <div className="flex flex-wrap gap-2">
         <Botao carregando={ocupado}>Criar cupom</Botao>
-        <button type="button" onClick={aoFechar} className={`${botao} border-[1.5px] border-combina-border-focus bg-white`}>Cancelar</button>
+        <button type="button" onClick={aoFechar} className={`${botao} border-[1.5px] border-combina-border-focus bg-combina-surface`}>Cancelar</button>
       </div>
     </form>
   );
@@ -80,10 +80,10 @@ function LinhaCupom({ c, aoMudar }: { c: Cupom; aoMudar: () => void }) {
     aoMudar();
   }
   return (
-    <li className="flex flex-col gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card">
+    <li className="flex flex-col gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col">
-          <span className="break-all text-xl font-extrabold tracking-wider tabular-nums">{c.codigo}</span>
+          <span className="break-all font-display text-xl font-bold tabular-nums">{c.codigo}</span>
           <span className="text-sm text-combina-text-muted">
             {c.tipo === 'PERCENTUAL' ? `${Number(c.valor)}% de desconto` : `${formatarBRL(c.valor)} de desconto`} · {ROTULO_ESCOPO[c.escopo]}
           </span>
@@ -98,7 +98,7 @@ function LinhaCupom({ c, aoMudar }: { c: Cupom; aoMudar: () => void }) {
       </dl>
       {c.desativadoPeloAdmin ? null : (
         <div>
-          <button type="button" disabled={ocupado} onClick={alternar} className={`${botao} border-[1.5px] border-combina-border-focus bg-white text-combina-dark hover:bg-combina-background`}>{c.ativo ? 'Pausar cupom' : 'Ativar cupom'}</button>
+          <button type="button" disabled={ocupado} onClick={alternar} className={`${botao} border-[1.5px] border-combina-border-focus bg-combina-surface text-combina-dark hover:bg-combina-background`}>{c.ativo ? 'Pausar cupom' : 'Ativar cupom'}</button>
         </div>
       )}
     </li>
@@ -149,11 +149,11 @@ export function PainelCupons({ cupons, fidelidade }: { cupons: Cupom[]; fidelida
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-3 gap-3">
         {[['Ativos', String(ativos.length)], ['Usos', String(totalUsos)], ['Desconto dado', formatarBRL(totalDesconto.toFixed(2))]].map(([r, v]) => (
-          <div key={r} className="rounded-[20px] bg-combina-surface p-4 shadow-card"><p className="text-sm font-semibold text-combina-text-muted">{r}</p><p className="text-xl font-extrabold tabular-nums md:text-2xl">{v}</p></div>
+          <div key={r} className="rounded-[18px] border border-combina-border-base bg-combina-surface p-4"><p className="text-sm font-semibold text-combina-text-muted">{r}</p><p className="font-display text-xl font-bold tabular-nums md:text-2xl">{v}</p></div>
         ))}
       </div>
 
-      <Secao titulo="Cupons" descricao="O desconto é sempre calculado pelo Combina. Pagamento simulado, sem dinheiro real." acao={<button type="button" onClick={() => setCriando(true)} className={`${botao} bg-combina-primary text-white hover:bg-combina-primary-hover`}><Icone nome="mais" tamanho={16} /> Novo cupom</button>}>
+      <Secao titulo="Cupons" descricao="O desconto é sempre calculado pelo Combina. Pagamento simulado, sem dinheiro real." acao={<button type="button" onClick={() => setCriando(true)} className={`${botao} bg-combina-primary text-combina-on-primary hover:bg-combina-primary-hover`}><Icone nome="mais" tamanho={16} /> Novo cupom</button>}>
         {cupons.length === 0 ? <Vazio icone="estrela">Você ainda não criou cupons. Um cupom de boas-vindas ajuda a trazer o primeiro pedido.</Vazio> : <ul className="grid gap-3 md:grid-cols-2">{cupons.map((c) => <LinhaCupom key={c.id} c={c} aoMudar={() => roteador.refresh()} />)}</ul>}
       </Secao>
 

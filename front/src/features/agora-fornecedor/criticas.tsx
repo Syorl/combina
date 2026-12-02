@@ -30,7 +30,7 @@ function Tendencia({ valor }: { valor: number | null }) {
 
 function CartaoNota({ n }: { n: NotaItem }) {
   return (
-    <li className="flex flex-col gap-1.5 rounded-2xl bg-combina-surface p-4 shadow-card">
+    <li className="flex flex-col gap-1.5 rounded-[18px] border border-combina-border-base bg-combina-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="min-w-0 break-words font-extrabold">{n.nome}</span>
         <Selo cor="cinza">{n.tipo === 'ITEM_AGORA' ? 'Agora' : n.tipo === 'PACOTE' ? 'Pacote' : 'Serviço'}</Selo>
@@ -39,7 +39,7 @@ function CartaoNota({ n }: { n: NotaItem }) {
         <p className="text-sm text-combina-text-muted">Sem avaliações ainda.</p>
       ) : (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-2xl font-extrabold tabular-nums">{n.media.toFixed(1).replace('.', ',')}</span>
+          <span className="font-display text-2xl font-bold tabular-nums">{n.media.toFixed(1).replace('.', ',')}</span>
           <Estrelas nota={n.media} />
           <span className="text-sm text-combina-text-muted">({n.total})</span>
           <Tendencia valor={n.tendencia} />
@@ -63,7 +63,7 @@ function CartaoAvaliacao({ a, aoResponder }: { a: AvaliacaoDeItem; aoResponder: 
     setRespondendo(false);
   }
   return (
-    <li className="flex flex-col gap-2 rounded-2xl bg-combina-surface p-4 shadow-card">
+    <li className="flex flex-col gap-2 rounded-[18px] border border-combina-border-base bg-combina-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-sm"><Estrelas nota={a.nota} /> <b>{a.itemNome}</b></span>
         <span className="text-xs text-combina-text-muted">{a.autor} · {formatarData(a.criadoEm, false)}</span>
@@ -75,7 +75,7 @@ function CartaoAvaliacao({ a, aoResponder }: { a: AvaliacaoDeItem; aoResponder: 
         <form onSubmit={enviar} className="flex flex-col gap-2">
           <Alerta erro={erro} />
           <label htmlFor={`resp-${a.id}`} className="text-sm font-semibold">Resposta pública (até 500 caracteres)</label>
-          <textarea id={`resp-${a.id}`} rows={3} maxLength={500} value={texto} onChange={(e) => setTexto(e.target.value)} className="w-full resize-none rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
+          <textarea id={`resp-${a.id}`} rows={3} maxLength={500} value={texto} onChange={(e) => setTexto(e.target.value)} className="w-full resize-none rounded-2xl border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary" />
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={ocupado} className={botaoPrimario}>{ocupado ? 'Aguarde...' : 'Publicar resposta'}</button>
             <button type="button" onClick={() => setRespondendo(false)} className={botaoContorno}>Cancelar</button>
@@ -124,13 +124,13 @@ export function Criticas({ executar }: { executar: Executar }) {
   return (
     <div className="flex flex-col gap-6">
       <section aria-label="Nota por item" className="flex flex-col gap-3">
-        <h3 className="text-lg font-extrabold">Nota por item</h3>
+        <h3 className="text-lg font-display font-bold">Nota por item</h3>
         <p className="text-sm text-combina-text-muted">Os itens com pior nota vêm primeiro, para você saber onde melhorar. A tendência compara os últimos 30 dias com os 30 anteriores.</p>
         <ul className="grid gap-3 md:grid-cols-2">{ordenados.map((n) => <CartaoNota key={n.alvoId} n={n} />)}</ul>
       </section>
 
       <section aria-label="Comentários" className="flex flex-col gap-3">
-        <h3 className="text-lg font-extrabold">Comentários ({avaliacoes.length})</h3>
+        <h3 className="text-lg font-display font-bold">Comentários ({avaliacoes.length})</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <Selecao id="crit-item" rotulo="Filtrar por item" vazio="Todos os itens" opcoes={ordenados.map((n) => [n.alvoId, n.nome] as const)} value={filtroItem} aoMudar={setFiltroItem} />
           <Selecao id="crit-nota" rotulo="Filtrar por estrelas" vazio="Todas as notas" opcoes={[['5', '5 estrelas'], ['4', '4 estrelas'], ['3', '3 estrelas'], ['2', '2 estrelas'], ['1', '1 estrela']]} value={filtroNota} aoMudar={setFiltroNota} />

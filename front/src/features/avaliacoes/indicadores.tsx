@@ -19,8 +19,11 @@ export function Indicadores({ indicadores: i }: { indicadores: IndicadoresAvalia
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <p className="text-4xl font-extrabold leading-10 tracking-[-0.8px]">
-          <span aria-hidden="true" className="text-combina-primary">★</span> {formatarNota(i.notaMedia)}
+        <p className="flex items-center gap-2 font-display text-4xl font-bold leading-10 tracking-[-0.02em] tabular-nums">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFC23D" stroke="#D4950A" strokeWidth="1" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+            <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21 7 14.2 2 9.3l6.9-1z" />
+          </svg>
+          {formatarNota(i.notaMedia)}
           <span className="sr-only"> de 5</span>
         </p>
         <p className="text-sm text-combina-text-muted">

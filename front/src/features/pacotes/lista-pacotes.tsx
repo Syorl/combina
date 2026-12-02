@@ -133,7 +133,7 @@ export function ListaPacotes({ pacotes }: { pacotes: Pacote[] }) {
                   onDragEnd={() => setArrastando(null)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); soltarSobre(p.id); }}
-                  className={`flex gap-3 rounded-2xl p-4 shadow-card transition-shadow md:p-5 ${arrastando === p.id ? 'opacity-60 shadow-dropdown' : ''} ${p.ativo ? 'bg-combina-surface' : 'bg-combina-background'}`}
+                  className={`flex gap-3 rounded-[18px] border border-combina-border-base p-4 transition-shadow md:p-5 ${arrastando === p.id ? 'opacity-60 shadow-dropdown' : ''} ${p.ativo ? 'bg-combina-surface' : 'bg-combina-background'}`}
                 >
                 <span aria-hidden="true" className="hidden cursor-grab select-none flex-col justify-center text-combina-text-muted md:flex" title="Arraste para reordenar">
                   <svg width="14" height="22" viewBox="0 0 14 22" fill="currentColor"><circle cx="4" cy="5" r="1.6" /><circle cx="10" cy="5" r="1.6" /><circle cx="4" cy="11" r="1.6" /><circle cx="10" cy="11" r="1.6" /><circle cx="4" cy="17" r="1.6" /><circle cx="10" cy="17" r="1.6" /></svg>
@@ -141,7 +141,7 @@ export function ListaPacotes({ pacotes }: { pacotes: Pacote[] }) {
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-[17px] font-extrabold leading-[22px]">{p.nome}</h3>
+                      <h3 className="text-[17px] font-display font-bold leading-[22px]">{p.nome}</h3>
                       <p className="text-sm">a partir de <strong className="text-base">{formatarBRL(p.precoAPartirDe)}</strong>{faixa ? <span className="text-combina-text-muted"> · {faixa}</span> : null}</p>
                     </div>
                     <Selo cor={p.ativo ? 'verde' : 'cinza'}>{p.ativo ? 'Na loja' : 'Pausado'}</Selo>

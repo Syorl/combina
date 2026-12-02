@@ -98,6 +98,9 @@ export interface PerfilFornecedor {
   verificado?: boolean;
   logoUrl?: string | null;
   capaUrl?: string | null;
+  /** Reputação (f11-01): opcional até a API devolver. */
+  notaMedia?: number | null;
+  totalAvaliacoes?: number | null;
 }
 
 export interface Proposta {

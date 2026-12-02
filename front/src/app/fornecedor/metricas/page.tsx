@@ -33,7 +33,7 @@ function Destaque({ rotulo, valor, delta, comparado }: { rotulo: string; valor: 
   const sobe = (delta ?? 0) > 0;
   const desce = (delta ?? 0) < 0;
   return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-combina-surface p-5 shadow-card">
+    <div className="flex flex-col gap-1 rounded-[18px] border border-combina-border-base bg-combina-surface p-5">
       <span className="text-[13px] font-semibold text-combina-text-muted">{rotulo}</span>
       <span className="text-[32px] font-extrabold leading-9 tabular-nums tracking-[-0.6px]">{valor}</span>
       {delta === undefined ? null : delta === null ? (
@@ -87,13 +87,13 @@ export default async function Metricas({ searchParams }: { searchParams: Promise
 
   return (
     <Pagina titulo="Métricas" acoes={m.seloExcelencia ? <SeloExcelencia /> : undefined}>
-      <nav aria-label="Período" className="flex w-fit gap-1 rounded-full bg-combina-surface p-1 shadow-card">
+      <nav aria-label="Período" className="flex w-fit gap-1 rounded-full border border-combina-border-base bg-combina-surface p-1">
         {PERIODOS.map(([p, rotulo]) => (
           <Link
             key={p}
             href={`/fornecedor/metricas?periodo=${p}`}
             aria-current={p === periodo ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold transition-colors ${p === periodo ? 'bg-combina-primary text-white' : 'text-combina-text-subtle hover:bg-combina-background'}`}
+            className={`inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold transition-colors ${p === periodo ? 'bg-combina-primary text-combina-on-primary' : 'text-combina-text-subtle hover:bg-combina-background'}`}
           >
             {rotulo}
           </Link>
@@ -135,7 +135,7 @@ export default async function Metricas({ searchParams }: { searchParams: Promise
                   {x.feito ? 'Feito' : 'Falta'}
                 </span>
               </div>
-              <span className="text-2xl font-extrabold tabular-nums">{x.atual}</span>
+              <span className="font-display text-2xl font-bold tabular-nums">{x.atual}</span>
               <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-combina-border-base">
                 <span className={`block h-full rounded-full ${x.feito ? 'bg-combina-success-text' : 'bg-combina-primary'}`} style={{ width: `${Math.max(4, Math.min(100, x.pct))}%` }} />
               </span>
@@ -146,7 +146,7 @@ export default async function Metricas({ searchParams }: { searchParams: Promise
         </ul>
       </Secao>
 
-      <details className="rounded-2xl bg-combina-surface p-5 shadow-card">
+      <details className="rounded-[18px] border border-combina-border-base bg-combina-surface p-5">
         <summary className="min-h-11 cursor-pointer content-center font-bold">Ver os números em tabela</summary>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-sm tabular-nums">
