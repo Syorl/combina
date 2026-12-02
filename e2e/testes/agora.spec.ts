@@ -33,9 +33,9 @@ test('cliente pede pelo Agora e acompanha até concluir', async ({ page }) => {
   await abertos.getByRole('tab', { name: 'Radar' }).click();
   await expect(abertos.locator('a[href^="/agora/fornecedores/"]').first()).toBeVisible();
   await abertos.getByRole('tab', { name: 'Lista' }).click();
-  // Sem filtro de categoria para garantir algum fornecedor demo na lista.
+  // Sem filtro de categoria, e um fornecedor demo da carga (seed-agora) pelo nome: só eles aceitam sozinhos.
   await abertos.getByRole('link', { name: 'Tudo', exact: true }).click();
-  await abertos.locator('a[href^="/agora/fornecedores/"]').first().click();
+  await abertos.locator('a[href^="/agora/fornecedores/"]').filter({ hasText: /Pizzaria Napolitana|Smash & Co|Gelo Cristal/ }).first().click();
   await expect(page).toHaveURL(/\/agora\/fornecedores\//);
   await expect(page.getByRole('heading', { name: 'Cardápio de hoje' })).toBeVisible();
 

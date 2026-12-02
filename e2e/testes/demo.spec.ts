@@ -3,6 +3,9 @@ import { expect, test, abrir } from './base';
 test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
   test.describe.configure({ mode: 'serial' });
   test('montar o cenário → entrar como organizador → seguir 3 passos do roteiro', async ({ page }) => {
+    // O base.ts recolhe o painel para ele não cobrir as outras telas; aqui ele precisa começar aberto.
+    await page.addInitScript(() => localStorage.setItem('combina_demo_recolhido', '0'));
+
     // 1. Acessa a rota /demo
     await abrir(page, '/demo');
 
@@ -49,7 +52,7 @@ test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
     await expect(painelRoteiro.getByText('Encontrar Fornecedores')).toBeVisible();
 
     // Clica no link do passo 2 para ir direto à tela
-    await painelRoteiro.getByRole('link', { name: 'Ir para esta tela →' }).click();
+    await painelRoteiro.getByRole('link', { name: 'Ir para esta tela' }).click();
     await expect(page).toHaveURL(/\/fornecedores/);
 
     // Passo 2 do roteiro: Navega para o próximo passo (Passo 3 - Comparador & Contrato)
@@ -58,7 +61,7 @@ test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
     await expect(painelRoteiro.getByText('Comparador & Contrato')).toBeVisible();
 
     // Clica no link do passo 3
-    await painelRoteiro.getByRole('link', { name: 'Ir para esta tela →' }).click();
+    await painelRoteiro.getByRole('link', { name: 'Ir para esta tela' }).click();
     await expect(page).toHaveURL(/\/organizador\/eventos/);
 
     // Passo 3 do roteiro: Navega para o próximo passo (Passo 4 - Conversas em Tempo Real)
@@ -67,7 +70,7 @@ test.describe('Demo em 1 Clique e Modo Apresentação (f9-10)', () => {
     await expect(painelRoteiro.getByText('Conversas em Tempo Real')).toBeVisible();
 
     // Clica no link do passo 4
-    await painelRoteiro.getByRole('link', { name: 'Ir para esta tela →' }).click();
+    await painelRoteiro.getByRole('link', { name: 'Ir para esta tela' }).click();
     await expect(page).toHaveURL(/\/conversas/);
 
     // 6. Testa recolher e expandir o painel
