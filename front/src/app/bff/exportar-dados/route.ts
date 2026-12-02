@@ -30,7 +30,7 @@ export async function POST(req: Request): Promise<Response> {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Content-Disposition': `attachment; filename="meus-dados-combina-${dia}.json"`,
-        'Cache-Control': 'no-store',
+        'Cache-Control': 'private, no-store',
       },
     });
   } catch {

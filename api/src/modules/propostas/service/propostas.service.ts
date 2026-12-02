@@ -122,6 +122,7 @@ export class PropostasService {
           titulo: 'Nova proposta recebida',
           mensagem: `O fornecedor ${perfil.nomeComercial} enviou uma proposta para o evento "${solicitacao.evento.nome}".`,
           link: `/organizador/solicitacoes/${solicitacao.id}`,
+          eventoId: solicitacao.evento.id,
         },
         tx,
       );

@@ -230,6 +230,7 @@ model Usuario {
   ocorrenciasDecididas    Ocorrencia[]             @relation("OcorrenciasDecididas")
   verificacoesAnalisadas  VerificacaoFornecedor[]  @relation("VerificacoesAnalisadas")
   preferenciasNotificacao PreferenciaNotificacao[]
+  naoPerturbe             PreferenciaNaoPerturbe?
   conversasSilenciadas    ConversaSilenciada[]
   conversasLeitura        ConversaLeitura[]
   sessoes                 SessaoUsuario[]
@@ -351,6 +352,7 @@ model Evento {
   favoritos           Favorito[]
   solicitacoesMudanca SolicitacaoMudancaData[]
   convidados          Convidado[]
+  notificacoes        Notificacao[]
 
   @@index([organizadorId])
   @@index([municipioId])
@@ -601,10 +603,19 @@ model Notificacao {
   link      String          @db.VarChar(255)
   lidaEm    DateTime?       @map("lida_em") @db.Timestamptz(3)
   criadoEm  DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
+  /// f9-13: evento a que a notificação se refere (agrupa "3 novas propostas para X").
+  eventoId  String?         @map("evento_id") @db.Uuid
+  /// Quantas notificações do mesmo tipo e evento foram juntadas nesta (janela de 10 min).
+  agrupadas Int             @default(1)
+  /// Push/e-mail segurados pelo "não perturbe": vão no resumo ao fim do período.
+  adiadoPush  Boolean       @default(false) @map("adiado_push")
+  adiadoEmail Boolean       @default(false) @map("adiado_email")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  evento  Evento? @relation(fields: [eventoId], references: [id], onDelete: SetNull)
 
   @@index([usuarioId, lidaEm, criadoEm])
+  @@index([usuarioId, tipo, eventoId, criadoEm])
   @@map("notificacoes")
 }
 
@@ -1101,6 +1112,21 @@ model PreferenciaNotificacao {
   @@unique([usuarioId, tipo])
   @@index([usuarioId])
   @@map("preferencias_notificacao")
+}
+
+/// "Não perturbe" (f9-13): uma linha por usuário; horários "HH:MM" no fuso de Brasília. Desligado por padrão.
+model PreferenciaNaoPerturbe {
+  id           String   @id @default(uuid()) @db.Uuid
+  usuarioId    String   @unique @map("usuario_id") @db.Uuid
+  ativo        Boolean  @default(false)
+  inicio       String   @default("22:00") @db.VarChar(5)
+  fim          String   @default("08:00") @db.VarChar(5)
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("preferencias_nao_perturbe")
 }
 
 model ConversaSilenciada {
