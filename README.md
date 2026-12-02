@@ -1,142 +1,114 @@
-# Plataforma de Eventos — MVP
+# Combina
 
 [![CI](https://github.com/Syorl/combina/actions/workflows/ci.yml/badge.svg)](https://github.com/Syorl/combina/actions/workflows/ci.yml)
 
-Três containers independentes:
+O **Combina** é uma plataforma web para organizar eventos do pedido ao Dia D, conectando organizadores e fornecedores em um só lugar.
+Além de busca por proximidade, comparação de propostas, contrato eletrônico, chat em tempo real e reputação nos dois sentidos, o app inclui o **Combina Agora** para pedidos imediatos e o **Link da Galera** para combinar em grupo.
+O projeto adota arquitetura BFF em Next.js 16 sobre uma API NestJS 12 com PostgreSQL, WebSocket autenticado por ticket e deploy em nuvem com custo zero.
 
-| Pasta | Container | Porta | Função |
-|---|---|---|---|
-| front/ | front | 3000 | Interface web (público, organizador, fornecedor, admin) |
-| api/ | api | 4000 | Regras de negócio, autenticação, uploads |
-| database/ | database | 5432 (interno) | PostgreSQL, migrations e seeds |
+## Telas
 
-Fluxo central do MVP: evento → fornecedor → solicitação → proposta → contratação → cancelamento → avaliação.
+| Busca de fornecedores (computador · tema claro) | Início do organizador (computador · tema escuro) |
+|---|---|
+| ![Busca de fornecedores no computador em tema claro](docs/redesign/f11-03b/busca-1280-claro.png) | ![Início do organizador no computador em tema escuro](docs/redesign/f11-03b/inicio-1280-escuro.png) |
 
-## Rodar local
-1. Copie cada `.env.example` para `.env` (em `api/.env`, troque `JWT_SECRET` por um valor aleatório)
-2. `docker compose up --build`
+| Combina Agora (celular · tema claro) | Pedidos do fornecedor (celular · tema escuro) |
+|---|---|
+| ![Combina Agora no celular em tema claro](docs/redesign/f11-03b/agora-375-claro.png) | ![Pedidos recebidos do fornecedor no celular em tema escuro](docs/redesign/f11-03c/solicitacoes-375-escuro.png) |
 
-Sobe `database`, `api` e `front`. Abra `http://localhost:3000`: cadastro, login, recuperação e redefinição de senha.
-Com `EMAIL_MODO=simulado`, o link de recuperação aparece em `docker compose logs api`.
+## Funcionalidades principais
 
-O front é um BFF (Next.js): o JWT fica só no cookie `sessao` (`httpOnly`, `sameSite=lax`, `secure` em produção),
-nunca no JavaScript do navegador. O servidor do front fala com a API em `API_URL_INTERNA` (`http://api:4000`).
-Para testar em produção via HTTP puro (sem HTTPS), defina `COOKIE_SEGURO=false` no ambiente do front.
+- **Busca de fornecedores perto:** filtro por cidade, bairro (CEP ou localização do navegador, sem salvar endereço exato) e raio de atendimento, com lista, mapa (Leaflet/OpenStreetMap) e recomendações.
+- **Orçamento → proposta → comparação → contrato:** solicitação dirigida, envio de propostas detalhadas, comparador lado a lado, contratação com sinal simulado, contrato eletrônico bilateral, cancelamento com regra de reembolso e pedido de mudança de data.
+- **Chat em tempo real:** conversa dedicada por solicitação via WebSocket (Socket.IO) com anexos (imagem e PDF), caixa unificada, contagem de não lidas, arquivamento e modo "não perturbe".
+- **Reputação nos dois sentidos:** avaliação bilateral após o evento ou pedido do Agora, com nota visível no topo, no perfil e nas solicitações (oculta até ambos avaliarem ou 14 dias; selo "Novo no Combina" abaixo de 3 avaliações).
+- **Combina Agora e Link da Galera:** pedidos imediatos de fornecedores abertos hoje (busca em texto natural, ofertas relâmpago, calculadora de quantidades e acompanhamento ao vivo) e link compartilhável para a galera votar, confirmar presença e dividir a conta.
+- **Combos e Moodboard:** pacotes combinados entre fornecedores parceiros e painel visual de referências por evento.
+- **Dia D e gestão do evento:** orçamento com teto e gastos automáticos, checklist de tarefas, cronograma, lista de convidados com convite público/RSVP, check-in por QR Code, equipe colaborativa, ocorrências/substitutos e suporte PWA offline.
+- **Painéis de fornecedor e admin:** agenda com bloqueios, pacotes, portfólio, cupons/fidelidade e métricas para fornecedores; aprovação, verificação, moderação de denúncias, monitoramento ao vivo do Agora e trilha de auditoria imutável para administradores.
 
-Telas por perfil (após entrar, o `/painel` mostra o menu): organizador (`/organizador/eventos`, `/organizador/marketplace`,
-`/organizador/contratacoes`), fornecedor (`/fornecedor/perfil`, `/fornecedor/servicos`, `/fornecedor/solicitacoes`,
-`/fornecedor/contratacoes`) e admin (`/admin/fornecedores`). O cookie `Secure` só é aceito pelo navegador em `localhost` ou HTTPS;
-para acessar por outro host em HTTP puro, defina `COOKIE_SEGURO=false` no ambiente do front.
+## Stack
 
-A API aplica as migrations pendentes ao iniciar (`prisma migrate deploy`) e responde em
-`GET http://localhost:4000/health`.
+- **Front-end / BFF:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Leaflet, Socket.IO Client
+- **API:** NestJS 12, Prisma 7 (`@prisma/adapter-pg`), Socket.IO 4, `class-validator`, `sharp`, PDFKit, Node 24
+- **Banco de dados:** PostgreSQL 16
+- **Infraestrutura e testes:** Docker, Docker Compose, Jest (unitários e integração), Playwright e `@axe-core/playwright` (e2e e acessibilidade WCAG 2.2 AA)
 
-## Testes de ponta a ponta (Playwright)
+## Como rodar localmente (Docker Compose)
 
-Em `e2e/`, contra uma stack **isolada** (`e2e/docker-compose.e2e.yml`: projeto `combina-e2e`, portas 3300/4300, banco em memória e carga de exemplo própria; nunca toca no seu `docker compose` nem nos seus dados).
+### 1. Configurar os arquivos `.env`
 
+Copie os quatro modelos para seus respectivos `.env` (nenhum `.env` vai para o Git):
+
+```bash
+cp .env.example .env
+cp api/.env.example api/.env
+cp front/.env.example front/.env
+cp database/.env.example database/.env
 ```
+
+> No PowerShell (Windows), substitua `cp` por `Copy-Item`.
+
+Antes de subir, edite `api/.env` e defina:
+- `JWT_SECRET`: um segredo aleatório longo (ex.: `openssl rand -base64 48`);
+- `SEED_SENHA`: uma senha de pelo menos 12 caracteres (usada apenas se você rodar a carga de dados de exemplo).
+
+### 2. Subir os containers
+
+```bash
+docker compose up --build
+```
+
+Isso constrói e sobe três containers (`database`, `api` na porta `4000` e `front` na porta `3000`). No boot da API (`MIGRAR_NO_BOOT=1`), o container aplica automaticamente as migrations pendentes (`prisma migrate deploy`) e carrega os municípios do IBGE.
+
+Verifique se tudo está de pé:
+- Front-end: `http://localhost:3000`
+- Saúde da API (testa o banco): `http://localhost:4000/saude` (ou `http://localhost:4000/health`)
+- Keep-alive da API (sem banco): `http://localhost:4000/vivo`
+
+Com `EMAIL_MODO=simulado` (padrão), links de recuperação de senha e e-mails aparecem em `docker compose logs api`.
+
+### 3. Popular dados de exemplo (opcional)
+
+Em outro terminal, com a stack rodando, carregue o cenário completo de demonstração (fornecedores, eventos, propostas, conversas e Combina Agora):
+
+```bash
+docker compose exec api npm run seed:demo
+```
+
+As contas de exemplo criadas usam **a senha definida na variável `SEED_SENHA` do seu `api/.env`**:
+
+| Perfil | E-mail |
+|---|---|
+| Organizadora | `marina.alves@exemplo.combina.dev` |
+| Organizador | `carlos.mendonca@exemplo.combina.dev` |
+| Organizadora | `juliana.costa@exemplo.combina.dev` |
+| Fornecedor | `fornecedor001@exemplo.combina.dev` *(até `fornecedor102@exemplo.combina.dev`)* |
+| Administrador | `admin@exemplo.combina.dev` |
+
+Se preferir o banco limpo apenas com um administrador (sem o seed de exemplo):
+
+```bash
+docker compose exec -e ADMIN_NOME="Administrador" -e ADMIN_EMAIL="admin@exemplo.combina.dev" -e ADMIN_SENHA="<sua-senha-forte>" api npm run admin:criar
+```
+
+### 4. Rodar testes
+
+- **API (unitários):** `cd api && npm test`
+- **API (integração, requer `docker compose --profile test up -d database-test`):** `cd api && npm run test:integration`
+- **Front-end (lint e build):** `cd front && npm run lint && npm run build`
+- **Ponta a ponta e acessibilidade (Playwright + axe-core em stack isolada):**
+
+```bash
 cd e2e
 npm ci
-npx playwright install chromium   # uma vez
-npm run e2e                        # sobe a stack, carrega a carga, roda a suíte em 1280 e 375 px e derruba tudo
+npx playwright install chromium
+npm run e2e
 ```
 
-Iterando: `npm run stack:subir` (uma vez), `npm test` (quantas vezes quiser; `npx playwright test fluxo --project=desktop-1280`) e `npm run stack:descer`. Os segredos de teste são gerados em `e2e/.estado/` (fora do git). Com um Chromium já instalado: `E2E_CHROMIUM=/caminho/chrome npm test`. No GitHub, o workflow `.github/workflows/ci.yml` roda API (build, unitários, integração), front (lint, build) e e2e.
+## Documentação
 
-## API (NestJS + Prisma)
-
-Stack: NestJS 12, Prisma 7 (adapter `pg`), Node 24.
-
-- Schema: `api/prisma/schema.prisma`
-- Migrations: `api/prisma/migrations/` (geradas pelo Prisma; a pasta `database/migrations/` não é usada pela API)
-
-### Auth
-
-| Método | Rota | Corpo | Resposta |
-|---|---|---|---|
-| POST | `/auth/cadastro` | `nome`, `email`, `senha` (8–72), `perfil` (`ORGANIZADOR` \| `FORNECEDOR`) | 201 `{ accessToken, usuario }` · 409 e-mail já usado |
-| POST | `/auth/login` | `email`, `senha` | 200 `{ accessToken, usuario }` · 401 |
-| POST | `/auth/recuperar-senha` | `email` | 202 sempre (não revela se o e-mail existe) |
-| POST | `/auth/redefinir-senha` | `token`, `novaSenha` | 204 · 400 link inválido/expirado |
-| GET | `/auth/me` | — (`Authorization: Bearer <token>`) | 200 `usuario` · 401 |
-
-- `ADMIN` não pode ser escolhido no cadastro público.
-- O link de recuperação vale 30 minutos e só pode ser usado uma vez; pedir outro invalida o anterior.
-- Com `EMAIL_MODO=simulado`, o e-mail de recuperação aparece em `docker compose logs api`.
-- Rotas de auth limitadas a 5 requisições/minuto por IP.
-
-### Autorização por perfil
-
-`@UseGuards(JwtAuthGuard, PerfisGuard) @Perfis('ADMIN')` restringe a rota; perfil fora da lista → 403.
-Rota sem `@Perfis` fica liberada (apenas autenticada, se usar `JwtAuthGuard`).
-
-### Primeiro administrador
-
-O cadastro público não cria `ADMIN`. Crie o primeiro com (senha de pelo menos 12 caracteres; idempotente):
-
-```bash
-docker compose exec -e ADMIN_NOME=... -e ADMIN_EMAIL=... -e ADMIN_SENHA=... api npm run admin:criar
-```
-
-### Banco de teste
-
-```bash
-docker compose --profile test up -d database-test
-```
-
-Use `DATABASE_URL_TEST=postgresql://eventos_test:eventos_test@localhost:5433/eventos_test`.
-O banco não tem volume: os dados somem ao remover o container.
-
-### Equipe do evento
-
-O organizador (dono) convida por e-mail alguém que já tenha conta de organizador (`POST /eventos/:id/equipe/convites`; a resposta é a mesma exista a conta ou não).
-O convidado aceita ou recusa em `/painel` (`GET /convites`, `POST /convites/:id/aceitar|recusar`). Membro ativo vê o evento e edita **tarefas e cronograma**;
-orçamento, solicitações, contratações, pagamentos, cancelamento e chat continuam só do dono. Remover ou sair corta o acesso na hora (404). Limite: 20 membros por evento.
-
-### Auditoria, e-mail e sessões
-
-- **Auditoria** imutável (`registros_auditoria`; o banco recusa UPDATE e DELETE). Registra logins (ok e falha, com o e-mail só como hash), cadastro, recuperação e troca de senha,
-  ações do admin, aceite de proposta, cancelamentos e mudanças de equipe, sempre com ator, alvo e IP; nunca senha, token ou texto de mensagem. Consulta: `GET /admin/auditoria`
-  (só ADMIN; filtros `acao`, `atorId`, `de`, `ate`). Para novas ações: `AuditoriaService.registrar(...)` (ver o comentário da classe; `ADMIN_DENUNCIA_DECIDIDA` já existe).
-- **E-mail:** `EMAIL_MODO=simulado` (padrão, escreve no log) ou `smtp` com `SMTP_HOST`, `SMTP_PORT`, `SMTP_USUARIO`, `SMTP_SENHA`, `SMTP_REMETENTE`, `SMTP_SEGURO` (veja `api/.env.example`).
-  Timeouts curtos; erro de envio fica só no log e a recuperação de senha segue respondendo 202.
-- **Sessões:** trocar ou redefinir a senha derruba os tokens anteriores (`POST /auth/alterar-senha` devolve uma sessão nova). O admin bloqueia/desbloqueia contas
-  (`POST /admin/usuarios/:id/bloquear|desbloquear`, `GET /admin/usuarios`): conta bloqueada não loga (mensagem genérica), perde a sessão e o fornecedor some do marketplace.
-- `THROTTLE_AUTH_LIMITE` (opcional, padrão 5/min) relaxa o limite das rotas de auth em testes; em produção o máximo é 100.
-- **Rate limit (turma na mesma rede):** nas rotas `POST /auth/*` o limite (`THROTTLE_AUTH_LIMITE`, 5/min) vale por **IP + conta** (e-mail normalizado, só o hash fica na memória), com teto por IP de `THROTTLE_AUTH_IP_LIMITE` (60/min); o geral é `THROTTLE_GLOBAL_LIMITE` (100/min por IP). O servidor do front se identifica com `INTERNO_SEGREDO` (cabeçalho `X-Combina-Interno`) e tem o limite das rotas multiplicado por `THROTTLE_INTERNO_FATOR` (50). Valores para apresentação: `docs/deploy.md`.
-
-### Deploy de produção
-
-VPS Linux com Docker: `docker-compose.prod.yml` (só o nginx publica 80/443), HTTPS com Let's Encrypt, backup diário do banco e guia completo em
-[`docs/deploy.md`](docs/deploy.md). Configuração em `.env.prod` (modelo em `.env.prod.example`, nunca no git).
-
-### Portfólio e upload de imagens
-
-O fornecedor envia até 30 fotos (`POST /fornecedores/portfolio`, multipart, até 5 MB). O tipo é conferido pelo **conteúdo** (JPG/PNG/WebP), a imagem é reprocessada com `sharp`
-(sem EXIF/GPS, máx. 1920×1080, WebP + miniatura de 400 px) e guardada com nome UUID no volume `uploads` (`UPLOADS_DIR`, padrão `./uploads`). Só aparecem na loja pública as fotos com descrição
-(texto alternativo) de fornecedor aprovado. Os arquivos saem por `GET /arquivos/portfolio/:uuid.webp`; no navegador, tudo passa pelo front (`/bff/portfolio` e `/arquivos/portfolio/...`),
-então o token nunca vai ao JavaScript. Gestão em `/fornecedor/portfolio`.
-
-### Localização e mapa
-
-O organizador escolhe a cidade pelo seletor do cabeçalho (`/localizacao`): **Usar minha localização** (Geolocation do navegador, só depois do clique; a coordenada vai ao servidor só para achar a cidade e não é guardada) ou busca com autocomplete. A escolha vira o cookie `local_ibge` (código IBGE) e é o filtro padrão do marketplace, ordenado por distância ("a X km"); "Ver todas as cidades" ignora o filtro.
-Fornecedor e evento informam a cidade por autocomplete (`municipioId`); o fornecedor também informa bairro (opcional) e raio de atendimento (1–500 km). Os mapas usam Leaflet com tiles do OpenStreetMap (atribuição visível, sem chave de API): marcam só o **centro da cidade** e o círculo do raio, nunca endereço.
-
-### Chat em tempo real
-
-Uma conversa por solicitação (organizador dono do evento e fornecedor destinatário), nas páginas da solicitação e da contratação.
-O navegador conecta no WebSocket (socket.io) da API com um **ticket de uso único (60 s)** pedido por Server Action; o JWT nunca sai do servidor do front.
-Variáveis: `SOCKET_URL_PUBLICA` no front (endereço público do socket; padrão do exemplo `http://localhost:4000`; vazio = mesma origem atrás de proxy)
-e `FRONT_URL` na API (única origem aceita no socket). Em produção, use um proxy com upgrade de WebSocket: veja `infra/nginx/templates/default.conf.template` e `docs/deploy.md`.
-Fallback sem socket: `GET/POST /solicitacoes/:id/mensagens` e `POST /solicitacoes/:id/mensagens/lidas`.
-
-### Desenvolvimento sem Docker (em `api/`)
-
-```bash
-npm install
-npx prisma dev            # Postgres local; use a URL TCP exibida como DATABASE_URL no .env
-npx prisma migrate dev    # aplica/cria migrations
-npm run start:dev
-npm test
-```
+- [Resumo técnico da entrega (`docs/entrega.md`)](docs/entrega.md) — arquitetura, segurança, métricas de qualidade/testes, deploy e limitações conhecidas
+- [Deploy grátis 24/7 sem cartão (`docs/deploy-gratis.md`)](docs/deploy-gratis.md) — roteiro executável usando Vercel, Render, Neon, Supabase Storage e UptimeRobot
+- [Especificação funcional (`docs/especificacao.md`)](docs/especificacao.md) — regras de negócio e histórico de decisões do produto
+- [Roteiro do vídeo de apresentação (`docs/apresentacao/roteiro-video.md`)](docs/apresentacao/roteiro-video.md) — fluxo completo da demonstração
