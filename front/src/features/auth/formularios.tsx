@@ -61,6 +61,13 @@ export function FormLogin({ aviso, voltar = '', irParaCadastro, irParaEsqueci }:
       <Alerta erro={estado.erro} />
       <Campo rotulo="E-mail" id="email" type="email" required autoComplete="email" autoFocus data-foco-inicial defaultValue={estado.campos?.email} />
       <CampoSenha rotulo="Senha" id="senha" required maxLength={72} autoComplete="current-password" />
+      <div className="flex items-start gap-3">
+        <CaixaMarcar id="lembrar" name="lembrar" defaultChecked={estado.campos?.lembrar === 'on'} className="mt-1" aria-describedby="lembrar-ajuda" />
+        <label htmlFor="lembrar" className="cursor-pointer text-sm leading-6">
+          Manter conectado
+          <span id="lembrar-ajuda" className="block text-combina-text-subtle">Por 30 dias neste aparelho. Não marque em computador compartilhado.</span>
+        </label>
+      </div>
       <Botao carregando={pendente}>Entrar</Botao>
       <p className="text-sm"><Alternar href="/auth/esqueci-senha" aoClicar={irParaEsqueci}>Esqueci minha senha</Alternar></p>
       <p className="text-sm">Novo por aqui? <Alternar href="/auth/cadastro" aoClicar={irParaCadastro}>Criar conta</Alternar></p>

@@ -5,7 +5,7 @@ import type { EstadoForm, Usuario } from '@/types/auth';
 import { chamarApi } from '@/lib/api';
 import { ehCaminhoRelativoSeguro } from '@/lib/formatar';
 import { VERSAO_LEGAL } from '@/lib/legal';
-import { encerrarSessao, iniciarSessao } from '@/lib/sessao';
+import { iniciarSessao, sairDaConta } from '@/lib/sessao';
 
 interface RespostaAuth {
   accessToken: string;
@@ -41,14 +41,15 @@ export async function cadastrar(_: EstadoForm, dados: FormData): Promise<EstadoF
 
 export async function entrar(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
   const campos = { email: texto(dados, 'email') };
+  const lembrar = dados.get('lembrar') === 'on';
   const resposta = await chamarApi<RespostaAuth>('/auth/login', {
     metodo: 'POST',
-    corpo: { ...campos, senha: texto(dados, 'senha') },
+    corpo: { ...campos, senha: texto(dados, 'senha'), lembrar },
   });
   if (!resposta.ok || !resposta.dados) {
-    return { erro: resposta.status === 401 ? 'E-mail ou senha incorretos.' : resposta.erro, campos };
+    return { erro: resposta.status === 401 ? 'E-mail ou senha incorretos.' : resposta.erro, campos: { ...campos, lembrar: lembrar ? 'on' : '' } };
   }
-  await iniciarSessao(resposta.dados.accessToken);
+  await iniciarSessao(resposta.dados.accessToken, { soNesteNavegador: !lembrar });
   redirect(destinoAposAcesso(dados));
 }
 
@@ -56,7 +57,7 @@ export async function recuperarSenha(_: EstadoForm, dados: FormData): Promise<Es
   const campos = { email: texto(dados, 'email') };
   const resposta = await chamarApi<{ mensagem: string }>('/auth/recuperar-senha', { metodo: 'POST', corpo: campos });
   if (!resposta.ok) return { erro: resposta.erro, campos };
-  return { mensagem: resposta.dados?.mensagem ?? 'Se o e-mail estiver cadastrado, enviaremos um link.' };
+  return { mensagem: resposta.dados?.mensagem ?? 'Se existir uma conta com esse e-mail, você vai receber o link em alguns minutos. Confira também a caixa de spam.' };
 }
 
 export async function redefinirSenha(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
@@ -73,6 +74,6 @@ export async function redefinirSenha(_: EstadoForm, dados: FormData): Promise<Es
 }
 
 export async function sair(): Promise<void> {
-  await encerrarSessao();
+  await sairDaConta();
   redirect('/auth/login');
 }
