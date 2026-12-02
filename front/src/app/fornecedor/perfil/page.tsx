@@ -84,7 +84,8 @@ export default async function MeuPerfil() {
                     descricao: perfil.descricao,
                     municipioId: perfil.municipioId,
                     cidadeRotulo: `${perfil.cidade}, ${perfil.uf}`,
-                    bairro: perfil.bairro ?? '',
+                    // A API devolve o bairro como objeto ({ id, nome }); versões antigas, como texto.
+                    bairro: typeof perfil.bairro === 'string' ? perfil.bairro : (perfil.bairro?.nome ?? ''),
                     raioAtendimentoKm: perfil.raioAtendimentoKm,
                     telefone: perfil.telefone ?? '',
                   }

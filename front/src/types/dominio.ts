@@ -91,7 +91,7 @@ export interface PerfilFornecedor {
   uf: string;
   telefone: string | null;
   municipioId: number;
-  bairro: string | null;
+  bairro: string | { id?: string; nome: string } | null;
   raioAtendimentoKm: number;
   statusAprovacao: StatusAprovacao;
   motivoStatus: string | null;
