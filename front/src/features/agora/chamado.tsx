@@ -75,7 +75,7 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
             );
           })}
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
           <CampoNumero id="chamado-pessoas" rotulo="Pessoas" min={1} max={500} value={pessoas} onChange={setPessoas} />
           <CampoHora id="chamado-horario" rotulo="Para quando" value={horario} onChange={setHorario} limpavel />
           <CampoMoeda id="chamado-orcamento" rotulo="Até quanto (opcional)" onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOrcamento(e.target.value)} />
@@ -95,7 +95,7 @@ export function NovoChamado({ abertos, inicial, bairroId }: { abertos: Fornecedo
           </span>
         </div>
         {abertos.length < 2 ? <p className="rounded-[22px] bg-combina-surface p-6 text-center text-sm text-combina-text-muted">Precisa de pelo menos 2 fornecedores abertos agora. Tente de novo em instantes.</p> : null}
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-2">
           {abertos.map((f) => {
             const on = escolhidos.includes(f.id);
             return (

@@ -260,7 +260,7 @@ export function PainelGrupoAoVivo({
       </section>
 
       {/* Placar de Votos e Confirmados */}
-      <div className="grid gap-6 md:grid-cols-2 print:hidden">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2 print:hidden">
         {/* Votos das Opções */}
         <section className="flex flex-col gap-4 rounded-3xl border border-combina-border-base bg-combina-surface p-6">
           <div className="flex items-center justify-between">
@@ -373,7 +373,7 @@ export function PainelGrupoAoVivo({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {quantidadesSugeridas.map((item) => (
             <div
               key={item.item}

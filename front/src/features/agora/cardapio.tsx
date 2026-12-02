@@ -307,7 +307,7 @@ export function Cardapio({ dados, pref }: { dados: CardapioAgora; pref: Preferen
                 <span aria-hidden="true">{CATEGORIAS_AGORA[c].emoji}</span>
                 {CATEGORIAS_AGORA[c].rotulo}
               </h3>
-              <m.ul layout className="grid gap-3 lg:grid-cols-2">
+              <m.ul layout className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
                 {itens.map((item) =>
                   item.tipo === 'RESERVA' ? (
                     <CartaoReserva

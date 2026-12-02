@@ -73,7 +73,7 @@ export function CartaoCombo({ combo, href }: { combo: Combo; href?: string }) {
 
 export function ListaCombos({ combos, href }: { combos: Combo[]; href?: (c: Combo) => string }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
       {combos.map((c) => (
         <li key={c.id}>
           <CartaoCombo combo={c} href={href?.(c)} />

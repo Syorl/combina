@@ -55,7 +55,7 @@ export default async function PaginaPedido({ params }: { params: Promise<{ id: s
               Ver mais no Agora
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {complementos.itens.slice(0, 3).map((item) => (
               <Link
                 key={item.id}

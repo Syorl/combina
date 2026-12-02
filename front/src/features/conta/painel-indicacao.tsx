@@ -80,7 +80,7 @@ export function PainelIndicacaoConta({ dados }: { dados: PainelIndicacao }) {
         <strong className="font-bold text-combina-dark">R$ 50 em créditos</strong>.
       </p>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
         <div className="flex flex-col justify-between gap-2 rounded-2xl border border-combina-border-base bg-combina-background p-4">
           <span className="text-xs font-bold text-combina-text-muted">Seu código de indicação</span>
           <div className="flex items-center justify-between gap-2">

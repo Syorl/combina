@@ -151,7 +151,7 @@ export function JornadaEvento({
         </div>
       </ViewTransition>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
         <section aria-label="Próximos passos" className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card">
           <h2 className="font-display text-xl font-bold tracking-[-0.3px]">Próximos passos</h2>
           {passos.length === 0 ? (

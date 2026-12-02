@@ -123,7 +123,7 @@ export default async function DetalheEvento({ params, searchParams }: { params: 
           </div>
 
           {recEvento.fornecedoresSugeridos.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {recEvento.fornecedoresSugeridos.map((f) => (
                 <Link
                   key={f.id}

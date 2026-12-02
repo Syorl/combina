@@ -97,7 +97,7 @@ export function FormCriarGrupo({
             </span>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
             {listaFornecedores.map((f) => {
               const marcado = selecionados.includes(f.id);
               return (

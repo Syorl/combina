@@ -29,10 +29,13 @@ export default async function MeusPedidosAgora() {
   return (
     <Pagina
       titulo="Meus pedidos Agora"
+      // Uma ação principal por tela: com a lista vazia, quem chama é o próprio estado vazio.
       acoes={
-        <Link href="/agora" className={classeBotao}>
-          Pedir agora
-        </Link>
+        pedidos.length > 0 ? (
+          <Link href="/agora" className={classeBotao}>
+            Pedir agora
+          </Link>
+        ) : undefined
       }
     >
       {!r.ok ? (

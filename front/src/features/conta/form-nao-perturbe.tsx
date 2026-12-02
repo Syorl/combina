@@ -21,7 +21,7 @@ export function FormNaoPerturbe({ inicial }: { inicial: PreferenciaNaoPerturbe }
             rotulo="Não perturbe"
             descricao="Durante o período, push e e-mail não saem; no fim você recebe um resumo único. Pedidos do Agora chegam normalmente enquanto sua loja estiver aberta."
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
             <CampoHora id="inicio" name="inicio" rotulo="De" required defaultValue={estado.campos?.inicio ?? inicial.inicio} />
             <CampoHora id="fim" name="fim" rotulo="Até" required defaultValue={estado.campos?.fim ?? inicial.fim} />
           </div>

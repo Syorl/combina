@@ -131,7 +131,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
           <Vazio icone="documento">Os pedidos concluídos, recusados e cancelados aparecem aqui.</Vazio>
         )
       ) : (
-        <ul aria-label={aba === 'andamento' ? 'Pedidos em andamento' : 'Histórico de pedidos'} className="grid gap-3 lg:grid-cols-2">
+        <ul aria-label={aba === 'andamento' ? 'Pedidos em andamento' : 'Histórico de pedidos'} className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
           {lista.map((p) => (
             <li key={p.id}>
               <Ingresso

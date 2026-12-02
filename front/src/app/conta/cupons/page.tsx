@@ -32,7 +32,7 @@ export default async function Cupons() {
           Você ainda não tem cupons. Eles chegam pelas lojas do Agora e pelo programa de indicação.
         </Vazio>
       ) : (
-        <ul aria-label="Seus cupons" className="grid gap-3 md:grid-cols-2">
+        <ul aria-label="Seus cupons" className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {cupons.map((c) => (
             <li key={c.id} className="flex items-center gap-4 rounded-[24px] bg-combina-surface p-4 shadow-card">
               <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-combina-primary-light text-combina-primary-dark">

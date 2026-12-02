@@ -113,7 +113,7 @@ export default async function Perfil() {
         </div>
       </section>
 
-      <nav aria-label="Áreas da conta" className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <nav aria-label="Áreas da conta" className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2 lg:items-start">
         <ListaPerfil itens={principais} rotulo="Sua conta" />
         <div className="flex flex-col gap-5">
           <ListaPerfil itens={outras} rotulo="Atalhos e privacidade" />

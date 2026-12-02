@@ -131,7 +131,7 @@ export default async function PaginaFornecedor({
             {fornecedor.servicos.length === 0 ? (
               <Vazio icone="caixa">Este fornecedor ainda não cadastrou serviços.</Vazio>
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                 {fornecedor.servicos.map((x) => (
                   <li key={x.id} className="flex flex-col gap-1.5 rounded-2xl bg-combina-background p-4">
                     <span className="text-xs font-bold text-combina-primary-dark">{CATEGORIAS[x.categoria]}</span>

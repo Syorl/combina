@@ -94,7 +94,7 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
     <Pagina titulo="Contrato">
       {recem ? <Celebracao titulo="Combinou." texto={`O contrato com ${souOrganizador ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome} foi aceito pelos dois lados.`} /> : null}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         {/* Painel das assinaturas: primeiro no celular, ao lado (fixo) no computador. */}
         <aside aria-label="Aceites" className="flex flex-col gap-4 rounded-[28px] bg-combina-surface p-5 shadow-card lg:sticky lg:top-6 lg:order-2">
           <div className="flex justify-center pt-1">
@@ -129,7 +129,7 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
 
           <div className="px-5 py-6 md:px-8 md:py-8">
             <Clausula n={1} titulo="As partes">
-              <dl className="grid gap-3 sm:grid-cols-2">
+              <dl className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl bg-combina-background p-4">
                   <dt className="text-xs font-bold text-combina-text-muted">Contratante (organizador)</dt>
                   <dd className="mt-0.5 font-bold">{c.evento.organizador.nome}</dd>
@@ -159,7 +159,7 @@ export async function TelaContrato({ id: idBruto, visao }: { id: string; visao: 
               <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-full bg-combina-border-light">
                 <span className="block h-full bg-combina-primary" style={{ width: `${sinalPct}%` }} />
               </div>
-              <dl className="grid gap-3 sm:grid-cols-2">
+              <dl className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
                 <div className="flex flex-col pl-[18px]">
                   <dt className="relative text-sm text-combina-text-muted">
                     <span aria-hidden="true" className="absolute -left-[18px] top-1.5 block size-2.5 rounded-full bg-combina-primary" />

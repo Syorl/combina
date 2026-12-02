@@ -242,7 +242,7 @@ function Frase({ filtros }: { filtros: FiltrosAgora }) {
                   );
                 })}
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
                 <CampoNumero id="rascunho-pessoas" rotulo="Pessoas" min={1} max={500} value={rascunho.pessoas ?? ''} onChange={(v) => setRascunho((r) => (r ? { ...r, pessoas: v ? Number(v) : null } : r))} />
                 <CampoHora id="rascunho-horario" rotulo="Para quando" value={hora} onChange={definirHora} limpavel />
                 <Selecao
@@ -356,7 +356,7 @@ function Calculadora({ filtros }: { filtros: FiltrosAgora }) {
         </h2>
         <p className="text-sm text-combina-text-muted">Uma conta rápida para não faltar nem sobrar.</p>
       </div>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
         <Passo rotulo="Pessoas" valor={pessoas} min={1} max={200} aoMudar={setPessoas} sufixo="" />
         <Passo rotulo="Horas" valor={horas} min={1} max={12} aoMudar={setHoras} sufixo="h" />
       </div>

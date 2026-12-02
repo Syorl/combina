@@ -256,7 +256,7 @@ export function AbertosPerto({ abertos, filtros, local }: { abertos: FornecedorA
       ) : vista === 'radar' ? (
         <Radar abertos={abertos} filtros={filtros} />
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {abertos.map((f, i) => (
             <CartaoAberto key={f.id} f={f} filtros={filtros} indice={i} />
           ))}
