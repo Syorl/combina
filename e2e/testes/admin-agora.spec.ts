@@ -16,14 +16,14 @@ test.describe('Admin Combina Agora', () => {
     await expect(page.getByRole('heading', { name: 'Combina Agora', level: 1 })).toBeVisible();
 
     // Verifica que as abas estão visíveis
-    await expect(page.getByRole('link', { name: 'Ao vivo' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Métricas' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Qualidade' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Exportação' })).toBeVisible();
+    await expect(page.getByLabel('Abas do painel Combina Agora').getByRole('link', { name: 'Ao vivo' })).toBeVisible();
+    await expect(page.getByLabel('Abas do painel Combina Agora').getByRole('link', { name: 'Métricas' })).toBeVisible();
+    await expect(page.getByLabel('Abas do painel Combina Agora').getByRole('link', { name: 'Qualidade' })).toBeVisible();
+    await expect(page.getByLabel('Abas do painel Combina Agora').getByRole('link', { name: 'Exportação' })).toBeVisible();
 
     // Verifica painel ao vivo com os contadores e seções
-    await expect(page.getByText('Fornecedores abertos')).toBeVisible();
-    await expect(page.getByText('Pedidos hoje')).toBeVisible();
+    await expect(page.getByText('Fornecedores abertos', { exact: true })).toBeVisible();
+    await expect(page.getByText('Pedidos hoje', { exact: true })).toBeVisible();
 
     // Se houver fornecedor aberto, testa pausar
     const botaoPausar = page.getByRole('button', { name: 'Pausar Agora' }).first();
@@ -37,17 +37,17 @@ test.describe('Admin Combina Agora', () => {
     }
 
     // Navega para aba Métricas e confere mapa de calor SVG
-    await page.getByRole('link', { name: 'Métricas' }).click();
+    await page.getByLabel('Abas do painel Combina Agora').getByRole('link', { name: 'Métricas' }).click();
     await expect(page).toHaveURL(/aba=metricas/);
     await expect(page.getByRole('heading', { name: 'Mapa de calor por bairro' })).toBeVisible();
 
     // Navega para aba Qualidade
-    await page.getByRole('link', { name: 'Qualidade' }).click();
+    await page.getByLabel('Abas do painel Combina Agora').getByRole('link', { name: 'Qualidade' }).click();
     await expect(page).toHaveURL(/aba=qualidade/);
     await expect(page.getByRole('heading', { name: /Fornecedores com alta recusa/i })).toBeVisible();
 
     // Navega para aba Exportação
-    await page.getByRole('link', { name: 'Exportação' }).click();
+    await page.getByLabel('Abas do painel Combina Agora').getByRole('link', { name: 'Exportação' }).click();
     await expect(page).toHaveURL(/aba=exportar/);
     await expect(page.getByRole('link', { name: 'Baixar CSV de Pedidos' })).toBeVisible();
   });
