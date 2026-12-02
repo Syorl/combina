@@ -17,7 +17,9 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 | f11-02 | Preparo do deploy: Firebase App Hosting + Cloud Run + Postgres + Storage | Neon-2 (Argon) | ✅ (roteiro em docs/deploy-firebase.md) |
 | f11-03 | Redesign das telas de cliente e fornecedor (visual próprio) | a definir | ✅ fases A, B (cliente), C (fornecedor) e D (público/auth/admin) |
 | f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-firebase.md` | ⏳ o usuário ainda não tem projeto; o Antigravity dele cria e vincula |
-| f9-05 | Polimento final: acessibilidade, Lighthouse | — | ⏳ último, depois do redesign |
+| f11-06 | Passada de segurança final (código da f11) | Neon-2 (Argon) | ✅ (1 alta, 7 médias corrigidas) |
+| f11-05 | Estabilizar testes (a: datas fixas, b: admin Agora, c: e2e do redesign) | Neon-1 / Neon-2 / Claude | 🔄 b ✅ |
+| f9-05 | Polimento final: acessibilidade, Lighthouse | — | 🔄 Neon-2 (Argon) |
 | vídeo | Vídeo de apresentação no Remotion | — | ⏳ depois do redesign; se faltar tempo, gravação de tela |
 | N2, N9 | Comparador com votação e calendário de demanda | — | ✂️ cortados pelo prazo |
 
