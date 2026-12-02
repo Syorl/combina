@@ -7,7 +7,20 @@ export function normalizarOrigensPermitidas(frontUrl: string, extras?: string): 
   const unicas = new Set<string>();
   for (const item of brutas) {
     const limpa = item.trim().replace(/\/+$/, '');
-    if (limpa) unicas.add(limpa);
+    if (!limpa) continue;
+    if (limpa === '*') {
+      throw new Error('Origem curinga "*" não é permitida em FRONT_URL / CORS_ORIGENS_EXTRAS.');
+    }
+    let url: URL;
+    try {
+      url = new URL(limpa);
+    } catch {
+      throw new Error(`Origem inválida em FRONT_URL / CORS_ORIGENS_EXTRAS: "${limpa}".`);
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      throw new Error(`Protocolo de origem não permitido em FRONT_URL / CORS_ORIGENS_EXTRAS: "${limpa}".`);
+    }
+    unicas.add(url.origin);
   }
   return [...unicas];
 }

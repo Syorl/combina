@@ -113,8 +113,11 @@ export async function listarFornecedores(filtro: { municipioId: number; categori
   return { falhou: !r.ok, pagina: r.dados };
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function buscarLoja(id: string): Promise<{ status: number; loja: FornecedorVitrine | null }> {
-  const r = await buscarPublica<FornecedorVitrine>(`/publico/fornecedores/${id}`);
+  if (!UUID_RE.test(id)) return { status: 404, loja: null };
+  const r = await buscarPublica<FornecedorVitrine>(`/publico/fornecedores/${encodeURIComponent(id)}`);
   return { status: r.status, loja: r.dados };
 }
 
