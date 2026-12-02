@@ -229,6 +229,13 @@ describe('DemoService — Regras e Segurança do Modo Demonstração', () => {
       expect(res.ok).toBe(true);
       expect(res.cenario.propostasCompararQtd).toBe(3);
       expect(res.cenario.adminAtencaoItensQtd).toBeGreaterThanOrEqual(1);
+      expect(prismaMock.evento.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            nome: 'Aniversário 30 Anos da Marina',
+          }),
+        }),
+      );
       expect(prismaMock.evento.create).toHaveBeenCalled();
       expect(prismaMock.contratacao.create).toHaveBeenCalled();
       expect(prismaMock.grupoAgora.create).toHaveBeenCalled();

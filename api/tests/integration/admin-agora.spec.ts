@@ -223,6 +223,65 @@ describe('Admin Combina Agora (Integração HTTP)', () => {
     });
   });
 
+  describe('GET /admin/agora/qualidade', () => {
+    it('deve retornar fornecedoresAtencao, avaliacoesItensDenunciadas e ofertasAtivas', async () => {
+      const pedido = await prisma.pedidoAgora.create({
+        data: {
+          clienteId: usuarioOrgId,
+          perfilFornecedorId: perfilFornId,
+          modo: ModoPedidoAgora.ENTREGA,
+          status: StatusPedidoAgora.RECUSADO,
+          subtotal: 90.0,
+          total: 90.0,
+          endereco: 'Rua Augusta, 200',
+        },
+      });
+
+      const itemAgora = await prisma.itemAgora.create({
+        data: {
+          perfilFornecedorId: perfilFornId,
+          categoria: CategoriaAgora.COMIDA,
+          nome: 'Combo Salgados',
+          preco: 90.0,
+        },
+      });
+
+      await prisma.avaliacaoItem.create({
+        data: {
+          itemAgoraId: itemAgora.id,
+          pedidoAgoraId: pedido.id,
+          autorId: usuarioOrgId,
+          nota: 1,
+          comentario: 'Chegou atrasado',
+        },
+      });
+
+      await prisma.ofertaAgora.create({
+        data: {
+          perfilFornecedorId: perfilFornId,
+          titulo: 'Oferta Relâmpago Teste',
+          descricao: 'Desconto válido hoje',
+          precoPromocional: 65.0,
+          descontoPercentual: 25,
+          validaAte: new Date(Date.now() + 3600000),
+          ativa: true,
+        },
+      });
+
+      const res = await request(app.getHttpServer())
+        .get('/admin/agora/qualidade')
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .expect(200);
+
+      expect(Array.isArray(res.body.fornecedoresAtencao)).toBe(true);
+      expect(Array.isArray(res.body.avaliacoesItensDenunciadas)).toBe(true);
+      expect(Array.isArray(res.body.ofertasAtivas)).toBe(true);
+      expect(res.body.fornecedoresAtencao.some((f: any) => f.id === perfilFornId)).toBe(true);
+      expect(res.body.avaliacoesItensDenunciadas.some((a: any) => a.itemNome === 'Combo Salgados')).toBe(true);
+      expect(res.body.ofertasAtivas.some((o: any) => o.titulo === 'Oferta Relâmpago Teste')).toBe(true);
+    });
+  });
+
   describe('Moderação e Auditoria', () => {
     it('POST /admin/agora/fornecedores/:id/pausar deve fechar disponibilidade, notificar e registrar auditoria', async () => {
       await prisma.disponibilidadeAgora.create({
