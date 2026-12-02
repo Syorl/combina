@@ -39,7 +39,8 @@ function cabecalhosSeguranca(): Array<{ key: string; value: string }> {
     lista.push({ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' });
   }
 
-  // Em produção (App Hosting / Cloud Run, sem nginx na frente), o próprio Next envia a CSP.
+  // Em produção (Vercel / App Hosting / Cloud Run, sem nginx na frente), o próprio Next envia a CSP,
+  // liberando `https://` e `wss://` do domínio da API (ex.: Render) em `connect-src`.
   // No deploy em VPS atrás do nginx, defina CSP_NO_NEXT=false para evitar cabeçalho duplicado.
   if (emProducao && process.env.CSP_NO_NEXT !== 'false') {
     lista.push({
@@ -63,7 +64,8 @@ function cabecalhosSeguranca(): Array<{ key: string; value: string }> {
 }
 
 const config: NextConfig = {
-  output: 'standalone',
+  // Na Vercel (VERCEL=1) usa o output nativo; em Docker/App Hosting/Cloud Run mantém `standalone`.
+  output: process.env.VERCEL ? undefined : 'standalone',
   poweredByHeader: false,
   async headers() {
     const seguranca = cabecalhosSeguranca();

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
+import { obterTicketSocket } from '@/features/chat/actions';
 import { CartaoNumero, Secao, Selo, Vazio } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
 import { atualizarAoVivoAgora, pausarFornecedorAgora } from './actions';
@@ -108,25 +109,45 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
   };
 
   useEffect(() => {
-    // 1. Inicia conexão Socket.io
+    // 1. Inicia conexão Socket.io autenticada com ticket de uso único (funciona cross-domain sem cookie de terceiro)
+    let encerrado = false;
     let socket: Socket | null = null;
-    try {
-      socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || undefined, {
-        path: '/socket.io',
-        transports: ['websocket', 'polling'],
-        autoConnect: true,
-      });
 
-      socket.on('agora:pedido', () => {
-        void recarregar();
-      });
+    async function conectar() {
+      try {
+        const primeiro = await obterTicketSocket();
+        if (encerrado || !primeiro.ok) return;
+        let ticketInicial: string | null = primeiro.ticket;
+        socket = io(primeiro.url || undefined, {
+          path: '/socket.io',
+          transports: ['websocket'],
+          reconnection: true,
+          reconnectionDelay: 1000,
+          reconnectionDelayMax: 10_000,
+          auth: (entregar) => {
+            if (ticketInicial) {
+              const t = ticketInicial;
+              ticketInicial = null;
+              entregar({ ticket: t });
+              return;
+            }
+            void obterTicketSocket().then((r) => entregar(r.ok ? { ticket: r.ticket } : {}));
+          },
+        });
 
-      socket.on('agora:chamado', () => {
-        void recarregar();
-      });
-    } catch {
-      // Ignora falhas de socket em ambientes sem gateway
+        socket.on('agora:pedido', () => {
+          void recarregar();
+        });
+
+        socket.on('agora:chamado', () => {
+          void recarregar();
+        });
+      } catch {
+        // Ignora falhas de socket em ambientes sem gateway
+      }
     }
+
+    void conectar();
 
     // 2. Polling suave como garantia a cada 8 segundos
     const intervalo = setInterval(() => {
@@ -134,6 +155,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
     }, 8000);
 
     return () => {
+      encerrado = true;
       clearInterval(intervalo);
       if (socket) {
         socket.disconnect();
