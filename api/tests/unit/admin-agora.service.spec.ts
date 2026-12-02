@@ -184,6 +184,55 @@ describe('AdminAgoraService (Unitário)', () => {
     });
   });
 
+  describe('obterQualidade', () => {
+    it('deve retornar fornecedoresAtencao, avaliacoesItensDenunciadas e ofertasAtivas', async () => {
+      const agora = new Date();
+      repository.obterFornecedoresComContagens.mockResolvedValue([
+        {
+          id: 'forn-1',
+          nomeComercial: 'Pizzaria Teste',
+          bairro: { nome: 'Pinheiros' },
+          disponibilidadeAgora: { aberto: true, abertoAte: new Date(agora.getTime() + 3600_000) },
+          pedidosAgora: [
+            { id: 'p-1', status: StatusPedidoAgora.RECUSADO },
+            { id: 'p-2', status: StatusPedidoAgora.CONCLUIDO },
+          ],
+        } as any,
+      ]);
+      repository.obterAvaliacoesItensDenunciadas.mockResolvedValue([
+        {
+          id: 'av-item-1',
+          nota: 1,
+          comentario: 'Produto chegou frio',
+          motivoDenuncia: 'Nota baixa crítica',
+          criadoEm: agora,
+          ocultadaEm: null,
+          autor: { id: 'usr-1', nome: 'Marina Alves' },
+          itemAgora: { nome: 'Pizza Calabresa', perfilFornecedor: { id: 'forn-1', nomeComercial: 'Pizzaria Teste' } },
+        } as any,
+      ]);
+      repository.obterOfertasAtivas.mockResolvedValue([
+        {
+          id: 'of-1',
+          titulo: 'Combo Noite',
+          precoPromocional: { toString: () => '49.90' },
+          descontoPercentual: 20,
+          validaAte: new Date(agora.getTime() + 1800_000),
+          perfilFornecedor: { id: 'forn-1', nomeComercial: 'Pizzaria Teste' },
+        } as any,
+      ]);
+
+      const res = await service.obterQualidade();
+
+      expect(res.fornecedoresAtencao).toHaveLength(1);
+      expect(res.fornecedoresAtencao[0].taxaProblemaPct).toBe(50);
+      expect(res.avaliacoesItensDenunciadas).toHaveLength(1);
+      expect(res.avaliacoesItensDenunciadas[0].itemNome).toBe('Pizza Calabresa');
+      expect(res.ofertasAtivas).toHaveLength(1);
+      expect(res.ofertasAtivas[0].precoPromocional).toBe('49.90');
+    });
+  });
+
   describe('Ações de Moderação e Auditoria', () => {
     it('pausarFornecedor deve fechar disponibilidade, notificar e auditar', async () => {
       repository.buscarPerfilFornecedorPorId.mockResolvedValue({
