@@ -19,7 +19,7 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 | f11-07 | Deploy grátis 24/7 sem cartão: Vercel + Render + Neon + Supabase Storage + UptimeRobot | Neon-4 (Antigravity2) | 🔄 |
 | f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-gratis.md` | ⏳ depois da f11-07 |
 | f11-06 | Passada de segurança final (código da f11) | Neon-2 (Argon) | ✅ (1 alta, 7 médias corrigidas) |
-| f11-05 | Estabilizar testes (a: datas fixas, b: admin Agora, c: e2e do redesign) | Neon-1 / Neon-2 / Claude | 🔄 b ✅ |
+| f11-05 | Estabilizar testes (a: datas fixas, b: admin Agora, c: e2e do redesign) | Neon-1 / Neon-2 / Claude | ✅ a, b e c (+ IDOR da divisão do grupo corrigido) |
 | f9-05 | Polimento final: acessibilidade, Lighthouse | — | 🔄 Neon-2 (Argon) |
 | vídeo | Vídeo de apresentação no Remotion | — | ⏳ depois do redesign; se faltar tempo, gravação de tela |
 | N2, N9 | Comparador com votação e calendário de demanda | — | ✂️ cortados pelo prazo |
