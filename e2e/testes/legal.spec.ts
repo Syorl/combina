@@ -28,7 +28,7 @@ test.describe('páginas legais e aviso de cookies', () => {
     await abrir(page, '/termos');
     const aviso = page.getByRole('complementary', { name: 'Aviso de cookies' });
     await expect(aviso).toBeVisible();
-    await expect(aviso.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute('href', '/privacidade#cookies');
+    await expect(aviso.getByRole('link', { name: 'Privacidade', exact: true })).toHaveAttribute('href', '/privacidade#cookies');
     await aviso.getByRole('button', { name: 'Entendi' }).click();
     await expect(aviso).toBeHidden();
     await page.reload();
