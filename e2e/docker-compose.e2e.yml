@@ -20,7 +20,9 @@ services:
   api:
     build: ../api
     environment:
-      NODE_ENV: test
+      # development, e não test: com NODE_ENV=test o ModoDemoService do Agora não liga o loop (o valor test fica para o
+      # Jest), e com production o /dev/demo da tela /demo fica bloqueado.
+      NODE_ENV: development
       PORT: "4000"
       DATABASE_URL: postgresql://e2e:e2e@database:5432/e2e
       JWT_SECRET: ${E2E_JWT_SECRET:?defina E2E_JWT_SECRET}
