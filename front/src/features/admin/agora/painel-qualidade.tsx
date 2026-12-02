@@ -99,7 +99,7 @@ function ModalAcaoFornecedor({
 }
 
 function LinhaAvaliacaoDenunciada({ avaliacao }: { avaliacao: AvaliacaoDenunciada }) {
-  const [oculta, setOculta] = useState(false);
+  const [oculta, setOculta] = useState(Boolean(avaliacao.ocultada));
   const [estado, acao, pendente] = useActionState(
     async (_: unknown, formData: FormData) => {
       const res = await ocultarAvaliacaoAgora(avaliacao.id, {}, formData);
@@ -125,7 +125,7 @@ function LinhaAvaliacaoDenunciada({ avaliacao }: { avaliacao: AvaliacaoDenunciad
         <div className="flex items-center gap-2">
           <span className="font-bold text-combina-dark">★ {avaliacao.nota}/5</span>
           <span className="text-xs text-combina-text-muted">
-            Por {avaliacao.autorNome} para {avaliacao.fornecedorNome}
+            {avaliacao.itemNome ? `${avaliacao.itemNome} · ` : ''}Por {avaliacao.autorNome} para {avaliacao.fornecedorNome}
           </span>
         </div>
         <Selo cor="vermelho">Denunciada</Selo>
@@ -137,7 +137,7 @@ function LinhaAvaliacaoDenunciada({ avaliacao }: { avaliacao: AvaliacaoDenunciad
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-combina-text-subtle">
         <span>
-          <strong>Motivo da denúncia:</strong> {avaliacao.motivoDenuncia}
+          <strong>Motivo da denúncia:</strong> {avaliacao.motivoDenuncia ?? 'Avaliação sinalizada para revisão'}
         </span>
         <form action={acao} className="flex items-center gap-2">
           <input type="hidden" name="motivo" value="Moderação admin: violação de diretrizes" />
@@ -221,11 +221,15 @@ export function PainelQualidade({ dados }: Props) {
     tipo: 'advertir' | 'pausar';
   } | null>(null);
 
+  const fornecedoresAtencao = dados.fornecedoresAtencao ?? [];
+  const avaliacoesDenunciadas = dados.avaliacoesItensDenunciadas ?? [];
+  const ofertasAtivas = dados.ofertasAtivas ?? [];
+
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Fornecedores que exigem atenção */}
       <Secao
-        titulo={`Fornecedores com alta recusa ou expiração (${dados.fornecedoresAtencao.length})`}
+        titulo={`Fornecedores com alta recusa ou expiração (${fornecedoresAtencao.length})`}
         descricao="Fornecedores com índice problemático de cancelamentos, recusas ou expirações no Agora."
       >
         {acaoFornecedor ? (
@@ -236,7 +240,7 @@ export function PainelQualidade({ dados }: Props) {
           />
         ) : null}
 
-        {dados.fornecedoresAtencao.length === 0 ? (
+        {fornecedoresAtencao.length === 0 ? (
           <Vazio icone="loja">Nenhum fornecedor com taxas críticas no momento.</Vazio>
         ) : (
           <div className="overflow-x-auto">
@@ -252,7 +256,7 @@ export function PainelQualidade({ dados }: Props) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-combina-border-light">
-                {dados.fornecedoresAtencao.map((f) => (
+                {fornecedoresAtencao.map((f) => (
                   <tr key={f.id} className="hover:bg-combina-background/50">
                     <td className="py-3 pr-3 font-bold text-combina-dark">
                       {f.nomeComercial}
@@ -299,14 +303,14 @@ export function PainelQualidade({ dados }: Props) {
 
       {/* 2. Avaliações denunciadas de itens */}
       <Secao
-        titulo={`Avaliações de itens denunciadas (${dados.avaliacoesDenunciadas.length})`}
+        titulo={`Avaliações de itens denunciadas (${avaliacoesDenunciadas.length})`}
         descricao="Denúncias registradas por usuários ou fornecedores para revisão e ocultação preventiva."
       >
-        {dados.avaliacoesDenunciadas.length === 0 ? (
+        {avaliacoesDenunciadas.length === 0 ? (
           <Vazio icone="escudo">Nenhuma avaliação denunciada pendente de moderação.</Vazio>
         ) : (
           <ul className="flex flex-col gap-3">
-            {dados.avaliacoesDenunciadas.map((a) => (
+            {avaliacoesDenunciadas.map((a) => (
               <LinhaAvaliacaoDenunciada key={a.id} avaliacao={a} />
             ))}
           </ul>
@@ -315,10 +319,10 @@ export function PainelQualidade({ dados }: Props) {
 
       {/* 3. Ofertas relâmpago ativas */}
       <Secao
-        titulo={`Ofertas relâmpago ativas (${dados.ofertasAtivas.length})`}
+        titulo={`Ofertas relâmpago ativas (${ofertasAtivas.length})`}
         descricao="Promoções temporárias atualmente visíveis na vitrine do Combina Agora."
       >
-        {dados.ofertasAtivas.length === 0 ? (
+        {ofertasAtivas.length === 0 ? (
           <Vazio icone="caixa">Nenhuma oferta relâmpago ativa no momento.</Vazio>
         ) : (
           <div className="overflow-x-auto">
@@ -333,7 +337,7 @@ export function PainelQualidade({ dados }: Props) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-combina-border-light">
-                {dados.ofertasAtivas.map((o) => (
+                {ofertasAtivas.map((o) => (
                   <LinhaOfertaAtiva key={o.id} oferta={o} />
                 ))}
               </tbody>
