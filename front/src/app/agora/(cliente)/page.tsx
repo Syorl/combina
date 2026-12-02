@@ -10,7 +10,10 @@ import { chamarApi } from '@/lib/api';
 import { lerLocal } from '@/lib/local';
 import type { ComboAgora } from '@/types/agora-cliente';
 
-export const metadata: Metadata = { title: 'Pra agora' };
+export const metadata: Metadata = {
+  title: 'Pra agora',
+  description: 'Comida, bebida, gelo, som ou uma mesa no bar, de quem está aberto perto de você e entrega hoje.',
+};
 
 type Busca = { categoria?: string; modo?: string; combo?: string; pessoas?: string; horario?: string; vista?: string };
 
@@ -79,8 +82,8 @@ export default async function Agora({ searchParams }: { searchParams: Promise<Bu
 
       <section className="flex flex-col items-start gap-3 rounded-[28px] bg-combina-dark p-6 text-white md:flex-row md:items-center md:justify-between md:p-8">
         <div>
-          <h2 className="font-display text-xl font-bold">Sem tempo de escolher?</h2>
-          <p className="text-sm opacity-80">Mande um pedido aberto para até 8 fornecedores. O primeiro que aceitar leva.</p>
+          <h2 className="font-display text-xl font-bold !text-white">Sem tempo de escolher?</h2>
+          <p className="text-sm text-white/85">Mande um pedido aberto para até 8 fornecedores. O primeiro que aceitar leva.</p>
         </div>
         <Link href={`/agora/chamado${filtros.categoria ? `?categorias=${filtros.categoria}` : ''}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-combina-primary px-5 font-bold text-combina-on-primary hover:bg-combina-primary-hover">
           <Icone nome="usuarios" tamanho={18} /> Mandar pedido aberto

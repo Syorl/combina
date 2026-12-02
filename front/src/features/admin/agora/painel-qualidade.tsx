@@ -243,7 +243,7 @@ export function PainelQualidade({ dados }: Props) {
         {fornecedoresAtencao.length === 0 ? (
           <Vazio icone="loja">Nenhum fornecedor com taxas críticas no momento.</Vazio>
         ) : (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela de fornecedores com alta recusa ou expiração" className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-combina-primary">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-combina-border-focus text-xs font-bold text-combina-text-subtle">
                 <tr>
@@ -325,7 +325,7 @@ export function PainelQualidade({ dados }: Props) {
         {ofertasAtivas.length === 0 ? (
           <Vazio icone="caixa">Nenhuma oferta relâmpago ativa no momento.</Vazio>
         ) : (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela de ofertas relâmpago ativas" className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-combina-primary">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-combina-border-focus text-xs font-bold text-combina-text-subtle">
                 <tr>

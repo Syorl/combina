@@ -26,7 +26,7 @@ export function ProximoPasso({ passos }: { passos: Passo[] }) {
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-display font-bold">{p.titulo}</span>
-                <span className={`text-sm ${i === 0 ? 'opacity-90' : 'text-combina-text-muted'}`}>{p.detalhe}</span>
+                <span className={`text-sm ${i === 0 ? '' : 'text-combina-text-muted'}`}>{p.detalhe}</span>
               </span>
               <Icone nome="chevronDireita" tamanho={18} />
             </Link>

@@ -57,10 +57,10 @@ export function MenuConta({
         type="button"
         onClick={() => setAberto(true)}
         aria-haspopup="dialog"
-        aria-label={`Menu da conta de ${nome}`}
         data-testid="botao-menu-conta"
         className="flex min-h-11 items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-combina-background"
       >
+        <span className="sr-only">Menu da conta de {nome} </span>
         <Avatar nome={nome} fotoUrl={fotoUrl} />
         {mostrarNota ? (
           <SeloNota

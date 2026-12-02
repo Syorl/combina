@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!ehUuid(id)) return { title: 'Cardápio de hoje' };
   return {
     title: 'Cardápio de hoje · Combina Agora',
+    description: 'Peça comida, bebida, gelo e serviços para hoje com entrega ou retirada.',
     openGraph: {
       type: 'website',
       locale: 'pt_BR',

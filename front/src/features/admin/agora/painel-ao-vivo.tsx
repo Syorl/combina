@@ -234,7 +234,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
         {dados.pedidosHoje.recentes.length === 0 ? (
           <Vazio icone="caixa">Nenhum pedido realizado hoje até o momento.</Vazio>
         ) : (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela de pedidos de hoje" className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-combina-primary">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-combina-border-focus text-xs font-bold text-combina-text-subtle">
                 <tr>
@@ -313,7 +313,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
               />
             ) : null}
 
-            <div className="overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Tabela de fornecedores abertos agora" className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-combina-primary">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-combina-border-focus text-xs font-bold text-combina-text-subtle">
                   <tr>
@@ -368,7 +368,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
         {dados.chamadosEmAndamento.length === 0 ? (
           <Vazio icone="inbox">Nenhum chamado aberto recebendo propostas no momento.</Vazio>
         ) : (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="Tabela de chamados em andamento" className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-combina-primary">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-combina-border-focus text-xs font-bold text-combina-text-subtle">
                 <tr>
