@@ -9,12 +9,13 @@ import { Contador } from '@/components/ui/contador';
 import { Secao, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
 import { Banner, CartaoLojaLinha, CartaoLojaMini, CategoriaRedonda, SecaoHorizontal, type DadosLoja } from '@/components/ui/vitrine';
+import { CartaoCombo } from '@/features/combos/cartao-combo';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { diasAte } from '@/features/eventos/jornada';
 import { chamarApi } from '@/lib/api';
 import { CATEGORIAS, formatarBRL, formatarData, rotuloDistancia } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
-import type { Categoria, Contratacao, ConvitePendente, Evento, EventoDaEquipe, FornecedorPublico, ItemFavorito, MeusCreditos, Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
+import type { Categoria, Combo, Contratacao, ConvitePendente, Evento, EventoDaEquipe, FornecedorPublico, ItemFavorito, MeusCreditos, Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
 
 /** Só o que o Início usa de `/agora/abertos` e `/agora/ofertas` (contrato em docs/combina-agora.md). */
 interface AbertoAgora {
@@ -75,7 +76,7 @@ function deFornecedor(f: FornecedorPublico): DadosLoja {
 export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string }) {
   const local = await lerLocal();
   const porLocal = local ? { municipioId: local.codigo, ...(local.bairro ? { bairroId: local.bairro.id } : {}) } : {};
-  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas, favoritos, perto, abertos, ofertas] = await Promise.all([
+  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas, favoritos, perto, abertos, ofertas, combosR] = await Promise.all([
     chamarApi<ConvitePendente[]>('/convites'),
     chamarApi<EventoDaEquipe[]>('/eventos/equipe'),
     chamarApi<PaginaApi<Evento>>('/eventos', { query: { porPagina: 3 } }),
@@ -86,7 +87,9 @@ export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string
     local ? chamarApi<PaginaApi<FornecedorPublico>>('/fornecedores', { query: { municipioId: local.codigo, porPagina: 12 } }) : null,
     local ? chamarApi<unknown>('/agora/abertos', { query: porLocal }) : null,
     local ? chamarApi<unknown>('/agora/ofertas', { query: porLocal }) : null,
+    chamarApi<Combo[]>('/combos', { query: { municipioId: local?.codigo, limite: 8 } }),
   ]);
+  const combos = combosR.ok && Array.isArray(combosR.dados) ? combosR.dados : [];
 
   const saldoCredito = creditos.ok ? creditos.dados?.saldoDisponivel : undefined;
   const listaContratacoes = contratacoes.ok ? (contratacoes.dados?.dados ?? []) : [];
@@ -239,6 +242,16 @@ export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string
                 taxa: taxa(a),
               }}
             />
+          ))}
+        </SecaoHorizontal>
+      ) : null}
+
+      {combos.length > 0 ? (
+        <SecaoHorizontal titulo="Combos de parceiros">
+          {combos.slice(0, 6).map((c) => (
+            <li key={c.id} className="w-[82%] sm:w-[48%] md:w-80">
+              <CartaoCombo combo={c} />
+            </li>
           ))}
         </SecaoHorizontal>
       ) : null}

@@ -36,6 +36,8 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
             ['Data do evento', formatarData(s.evento.data)],
             ['Serviço', s.servico?.titulo ?? '—'],
             ['Mensagem', s.mensagem],
+            ...(s.combo ? ([['Combo', <Link key="c" href={`/organizador/combos/${s.combo.id}`} className={classeLink}>{s.combo.nome} ({s.combo.descontoPercentual}% de desconto)</Link>]] as Array<[string, React.ReactNode]>) : []),
+            ...(s.moodboardAnexado ? ([['Moodboard', <Link key="m" href={`/organizador/eventos/${s.evento.id}/moodboard`} className={classeLink}>Anexado: o fornecedor vê as suas referências</Link>]] as Array<[string, React.ReactNode]>) : []),
             ...(s.motivoRecusa ? ([['Motivo da recusa', s.motivoRecusa]] as Array<[string, string]>) : []),
           ]}
         />
@@ -66,6 +68,7 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
                       {STATUS_PROPOSTA[p.status]}
                     </Selo>
                   </div>
+                  {p.descontoComboPercentual ? <p className="text-xs font-bold text-combina-primary-dark">Já com {p.descontoComboPercentual}% de desconto do combo</p> : null}
                   <p className="text-sm">{p.descricao}</p>
                   <dl className="grid grid-cols-3 gap-2 rounded-xl bg-combina-background p-3 text-sm">
                     <div><dt className="text-combina-text-muted">Sinal ({p.percentualSinal}%)</dt><dd className="font-bold">{formatarBRL(p.valorSinal)}</dd></div>

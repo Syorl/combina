@@ -28,7 +28,7 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
-    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons', '/fornecedor/combos'] },
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
@@ -178,7 +178,7 @@ const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
     { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
-    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons', '/fornecedor/combos'] },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/conta', rotulo: 'Perfil', icone: 'usuario', tambem: ['/fornecedor/perfil', '/fornecedor/agenda', '/notificacoes', '/suporte'] },
   ],
