@@ -8,7 +8,7 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 |---|---|---|---|
 | f10-06 | Onboarding, "salvo há…", fim dos jargões | Argon | ✅ |
 | f9-10 | Demo em 1 clique e modo apresentação | Antigravity2 | ✅ |
-| f9-11 | Recomendações e cartões de compartilhar | Neon-3 (Antigravity3) | 🔄 retomada |
+| f9-11 | Recomendações e cartões de compartilhar | Neon-3 (Antigravity3) | ✅ (com correção de IDOR do coordenador) |
 | f9-13 | PWA offline e "não perturbe" | Opus2 | ✅ |
 | f9-14 | Moodboard e Combina Combo | OpusDesign | ✅ |
 | f10-04 | Voltar, migalhas, saídas de emergência | Opus3 | ✅ |
