@@ -129,10 +129,23 @@ export interface Solicitacao {
     cidade: string;
     uf: string;
     convidadosEstimados?: number | null;
-    organizador?: { nome: string; notaMedia?: number | null; totalAvaliacoes?: number };
+    organizador?: {
+      nome: string;
+      notaMedia?: number | null;
+      totalAvaliacoes?: number;
+      novoNoCombina?: boolean;
+    };
   };
   /** Presente na visão do organizador. */
-  perfilFornecedor?: { id: string; nomeComercial: string; cidade: string; uf: string };
+  perfilFornecedor?: {
+    id: string;
+    nomeComercial: string;
+    cidade: string;
+    uf: string;
+    notaMedia?: number | null;
+    totalAvaliacoes?: number;
+    novoNoCombina?: boolean;
+  };
   servico: Servico | null;
   propostas: Proposta[];
 }
@@ -180,9 +193,24 @@ export interface Contratacao {
     cidade: string;
     uf: string;
     endereco: string | null;
-    organizador: { nome: string };
+    organizador: {
+      nome: string;
+      notaMedia?: number | null;
+      totalAvaliacoes?: number;
+      novoNoCombina?: boolean;
+    };
   };
-  perfilFornecedor: { id: string; nomeComercial: string; logoUrl?: string | null; cidade: string; uf: string; telefone: string | null };
+  perfilFornecedor: {
+    id: string;
+    nomeComercial: string;
+    logoUrl?: string | null;
+    cidade: string;
+    uf: string;
+    telefone: string | null;
+    notaMedia?: number | null;
+    totalAvaliacoes?: number;
+    novoNoCombina?: boolean;
+  };
   proposta: { id: string; solicitacaoId: string; descricao: string; validaAte: string };
   pagamentos: Pagamento[];
 }
@@ -206,6 +234,7 @@ export interface Avaliacao {
   autor: 'ORGANIZADOR' | 'FORNECEDOR';
   /** Média dos 5 critérios (decimal da API, pode vir como string). */
   nota: number | string;
+  etiquetas?: string[];
   comentario: string | null;
   /** `false` = só o autor vê (double-blind) até a outra parte avaliar ou até `ocultaAte`. */
   revelada: boolean;
@@ -213,6 +242,30 @@ export interface Avaliacao {
   resposta: string | null;
   respondidaEm: string | null;
   criadoEm: string;
+}
+
+export interface EtiquetaReputacao {
+  codigo: string;
+  rotulo: string;
+  total: number;
+}
+
+export interface ReputacaoUsuario {
+  media: number | null;
+  total: number;
+  novoNoCombina: boolean;
+  etiquetasTop: EtiquetaReputacao[];
+  membroDesde: string;
+  papel?: 'ORGANIZADOR' | 'FORNECEDOR' | 'ADMIN';
+  distribuicao?: {
+    estrela5: number;
+    estrela4: number;
+    estrela3: number;
+    estrela2: number;
+    estrela1: number;
+  };
+  totalContratacoes?: number;
+  totalAgora?: number;
 }
 
 export interface AvaliacaoDoFornecedor {

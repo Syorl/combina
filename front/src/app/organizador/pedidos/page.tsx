@@ -3,6 +3,7 @@ import { Pagina } from '@/components/layout/pagina';
 import { Selo, Vazio, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { chamarApi } from '@/lib/api';
 import { STATUS_CONTRATACAO, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
@@ -15,7 +16,14 @@ type Cor = 'verde' | 'amarelo' | 'vermelho' | 'cinza' | 'azul' | 'terracota';
 interface Pedido {
   id: string;
   href: string;
-  fornecedor: { id: string; nome: string; logoUrl?: string | null };
+  fornecedor: {
+    id: string;
+    nome: string;
+    logoUrl?: string | null;
+    notaMedia?: number | null;
+    totalAvaliacoes?: number;
+    novoNoCombina?: boolean;
+  };
   titulo: string;
   detalhe: string;
   status: string;
@@ -36,7 +44,14 @@ function deContratacao(c: Contratacao): Pedido {
   return {
     id: `c-${c.id}`,
     href: `/organizador/contratacoes/${c.id}`,
-    fornecedor: { id: c.perfilFornecedor.id, nome: c.perfilFornecedor.nomeComercial, logoUrl: c.perfilFornecedor.logoUrl },
+    fornecedor: {
+      id: c.perfilFornecedor.id,
+      nome: c.perfilFornecedor.nomeComercial,
+      logoUrl: c.perfilFornecedor.logoUrl,
+      notaMedia: c.perfilFornecedor.notaMedia,
+      totalAvaliacoes: c.perfilFornecedor.totalAvaliacoes,
+      novoNoCombina: c.perfilFornecedor.novoNoCombina,
+    },
     titulo: c.evento.nome,
     detalhe: `${formatarData(c.evento.data, false)}, ${formatarBRL(c.valor)}`,
     status,
@@ -53,7 +68,13 @@ function deSolicitacao(s: Solicitacao): Pedido | null {
   return {
     id: `s-${s.id}`,
     href: `/organizador/solicitacoes/${s.id}`,
-    fornecedor: { id: s.perfilFornecedor.id, nome: s.perfilFornecedor.nomeComercial },
+    fornecedor: {
+      id: s.perfilFornecedor.id,
+      nome: s.perfilFornecedor.nomeComercial,
+      notaMedia: s.perfilFornecedor.notaMedia,
+      totalAvaliacoes: s.perfilFornecedor.totalAvaliacoes,
+      novoNoCombina: s.perfilFornecedor.novoNoCombina,
+    },
     titulo: s.evento.nome,
     detalhe: `Pedido de orçamento de ${formatarData(s.criadoEm, false)}`,
     status: STATUS_SOLICITACAO[s.status],
@@ -133,7 +154,17 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
               <div className="flex items-start gap-3">
                 <LogoFornecedor logoUrl={p.fornecedor.logoUrl} tamanho="size-12" />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate font-extrabold">{p.fornecedor.nome}</span>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className="truncate font-extrabold">{p.fornecedor.nome}</span>
+                    {p.fornecedor.totalAvaliacoes !== undefined || p.fornecedor.novoNoCombina !== undefined ? (
+                      <SeloNota
+                        media={p.fornecedor.notaMedia}
+                        total={p.fornecedor.totalAvaliacoes}
+                        novoNoCombina={p.fornecedor.novoNoCombina}
+                        modo="mini"
+                      />
+                    ) : null}
+                  </span>
                   <span className="truncate text-sm text-combina-text-subtle">{p.titulo}</span>
                   <span className="truncate text-[13px] text-combina-text-muted">{p.detalhe}</span>
                 </div>

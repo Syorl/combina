@@ -244,9 +244,9 @@ function Avaliacao({ p, aoAvaliar }: { p: PedidoAgora; aoAvaliar: () => void }) 
     <section aria-labelledby="titulo-avaliar" className="flex flex-col items-center gap-4 text-center">
       <div>
         <h2 id="titulo-avaliar" className="text-lg font-extrabold">
-          Como foi? Leva 10 segundos.
+          Avalie {p.fornecedor.nomeComercial}
         </h2>
-        <p className="text-sm text-combina-text-muted">{p.fornecedor.nomeComercial}</p>
+        <p className="text-sm text-combina-text-muted">Leva 10 segundos — toque nas estrelas e escolha até 3 etiquetas.</p>
       </div>
       <Estrelas valor={nota} aoMudar={setNota} rotulo="Sua nota" />
       <AnimatePresence>

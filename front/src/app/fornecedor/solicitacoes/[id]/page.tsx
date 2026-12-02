@@ -1,6 +1,7 @@
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
-import { Dados, Reputacao, Secao, Selo, Vazio } from '@/components/ui/blocos';
+import { Dados, Secao, Selo, Vazio } from '@/components/ui/blocos';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { Conversa } from '@/features/chat/conversa';
 import { FormProposta } from '@/features/fornecedores/formularios';
 import { enviarProposta, recusarSolicitacao } from '@/features/solicitacoes/actions';
@@ -27,8 +28,19 @@ export default async function DetalheSolicitacaoRecebida({ params }: { params: P
         </blockquote>
         <Dados
           itens={[
-            ['Organizador', s.evento.organizador?.nome ?? '—'],
-            ['Reputação', <Reputacao key="r" notaMedia={s.evento.organizador?.notaMedia} totalAvaliacoes={s.evento.organizador?.totalAvaliacoes} />],
+            [
+              'Organizador',
+              <span key="org" className="inline-flex flex-wrap items-center gap-2">
+                <span>{s.evento.organizador?.nome ?? '—'}</span>
+                <SeloNota
+                  media={s.evento.organizador?.notaMedia}
+                  total={s.evento.organizador?.totalAvaliacoes}
+                  novoNoCombina={s.evento.organizador?.novoNoCombina}
+                  modo="padrao"
+                  testId="selo-nota-cliente-detalhe"
+                />
+              </span>,
+            ],
             ['Data do evento', formatarData(s.evento.data)],
             ['Local', `${s.evento.cidade}/${s.evento.uf}`],
             ['Convidados', s.evento.convidadosEstimados?.toString() ?? '—'],

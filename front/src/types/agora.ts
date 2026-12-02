@@ -67,6 +67,15 @@ export interface PedidoAgora {
   pessoas?: number | null;
   observacao?: string | null;
   clienteNome?: string | null;
+  cliente?: { id?: string; nome?: string | null; telefone?: string | null } | null;
+  clienteReputacao?: {
+    notaMedia: number | null;
+    totalAvaliacoes: number;
+    novoNoCombina: boolean;
+  };
+  avaliadoPeloFornecedor?: boolean;
+  minhaAvaliacao?: { nota: number; etiquetas: string[]; revelada: boolean } | null;
+  avaliacaoDoCliente?: { nota: number; etiquetas: string[] } | null;
   criadoEm: string;
   /** Prazo de 10 min para aceitar; só em AGUARDANDO. */
   expiraEm: string | null;

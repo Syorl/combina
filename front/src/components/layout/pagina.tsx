@@ -3,6 +3,7 @@ import { Icone, Logo } from '@/components/ui/icones';
 import { sair } from '@/features/auth/actions';
 import { chamarApi } from '@/lib/api';
 import type { Usuario } from '@/types/auth';
+import type { ReputacaoUsuario } from '@/types/dominio';
 import { lerLocal } from '@/lib/local';
 import { lerTema } from '@/lib/tema';
 import { cookies } from 'next/headers';
@@ -58,17 +59,19 @@ async function filaAgora(): Promise<number> {
 export async function Cabecalho({ usuario, inicio = false, barraInferior }: { usuario: Usuario; inicio?: boolean; barraInferior?: React.ReactNode }) {
   // Falha nos contadores não deve derrubar a página: cai para 0.
   const ehOrganizador = usuario.perfil === 'ORGANIZADOR';
-  const [contagem, conversas, conta, fila, local] = await Promise.all([
+  const [contagem, conversas, conta, fila, local, reputacaoRes] = await Promise.all([
     chamarApi<{ naoLidas: number }>('/notificacoes/contagem'),
     usuario.perfil === 'ADMIN' ? null : chamarApi<{ total: number }>('/conversas/nao-lidas'),
     chamarApi<{ fotoUrl: string | null }>('/conta'),
     usuario.perfil === 'FORNECEDOR' ? filaAgora() : 0,
     // O organizador escolhe a cidade/bairro do evento; o fornecedor tem a cidade-base no perfil da loja.
     ehOrganizador ? lerLocal() : null,
+    usuario.perfil === 'ADMIN' ? null : chamarApi<ReputacaoUsuario>(`/usuarios/${usuario.id}/reputacao`),
   ]);
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
   const conversasNaoLidas = conversas?.ok ? (conversas.dados?.total ?? 0) : 0;
   const fotoUrl = conta.ok ? (conta.dados?.fotoUrl ?? null) : null;
+  const reputacaoPropria = reputacaoRes?.ok ? (reputacaoRes.dados ?? null) : null;
   const comContadores = (lista: ItemNavegacao[]) =>
     lista.map((i) => (i.aoVivo === 'conversas' ? { ...i, contador: conversasNaoLidas } : i.href === '/fornecedor/agora' ? { ...i, contador: fila } : i));
   const itens = comContadores(MENUS[usuario.perfil]);
@@ -109,7 +112,15 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
               ) : null}
             </Link>
             {ehOrganizador ? <BotaoSacola /> : null}
-            <MenuConta atalhos={ATALHOS_CONTA[usuario.perfil]} nome={usuario.nome} email={usuario.email} fotoUrl={fotoUrl} tema={lerTema((await cookies()).get('tema')?.value)} sair={sair} />
+            <MenuConta
+              atalhos={ATALHOS_CONTA[usuario.perfil]}
+              nome={usuario.nome}
+              email={usuario.email}
+              fotoUrl={fotoUrl}
+              reputacao={reputacaoPropria}
+              tema={lerTema((await cookies()).get('tema')?.value)}
+              sair={sair}
+            />
           </div>
         </div>
       </header>

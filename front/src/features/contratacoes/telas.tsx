@@ -6,6 +6,7 @@ import { Celebracao } from '@/components/ui/celebracao';
 import { abrirOcorrencia } from '@/features/ocorrencias/actions';
 import { FormOcorrencia } from '@/features/ocorrencias/formularios';
 import { Dados, ItemLista, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { FORMAS_PAGAMENTO, SETE_DIAS_MS, STATUS_CONTRATACAO, formatarBRL, formatarData, metadeDecimal, somarDecimais } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
@@ -13,9 +14,11 @@ import type { Contratacao, ContratoDigital, MeusCreditos, Pagamento, Pagina as P
 import { ResumoContrato } from './contrato';
 import { Conversa } from '@/features/chat/conversa';
 import { avaliarContratacao, cancelarContratacao, pagarSaldo, pagarSinal } from './actions';
+import { CartaoAvaliarContratacao } from './cartao-avaliar-contratacao';
 import { ContagemRegressiva } from './contagem';
 import { FormPagamento } from './form-pagamento';
 import { FormAvaliacao } from '@/features/avaliacoes/form-avaliacao';
+import { rotuloEtiqueta } from '@/features/avaliacoes/etiquetas';
 import { formatarNota } from '@/features/avaliacoes/rotulos';
 import { CheckinDiaD } from './checkin-dia-d';
 
@@ -54,18 +57,34 @@ export async function ListaContratacoes({ visao, pagina: paginaParam }: { visao:
         </Vazio>
       ) : (
         <ul className="flex flex-col gap-3">
-          {resposta.dados.map((c, i) => (
-            <ItemLista
-              key={c.id}
-              href={`/${visao}/contratacoes/${c.id}`}
-              indice={i}
-              data={c.evento.data}
-              titulo={visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome}
-              detalhe={`${c.evento.nome}${c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm ? `, sinal até ${formatarData(c.preReservaExpiraEm)}` : ''}`}
-              valor={formatarBRL(c.valor)}
-              status={seloStatus(c)}
-            />
-          ))}
+          {resposta.dados.map((c, i) => {
+            const repOutra = visao === 'organizador' ? c.perfilFornecedor : c.evento.organizador;
+            const nomeOutra = visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome;
+            return (
+              <ItemLista
+                key={c.id}
+                href={`/${visao}/contratacoes/${c.id}`}
+                indice={i}
+                data={c.evento.data}
+                titulo={
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    <span>{nomeOutra}</span>
+                    {repOutra.totalAvaliacoes !== undefined || repOutra.novoNoCombina !== undefined ? (
+                      <SeloNota
+                        media={repOutra.notaMedia}
+                        total={repOutra.totalAvaliacoes}
+                        novoNoCombina={repOutra.novoNoCombina}
+                        modo="compacto"
+                      />
+                    ) : null}
+                  </span>
+                }
+                detalhe={`${c.evento.nome}${c.status === 'PRE_RESERVADA' && c.preReservaExpiraEm ? `, sinal até ${formatarData(c.preReservaExpiraEm)}` : ''}`}
+                valor={formatarBRL(c.valor)}
+                status={seloStatus(c)}
+              />
+            );
+          })}
         </ul>
       )}
       <Paginacao base={`/${visao}/contratacoes`} pagina={resposta.pagina} totalPaginas={resposta.totalPaginas} />
@@ -159,8 +178,34 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
             ...(Number(c.creditoUsado) > 0 ? ([['Crédito aplicado no sinal', formatarBRL(c.creditoUsado)]] as Array<[string, string]>) : []),
             ['Evento', `${c.evento.nome} · ${formatarData(c.evento.data)}`],
             ['Local', c.evento.endereco ? `${c.evento.endereco} · ${c.evento.cidade}/${c.evento.uf}` : `${c.evento.cidade}/${c.evento.uf} (endereço liberado depois do sinal)`],
-            ['Organizador', c.evento.organizador.nome],
-            ['Fornecedor', `${c.perfilFornecedor.nomeComercial} · ${c.perfilFornecedor.cidade}/${c.perfilFornecedor.uf}`],
+            [
+              'Organizador',
+              <span key="org" className="inline-flex flex-wrap items-center gap-2">
+                <span>{c.evento.organizador.nome}</span>
+                {visao === 'fornecedor' ? (
+                  <SeloNota
+                    media={c.evento.organizador.notaMedia}
+                    total={c.evento.organizador.totalAvaliacoes}
+                    novoNoCombina={c.evento.organizador.novoNoCombina}
+                    modo="padrao"
+                  />
+                ) : null}
+              </span>,
+            ],
+            [
+              'Fornecedor',
+              <span key="forn" className="inline-flex flex-wrap items-center gap-2">
+                <span>{`${c.perfilFornecedor.nomeComercial} · ${c.perfilFornecedor.cidade}/${c.perfilFornecedor.uf}`}</span>
+                {visao === 'organizador' ? (
+                  <SeloNota
+                    media={c.perfilFornecedor.notaMedia}
+                    total={c.perfilFornecedor.totalAvaliacoes}
+                    novoNoCombina={c.perfilFornecedor.novoNoCombina}
+                    modo="padrao"
+                  />
+                ) : null}
+              </span>,
+            ],
             ['Telefone do fornecedor', c.perfilFornecedor.telefone ?? '—'],
             ['Proposta aceita', c.proposta.descricao],
           ]}
@@ -306,6 +351,15 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
                       Só você vê esta avaliação por enquanto. Ela aparece para todos quando a outra parte avaliar{a.ocultaAte ? ` ou em ${formatarData(a.ocultaAte, false)}` : ''}.
                     </p>
                   ) : null}
+                  {a.etiquetas && a.etiquetas.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {a.etiquetas.map((et) => (
+                        <span key={et} className="rounded-full bg-combina-primary-light px-2.5 py-0.5 text-xs font-bold text-combina-primary-dark">
+                          {rotuloEtiqueta(et)}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                   {a.comentario ? <p className="text-sm">{a.comentario}</p> : null}
                   {a.resposta ? <p className="rounded-lg bg-combina-background px-3 py-2 text-sm"><strong>Resposta do fornecedor:</strong> {a.resposta}</p> : null}
                   <p className="text-xs text-combina-text-muted">{formatarData(a.criadoEm)}</p>
@@ -314,10 +368,16 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
             </ul>
           )}
           {podeAvaliar ? (
-            <div className="flex flex-col gap-2 border-t border-combina-border-light pt-3">
-              <h3 className="font-medium">Sua avaliação</h3>
-              <div>
-                <AbrirFolha rotulo="Avaliar" titulo="Sua avaliação" icone="estrela" variante="primario">
+            <div className="flex flex-col gap-4 border-t border-combina-border-light pt-4">
+              <CartaoAvaliarContratacao
+                visao={visao}
+                contratacaoId={id}
+                nomeAlvo={visao === 'organizador' ? c.perfilFornecedor.nomeComercial : c.evento.organizador.nome}
+                nomeEvento={c.evento.nome}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="text-combina-text-muted">Prefere avaliar critério por critério?</span>
+                <AbrirFolha rotulo="Avaliar" titulo="Sua avaliação" icone="estrela" variante="secundario">
                   <FormAvaliacao
                     acao={avaliarContratacao.bind(null, visao, id)}
                     aviso="Sua avaliação fica oculta até a outra parte avaliar ou por 14 dias, o que vier primeiro: assim ninguém é influenciado pela nota do outro."

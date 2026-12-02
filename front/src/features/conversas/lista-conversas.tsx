@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/ui/avatar';
 import { IlustracaoVazio } from '@/components/ui/ilustracoes';
 import { Icone } from '@/components/ui/icones';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { toast } from '@/components/ui/toasts';
 import { silenciarConversa } from '@/features/conta/acoes';
 import { arquivarConversa, listarConversas, marcarConversaLida, type FiltroConversas, type ItemConversa } from './actions';
@@ -249,8 +250,19 @@ export function ListaConversas({ aberta }: Props) {
                   >
                     <Avatar nome={item.outraParte.nome} fotoUrl={item.outraParte.fotoUrl} tamanho="size-12" />
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className={`truncate ${item.naoLidas > 0 ? 'font-extrabold' : 'font-bold'}`}>{item.outraParte.nome}</span>
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className={`truncate ${item.naoLidas > 0 ? 'font-extrabold' : 'font-bold'}`}>{item.outraParte.nome}</span>
+                          {item.outraParte.totalAvaliacoes !== undefined || item.outraParte.novoNoCombina !== undefined ? (
+                            <SeloNota
+                              media={item.outraParte.notaMedia}
+                              total={item.outraParte.totalAvaliacoes}
+                              novoNoCombina={item.outraParte.novoNoCombina}
+                              modo="mini"
+                              variante="padrao"
+                            />
+                          ) : null}
+                        </span>
                         {item.ultimaMensagem ? <time dateTime={item.ultimaMensagem.data} className={`shrink-0 text-xs ${item.naoLidas > 0 ? 'font-bold text-combina-primary-dark' : 'text-combina-text-muted'}`}>{horaRelativa(item.ultimaMensagem.data)}</time> : null}
                       </span>
                       <span className="truncate text-xs text-combina-text-muted">{item.evento.nome}</span>

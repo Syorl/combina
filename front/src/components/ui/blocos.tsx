@@ -135,7 +135,7 @@ export function ItemLista({
   indice = 0,
 }: {
   href: string;
-  titulo: string;
+  titulo: React.ReactNode;
   detalhe?: React.ReactNode;
   data?: string | null;
   icone?: NomeIcone;

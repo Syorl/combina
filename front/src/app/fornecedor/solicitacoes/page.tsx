@@ -1,5 +1,6 @@
 import { Pagina } from '@/components/layout/pagina';
 import { ItemLista, Paginacao, Selo, Vazio, lerPagina } from '@/components/ui/blocos';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { STATUS_SOLICITACAO, formatarData } from '@/lib/formatar';
 import { buscar } from '@/lib/servidor';
 import type { Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
@@ -28,7 +29,19 @@ export default async function SolicitacoesRecebidas({ searchParams }: { searchPa
               indice={i}
               data={s.evento.data}
               titulo={s.evento.nome}
-              detalhe={`${s.evento.organizador?.nome ?? 'Organizador'}, ${s.evento.cidade}/${s.evento.uf}, pedido em ${formatarData(s.criadoEm, false)}`}
+              detalhe={
+                <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>{s.evento.organizador?.nome ?? 'Organizador'}</span>
+                  <SeloNota
+                    media={s.evento.organizador?.notaMedia}
+                    total={s.evento.organizador?.totalAvaliacoes}
+                    novoNoCombina={s.evento.organizador?.novoNoCombina}
+                    modo="compacto"
+                    testId="selo-nota-cliente"
+                  />
+                  <span>· {s.evento.cidade}/{s.evento.uf}, pedido em {formatarData(s.criadoEm, false)}</span>
+                </span>
+              }
               status={<Selo cor={s.status === 'PENDENTE' ? 'amarelo' : 'azul'}>{STATUS_SOLICITACAO[s.status]}</Selo>}
             />
           ))}

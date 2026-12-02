@@ -6,7 +6,13 @@ import { exigirUsuario } from '@/lib/servidor';
 
 export interface ItemConversa {
   solicitacaoId: string;
-  outraParte: { nome: string; fotoUrl: string | null };
+  outraParte: {
+    nome: string;
+    fotoUrl: string | null;
+    notaMedia?: number | null;
+    totalAvaliacoes?: number;
+    novoNoCombina?: boolean;
+  };
   evento: { id: string; nome: string; data: string };
   status: string;
   ultimaMensagem: { previa: string; autor: 'ORGANIZADOR' | 'FORNECEDOR'; data: string } | null;
