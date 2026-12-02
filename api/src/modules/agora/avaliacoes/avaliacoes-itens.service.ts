@@ -124,13 +124,17 @@ export class AvaliacoesItensService {
 
     // Notificação de crítica (nota <= 2) para o fornecedor
     if (temNotaCritica && this.notificacoes) {
-      void this.notificacoes.notificar({
-        usuarioId: pedido.perfilFornecedor.usuarioId,
-        tipo: TipoNotificacao.AVALIACAO_ITEM_CRITICA,
-        titulo: 'Crítica recebida em item do cardápio',
-        mensagem: 'Um cliente avaliou um item com nota baixa (≤ 2). Veja o feedback na aba Críticas e Elogios.',
-        link: '/fornecedor/avaliacoes-itens',
-      });
+      try {
+        await this.notificacoes.notificar({
+          usuarioId: pedido.perfilFornecedor.usuarioId,
+          tipo: TipoNotificacao.AVALIACAO_ITEM_CRITICA,
+          titulo: 'Crítica recebida em item do cardápio',
+          mensagem: 'Um cliente avaliou um item com nota baixa (≤ 2). Veja o feedback na aba Críticas e Elogios.',
+          link: '/fornecedor/avaliacoes-itens',
+        });
+      } catch (err) {
+        this.logger.warn(`Falha ao notificar crítica de item do pedido ${pedido.id}: ${err instanceof Error ? err.message : 'erro'}`);
+      }
     }
 
     return {
@@ -250,13 +254,17 @@ export class AvaliacoesItensService {
     });
 
     if (temNotaCritica && this.notificacoes) {
-      void this.notificacoes.notificar({
-        usuarioId: contratacao.perfilFornecedor.usuarioId,
-        tipo: TipoNotificacao.AVALIACAO_ITEM_CRITICA,
-        titulo: 'Crítica recebida em serviço/pacote',
-        mensagem: 'Um cliente avaliou um serviço/pacote com nota baixa (≤ 2). Veja no painel.',
-        link: '/fornecedor/avaliacoes-itens',
-      });
+      try {
+        await this.notificacoes.notificar({
+          usuarioId: contratacao.perfilFornecedor.usuarioId,
+          tipo: TipoNotificacao.AVALIACAO_ITEM_CRITICA,
+          titulo: 'Crítica recebida em serviço/pacote',
+          mensagem: 'Um cliente avaliou um serviço/pacote com nota baixa (≤ 2). Veja no painel.',
+          link: '/fornecedor/avaliacoes-itens',
+        });
+      } catch (err) {
+        this.logger.warn(`Falha ao notificar crítica de contratação ${contratacao.id}: ${err instanceof Error ? err.message : 'erro'}`);
+      }
     }
 
     return {

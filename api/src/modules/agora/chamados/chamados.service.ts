@@ -131,13 +131,17 @@ export class ChamadosService {
     // Notificações in-app
     if (this.notificacoes) {
       for (const f of fornecedores) {
-        void this.notificacoes.notificar({
-          usuarioId: f.usuarioId,
-          tipo: TipoNotificacao.AGORA_CHAMADO_RECEBIDO,
-          titulo: 'Novo chamado aberto perto de você!',
-          mensagem: `O cliente pediu "${dto.texto.slice(0, 80)}...". O primeiro que aceitar leva!`,
-          link: `/fornecedor/agora/chamados`,
-        });
+        try {
+          await this.notificacoes.notificar({
+            usuarioId: f.usuarioId,
+            tipo: TipoNotificacao.AGORA_CHAMADO_RECEBIDO,
+            titulo: 'Novo chamado aberto perto de você!',
+            mensagem: `O cliente pediu "${dto.texto.slice(0, 80)}...". O primeiro que aceitar leva!`,
+            link: `/fornecedor/agora/chamados`,
+          });
+        } catch (err) {
+          this.logger.warn(`Falha ao notificar fornecedor ${f.usuarioId} sobre chamado ${chamado.id}: ${err instanceof Error ? err.message : 'erro'}`);
+        }
       }
     }
 
@@ -459,13 +463,17 @@ export class ChamadosService {
 
     if (this.notificacoes) {
       // Notifica o cliente que o chamado foi atendido
-      void this.notificacoes.notificar({
-        usuarioId: chamado.clienteId,
-        tipo: TipoNotificacao.AGORA_CHAMADO_ATENDIDO,
-        titulo: 'Seu chamado foi atendido!',
-        mensagem: `${perfil.nomeComercial} aceitou seu chamado por R$ ${resultado.valor}. O pedido já foi iniciado!`,
-        link: `/agora/pedidos/${resultado.pedidoId}`,
-      });
+      try {
+        await this.notificacoes.notificar({
+          usuarioId: chamado.clienteId,
+          tipo: TipoNotificacao.AGORA_CHAMADO_ATENDIDO,
+          titulo: 'Seu chamado foi atendido!',
+          mensagem: `${perfil.nomeComercial} aceitou seu chamado por R$ ${resultado.valor}. O pedido já foi iniciado!`,
+          link: `/agora/pedidos/${resultado.pedidoId}`,
+        });
+      } catch (err) {
+        this.logger.warn(`Falha ao notificar atendimento do chamado ${chamadoId}: ${err instanceof Error ? err.message : 'erro'}`);
+      }
     }
 
     // Emite socket agora:chamado (atendido)

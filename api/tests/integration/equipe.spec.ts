@@ -128,12 +128,16 @@ describe('Equipe do evento (Integração HTTP)', () => {
     it('convite repetido não duplica nem notifica de novo; recusado pode ser convidado outra vez', async () => {
       await convidar('membro@teste.com').expect(202);
       await convidar('membro@teste.com').expect(202);
-      expect(await prisma.notificacao.count({ where: { tipo: 'CONVITE_EQUIPE' } })).toBe(1);
+      const aposRepetido = await prisma.notificacao.findMany({ where: { tipo: 'CONVITE_EQUIPE' } });
+      expect(aposRepetido).toHaveLength(1);
+      expect(aposRepetido[0].agrupadas).toBe(1);
       await http().post(`/convites/${await conviteDe(tokenMembro)}/recusar`).set(auth(tokenMembro)).expect(204);
       expect((await http().get('/convites').set(auth(tokenMembro))).body).toHaveLength(0);
       await convidar('membro@teste.com').expect(202);
       expect((await http().get('/convites').set(auth(tokenMembro))).body).toHaveLength(1);
-      expect(await prisma.notificacao.count({ where: { tipo: 'CONVITE_EQUIPE' } })).toBe(2);
+      const aposNovoConvite = await prisma.notificacao.findMany({ where: { tipo: 'CONVITE_EQUIPE' } });
+      const totalNotificacoes = aposNovoConvite.reduce((acc, n) => acc + n.agrupadas, 0);
+      expect(totalNotificacoes).toBe(2);
     });
 
     it('terceiro não aceita nem recusa convite alheio (404) e o convite segue pendente', async () => {
