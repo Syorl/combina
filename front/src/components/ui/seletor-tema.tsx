@@ -15,7 +15,7 @@ function aplicar(tema: Tema) {
   const trocar = () => {
     document.documentElement.dataset.tema = tema;
     document.cookie = `tema=${tema}; path=/; max-age=31536000; samesite=lax`;
-    const cor = tema === 'escuro' || (tema === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches) ? '#0F1115' : '#D9381E';
+    const cor = tema === 'escuro' || (tema === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches) ? '#14101C' : '#D6246E';
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
     const meta = document.createElement('meta');
     meta.name = 'theme-color';
@@ -44,7 +44,7 @@ export function SeletorTema({ inicial }: { inicial: Tema }) {
     aplicar(t);
   };
   return (
-    <div role="radiogroup" aria-label="Aparência" className="grid grid-cols-3 gap-1 rounded-full bg-combina-background p-1">
+    <div role="radiogroup" aria-label="Aparência" className="grid grid-cols-3 gap-1 rounded-[12px] border border-combina-border-base bg-combina-background p-1">
       {TEMAS.map((t) => (
         <button
           key={t}
@@ -61,7 +61,7 @@ export function SeletorTema({ inicial }: { inicial: Tema }) {
             escolher(TEMAS[proximo]);
             (e.currentTarget.parentElement?.children[proximo] as HTMLElement | undefined)?.focus();
           }}
-          className={`sem-pilula inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold transition-colors ${tema === t ? 'bg-combina-surface-2 text-combina-dark shadow-card' : 'text-combina-text-muted hover:text-combina-dark'}`}
+          className={`sem-pilula inline-flex min-h-11 items-center justify-center gap-2 rounded-[9px] px-3 text-sm font-semibold transition-colors ${tema === t ? 'border border-combina-border-base bg-combina-surface text-combina-dark' : 'text-combina-text-muted hover:text-combina-dark'}`}
         >
           <Icone nome={OPCOES[t][1]} tamanho={16} /> {OPCOES[t][0]}
         </button>

@@ -29,6 +29,8 @@ import {
   AtualizarPreferenciasNotificacaoDto,
   ItemPreferenciaNotificacaoDto,
 } from '../dto/atualizar-preferencias-notificacao.dto';
+import { NaoPerturbeDto } from '../dto/nao-perturbe.dto';
+import { NaoPerturbeService } from '../../notificacoes/service/nao-perturbe.service';
 import { ExcluirContaDto } from '../dto/excluir-conta.dto';
 import { FiltroRecibosDto } from '../dto/filtro-recibos.dto';
 import { ContaService } from '../service/conta.service';
@@ -42,6 +44,7 @@ export class ContaController {
     private readonly contaService: ContaService,
     private readonly fotoPerfil: FotoPerfilService,
     private readonly indicacaoService: IndicacaoService,
+    private readonly naoPerturbe: NaoPerturbeService,
   ) {}
 
   @Get()
@@ -111,6 +114,17 @@ export class ContaController {
   ) {
     const lista = Array.isArray(body) ? body : body.preferencias;
     return this.contaService.atualizarPreferenciasNotificacao(req.usuario.id, lista);
+  }
+
+  @Get('nao-perturbe')
+  obterNaoPerturbe(@Req() req: RequestAutenticada) {
+    return this.naoPerturbe.obter(req.usuario.id);
+  }
+
+  @Put('nao-perturbe')
+  @HttpCode(HttpStatus.OK)
+  salvarNaoPerturbe(@Req() req: RequestAutenticada, @Body() dto: NaoPerturbeDto) {
+    return this.naoPerturbe.salvar(req.usuario.id, dto);
   }
 
   @Get('recibos')

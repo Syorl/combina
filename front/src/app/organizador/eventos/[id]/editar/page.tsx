@@ -11,7 +11,7 @@ export default async function EditarEvento({ params }: { params: Promise<{ id: s
   const evento = await buscar<Evento>(`/eventos/${id}`);
   if (evento.status !== 'ATIVO') redirect(`/organizador/eventos/${id}`);
   return (
-    <Pagina titulo={`Editar: ${evento.nome}`}>
+    <Pagina titulo={`Editar: ${evento.nome}`} trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Editar' }}>
       <FormEvento
         acao={atualizarEvento.bind(null, id)}
         enviar="Salvar alterações"

@@ -58,16 +58,16 @@ export default async function Painel() {
   // O organizador tem o Início no formato dos apps de entrega (topo com o bairro, busca grande, vitrine).
   if (usuario.perfil === 'ORGANIZADOR') {
     return (
-      <>
+      <div data-perfil="organizador" className="min-h-dvh">
         <Cabecalho usuario={usuario} inicio />
         <BoasVindas perfil={usuario.perfil} nome={usuario.nome} />
         <InicioOrganizador primeiroNome={primeiroNome} />
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div data-perfil="fornecedor" className="min-h-dvh">
       <Cabecalho usuario={usuario} />
       <BoasVindas perfil={usuario.perfil} nome={usuario.nome} />
       <Pagina titulo={`Olá, ${primeiroNome}`}>
@@ -100,7 +100,7 @@ export default async function Painel() {
           </ul>
         </Secao>
       </Pagina>
-    </>
+    </div>
   );
 }
 
@@ -219,6 +219,7 @@ async function InicioFornecedor() {
             ['/fornecedor/agora', 'Combina Agora', 'Pedidos pra hoje: fila, cardápio e ofertas relâmpago.', 'raio'],
             ['/fornecedor/agenda', 'Agenda', 'Bloqueie datas e veja as contratações do mês.', 'calendario'],
             ['/fornecedor/pacotes', 'Pacotes', 'O que você vende, com preço "a partir de".', 'caixa'],
+            ['/fornecedor/combos', 'Combos', 'Junte-se a parceiros num pacote com desconto.', 'sacola'],
             ['/fornecedor/metricas', 'Métricas', 'Visitas, pedidos, respostas e faturamento.', 'grafico'],
             ['/fornecedor/financeiro', 'Financeiro', 'Repasses previstos e pagamentos recebidos.', 'carteira'],
             ['/fornecedor/avaliacoes', 'Avaliações', 'Notas por critério e as suas respostas.', 'estrela'],

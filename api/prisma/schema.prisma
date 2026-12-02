@@ -139,6 +139,8 @@ enum TipoNotificacao {
   AGORA_CHAMADO_ATENDIDO
   AGORA_OFERTA_PERTO
   AVALIACAO_ITEM_CRITICA
+  COMBO_CONVITE
+  COMBO_ATUALIZADO
   DIA_D_CHECKIN_FORNECEDOR
 }
 
@@ -230,6 +232,7 @@ model Usuario {
   ocorrenciasDecididas    Ocorrencia[]             @relation("OcorrenciasDecididas")
   verificacoesAnalisadas  VerificacaoFornecedor[]  @relation("VerificacoesAnalisadas")
   preferenciasNotificacao PreferenciaNotificacao[]
+  naoPerturbe             PreferenciaNaoPerturbe?
   conversasSilenciadas    ConversaSilenciada[]
   conversasLeitura        ConversaLeitura[]
   sessoes                 SessaoUsuario[]
@@ -351,6 +354,8 @@ model Evento {
   favoritos           Favorito[]
   solicitacoesMudanca SolicitacaoMudancaData[]
   convidados          Convidado[]
+  notificacoes        Notificacao[]
+  moodboard           ItemMoodboard[]
 
   @@index([organizadorId])
   @@index([municipioId])
@@ -408,6 +413,8 @@ model PerfilFornecedor {
   ofertasAgora          OfertaAgora[]
   respostasRapidas      RespostaRapida[]
   modelosProposta       ModeloProposta[]
+  combosCriados         Combo[]                         @relation("CriadorCombo")
+  participacoesCombo    ParticipanteCombo[]
 
   @@index([statusAprovacao, uf, cidade])
   @@index([municipioId])
@@ -426,9 +433,10 @@ model Servico {
   criadoEm           DateTime         @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime         @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
-  solicitacoes     Solicitacao[]
-  avaliacoesItens  AvaliacaoItem[]
+  perfilFornecedor   PerfilFornecedor    @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  solicitacoes       Solicitacao[]
+  avaliacoesItens    AvaliacaoItem[]
+  participacoesCombo ParticipanteCombo[]
 
   @@index([categoria, ativo])
   @@map("servicos")
@@ -443,9 +451,12 @@ model Solicitacao {
   mensagem           String            @db.Text
   status             StatusSolicitacao @default(PENDENTE)
   motivoRecusa       String?           @map("motivo_recusa") @db.Text
+  moodboardAnexado   Boolean           @default(false) @map("moodboard_anexado")
+  comboId            String?           @map("combo_id") @db.Uuid
   criadoEm           DateTime          @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime          @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
+  combo                Combo?                @relation(fields: [comboId], references: [id], onDelete: SetNull)
   evento               Evento                @relation(fields: [eventoId], references: [id], onDelete: Cascade)
   perfilFornecedor     PerfilFornecedor      @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
   servico              Servico?              @relation(fields: [servicoId], references: [id], onDelete: SetNull)
@@ -459,21 +470,23 @@ model Solicitacao {
   @@index([perfilFornecedorId, status])
   @@index([eventoId])
   @@index([pacoteId])
+  @@index([comboId])
   @@map("solicitacoes")
 }
 
 model Proposta {
-  id              String         @id @default(uuid()) @db.Uuid
-  solicitacaoId   String         @map("solicitacao_id") @db.Uuid
-  valor           Decimal        @db.Decimal(12, 2)
-  percentualSinal Int            @default(40) @map("percentual_sinal")
-  valorSinal      Decimal        @default(0) @map("valor_sinal") @db.Decimal(12, 2)
-  saldoRestante   Decimal        @default(0) @map("saldo_restante") @db.Decimal(12, 2)
-  descricao       String         @db.Text
-  validaAte       DateTime       @map("valida_ate") @db.Timestamptz(3)
-  status          StatusProposta @default(ENVIADA)
-  criadoEm        DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm    DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  id                      String         @id @default(uuid()) @db.Uuid
+  solicitacaoId           String         @map("solicitacao_id") @db.Uuid
+  valor                   Decimal        @db.Decimal(12, 2)
+  percentualSinal         Int            @default(40) @map("percentual_sinal")
+  valorSinal              Decimal        @default(0) @map("valor_sinal") @db.Decimal(12, 2)
+  saldoRestante           Decimal        @default(0) @map("saldo_restante") @db.Decimal(12, 2)
+  descricao               String         @db.Text
+  validaAte               DateTime       @map("valida_ate") @db.Timestamptz(3)
+  status                  StatusProposta @default(ENVIADA)
+  descontoComboPercentual Int?           @map("desconto_combo_percentual")
+  criadoEm                DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm            DateTime       @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   solicitacao Solicitacao  @relation(fields: [solicitacaoId], references: [id], onDelete: Cascade)
   contratacao Contratacao?
@@ -519,7 +532,7 @@ model Contratacao {
   bloqueiosAgenda    BloqueioAgenda[]
   contrato           Contrato?
   avaliacoesItens    AvaliacaoItem[]
-  historicoDiaD     StatusDiaDFornecedor[]
+  historicoDiaD      StatusDiaDFornecedor[]
 
   @@index([eventoId])
   @@index([perfilFornecedorId])
@@ -602,10 +615,19 @@ model Notificacao {
   link      String          @db.VarChar(255)
   lidaEm    DateTime?       @map("lida_em") @db.Timestamptz(3)
   criadoEm  DateTime        @default(now()) @map("criado_em") @db.Timestamptz(3)
+  /// f9-13: evento a que a notificação se refere (agrupa "3 novas propostas para X").
+  eventoId  String?         @map("evento_id") @db.Uuid
+  /// Quantas notificações do mesmo tipo e evento foram juntadas nesta (janela de 10 min).
+  agrupadas Int             @default(1)
+  /// Push/e-mail segurados pelo "não perturbe": vão no resumo ao fim do período.
+  adiadoPush  Boolean       @default(false) @map("adiado_push")
+  adiadoEmail Boolean       @default(false) @map("adiado_email")
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  evento  Evento? @relation(fields: [eventoId], references: [id], onDelete: SetNull)
 
   @@index([usuarioId, lidaEm, criadoEm])
+  @@index([usuarioId, tipo, eventoId, criadoEm])
   @@map("notificacoes")
 }
 
@@ -884,6 +906,8 @@ model FotoPortfolio {
   criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
 
   perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  moodboards       ItemMoodboard[]
+  capasCombo       Combo[]
 
   @@unique([arquivo])
   @@unique([miniatura])
@@ -923,9 +947,10 @@ model Pacote {
   criadoEm           DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm       DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
-  solicitacoes     Solicitacao[]
-  avaliacoesItens  AvaliacaoItem[]
+  perfilFornecedor   PerfilFornecedor    @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  solicitacoes       Solicitacao[]
+  avaliacoesItens    AvaliacaoItem[]
+  participacoesCombo ParticipanteCombo[]
 
   @@index([perfilFornecedorId, ativo, ordem])
   @@map("pacotes")
@@ -1102,6 +1127,21 @@ model PreferenciaNotificacao {
   @@unique([usuarioId, tipo])
   @@index([usuarioId])
   @@map("preferencias_notificacao")
+}
+
+/// "Não perturbe" (f9-13): uma linha por usuário; horários "HH:MM" no fuso de Brasília. Desligado por padrão.
+model PreferenciaNaoPerturbe {
+  id           String   @id @default(uuid()) @db.Uuid
+  usuarioId    String   @unique @map("usuario_id") @db.Uuid
+  ativo        Boolean  @default(false)
+  inicio       String   @default("22:00") @db.VarChar(5)
+  fim          String   @default("08:00") @db.VarChar(5)
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("preferencias_nao_perturbe")
 }
 
 model ConversaSilenciada {
@@ -1886,6 +1926,82 @@ model TokenConvidado {
   @@map("tokens_convidado")
 }
 
+// ===== Moodboard do evento (f9-14) =====
+// Fotos públicas de portfólio que o organizador junta como referência do evento. Uma foto por evento uma vez só.
+model ItemMoodboard {
+  id              String   @id @default(uuid()) @db.Uuid
+  eventoId        String   @map("evento_id") @db.Uuid
+  fotoPortfolioId String   @map("foto_portfolio_id") @db.Uuid
+  nota            String?  @db.VarChar(140)
+  ordem           Int      @default(0)
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  evento Evento        @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  foto   FotoPortfolio @relation(fields: [fotoPortfolioId], references: [id], onDelete: Cascade)
+
+  @@unique([eventoId, fotoPortfolioId])
+  @@index([eventoId, ordem])
+  @@index([fotoPortfolioId])
+  @@map("itens_moodboard")
+}
+
+// ===== Combina Combo (f9-14) =====
+enum StatusCombo {
+  AGUARDANDO
+  ATIVO
+  PAUSADO
+  ENCERRADO
+}
+
+enum StatusParticipanteCombo {
+  CONVIDADO
+  ACEITO
+  RECUSADO
+  SAIU
+}
+
+model Combo {
+  id                 String      @id @default(uuid()) @db.Uuid
+  criadorId          String      @map("criador_id") @db.Uuid
+  nome               String      @db.VarChar(80)
+  descricao          String      @db.VarChar(600)
+  descontoPercentual Int         @map("desconto_percentual")
+  capaFotoId         String?     @map("capa_foto_id") @db.Uuid
+  status             StatusCombo @default(AGUARDANDO)
+  criadoEm           DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  criador       PerfilFornecedor    @relation("CriadorCombo", fields: [criadorId], references: [id], onDelete: Cascade)
+  capa          FotoPortfolio?      @relation(fields: [capaFotoId], references: [id], onDelete: SetNull)
+  participantes ParticipanteCombo[]
+  solicitacoes  Solicitacao[]
+
+  @@index([status])
+  @@index([criadorId])
+  @@map("combos")
+}
+
+model ParticipanteCombo {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  comboId            String                  @map("combo_id") @db.Uuid
+  perfilFornecedorId String                  @map("perfil_fornecedor_id") @db.Uuid
+  servicoId          String?                 @map("servico_id") @db.Uuid
+  pacoteId           String?                 @map("pacote_id") @db.Uuid
+  status             StatusParticipanteCombo @default(CONVIDADO)
+  respondidoEm       DateTime?               @map("respondido_em") @db.Timestamptz(3)
+  criadoEm           DateTime                @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  combo            Combo            @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  perfilFornecedor PerfilFornecedor @relation(fields: [perfilFornecedorId], references: [id], onDelete: Cascade)
+  servico          Servico?         @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+  pacote           Pacote?          @relation(fields: [pacoteId], references: [id], onDelete: SetNull)
+
+  @@unique([comboId, perfilFornecedorId])
+  @@index([perfilFornecedorId, status])
+  @@map("participantes_combo")
+}
+
 // ==========================================
 // Módulo: Modo Dia D (f9-09)
 // ==========================================
@@ -1899,14 +2015,14 @@ enum EtapaDiaD {
 }
 
 model StatusDiaDFornecedor {
-  id            String      @id @default(uuid()) @db.Uuid
-  contratacaoId String      @map("contratacao_id") @db.Uuid
+  id            String    @id @default(uuid()) @db.Uuid
+  contratacaoId String    @map("contratacao_id") @db.Uuid
   etapa         EtapaDiaD
-  autorId       String      @map("autor_id") @db.Uuid
-  criadoEm      DateTime    @default(now()) @map("criado_em") @db.Timestamptz(3)
+  autorId       String    @map("autor_id") @db.Uuid
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
 
-  contratacao   Contratacao @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
-  autor         Usuario     @relation("CheckinsDiaDAutor", fields: [autorId], references: [id], onDelete: Cascade)
+  contratacao Contratacao @relation(fields: [contratacaoId], references: [id], onDelete: Cascade)
+  autor       Usuario     @relation("CheckinsDiaDAutor", fields: [autorId], references: [id], onDelete: Cascade)
 
   @@index([contratacaoId, criadoEm])
   @@index([autorId])

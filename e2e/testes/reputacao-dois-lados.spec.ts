@@ -7,7 +7,7 @@ test.describe('Reputação nos dois sentidos (f11-01)', () => {
     // Própria nota visível no botão do avatar no cabeçalho (estilo Uber)
     const seloTopo = page.getByTestId('selo-nota-topo');
     await expect(seloTopo).toBeVisible();
-    await expect(seloTopo).toContainText(/★\s*\d,\d/);
+    await expect(seloTopo).toContainText(/\d,\d/);
 
     // Abre o menu da conta e vê o selo completo + link para Minha reputação
     await page.getByTestId('botao-menu-conta').click();
@@ -30,7 +30,7 @@ test.describe('Reputação nos dois sentidos (f11-01)', () => {
 
     const seloLista = page.getByTestId('selo-nota-cliente').first();
     await expect(seloLista).toBeVisible();
-    await expect(seloLista).toContainText(/★/);
+    await expect(seloLista).toContainText(/(\d,\d|Novo)/);
 
     // Abre o detalhe da primeira solicitação recebida
     const primeiraSolicitacao = page.locator('main a[href^="/fornecedor/solicitacoes/"]').first();
@@ -39,6 +39,6 @@ test.describe('Reputação nos dois sentidos (f11-01)', () => {
 
     const seloDetalhe = page.getByTestId('selo-nota-cliente-detalhe');
     await expect(seloDetalhe).toBeVisible();
-    await expect(seloDetalhe).toContainText(/★/);
+    await expect(seloDetalhe).toContainText(/(\d,\d|Novo)/);
   });
 });

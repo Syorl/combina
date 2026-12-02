@@ -1,7 +1,7 @@
 import type { Categoria } from '@/types/dominio';
 import { CAMINHOS, type NomeIcone } from './icones';
 
-const TERRACOTA = '#D9381E';
+const TERRACOTA = 'var(--cor-acao, #D6246E)';
 const GRAFITE = 'var(--color-combina-dark)';
 
 /**

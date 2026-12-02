@@ -145,7 +145,7 @@ export function CampoNumero({
 
   const bloco = (
     <div
-      className={`flex min-h-12 w-full items-center gap-1.5 rounded-full border-[1.5px] bg-combina-surface px-2.5 py-1.5 text-base text-combina-dark transition-colors duration-150 ${
+      className={`flex min-h-12 w-full items-center gap-1.5 rounded-[12px] border-[1.5px] bg-combina-surface px-2.5 py-1.5 text-base text-combina-dark transition-colors duration-150 ${
         disabled ? 'cursor-not-allowed opacity-60' : ''
       } ${
         erro

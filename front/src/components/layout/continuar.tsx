@@ -34,17 +34,17 @@ export function ContinuarDeOndeParou() {
   if (itens.length === 0) return null;
   return (
     <section aria-label="Continuar de onde parou" className="flex flex-col gap-3">
-      <h2 className="text-xl font-extrabold tracking-[-0.3px]">Continuar de onde parou</h2>
+      <h2 className="font-display text-[20px] font-bold leading-7 tracking-[-0.02em] md:text-[22px]">Continuar de onde parou</h2>
       <ul className="grid gap-2 sm:grid-cols-3">
         {itens.map(([tipo, r]) => (
           <li key={tipo}>
-            <Link href={r.href} className="flex min-h-14 items-center gap-3 rounded-2xl bg-combina-surface px-4 py-3 shadow-card transition-shadow hover:shadow-marca">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-combina-primary-light text-combina-primary-dark">
+            <Link href={r.href} className="cartao-clicavel flex min-h-14 items-center gap-3 px-4 py-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-combina-primary-light text-combina-primary-dark">
                 <Icone nome={ROTULO[tipo][1]} tamanho={18} />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-combina-text-muted">{ROTULO[tipo][0]}</span>
-                <span className="block truncate text-sm font-extrabold">{r.titulo}</span>
+                <span className="block text-xs font-semibold text-combina-text-muted">{ROTULO[tipo][0]}</span>
+                <span className="block truncate font-display text-sm font-bold">{r.titulo}</span>
               </span>
             </Link>
           </li>

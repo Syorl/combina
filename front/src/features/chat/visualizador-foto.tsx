@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { AnexoMensagemChat } from '@/types/dominio';
 import { Icone } from '@/components/ui/icones';
 import { urlAnexo } from './util-anexos';
+import { useVoltarFecha } from '@/components/ui/voltar-fecha';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 const botaoRedondo = `flex size-11 items-center justify-center rounded-full bg-white text-combina-dark shadow-dropdown hover:bg-combina-background ${foco}`;
@@ -26,6 +27,8 @@ export function VisualizadorFoto({
   const dialogo = useRef<HTMLDialogElement>(null);
   const total = fotos.length;
   const aberto = indiceAtual !== null && total > 0;
+  // Voltar do aparelho fecha a foto em vez de sair da conversa.
+  useVoltarFecha(aberto, aoFechar);
 
   useEffect(() => {
     const d = dialogo.current;

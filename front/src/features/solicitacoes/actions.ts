@@ -22,7 +22,7 @@ export async function criarSolicitacao(_: EstadoForm, dados: FormData): Promise<
   // Sem mensagem fixa para 409: a API distingue "já existe pedido" de "fornecedor sem disponibilidade nesta data".
   const r = await enviar('/solicitacoes', {
     metodo: 'POST',
-    corpo: { ...campos, servicoId: textoOuUndefined(dados, 'servicoId'), pacoteId: textoOuUndefined(dados, 'pacoteId') },
+    corpo: { ...campos, servicoId: textoOuUndefined(dados, 'servicoId'), pacoteId: textoOuUndefined(dados, 'pacoteId'), anexarMoodboard: dados.get('anexarMoodboard') === '1' },
   });
   if (!r.ok) return { ...r.estado, campos };
   revalidatePath('/organizador/eventos');

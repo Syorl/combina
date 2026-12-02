@@ -9,12 +9,13 @@ import { Contador } from '@/components/ui/contador';
 import { Secao, Vazio, classeBotao, classeBotaoSecundario, classeLink } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
 import { Banner, CartaoLojaLinha, CartaoLojaMini, CategoriaRedonda, SecaoHorizontal, type DadosLoja } from '@/components/ui/vitrine';
+import { CartaoCombo } from '@/features/combos/cartao-combo';
 import { aceitarConvite, recusarConvite } from '@/features/equipe/actions';
 import { diasAte } from '@/features/eventos/jornada';
 import { chamarApi } from '@/lib/api';
 import { CATEGORIAS, formatarBRL, formatarData, rotuloDistancia } from '@/lib/formatar';
 import { lerLocal } from '@/lib/local';
-import type { Categoria, Contratacao, ConvitePendente, Evento, EventoDaEquipe, FornecedorPublico, ItemFavorito, MeusCreditos, Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
+import type { Categoria, Combo, Contratacao, ConvitePendente, Evento, EventoDaEquipe, FornecedorPublico, ItemFavorito, MeusCreditos, Pagina as PaginaApi, Solicitacao } from '@/types/dominio';
 
 /** Só o que o Início usa de `/agora/abertos` e `/agora/ofertas` (contrato em docs/combina-agora.md). */
 interface AbertoAgora {
@@ -67,6 +68,35 @@ function deFornecedor(f: FornecedorPublico): DadosLoja {
   };
 }
 
+interface RecomendadoHome {
+  id: string;
+  nomeComercial: string;
+  cidade: string;
+  uf: string;
+  bairroNome?: string | null;
+  logoUrl: string | null;
+  capaUrl: string | null;
+  notaMedia: number | null;
+  totalAvaliacoes: number;
+  categorias: string[];
+}
+
+function deRecomendado(f: RecomendadoHome, detalhe?: string): DadosLoja {
+  const cat = ehCategoria(f.categorias?.[0]) ? f.categorias[0] : 'OUTROS';
+  return {
+    href: `/organizador/marketplace/${f.id}`,
+    nome: f.nomeComercial,
+    logoUrl: f.logoUrl,
+    capaUrl: f.capaUrl,
+    categoria: cat,
+    rotuloCategoria: CATEGORIAS[cat],
+    nota: f.notaMedia,
+    totalAvaliacoes: f.totalAvaliacoes,
+    distancia: f.bairroNome ?? `${f.cidade}/${f.uf}`,
+    detalhe: detalhe ?? null,
+  };
+}
+
 /**
  * Início do organizador, na ordem dos apps de entrega: busca grande, categorias em ícones redondos, banners,
  * o próximo passo, seções horizontais (abertos agora, mais bem avaliados, favoritos, peça de novo) e a lista
@@ -75,7 +105,7 @@ function deFornecedor(f: FornecedorPublico): DadosLoja {
 export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string }) {
   const local = await lerLocal();
   const porLocal = local ? { municipioId: local.codigo, ...(local.bairro ? { bairroId: local.bairro.id } : {}) } : {};
-  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas, favoritos, perto, abertos, ofertas] = await Promise.all([
+  const [convites, daEquipe, eventos, creditos, contratacoes, enviadas, favoritos, perto, abertos, ofertas, combosR, pecaDeNovoResp, favoritosPertoResp] = await Promise.all([
     chamarApi<ConvitePendente[]>('/convites'),
     chamarApi<EventoDaEquipe[]>('/eventos/equipe'),
     chamarApi<PaginaApi<Evento>>('/eventos', { query: { porPagina: 3 } }),
@@ -86,7 +116,11 @@ export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string
     local ? chamarApi<PaginaApi<FornecedorPublico>>('/fornecedores', { query: { municipioId: local.codigo, porPagina: 12 } }) : null,
     local ? chamarApi<unknown>('/agora/abertos', { query: porLocal }) : null,
     local ? chamarApi<unknown>('/agora/ofertas', { query: porLocal }) : null,
+    chamarApi<Combo[]>('/combos', { query: { municipioId: local?.codigo, limite: 8 } }),
+    chamarApi<RecomendadoHome[]>('/recomendacoes/organizador/peca-de-novo'),
+    chamarApi<RecomendadoHome[]>('/recomendacoes/organizador/favoritos-perto'),
   ]);
+  const combos = combosR.ok && Array.isArray(combosR.dados) ? combosR.dados : [];
 
   const saldoCredito = creditos.ok ? creditos.dados?.saldoDisponivel : undefined;
   const listaContratacoes = contratacoes.ok ? (contratacoes.dados?.dados ?? []) : [];
@@ -103,11 +137,13 @@ export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string
   const poucasNotas = avaliados.length < 3;
   const melhores = (poucasNotas ? [...avaliados, ...fornecedores.filter((f) => !avaliados.includes(f))] : avaliados).slice(0, 8);
   const favoritosLista = favoritos.ok ? (favoritos.dados?.dados ?? []) : [];
+  const favoritosPerto = favoritosPertoResp.ok && Array.isArray(favoritosPertoResp.dados) ? favoritosPertoResp.dados : [];
+  const pecaDeNovoApi = pecaDeNovoResp.ok && Array.isArray(pecaDeNovoResp.dados) ? pecaDeNovoResp.dados : [];
   const abertosLista = abertos?.ok ? lista<AbertoAgora>(abertos.dados).slice(0, 10) : [];
   const ofertasLista = ofertas?.ok ? lista<OfertaAgora>(ofertas.dados).slice(0, 4) : [];
-  // "Peça de novo": fornecedores com quem já fechou (sem repetir), do mais recente para o mais antigo.
+  // "Peça de novo": prioriza a API de recomendações (inclui contratações e pedidos do Agora e exclui fornecedores bloqueados).
   const vistos = new Set<string>();
-  const deNovo = listaContratacoes
+  const deNovoFallback = listaContratacoes
     .filter((c) => c.status === 'ATIVA' || (c.status === 'PRE_RESERVADA' && c.sinalPagoEm))
     .map((c) => c.perfilFornecedor)
     .filter((f) => !vistos.has(f.id) && vistos.add(f.id))
@@ -243,6 +279,16 @@ export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string
         </SecaoHorizontal>
       ) : null}
 
+      {combos.length > 0 ? (
+        <SecaoHorizontal titulo="Combos de parceiros">
+          {combos.slice(0, 6).map((c) => (
+            <li key={c.id} className="w-[82%] sm:w-[48%] md:w-80">
+              <CartaoCombo combo={c} />
+            </li>
+          ))}
+        </SecaoHorizontal>
+      ) : null}
+
       {melhores.length > 0 && local ? (
         <SecaoHorizontal titulo={poucasNotas ? 'Em destaque perto de você' : 'Mais bem avaliados'} verTodos="/organizador/marketplace">
           {melhores.map((f) => (
@@ -251,8 +297,14 @@ export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string
         </SecaoHorizontal>
       ) : null}
 
-      {favoritosLista.length > 0 ? (
-        <SecaoHorizontal titulo="Seus favoritos" verTodos="/organizador/favoritos">
+      {favoritosPerto.length > 0 ? (
+        <SecaoHorizontal titulo="Seus favoritos perto" verTodos="/organizador/favoritos">
+          {favoritosPerto.map((f) => (
+            <CartaoLojaMini key={f.id} loja={deRecomendado(f)} />
+          ))}
+        </SecaoHorizontal>
+      ) : favoritosLista.length > 0 ? (
+        <SecaoHorizontal titulo="Seus favoritos perto" verTodos="/organizador/favoritos">
           {favoritosLista.map(({ fornecedor: f }) => (
             <CartaoLojaMini
               key={f.id}
@@ -273,9 +325,15 @@ export async function InicioOrganizador({ primeiroNome }: { primeiroNome: string
         </SecaoHorizontal>
       ) : null}
 
-      {deNovo.length > 0 ? (
+      {pecaDeNovoApi.length > 0 ? (
         <SecaoHorizontal titulo="Peça de novo" verTodos="/organizador/pedidos?aba=historico">
-          {deNovo.map((f) => (
+          {pecaDeNovoApi.map((f) => (
+            <CartaoLojaMini key={f.id} loja={deRecomendado(f, 'Pedir de novo')} />
+          ))}
+        </SecaoHorizontal>
+      ) : deNovoFallback.length > 0 ? (
+        <SecaoHorizontal titulo="Peça de novo" verTodos="/organizador/pedidos?aba=historico">
+          {deNovoFallback.map((f) => (
             <CartaoLojaMini key={f.id} loja={{ href: `/organizador/marketplace/${f.id}`, nome: f.nomeComercial, logoUrl: f.logoUrl, distancia: `${f.cidade}/${f.uf}`, detalhe: 'Pedir um novo orçamento' }} />
           ))}
         </SecaoHorizontal>

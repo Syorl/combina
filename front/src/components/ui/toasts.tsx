@@ -53,7 +53,7 @@ export function Toaster() {
   return (
     <div className="pilha-toasts sobre-barra pointer-events-none fixed inset-x-4 z-[70] mx-auto flex max-w-md flex-col gap-2">
       {itens.map((t) => (
-        <div key={t.id} role={t.tipo === 'erro' ? 'alert' : 'status'} data-tipo={t.tipo} data-saindo={t.saindo ? '' : undefined} className="toast pointer-events-auto flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold text-white">
+        <div key={t.id} role={t.tipo === 'erro' ? 'alert' : 'status'} data-tipo={t.tipo} data-saindo={t.saindo ? '' : undefined} className="toast pointer-events-auto flex items-center gap-3 rounded-[18px] px-5 py-3 text-sm font-semibold text-white">
           <Icone nome={t.tipo === 'erro' ? 'alerta' : 'check'} tamanho={18} />
           <span className="flex-1">{t.mensagem}</span>
           {t.acao ? (

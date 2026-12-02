@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { toast } from '@/components/ui/toasts';
+import { perguntarSalvoEm } from '@/lib/offline-cliente';
 import { Icone } from '@/components/ui/icones';
 
 const assinar = (aoMudar: () => void) => {
@@ -29,13 +32,50 @@ export const MENSAGEM_PRECISA_DE_REDE = 'Precisa de internet. Volta a funcionar 
  * `data-offline-ok` é interrompido antes de sair do aparelho (login, proposta, pagamento, chat, upload...).
  * O que já está na tela continua legível e navegável.
  */
+const hora = (ms: number) => new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+
+/** Botões de envio ficam desabilitados (para leitores de tela também) e explicam o motivo. */
+function marcarBotoes(semRede: boolean) {
+  const seletor = "form:not([method='get']):not([role='search']):not([data-offline-ok]) button[type='submit']";
+  document.querySelectorAll<HTMLButtonElement>(seletor).forEach((b) => {
+    if (semRede) {
+      b.setAttribute('aria-disabled', 'true');
+      b.dataset.tituloOriginal ??= b.title;
+      b.title = MENSAGEM_PRECISA_DE_REDE;
+    } else if (b.getAttribute('aria-disabled') === 'true') {
+      b.removeAttribute('aria-disabled');
+      b.title = b.dataset.tituloOriginal ?? '';
+      delete b.dataset.tituloOriginal;
+    }
+  });
+}
+
 export function FaixaSemConexao() {
   const online = useOnline();
+  const router = useRouter();
+  const caminho = usePathname();
   const [aviso, setAviso] = useState<string | null>(null);
+  const [salvoEm, setSalvoEm] = useState<number | null>(null);
+  const estavaOffline = useRef(false);
 
   useEffect(() => {
     document.documentElement.toggleAttribute('data-sem-rede', !online);
-  }, [online]);
+    marcarBotoes(!online);
+    if (!online) {
+      estavaOffline.current = true;
+      // Hora da cópia desta página (a que o service worker guardou); sem cópia, a hora em que ela foi aberta.
+      const aberta = Date.now();
+      void perguntarSalvoEm(caminho).then((ms) => setSalvoEm(ms ?? aberta));
+      const observador = new MutationObserver(() => marcarBotoes(true));
+      observador.observe(document.body, { childList: true, subtree: true });
+      return () => observador.disconnect();
+    }
+    if (estavaOffline.current) {
+      estavaOffline.current = false;
+      toast('De volta online');
+      router.refresh();
+    }
+  }, [online, caminho, router]);
 
   useEffect(() => {
     if (online) return;
@@ -63,7 +103,7 @@ export function FaixaSemConexao() {
           className="fixed inset-x-0 top-0 z-[60] flex h-[var(--altura-faixa)] items-center justify-center gap-2 bg-combina-dark px-4 text-center text-sm font-bold text-white"
         >
           <Icone nome="wifiOff" tamanho={18} />
-          <span>Você está sem conexão. Mostrando o que foi salvo.</span>
+          <span>{salvoEm ? `Você está offline — mostrando a última versão de ${hora(salvoEm)}` : 'Você está offline — mostrando a última versão salva'}</span>
         </div>
       ) : null}
       {!online && aviso ? (

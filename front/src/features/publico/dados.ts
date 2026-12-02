@@ -1,7 +1,7 @@
 import 'server-only';
 import { API_URL, INTERNO_SEGREDO } from '@/lib/config';
 import { CATEGORIAS } from '@/lib/formatar';
-import type { Categoria, DisponibilidadeMes, FornecedorPublico, Pacote, Pagina } from '@/types/dominio';
+import type { Categoria, Combo, DisponibilidadeMes, FornecedorPublico, Pacote, Pagina } from '@/types/dominio';
 
 /**
  * Fornecedor como as rotas `/publico/*` devolvem (f7-08): sem favorito, contato, dono nem coordenadas.
@@ -118,6 +118,37 @@ export async function buscarLoja(id: string): Promise<{ status: number; loja: Fo
   return { status: r.status, loja: r.dados };
 }
 
+export interface RecomendacaoCoocorrencia {
+  id: string;
+  nomeComercial: string;
+  descricao?: string;
+  cidade: string;
+  uf: string;
+  logoUrl: string | null;
+  capaUrl: string | null;
+  verificado: boolean;
+  notaMedia: number | null;
+  totalAvaliacoes: number;
+  categorias: string[];
+}
+
+export interface RespostaQuemContratou {
+  fornecedorBase: {
+    id: string;
+    nomeComercial: string;
+    cidade: string;
+    uf: string;
+  };
+  fornecedoresRecomendados: RecomendacaoCoocorrencia[];
+  categoriasRecomendadas: string[];
+}
+
+/** Coocorrência de contratações: quem contratou este fornecedor também contratou... */
+export async function buscarQuemContratou(fornecedorId: string): Promise<RecomendacaoCoocorrencia[]> {
+  const r = await buscarPublica<RespostaQuemContratou>(`/recomendacoes/quem-contratou/${fornecedorId}`);
+  return r.dados?.fornecedoresRecomendados ?? [];
+}
+
 export async function listarAvaliacoes(id: string, pagina = 1): Promise<Pagina<AvaliacaoPublica> | null> {
   return (await buscarPublica<Pagina<AvaliacaoPublica>>(`/publico/fornecedores/${id}/avaliacoes`, { pagina, porPagina: 6 })).dados;
 }
@@ -125,6 +156,12 @@ export async function listarAvaliacoes(id: string, pagina = 1): Promise<Pagina<A
 /** Pacotes ativos e disponibilidade do mês: rotas públicas da API (f7-01), sem motivo de bloqueio. */
 export async function buscarPacotes(id: string): Promise<Pacote[]> {
   return (await buscarPublica<Pacote[]>(`/fornecedores/${id}/pacotes`)).dados ?? [];
+}
+
+/** Combos ativos de que a loja participa (f9-14). */
+export async function buscarCombos(id: string): Promise<Combo[]> {
+  const r = await buscarPublica<Combo[]>('/combos', { fornecedorId: id, limite: 6 });
+  return Array.isArray(r.dados) ? r.dados : [];
 }
 
 export async function buscarDisponibilidade(id: string, mes: string): Promise<DisponibilidadeMes | null> {

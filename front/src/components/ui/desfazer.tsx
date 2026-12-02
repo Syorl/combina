@@ -70,7 +70,9 @@ export function AcaoDesfazivel({
   const ocultar = useOcultarItem();
   const [pendente, setPendente] = useState(false);
   const nome = icone === false ? null : (icone ?? iconeDoRotulo(rotulo));
-  const cor = perigo ? 'border border-combina-danger-text/40 text-combina-danger-text hover:bg-combina-danger-bg' : 'bg-combina-primary text-white hover:bg-combina-primary-hover';
+  const cor = perigo
+    ? 'border border-combina-danger-text/35 bg-combina-surface text-combina-danger-text hover:bg-combina-danger-bg'
+    : 'bg-combina-primary text-combina-on-primary hover:bg-combina-primary-hover';
 
   async function executar() {
     setPendente(true);
@@ -103,7 +105,7 @@ export function AcaoDesfazivel({
       type="button"
       onClick={executar}
       disabled={pendente}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl px-5 py-2 font-bold disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary ${cor}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-[12px] px-5 py-2 font-semibold disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary ${cor}`}
     >
       {nome ? <Icone nome={nome} tamanho={16} /> : null}
       {pendente ? 'Aguarde...' : rotulo}

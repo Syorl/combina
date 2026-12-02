@@ -35,12 +35,15 @@ import { PublicoModule } from './modules/publico/publico.module';
 import { AdminGestaoModule } from './modules/admin/admin.module';
 import { AgoraModule } from './modules/agora/agora.module';
 import { AdminAgoraModule } from './modules/agora/admin/admin-agora.module';
+import { RecomendacoesModule } from './modules/recomendacoes/recomendacoes.module';
 import { LocalidadesModule } from './modules/localidades/localidades.module';
 import { NotificacoesModule } from './modules/notificacoes/notificacoes.module';
 import { OcorrenciasModule } from './modules/ocorrencias/ocorrencias.module';
 import { OrcamentoModule } from './modules/orcamento/orcamento.module';
 import { PagamentosModule } from './modules/pagamentos/pagamentos.module';
 import { PropostasModule } from './modules/propostas/propostas.module';
+import { MoodboardModule } from './modules/moodboard/moodboard.module';
+import { CombosModule } from './modules/combos/combos.module';
 import { ServicosModule } from './modules/servicos/servicos.module';
 import { SolicitacoesModule } from './modules/solicitacoes/solicitacoes.module';
 import { TarefasModule } from './modules/tarefas/tarefas.module';
@@ -70,6 +73,8 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     PagamentosModule,
     SolicitacoesModule,
     PropostasModule,
+    MoodboardModule,
+    CombosModule,
     ContratacoesModule,
     CancelamentosModule,
     AvaliacoesModule,
@@ -97,8 +102,8 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     AgoraGrupoModule,
     AdminOperacaoModule,
     AdminGestaoModule,
-    AgoraModule,
     DiaDModule,
+    RecomendacoesModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerTurmaGuard }],

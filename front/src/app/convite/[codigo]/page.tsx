@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import QRCode from 'qrcode';
 import { Icone } from '@/components/ui/icones';
+import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
 import { responderConvite } from '@/features/convidados/actions';
 import { BotaoCalendario, FormRsvp } from '@/features/convidados/convite-publico';
 import { chamarApi } from '@/lib/api';
@@ -61,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `Você foi convidado: ${c.nome}`,
       description: descricao,
       url: `/convite/${c.codigo}`,
-      images: [{ url: '/icones/icone-512.png', width: 512, height: 512, alt: 'Combina' }],
+      images: [{ url: `/convite/${c.codigo}/opengraph-image`, width: 1200, height: 630, alt: `Convite: ${c.nome}` }],
     },
   };
 }
@@ -151,6 +152,14 @@ export default async function Convite({ params, searchParams }: Props) {
             <p className="text-center text-sm text-combina-text-muted">Para responder, use o link individual que o organizador mandou para você.</p>
           )}
         </article>
+
+        <div className="flex justify-center">
+          <BotaoCompartilhar
+            url={`${SITE_URL}/convite/${codigo}`}
+            titulo={`Convite: ${dados.nome}`}
+            texto={`Confira o convite de ${dados.nome} no Combina!`}
+          />
+        </div>
 
         <p className="text-center text-xs text-combina-text-muted">
           Convite feito com o <Link href="/" className="font-bold text-combina-primary-dark underline underline-offset-2">Combina</Link>

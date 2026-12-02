@@ -1,11 +1,11 @@
 'use client';
 
 import { m, useReducedMotion } from 'motion/react';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
 import { alternarTema } from '@/components/ui/seletor-tema';
 import { toast } from '@/components/ui/toasts';
+import { useVoltarFecha } from '@/components/ui/voltar-fecha';
 import { AtalhosGlobais } from './atalhos';
 import { buscarGlobal, type GrupoBusca, type ResultadoBusca } from './actions';
 import { filtrarComandos, simplificar, type PerfilBusca } from './comandos';
@@ -68,7 +68,6 @@ function Destaque({ texto, termo }: { texto: string; termo: string }) {
 
 /** Paleta de comandos (Ctrl/⌘+K ou /): busca no que o perfil pode ver, páginas e ações rápidas. Tela cheia no celular. */
 export function BuscaGlobal({ perfil }: { perfil: PerfilBusca }) {
-  const roteador = useRouter();
   const reduzido = useReducedMotion();
   const dialogo = useRef<HTMLDialogElement>(null);
   const campo = useRef<HTMLInputElement>(null);
@@ -158,6 +157,9 @@ export function BuscaGlobal({ perfil }: { perfil: PerfilBusca }) {
     return [...achados, ...acoes, ...paginas.slice(0, 5)];
   }, [perfil, consulta, resultados, recentes]);
 
+  // Voltar do aparelho fecha a busca; ir a um resultado desfaz a entrada antes de navegar.
+  const { navegar } = useVoltarFecha(aberta, fechar);
+
   const indice = Math.min(ativo, Math.max(opcoes.length - 1, 0));
   const grupos = [...new Set(opcoes.map((o) => o.grupo))];
 
@@ -170,8 +172,8 @@ export function BuscaGlobal({ perfil }: { perfil: PerfilBusca }) {
     }
     if (!o.href) return;
     if (o.recente) guardarRecente({ titulo: o.titulo, detalhe: o.detalhe, href: o.href, icone: o.icone });
+    navegar(o.href);
     fechar();
-    roteador.push(o.href);
   }
 
   function aoTeclarNoCampo(e: React.KeyboardEvent) {
@@ -237,7 +239,7 @@ export function BuscaGlobal({ perfil }: { perfil: PerfilBusca }) {
                 className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-combina-dark outline-none placeholder:text-combina-text-muted"
               />
               <kbd className="hidden rounded-md border border-combina-border-focus px-1.5 py-0.5 text-xs font-bold text-combina-text-muted md:inline">Esc</kbd>
-              <button type="button" onClick={fechar} aria-label="Fechar busca" className="flex size-11 items-center justify-center rounded-full text-combina-text-muted hover:bg-combina-background md:hidden">
+              <button type="button" onClick={fechar} aria-label="Fechar busca" className="flex size-11 items-center justify-center rounded-full text-combina-text-muted hover:bg-combina-background">
                 <Icone nome="fechar" tamanho={18} />
               </button>
             </div>

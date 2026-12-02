@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { buscarConvitePublico } from '@/features/agora/actions';
 import { ConviteAoVivo } from '@/features/agora/convite-ao-vivo';
+import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
 
 interface Props {
   params: Promise<{ codigo: string }>;
@@ -100,9 +101,17 @@ export default async function PaginaConviteAgora({ params }: Props) {
           >
             Combina <span className="text-combina-dark">Agora</span>
           </Link>
-          <span className="rounded-full bg-combina-surface px-3 py-1 text-xs font-bold text-combina-text-muted border border-combina-border-light">
-            Convite público
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-combina-surface px-3 py-1 text-xs font-bold text-combina-text-muted border border-combina-border-light">
+              Convite público
+            </span>
+            <BotaoCompartilhar
+              titulo={convite.titulo}
+              texto="Bora pedir no Combina Agora! Vote na sua opção favorita e confirme presença:"
+              iconeApenas
+              className="inline-flex size-8 items-center justify-center rounded-full border border-combina-border-light bg-combina-surface text-combina-dark hover:bg-combina-background"
+            />
+          </div>
         </header>
 
         <ConviteAoVivo

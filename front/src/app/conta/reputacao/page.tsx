@@ -126,12 +126,24 @@ export default async function MinhaReputacaoPage() {
                     <div className="flex items-baseline gap-3">
                       <span
                         data-testid="nota-reputacao-grande"
-                        className="text-5xl font-extrabold tracking-tight text-combina-dark tabular-nums"
+                        className="inline-flex items-center gap-2 font-display text-5xl font-bold tracking-tight text-combina-dark tabular-nums"
                       >
-                        <span aria-hidden="true" className="text-combina-primary">★</span>{' '}
+                        <svg
+                          width="36"
+                          height="36"
+                          viewBox="0 0 24 24"
+                          fill="#FFC23D"
+                          stroke="#D4950A"
+                          strokeWidth="1.2"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className="shrink-0"
+                        >
+                          <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21 7 14.2 2 9.3l6.9-1z" />
+                        </svg>
                         {rep.media.toFixed(1).replace('.', ',')}
                       </span>
-                      <span className="text-sm font-bold text-combina-text-subtle tabular-nums">
+                      <span className="text-sm font-semibold text-combina-text-subtle tabular-nums">
                         {rep.total} {rep.total === 1 ? 'avaliação revelada' : 'avaliações reveladas'}
                       </span>
                     </div>
@@ -143,9 +155,9 @@ export default async function MinhaReputacaoPage() {
                 )}
               </div>
 
-              <div className="flex flex-col gap-1 rounded-2xl bg-combina-surface px-4 py-3 text-sm shadow-card">
+              <div className="flex flex-col gap-1 rounded-[18px] bg-combina-surface px-4 py-3 text-sm shadow-card">
                 <span className="text-xs font-semibold text-combina-text-muted">Membro desde</span>
-                <span className="font-extrabold text-combina-dark">{formatarMesAno(rep.membroDesde)}</span>
+                <span className="font-display font-bold text-combina-dark">{formatarMesAno(rep.membroDesde)}</span>
               </div>
             </div>
           </Secao>
@@ -162,12 +174,15 @@ export default async function MinhaReputacaoPage() {
                     const pct = total > 0 ? Math.round((qtd / total) * 100) : 0;
                     return (
                       <li key={estrelas} className="flex items-center gap-3 text-sm">
-                        <span className="w-10 shrink-0 font-bold tabular-nums text-combina-dark">
-                          {estrelas} <span aria-hidden="true" className="text-combina-primary">★</span>
+                        <span className="inline-flex w-10 shrink-0 items-center gap-1 font-display font-semibold tabular-nums text-combina-dark">
+                          {estrelas}
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="#FFC23D" stroke="#D4950A" strokeWidth="1" aria-hidden="true">
+                            <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21 7 14.2 2 9.3l6.9-1z" />
+                          </svg>
                         </span>
                         <div className="h-3 flex-1 overflow-hidden rounded-full bg-combina-background">
                           <div
-                            className="h-full rounded-full bg-combina-primary transition-all"
+                            className="h-full rounded-full bg-combina-serpentina transition-all"
                             style={{ width: `${pct}%` }}
                           />
                         </div>

@@ -70,3 +70,26 @@ export async function silenciarConversa(solicitacaoId: string, silenciar: boolea
   const r = await chamarApi<unknown>(`/solicitacoes/${solicitacaoId}/silenciar`, { metodo: silenciar ? 'POST' : 'DELETE' });
   return r.ok ? { ok: true } : { ok: false, erro: r.erro ?? 'Não foi possível alterar.' };
 }
+
+export interface PreferenciaNaoPerturbe {
+  ativo: boolean;
+  inicio: string;
+  fim: string;
+}
+
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Não perturbe (f9-13): de/até no fuso de Brasília. */
+export async function salvarNaoPerturbe(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  await exigirUsuario();
+  const ativo = dados.get('ativo') === 'on';
+  const inicio = String(dados.get('inicio') ?? '').trim();
+  const fim = String(dados.get('fim') ?? '').trim();
+  const campos = { inicio, fim, ativo: ativo ? 'on' : '' };
+  if (!HORA.test(inicio) || !HORA.test(fim)) return { erro: 'Informe o início e o fim no formato HH:MM.', campos };
+  if (inicio === fim) return { erro: 'O início e o fim não podem ser iguais.', campos };
+  const r = await chamarApi<PreferenciaNaoPerturbe>('/conta/nao-perturbe', { metodo: 'PUT', corpo: { ativo, inicio, fim } });
+  if (!r.ok) return { erro: r.erro ?? 'Não foi possível salvar.', campos };
+  revalidatePath('/conta/notificacoes');
+  return { mensagem: ativo ? `Não perturbe ligado: das ${inicio} às ${fim}.` : 'Não perturbe desligado.' };
+}

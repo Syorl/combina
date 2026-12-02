@@ -33,13 +33,14 @@ export async function contextoEvento(idBruto: string): Promise<ContextoEvento> {
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 
-type Aba = 'resumo' | 'orcamento' | 'tarefas' | 'cronograma' | 'convidados' | 'checkin' | 'equipe';
+type Aba = 'resumo' | 'orcamento' | 'tarefas' | 'cronograma' | 'convidados' | 'checkin' | 'equipe' | 'moodboard';
 
-/** Abas do evento: o dono vê todas; o membro vê Tarefas, Cronograma, Convidados e Check-in. */
+/** Abas do evento: o dono vê todas; o membro vê Moodboard (só leitura), Tarefas, Cronograma, Convidados e Check-in. */
 export function AbasEvento({ evento, atual }: { evento: ContextoEvento; atual: Aba }) {
   const abas: Array<[Aba, string, string]> = evento.souDono
     ? [
         ['resumo', 'Resumo', ''],
+        ['moodboard', 'Moodboard', '/moodboard'],
         ['orcamento', 'Orçamento', '/orcamento'],
         ['tarefas', 'Tarefas', '/tarefas'],
         ['cronograma', 'Cronograma', '/cronograma'],
@@ -48,6 +49,7 @@ export function AbasEvento({ evento, atual }: { evento: ContextoEvento; atual: A
         ['equipe', 'Equipe', '/equipe'],
       ]
     : [
+        ['moodboard', 'Moodboard', '/moodboard'],
         ['tarefas', 'Tarefas', '/tarefas'],
         ['cronograma', 'Cronograma', '/cronograma'],
         ['convidados', 'Convidados', '/convidados'],

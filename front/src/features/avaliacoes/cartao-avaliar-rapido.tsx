@@ -78,10 +78,10 @@ export function CartaoAvaliarRapido({
     <section
       aria-label={`Avalie ${nomeAlvo}`}
       data-testid="cartao-avaliar-rapido"
-      className="flex flex-col items-center gap-4 rounded-[24px] border border-combina-primary/25 bg-combina-primary-light/60 p-5 text-center"
+      className="flex flex-col items-center gap-4 rounded-[18px] border border-combina-primary/25 bg-combina-primary-light/60 p-5 text-center"
     >
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-lg font-extrabold text-combina-dark">Avalie {nomeAlvo}</h3>
+        <h3 className="font-display text-lg font-bold text-combina-dark">Avalie {nomeAlvo}</h3>
         {subtitulo ? <p className="text-sm text-combina-text-subtle">{subtitulo}</p> : null}
       </div>
 
@@ -94,11 +94,21 @@ export function CartaoAvaliarRapido({
             aria-checked={nota === n}
             aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}, ${DESCRICAO_NOTA[n]}`}
             onClick={() => setNota(n)}
-            className={`flex size-12 items-center justify-center rounded-xl text-4xl leading-none transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary ${
-              n <= nota ? 'text-combina-primary' : 'text-combina-border-focus'
-            }`}
+            className="flex size-12 items-center justify-center rounded-[12px] transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
           >
-            <span aria-hidden="true">★</span>
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 24 24"
+              fill={n <= nota ? '#FFC23D' : 'none'}
+              stroke={n <= nota ? '#D4950A' : 'currentColor'}
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={n <= nota ? '' : 'text-combina-border-focus'}
+            >
+              <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21 7 14.2 2 9.3l6.9-1z" />
+            </svg>
           </button>
         ))}
       </div>
@@ -121,8 +131,8 @@ export function CartaoAvaliarRapido({
                   onClick={() => alternarEtiqueta(codigo)}
                   className={`min-h-10 rounded-full border-[1.5px] px-3.5 text-sm font-bold transition-colors disabled:opacity-40 ${
                     marcada
-                      ? 'border-combina-primary bg-combina-primary text-white'
-                      : 'border-combina-border-focus bg-white text-combina-dark hover:border-combina-primary'
+                      ? 'border-combina-primary bg-combina-primary text-combina-on-primary'
+                      : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-primary'
                   }`}
                 >
                   {marcada ? '✓ ' : ''}
@@ -139,7 +149,7 @@ export function CartaoAvaliarRapido({
             maxLength={280}
             aria-label={`Comentário sobre ${nomeAlvo} (opcional)`}
             placeholder="Quer deixar um comentário? (opcional)"
-            className="w-full rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 py-3 text-base text-combina-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
+            className="w-full rounded-[12px] border-[1.5px] border-combina-border-focus bg-combina-surface px-3.5 py-3 text-base text-combina-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
           />
 
           {aviso ? <p className="text-xs text-combina-text-muted">{aviso}</p> : null}
@@ -148,7 +158,7 @@ export function CartaoAvaliarRapido({
             type="button"
             disabled={pendente}
             onClick={enviar}
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-combina-primary px-6 font-bold text-white transition-colors hover:bg-combina-primary-hover disabled:opacity-50"
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-combina-primary px-6 font-bold text-combina-on-primary transition-colors hover:bg-combina-primary-hover disabled:opacity-50"
           >
             {pendente ? 'Enviando...' : 'Enviar avaliação rápida'}
           </button>

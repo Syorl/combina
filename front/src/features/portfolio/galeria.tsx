@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { FotoPublica } from '@/types/dominio';
 import { Carrossel } from '@/components/ui/carrossel';
 import { Icone } from '@/components/ui/icones';
+import { useVoltarFecha } from '@/components/ui/voltar-fecha';
+import { CoracaoMoodboard, type ContextoMoodboard } from '@/features/moodboard/coracao';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary';
 const botaoRedondo = `flex size-11 items-center justify-center rounded-full bg-white text-combina-dark shadow-dropdown hover:bg-combina-background ${foco}`;
@@ -12,7 +14,7 @@ const botaoRedondo = `flex size-11 items-center justify-center rounded-full bg-w
  * Galeria da loja: miniaturas e visualização ampliada num <dialog> modal
  * (foco preso, Esc fecha, setas trocam de foto, a descrição da foto aparece como legenda e como texto alternativo).
  */
-export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
+export function GaleriaPortfolio({ fotos, moodboard }: { fotos: FotoPublica[]; /** Organizador logado: coração para salvar no moodboard dos eventos. */ moodboard?: ContextoMoodboard }) {
   const [atual, setAtual] = useState<number | null>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
   const origem = useRef<HTMLElement | null>(null);
@@ -34,17 +36,20 @@ export function GaleriaPortfolio({ fotos }: { fotos: FotoPublica[] }) {
     setAtual(null);
     origem.current?.focus();
   };
+  // Voltar do aparelho fecha a foto ampliada em vez de sair da loja.
+  useVoltarFecha(atual !== null, fechar);
   const foto = atual === null ? null : fotos[atual];
 
   return (
     <>
       <Carrossel rotulo="Fotos do portfólio" classe="-mx-4 md:mx-0" classeLista="px-4 md:grid md:grid-cols-3 md:gap-2 md:overflow-visible md:px-0 lg:grid-cols-4">
         {fotos.map((f, i) => (
-          <li key={f.id} className="w-[78%] sm:w-[46%] md:w-auto">
+          <li key={f.id} className="relative w-[78%] sm:w-[46%] md:w-auto">
             <button type="button" onClick={(e) => abrir(i, e)} aria-label={`Ampliar foto: ${f.descricaoAlt}`} className={`block w-full overflow-hidden rounded-2xl bg-combina-border-light ${foco}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- rota própria, já otimizada pela API */}
               <img src={f.urlMiniatura} alt={f.descricaoAlt} width={f.largura} height={f.altura} loading="lazy" className="aspect-[4/3] w-full object-cover" />
             </button>
+            {moodboard ? <CoracaoMoodboard fotoId={f.id} descricao={f.descricaoAlt} contexto={moodboard} /> : null}
           </li>
         ))}
       </Carrossel>

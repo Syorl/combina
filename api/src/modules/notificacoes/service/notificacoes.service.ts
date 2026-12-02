@@ -18,6 +18,7 @@ import {
   TIPOS_SEGURANCA_OBRIGATORIOS,
 } from '../../conta/service/conta.service';
 import { PushService } from './push.service';
+import { JANELA_AGRUPAMENTO_MS, dentroDoPeriodo, tituloAgrupado } from '../util/nao-perturbe.util';
 
 export interface CriarNotificacaoParams {
   usuarioId: string;
@@ -25,7 +26,11 @@ export interface CriarNotificacaoParams {
   titulo: string;
   mensagem: string;
   link: string;
+  /** Evento a que se refere: notificações do mesmo tipo e evento em 10 min viram uma só. */
+  eventoId?: string;
 }
+
+type PrismaClienteNotificacao = PrismaService | Prisma.TransactionClient;
 
 export interface ContagemNotificacoesResposta {
   naoLidas: number;
@@ -79,21 +84,56 @@ export class NotificacoesService {
       }
     }
 
+    const agora = new Date();
+    // Não perturbe: push e e-mail esperam o fim do período (vão no resumo). Segurança e pedido do Agora
+    // para o fornecedor que está aberto agora passam direto.
+    const segurar =
+      !ehSeguranca &&
+      (deveEnviarPush || deveEnviarEmail) &&
+      (await this.emNaoPerturbe(prismaClient, params.usuarioId, agora)) &&
+      !(params.tipo === TipoNotificacao.AGORA_PEDIDO_RECEBIDO && (await this.fornecedorAbertoAgora(prismaClient, params.usuarioId, agora)));
+
     let notificacaoCriada: Notificacao | null = null;
+    let agrupada = false;
     if (deveEnviarPlataforma) {
-      notificacaoCriada = await this.notificacoesRepo.criar(
-        {
-          usuarioId: params.usuarioId,
-          tipo: params.tipo,
-          titulo: params.titulo,
-          mensagem: params.mensagem,
-          link: params.link,
-        },
-        tx,
-      );
+      const existente = ehSeguranca ? null : await this.buscarParaAgrupar(prismaClient, params, agora);
+      if (existente) {
+        const n = existente.agrupadas + 1;
+        const eventoNome = params.eventoId
+          ? (await prismaClient.evento.findUnique({ where: { id: params.eventoId }, select: { nome: true } }))?.nome
+          : null;
+        notificacaoCriada = await prismaClient.notificacao.update({
+          where: { id: existente.id },
+          data: {
+            agrupadas: n,
+            titulo: tituloAgrupado(params.tipo, n, eventoNome?.slice(0, 80)),
+            mensagem: params.mensagem.slice(0, 500),
+            link: params.link,
+            criadoEm: agora,
+            ...(segurar && { adiadoPush: existente.adiadoPush || deveEnviarPush, adiadoEmail: existente.adiadoEmail || deveEnviarEmail }),
+          },
+        });
+        agrupada = true;
+      } else {
+        notificacaoCriada = await this.notificacoesRepo.criar(
+          {
+            usuarioId: params.usuarioId,
+            tipo: params.tipo,
+            titulo: params.titulo,
+            mensagem: params.mensagem,
+            link: params.link,
+            ...(params.eventoId && { eventoId: params.eventoId }),
+            ...(segurar && { adiadoPush: deveEnviarPush, adiadoEmail: deveEnviarEmail }),
+          },
+          tx,
+        );
+      }
     }
 
-    if (deveEnviarEmail) {
+    if (segurar) return notificacaoCriada;
+
+    // Agrupada: o e-mail já saiu na primeira; o push substitui o anterior (mesma tag).
+    if (deveEnviarEmail && !agrupada) {
       try {
         const usuario = await prismaClient.usuario.findUnique({
           where: { id: params.usuarioId },
@@ -107,7 +147,9 @@ export class NotificacoesService {
             await this.mail.enviar({
               para: usuario.email,
               assunto: params.titulo,
-              texto: `${params.mensagem}\n\nAcesse: ${params.link}`,
+              texto: `${params.mensagem}
+
+Acesse: ${params.link}`,
             });
           }
         }
@@ -121,10 +163,10 @@ export class NotificacoesService {
     if (deveEnviarPush && this.pushService) {
       try {
         await this.pushService.enviarParaUsuario(params.usuarioId, {
-          titulo: params.titulo,
+          titulo: agrupada && notificacaoCriada ? notificacaoCriada.titulo : params.titulo,
           mensagem: params.mensagem,
           link: params.link,
-          tipo: params.tipo,
+          tipo: params.eventoId ? `${params.tipo}:${params.eventoId}` : params.tipo,
         });
       } catch (erro) {
         this.logger.error(
@@ -134,6 +176,36 @@ export class NotificacoesService {
     }
 
     return notificacaoCriada;
+  }
+
+  /** Notificação não lida do mesmo tipo e evento (ou link, sem evento) criada nos últimos 10 minutos. */
+  private buscarParaAgrupar(client: PrismaClienteNotificacao, params: CriarNotificacaoParams, agora: Date) {
+    return client.notificacao.findFirst({
+      where: {
+        usuarioId: params.usuarioId,
+        tipo: params.tipo,
+        lidaEm: null,
+        criadoEm: { gte: new Date(agora.getTime() - JANELA_AGRUPAMENTO_MS) },
+        ...(params.eventoId ? { eventoId: params.eventoId } : { link: params.link, eventoId: null }),
+      },
+      orderBy: { criadoEm: 'desc' },
+      select: { id: true, agrupadas: true, adiadoPush: true, adiadoEmail: true },
+    });
+  }
+
+  private async emNaoPerturbe(client: PrismaClienteNotificacao, usuarioId: string, agora: Date): Promise<boolean> {
+    const pref = await client.preferenciaNaoPerturbe.findUnique({ where: { usuarioId } });
+    return Boolean(pref?.ativo && dentroDoPeriodo(pref.inicio, pref.fim, agora));
+  }
+
+  /** O fornecedor escolheu estar aberto no Agora agora: pedido novo chega mesmo no não perturbe. */
+  private async fornecedorAbertoAgora(client: PrismaClienteNotificacao, usuarioId: string, agora: Date): Promise<boolean> {
+    const perfil = await client.perfilFornecedor.findUnique({
+      where: { usuarioId },
+      select: { disponibilidadeAgora: { select: { aberto: true, abertoAte: true } } },
+    });
+    const d = perfil?.disponibilidadeAgora;
+    return Boolean(d?.aberto && (!d.abertoAte || d.abertoAte > agora));
   }
 
   async listar(
