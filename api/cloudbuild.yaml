@@ -1,0 +1,25 @@
+# Build da imagem Docker da API no Cloud Build e envio ao Artifact Registry.
+# Uso:
+#   gcloud builds submit --config api/cloudbuild.yaml \
+#     --substitutions=_REGIAO=us-central1,_REPOSITORIO=combina,_TAG=latest \
+#     ./api
+
+substitutions:
+  _REGIAO: us-central1
+  _REPOSITORIO: combina
+  _IMAGEM: combina-api
+  _TAG: latest
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - "${_REGIAO}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORIO}/${_IMAGEM}:${_TAG}"
+      - .
+
+images:
+  - "${_REGIAO}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORIO}/${_IMAGEM}:${_TAG}"
+
+options:
+  logging: CLOUD_LOGGING_ONLY

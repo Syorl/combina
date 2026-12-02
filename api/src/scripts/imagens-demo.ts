@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
+import { criarAdaptadorArmazenamento } from '../shared/armazenamento';
 
 /**
  * Logos e capas de exemplo para a carga `seed:demo`, geradas aqui mesmo com `sharp` (sem baixar nada da internet)
  * a partir das ilustrações de categoria do Combina (traço grafite e terracota) e de uma paleta de fundos.
+ * Grava pelo adaptador configurado (`ARMAZENAMENTO=local|gcs`).
  */
 const TERRACOTA = '#D9381E';
 const GRAFITE = '#16181D';
@@ -61,42 +62,43 @@ export function pastaMarca(): string {
 
 /** Grava a logo e a capa (WebP, mesmas medidas do envio real) e devolve as URLs `/arquivos/marca/<uuid>.webp`. */
 export async function gerarMarcaDemo(categoria: string, indice: number): Promise<{ logoUrl: string; capaUrl: string }> {
-  await mkdir(pastaMarca(), { recursive: true });
+  const adaptador = criarAdaptadorArmazenamento();
   const grava = async (svg: string, largura: number, altura: number): Promise<string> => {
     const nome = `${randomUUID()}.webp`;
     const dados = await sharp(Buffer.from(svg)).resize(largura, altura).webp({ quality: 82 }).toBuffer();
-    await writeFile(join(pastaMarca(), nome), dados, { mode: 0o640 });
+    await adaptador.gravar(`marca/${nome}`, dados, { tipoConteudo: 'image/webp', sobrescrever: true });
     return `/arquivos/marca/${nome}`;
   };
   return { logoUrl: await grava(svgLogo(categoria, indice), 512, 512), capaUrl: await grava(svgCapa(categoria, indice), 1920, 640) };
 }
 
-/** Apaga arquivos de marca de cargas anteriores (só nomes `UUID.webp` dentro da pasta de marca). */
+/** Apaga arquivos de marca de cargas anteriores (só nomes `UUID.webp`). */
 export async function apagarMarcas(urls: Array<string | null>): Promise<void> {
+  const adaptador = criarAdaptadorArmazenamento();
   for (const url of urls) {
     const nome = url?.startsWith('/arquivos/marca/') ? url.slice('/arquivos/marca/'.length) : null;
-    if (nome && /^[0-9a-f-]{36}\.webp$/.test(nome)) await rm(join(pastaMarca(), nome), { force: true });
+    if (nome && /^[0-9a-f-]{36}\.webp$/.test(nome)) await adaptador.apagar(`marca/${nome}`);
   }
 }
 
 const CORES_AVATAR = ['#D9381E', '#1D4ED8', '#17663F', '#8A4B00', '#16181D'];
 
-/** Foto de perfil de exemplo (WebP quadrada com as iniciais), gravada na pasta de fotos de perfil. */
+/** Foto de perfil de exemplo (WebP quadrada com as iniciais), gravada pelo adaptador de armazenamento. */
 export async function gerarFotoPerfilDemo(nome: string, indice: number): Promise<string> {
-  const pasta = resolve(process.env.UPLOADS_DIR ?? join(process.cwd(), 'uploads'), 'perfil');
-  await mkdir(pasta, { recursive: true });
+  const adaptador = criarAdaptadorArmazenamento();
   const iniciais = nome.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" fill="${CORES_AVATAR[indice % CORES_AVATAR.length]}"/><circle cx="410" cy="100" r="150" fill="#fff" opacity="0.1"/><text x="256" y="320" font-family="sans-serif" font-size="210" font-weight="800" fill="#fff" text-anchor="middle">${iniciais}</text></svg>`;
   const arquivo = `${randomUUID()}.webp`;
-  await writeFile(join(pasta, arquivo), await sharp(Buffer.from(svg)).webp({ quality: 85 }).toBuffer(), { mode: 0o640 });
+  const dados = await sharp(Buffer.from(svg)).webp({ quality: 85 }).toBuffer();
+  await adaptador.gravar(`perfil/${arquivo}`, dados, { tipoConteudo: 'image/webp', sobrescrever: true });
   return `/arquivos/perfil/${arquivo}`;
 }
 
-/** Apaga fotos de perfil de cargas anteriores (só `UUID.webp` na pasta de perfil). */
+/** Apaga fotos de perfil de cargas anteriores (só `UUID.webp`). */
 export async function apagarFotosPerfil(urls: Array<string | null>): Promise<void> {
-  const pasta = resolve(process.env.UPLOADS_DIR ?? join(process.cwd(), 'uploads'), 'perfil');
+  const adaptador = criarAdaptadorArmazenamento();
   for (const url of urls) {
     const nome = url?.startsWith('/arquivos/perfil/') ? url.slice('/arquivos/perfil/'.length) : null;
-    if (nome && /^[0-9a-f-]{36}\.webp$/.test(nome)) await rm(join(pasta, nome), { force: true });
+    if (nome && /^[0-9a-f-]{36}\.webp$/.test(nome)) await adaptador.apagar(`perfil/${nome}`);
   }
 }

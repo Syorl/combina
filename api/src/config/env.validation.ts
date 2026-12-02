@@ -1,3 +1,4 @@
+import { interpretarModoArmazenamento } from '../shared/armazenamento';
 import { validarLimiteAuth, validarLimitesTurma } from './throttle';
 
 const OBRIGATORIAS = ['DATABASE_URL', 'JWT_SECRET'] as const;
@@ -18,12 +19,23 @@ export function validarEnv(config: Record<string, unknown>): Record<string, unkn
     throw new Error(`PAGAMENTO_MODO inválido: ${modoPagamento}. Apenas o modo 'simulado' é suportado.`);
   }
 
+  validarArmazenamento(config);
   validarEmail(config);
   validarAgoraDemo(config);
   validarDemoHabilitada(config);
   validarLimiteAuth(config);
   validarLimitesTurma(config);
   return config;
+}
+
+function validarArmazenamento(config: Record<string, unknown>): void {
+  const modo = interpretarModoArmazenamento(config.ARMAZENAMENTO);
+  if (modo === 'gcs') {
+    const bucket = typeof config.GCS_BUCKET === 'string' ? config.GCS_BUCKET.trim() : '';
+    if (!bucket) {
+      throw new Error('ARMAZENAMENTO=gcs exige GCS_BUCKET.');
+    }
+  }
 }
 
 function validarDemoHabilitada(config: Record<string, unknown>): void {

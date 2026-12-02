@@ -1,9 +1,12 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { createReadStream, type ReadStream } from 'node:fs';
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
-import { join, resolve, sep } from 'node:path';
 import sharp from 'sharp';
+import {
+  ARMAZENAMENTO_ADAPTADOR,
+  AdaptadorArmazenamentoLocal,
+  type AdaptadorArmazenamento,
+  type ArquivoAberto,
+} from '../../../shared/armazenamento';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { detectarTipo } from '../../portfolio/service/imagem';
 
@@ -21,18 +24,20 @@ const PREFIXO_URL = '/arquivos/marca/';
 @Injectable()
 export class MarcaFornecedorService {
   private readonly logger = new Logger(MarcaFornecedorService.name);
+  private readonly adaptador: AdaptadorArmazenamento;
 
-  constructor(private readonly prisma: PrismaService) {}
-
-  private raiz(): string {
-    return resolve(process.env.UPLOADS_DIR ?? join(process.cwd(), 'uploads'), 'marca');
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    @Inject(ARMAZENAMENTO_ADAPTADOR)
+    adaptador?: AdaptadorArmazenamento,
+  ) {
+    this.adaptador = adaptador ?? new AdaptadorArmazenamentoLocal();
   }
 
-  private caminho(nome: string): string {
+  private chave(nome: string): string {
     if (!NOME_VALIDO.test(nome)) throw new Error('Nome de arquivo inválido');
-    const completo = resolve(this.raiz(), nome);
-    if (!completo.startsWith(this.raiz() + sep)) throw new Error('Caminho fora da pasta de uploads');
-    return completo;
+    return `marca/${nome}`;
   }
 
   private async perfilDe(usuarioId: string) {
@@ -61,8 +66,7 @@ export class MarcaFornecedorService {
     }
 
     const nome = `${randomUUID()}.webp`;
-    await mkdir(this.raiz(), { recursive: true });
-    await writeFile(this.caminho(nome), dados, { flag: 'wx', mode: 0o640 });
+    await this.adaptador.gravar(this.chave(nome), dados, { tipoConteudo: 'image/webp' });
     const url = `${PREFIXO_URL}${nome}`;
     const anterior = tipo === 'logo' ? perfil.logoUrl : perfil.capaUrl;
     await this.prisma.perfilFornecedor.update({ where: { id: perfil.id }, data: tipo === 'logo' ? { logoUrl: url } : { capaUrl: url } });
@@ -79,17 +83,16 @@ export class MarcaFornecedorService {
   private async apagarArquivo(url?: string | null): Promise<void> {
     if (!url?.startsWith(PREFIXO_URL)) return;
     try {
-      await rm(this.caminho(url.slice(PREFIXO_URL.length)), { force: true });
+      await this.adaptador.apagar(this.chave(url.slice(PREFIXO_URL.length)));
     } catch (erro) {
       this.logger.warn(`Não foi possível apagar a imagem antiga: ${(erro as Error).message}`);
     }
   }
 
-  async abrir(nome: string): Promise<{ fluxo: ReadStream; tamanho: number } | null> {
+  async abrir(nome: string): Promise<ArquivoAberto | null> {
     if (!NOME_VALIDO.test(nome)) return null;
     try {
-      const info = await stat(this.caminho(nome));
-      return info.isFile() ? { fluxo: createReadStream(this.caminho(nome)), tamanho: info.size } : null;
+      return await this.adaptador.abrir(this.chave(nome));
     } catch {
       return null;
     }

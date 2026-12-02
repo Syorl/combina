@@ -111,7 +111,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
     // 1. Inicia conexão Socket.io
     let socket: Socket | null = null;
     try {
-      socket = io({
+      socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || undefined, {
         path: '/socket.io',
         transports: ['websocket', 'polling'],
         autoConnect: true,

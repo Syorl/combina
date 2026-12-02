@@ -1,17 +1,24 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   Logger,
+  Optional,
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { createReadStream, promises as fs } from 'node:fs';
-import { join } from 'node:path';
 import sharp from 'sharp';
+import {
+  ARMAZENAMENTO_ADAPTADOR,
+  AdaptadorArmazenamentoLocal,
+  type AdaptadorArmazenamento,
+  type ArquivoAberto,
+} from '../../../shared/armazenamento';
 
 export const TAMANHO_MAXIMO_FOTO_AGORA = 5 * 1024 * 1024; // 5 MB
 const MAX_DIMENSAO = 1200;
 const MAX_PIXELS = 25_000_000;
+const NOME_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/i;
 
 export function detectarTipoImagem(b: Buffer): 'jpeg' | 'png' | 'webp' | null {
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
@@ -32,10 +39,14 @@ export function detectarTipoImagem(b: Buffer): 'jpeg' | 'png' | 'webp' | null {
 @Injectable()
 export class ArmazenamentoAgoraService {
   private readonly logger = new Logger(ArmazenamentoAgoraService.name);
-  private readonly diretorio = join(process.cwd(), 'uploads', 'agora');
+  private readonly adaptador: AdaptadorArmazenamento;
 
-  private async garantirDiretorio(): Promise<void> {
-    await fs.mkdir(this.diretorio, { recursive: true });
+  constructor(
+    @Optional()
+    @Inject(ARMAZENAMENTO_ADAPTADOR)
+    adaptador?: AdaptadorArmazenamento,
+  ) {
+    this.adaptador = adaptador ?? new AdaptadorArmazenamentoLocal();
   }
 
   async processarESalvarFoto(buffer: Buffer): Promise<{ arquivo: string; url: string }> {
@@ -62,10 +73,8 @@ export class ArmazenamentoAgoraService {
       throw new BadRequestException('Arquivo de imagem inválido ou corrompido.');
     }
 
-    await this.garantirDiretorio();
     const nomeArquivo = `${randomUUID()}.webp`;
-    const caminho = join(this.diretorio, nomeArquivo);
-    await fs.writeFile(caminho, webpBuffer);
+    await this.adaptador.gravar(`agora/${nomeArquivo}`, webpBuffer, { tipoConteudo: 'image/webp' });
 
     return {
       arquivo: nomeArquivo,
@@ -73,17 +82,12 @@ export class ArmazenamentoAgoraService {
     };
   }
 
-  async abrir(arquivo: string): Promise<{ fluxo: NodeJS.ReadableStream; tamanho: number } | null> {
-    if (!/^[0-9a-f-]+\.webp$/i.test(arquivo)) return null;
-    const caminho = join(this.diretorio, arquivo);
+  async abrir(arquivo: string): Promise<ArquivoAberto | null> {
+    if (!NOME_VALIDO.test(arquivo)) return null;
     try {
-      const stats = await fs.stat(caminho);
-      if (!stats.isFile()) return null;
-      return {
-        fluxo: createReadStream(caminho),
-        tamanho: stats.size,
-      };
-    } catch {
+      return await this.adaptador.abrir(`agora/${arquivo}`);
+    } catch (erro) {
+      this.logger.warn(`Não foi possível abrir foto do Agora ${arquivo}: ${(erro as Error).message}`);
       return null;
     }
   }

@@ -1,0 +1,56 @@
+# Configuração do Firebase App Hosting para o front (Next.js 16 + BFF).
+# Documentação completa e passo a passo: docs/deploy-firebase.md
+# Nunca coloque segredos reais neste arquivo: referencie apenas o nome no Cloud Secret Manager.
+
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  minInstances: 0
+  maxInstances: 4
+  concurrency: 80
+
+env:
+  # Endereço da API no Cloud Run (troque pelo endereço real gerado por scripts/deploy/api.sh)
+  - variable: API_URL_INTERNA
+    value: https://combina-api-SEU_HASH-uc.a.run.app
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Endereço público do WebSocket (Socket.IO na API do Cloud Run)
+  - variable: SOCKET_URL_PUBLICA
+    value: https://combina-api-SEU_HASH-uc.a.run.app
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_SOCKET_URL
+    value: https://combina-api-SEU_HASH-uc.a.run.app
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Endereço público do front no Firebase App Hosting (sem barra no fim)
+  - variable: SITE_URL
+    value: https://combina-front--SEU-PROJETO.us-central1.hosted.app
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Cookies do BFF: Secure + HttpOnly + SameSite=Lax em HTTPS
+  - variable: COOKIE_SEGURO
+    value: "true"
+    availability:
+      - RUNTIME
+
+  - variable: COOKIE_SESSAO_NOME
+    value: sessao
+    availability:
+      - RUNTIME
+
+  # Segredo compartilhado front <-> API para liberar o multiplicador de SSR no rate limit.
+  # Crie no Secret Manager com: firebase apphosting:secrets:set COMBINA_INTERNO_SEGREDO
+  - variable: INTERNO_SEGREDO
+    secret: COMBINA_INTERNO_SEGREDO
+    availability:
+      - RUNTIME

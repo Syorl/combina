@@ -5,6 +5,8 @@ dist
 
 # Produção: segredos, backups e certificados nunca vão para o git
 .env.prod
+.env.firebase
+.firebaserc
 backups/
 
 # Anotações locais (contas de teste etc.) — nunca versionar

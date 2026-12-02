@@ -2,15 +2,21 @@ import {
   BadRequestException,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
   Logger,
+  Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { createReadStream, type ReadStream } from 'node:fs';
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import sharp from 'sharp';
 import { TipoAnexoMensagem } from '../../../generated/prisma/client';
+import {
+  ARMAZENAMENTO_ADAPTADOR,
+  AdaptadorArmazenamentoLocal,
+  type AdaptadorArmazenamento,
+  type ArquivoAberto,
+} from '../../../shared/armazenamento';
 
 export const TAMANHO_MAXIMO_IMAGEM = 8 * 1024 * 1024; // 8 MB
 export const TAMANHO_MAXIMO_PDF = 10 * 1024 * 1024; // 10 MB
@@ -60,8 +66,17 @@ export interface AnexoProcessado {
 @Injectable()
 export class ArmazenamentoAnexosService {
   private readonly logger = new Logger(ArmazenamentoAnexosService.name);
+  private readonly adaptador: AdaptadorArmazenamento;
 
-  /** Pasta de uploads do chat no volume seguro, fora de pastas públicas e servidas estaticamente. */
+  constructor(
+    @Optional()
+    @Inject(ARMAZENAMENTO_ADAPTADOR)
+    adaptador?: AdaptadorArmazenamento,
+  ) {
+    this.adaptador = adaptador ?? new AdaptadorArmazenamentoLocal();
+  }
+
+  /** Pasta de uploads do chat no volume local (mantida para defesa de caminhos e compatibilidade). */
   private raiz(): string {
     return resolve(process.env.UPLOADS_DIR ?? join(process.cwd(), 'uploads'), 'chat');
   }
@@ -75,6 +90,11 @@ export class ArmazenamentoAnexosService {
     const completo = resolve(this.raiz(), nome);
     if (!completo.startsWith(this.raiz() + sep)) throw new Error('Caminho fora da pasta de uploads');
     return completo;
+  }
+
+  private chave(nome: string): string {
+    if (!this.nomeValido(nome)) throw new Error('Nome de arquivo inválido');
+    return `chat/${nome}`;
   }
 
   async processarArquivo(arquivo: Express.Multer.File): Promise<AnexoProcessado> {
@@ -149,11 +169,10 @@ export class ArmazenamentoAnexosService {
   }
 
   async gravarEmDisco(anexos: AnexoProcessado[]): Promise<void> {
-    await mkdir(this.raiz(), { recursive: true });
     for (const a of anexos) {
-      await writeFile(this.caminho(a.arquivoNome), a.dadosPrincipal, { flag: 'wx', mode: 0o640 });
+      await this.adaptador.gravar(this.chave(a.arquivoNome), a.dadosPrincipal, { tipoConteudo: a.mimeType });
       if (a.miniaturaNome && a.dadosMiniatura) {
-        await writeFile(this.caminho(a.miniaturaNome), a.dadosMiniatura, { flag: 'wx', mode: 0o640 });
+        await this.adaptador.gravar(this.chave(a.miniaturaNome), a.dadosMiniatura, { tipoConteudo: 'image/webp' });
       }
     }
   }
@@ -162,19 +181,17 @@ export class ArmazenamentoAnexosService {
     for (const nome of nomes) {
       if (!nome) continue;
       try {
-        await rm(this.caminho(nome), { force: true });
+        await this.adaptador.apagar(this.chave(nome));
       } catch (erro) {
         this.logger.warn(`Não foi possível apagar arquivo ${nome}: ${(erro as Error).message}`);
       }
     }
   }
 
-  async abrir(nome: string): Promise<{ fluxo: ReadStream; tamanho: number } | null> {
+  async abrir(nome: string): Promise<ArquivoAberto | null> {
     if (!this.nomeValido(nome)) return null;
     try {
-      const caminho = this.caminho(nome);
-      const info = await stat(caminho);
-      return info.isFile() ? { fluxo: createReadStream(caminho), tamanho: info.size } : null;
+      return await this.adaptador.abrir(this.chave(nome));
     } catch {
       return null;
     }
