@@ -13,6 +13,7 @@ import type { Usuario } from '@/types/auth';
 
 const ITENS: Array<[string, string, NomeIcone]> = [
   ['/conta', 'Meu perfil', 'usuario'],
+  ['/conta/reputacao', 'Minha reputação', 'estrela'],
   ['/conta/notificacoes', 'Configurações e notificações', 'engrenagem'],
   ['/conta/seguranca', 'Segurança', 'chave'],
   ['/conta/seguranca#dispositivos', 'Dispositivos conectados', 'aparelho'],
@@ -23,7 +24,7 @@ const ITENS: Array<[string, string, NomeIcone]> = [
 
 const linha = 'flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3.5 text-left text-sm font-semibold text-combina-dark hover:bg-combina-background';
 
-/** Menu da conta em popup a partir do avatar: perfil com nota do usuário, tema, atalhos, ajuda e sair. */
+/** Menu da conta em popup a partir do avatar: perfil com nota do usuário (estilo Uber), tema, atalhos, ajuda e sair. */
 export function MenuConta({
   atalhos = [],
   nome,
@@ -31,6 +32,7 @@ export function MenuConta({
   fotoUrl,
   notaMedia,
   totalAvaliacoes,
+  novoNoCombina,
   perfil,
   tema,
   sair,
@@ -41,6 +43,7 @@ export function MenuConta({
   fotoUrl?: string | null;
   notaMedia?: number | null;
   totalAvaliacoes?: number | null;
+  novoNoCombina?: boolean;
   perfil?: Usuario['perfil'];
   tema: Tema;
   sair: () => Promise<void>;
@@ -55,9 +58,20 @@ export function MenuConta({
         onClick={() => setAberto(true)}
         aria-haspopup="dialog"
         aria-label={`Menu da conta de ${nome}`}
-        className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-combina-background"
+        data-testid="botao-menu-conta"
+        className="flex min-h-11 items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-combina-background"
       >
         <Avatar nome={nome} fotoUrl={fotoUrl} />
+        {mostrarNota ? (
+          <SeloNota
+            nota={notaMedia}
+            total={totalAvaliacoes}
+            novoNoCombina={novoNoCombina}
+            variante="compacto"
+            modo="mini"
+            testId="selo-nota-topo"
+          />
+        ) : null}
       </button>
       <Folha aberta={aberto} aoFechar={() => setAberto(false)} titulo="Minha conta">
         <div className="flex items-center gap-3 rounded-[18px] border border-combina-border-base bg-combina-background/60 p-3.5">
@@ -67,7 +81,19 @@ export function MenuConta({
             <p className="truncate text-sm text-combina-text-muted">{email}</p>
             {mostrarNota ? (
               <div className="mt-1">
-                <SeloNota nota={notaMedia} total={totalAvaliacoes} variante="conta" />
+                <Link
+                  href="/conta/reputacao"
+                  onClick={() => setAberto(false)}
+                  className="inline-flex items-center hover:opacity-85"
+                >
+                  <SeloNota
+                    nota={notaMedia}
+                    total={totalAvaliacoes}
+                    novoNoCombina={novoNoCombina}
+                    variante="conta"
+                    testId="selo-nota-menu"
+                  />
+                </Link>
               </div>
             ) : null}
           </div>

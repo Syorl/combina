@@ -284,6 +284,17 @@ export class AgoraRepository {
         bairro: {
           select: { id: true, nome: true },
         },
+        avaliacoes: {
+          select: {
+            id: true,
+            autorId: true,
+            autorPapel: true,
+            nota: true,
+            etiquetas: true,
+            revelada: true,
+            criadoEm: true,
+          },
+        },
       },
     });
   }
@@ -321,6 +332,17 @@ export class AgoraRepository {
         },
         bairro: {
           select: { id: true, nome: true },
+        },
+        avaliacoes: {
+          select: {
+            id: true,
+            autorId: true,
+            autorPapel: true,
+            nota: true,
+            etiquetas: true,
+            revelada: true,
+            criadoEm: true,
+          },
         },
       },
       orderBy: [

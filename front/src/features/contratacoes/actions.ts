@@ -78,6 +78,43 @@ export async function avaliarContratacao(visao: Visao, id: string, _: EstadoForm
   return { mensagem: 'Avaliação enviada. Obrigado!' };
 }
 
+/** Avaliação rápida de 1 toque (estrelas + até 3 etiquetas + comentário opcional), mantendo o double-blind de 14 dias. */
+export async function avaliarContratacaoRapido(
+  visao: Visao,
+  id: string,
+  nota: number,
+  etiquetas: string[],
+  comentario?: string,
+): Promise<{ ok: boolean; erro?: string; mensagem?: string }> {
+  await exigirUsuario(perfilDe(visao));
+  exigirUuid(id);
+  if (!Number.isInteger(nota) || nota < 1 || nota > 5) {
+    return { ok: false, erro: 'Escolha de 1 a 5 estrelas.' };
+  }
+  const limpas = Array.isArray(etiquetas) ? etiquetas.slice(0, 3) : [];
+  const textoLimpo = comentario?.trim();
+  const r = await enviar(
+    `/contratacoes/${id}/avaliacoes`,
+    {
+      metodo: 'POST',
+      corpo: {
+        qualidade: nota,
+        pontualidade: nota,
+        comunicacao: nota,
+        cumpriuProposta: nota,
+        custoBeneficio: nota,
+        ...(limpas.length > 0 ? { etiquetas: limpas } : {}),
+        ...(textoLimpo ? { comentario: textoLimpo } : {}),
+      },
+    },
+    'Você já avaliou esta contratação.',
+  );
+  if (!r.ok) return { ok: false, erro: r.estado.erro ?? 'Não foi possível enviar a avaliação.' };
+  revalidatePath(`/${visao}/contratacoes/${id}`);
+  revalidatePath(`/${visao}/contratacoes`);
+  return { ok: true, mensagem: 'Avaliação enviada. Obrigado!' };
+}
+
 /**
  * Pagamento simulado do sinal. Só `forma` (e se usa o crédito) vai para a API: os campos do cartão da tela são
  * apenas visuais, não têm `name` e nunca chegam ao servidor.

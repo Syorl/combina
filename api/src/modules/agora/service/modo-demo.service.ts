@@ -1,6 +1,8 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import {
+  EtiquetaAvaliacaoAgora,
   ModoPedidoAgora,
+  PerfilUsuario,
   Prisma,
   StatusChamadoAgora,
   StatusPedidoAgora,
@@ -155,6 +157,9 @@ export class ModoDemoService implements OnModuleInit, OnModuleDestroy {
         perfilFornecedor: { demo: true },
       },
       include: {
+        perfilFornecedor: {
+          select: { usuarioId: true },
+        },
         historico: {
           orderBy: { criadoEm: 'desc' },
           take: 1,
@@ -199,6 +204,32 @@ export class ModoDemoService implements OnModuleInit, OnModuleDestroy {
                 autorDescricao: 'MODO_DEMO',
               },
             });
+
+            if (proximoStatus === StatusPedidoAgora.CONCLUIDO && pedido.perfilFornecedor?.usuarioId) {
+              const jaAvaliou = await tx.avaliacaoAgora?.findUnique?.({
+                where: {
+                  pedidoId_autorId: {
+                    pedidoId: pedido.id,
+                    autorId: pedido.perfilFornecedor.usuarioId,
+                  },
+                },
+              });
+              if (!jaAvaliou && tx.avaliacaoAgora?.create) {
+                await tx.avaliacaoAgora.create({
+                  data: {
+                    pedidoId: pedido.id,
+                    autorId: pedido.perfilFornecedor.usuarioId,
+                    autorPapel: PerfilUsuario.FORNECEDOR,
+                    nota: 5,
+                    etiquetas: [
+                      EtiquetaAvaliacaoAgora.EDUCADO,
+                      EtiquetaAvaliacaoAgora.PAGOU_CERTINHO,
+                    ],
+                    revelada: false,
+                  },
+                });
+              }
+            }
           });
           avancados++;
         }

@@ -159,11 +159,13 @@ export default async function Comparar({ params, searchParams }: { params: Promi
     ['Na data do evento', (p) => p.fornecedor.disponibilidadeNaData],
     ['Avaliação', (p) => (
       <div className="flex flex-col gap-1">
-        {p.fornecedor.notaMedia === null ? (
-          <span className="text-combina-text-muted">Sem avaliações ainda</span>
-        ) : (
-          <SeloNota nota={p.fornecedor.notaMedia} total={p.fornecedor.totalAvaliacoes} />
-        )}
+        <div>
+          <SeloNota
+            media={p.fornecedor.notaMedia}
+            total={p.fornecedor.totalAvaliacoes}
+            modo="padrao"
+          />
+        </div>
         {ehMelhorNota(p) ? <span><Selo cor="terracota">Melhor nota</Selo></span> : null}
       </div>
     )],
@@ -207,9 +209,16 @@ export default async function Comparar({ params, searchParams }: { params: Promi
                   <th key={p.id} scope="col" className={`comparador-cartao ${coluna(p)} rounded-t-2xl border-t pb-3 pt-4 align-top font-normal`}>
                     <div className="flex items-start gap-3">
                       <LogoFornecedor logoUrl={p.fornecedor.fotoUrl} categoria={p.fornecedor.categoria} tamanho="size-12 shrink-0" />
-                      <div className="flex min-w-0 flex-col">
+                      <div className="flex min-w-0 flex-col gap-1">
                         <span className="text-[17px] font-bold leading-[22px] text-combina-dark">{p.fornecedor.nomeComercial}</span>
                         <span className="text-xs text-combina-text-muted">{p.fornecedor.cidade}/{p.fornecedor.uf}</span>
+                        <div>
+                          <SeloNota
+                            media={p.fornecedor.notaMedia}
+                            total={p.fornecedor.totalAvaliacoes}
+                            modo="compacto"
+                          />
+                        </div>
                       </div>
                     </div>
                     <div className="mt-3 flex min-h-6 flex-wrap gap-1.5">

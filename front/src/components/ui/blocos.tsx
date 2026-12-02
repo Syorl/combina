@@ -179,7 +179,7 @@ export function ItemLista({
   confirmado = false,
 }: {
   href: string;
-  titulo: string;
+  titulo: React.ReactNode;
   detalhe?: React.ReactNode;
   data?: string | null;
   icone?: NomeIcone;

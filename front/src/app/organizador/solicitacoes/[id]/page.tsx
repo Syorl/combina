@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Dados, Secao, Selo, Vazio, classeLink } from '@/components/ui/blocos';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { Conversa } from '@/features/chat/conversa';
 import { ConvitePush } from '@/features/conta/convite-push';
 import { ItemAnimado, ListaAnimada } from '@/components/ui/lista-animada';
@@ -31,6 +32,24 @@ export default async function DetalheSolicitacao({ params }: { params: Promise<{
       <Secao titulo="Resumo">
         <Dados
           itens={[
+            [
+              'Fornecedor',
+              <span key="forn" className="inline-flex flex-wrap items-center gap-2">
+                {s.perfilFornecedor ? (
+                  <Link href={`/organizador/marketplace/${s.perfilFornecedor.id}`} className={classeLink}>
+                    {s.perfilFornecedor.nomeComercial}
+                  </Link>
+                ) : (
+                  'Fornecedor'
+                )}
+                <SeloNota
+                  media={s.perfilFornecedor?.notaMedia}
+                  total={s.perfilFornecedor?.totalAvaliacoes}
+                  novoNoCombina={s.perfilFornecedor?.novoNoCombina}
+                  modo="padrao"
+                />
+              </span>,
+            ],
             ['Situação', <Selo key="s" cor="azul">{STATUS_SOLICITACAO[s.status]}</Selo>],
             ['Evento', <Link key="e" href={`/organizador/eventos/${s.evento.id}`} className={classeLink}>{s.evento.nome}</Link>],
             ['Data do evento', formatarData(s.evento.data)],

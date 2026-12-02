@@ -7,6 +7,7 @@ import { Icone, type NomeIcone } from '@/components/ui/icones';
 
 const SECOES: Array<[string, string, NomeIcone]> = [
   ['/conta', 'Visão geral', 'usuario'],
+  ['/conta/reputacao', 'Minha reputação', 'estrela'],
   ['/conta/seguranca', 'Segurança', 'chave'],
   ['/conta/notificacoes', 'Notificações', 'sino'],
   ['/conta/privacidade', 'Privacidade', 'escudo'],

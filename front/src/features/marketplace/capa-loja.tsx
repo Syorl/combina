@@ -1,6 +1,6 @@
 import { ViewTransition } from 'react';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
-import { Reputacao } from '@/components/ui/blocos';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { SeloExcelencia } from '@/features/avaliacoes/indicadores';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
@@ -57,8 +57,20 @@ export function CapaLoja({ fornecedor: f, selo = false, favorito }: { fornecedor
                 {selo ? <SeloExcelencia /> : null}
               </div>
             ) : null}
-            <div className={temImagem ? '[&_*]:!text-white' : ''}>
-              <Reputacao notaMedia={f.notaMedia} totalAvaliacoes={f.totalAvaliacoes} cancelamentos={f.cancelamentosPeloFornecedor} />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <SeloNota
+                media={f.notaMedia}
+                total={f.totalAvaliacoes}
+                modo="padrao"
+                variante={temImagem ? 'claro' : 'padrao'}
+              />
+              {f.cancelamentosPeloFornecedor !== undefined ? (
+                <span className={temImagem ? 'text-white/90' : f.cancelamentosPeloFornecedor > 0 ? 'text-combina-danger-text' : 'text-combina-text-muted'}>
+                  {f.cancelamentosPeloFornecedor === 0
+                    ? 'Nenhum cancelamento pelo fornecedor'
+                    : `${f.cancelamentosPeloFornecedor} ${f.cancelamentosPeloFornecedor === 1 ? 'cancelamento' : 'cancelamentos'} pelo fornecedor`}
+                </span>
+              ) : null}
             </div>
           </div>
         </div>

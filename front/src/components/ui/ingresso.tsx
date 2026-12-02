@@ -18,7 +18,7 @@ export interface PropsIngresso {
   data?: string | null;
   /** Ícone de fallback no canhoto quando não há data. */
   icone?: NomeIcone;
-  titulo: string;
+  titulo: React.ReactNode;
   detalhe?: React.ReactNode;
   valor?: React.ReactNode;
   status?: React.ReactNode;

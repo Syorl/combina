@@ -1407,6 +1407,7 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         comunicacao: 5,
         cumpriuProposta: 5,
         custoBeneficio: 5,
+        etiquetas: ['PONTUAL', 'ATENDIMENTO_TOP', 'QUALIDADE_IMPECAVEL'],
         revelada: true,
         reveladaEm: new Date(dataPassadaMarina.getTime() + 2 * 24 * 3600 * 1000),
         comentario: 'Serviço absolutamente impecável! Todos os convidados elogiaram o sabor dos canapés e a atenção da equipe. O Chef Ricardo cuidou de cada detalhe.',
@@ -1425,6 +1426,7 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         comunicacao: 5,
         cumpriuProposta: 5,
         custoBeneficio: 5,
+        etiquetas: ['EDUCADO', 'PAGOU_CERTINHO', 'COMUNICACAO_CLARA'],
         revelada: true,
         reveladaEm: new Date(dataPassadaMarina.getTime() + 2 * 24 * 3600 * 1000),
         comentario: 'Organizadora fantástica! Alinhamento perfeito, pontualidade e excelente comunicação.',
@@ -1505,11 +1507,30 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
         comunicacao: 5,
         cumpriuProposta: 5,
         custoBeneficio: 5,
+        etiquetas: ['PONTUAL', 'CUMPRIU_COMBINADO', 'CAPRICHADO'],
         revelada: true,
         reveladaEm: new Date(dataPassadaCarlos.getTime() + 1 * 24 * 3600 * 1000),
         comentario: 'Pontualidade britânica, apresentação impecável e comida elogiadíssima pela diretoria da empresa. O serviço volante fluiu com maestria.',
         resposta: 'Muito obrigado, Carlos! Nosso objetivo é sempre entregar alta gastronomia com eficiência executiva. Grande abraço à equipe!',
         respondidaEm: new Date(dataPassadaCarlos.getTime() + 2 * 24 * 3600 * 1000),
+      },
+    });
+
+    // Avaliação do fornecedor para Carlos (nota variada 4.4 para demonstração)
+    await prisma.avaliacao.create({
+      data: {
+        contratacaoId: contCarlosPassada.id,
+        autor: PapelAvaliacao.FORNECEDOR,
+        nota: 4.4,
+        qualidade: 4,
+        pontualidade: 4,
+        comunicacao: 5,
+        cumpriuProposta: 5,
+        custoBeneficio: 4,
+        etiquetas: ['PAGOU_CERTINHO', 'COMUNICACAO_CLARA', 'LOCAL_ORGANIZADO'],
+        revelada: true,
+        reveladaEm: new Date(dataPassadaCarlos.getTime() + 1 * 24 * 3600 * 1000),
+        comentario: 'Ótimo cliente corporativo, pagamento em dia e briefing claro.',
       },
     });
 
@@ -1576,22 +1597,40 @@ export async function executarSeedDemo(databaseUrl?: string): Promise<void> {
       },
     });
 
-    // Avaliação 3 do fornecedor001 (Juliana) com resposta
+    // Avaliação 3 do fornecedor001 (Juliana) com resposta — Juliana fica com <3 avaliações ("Novo no Combina")
     await prisma.avaliacao.create({
       data: {
         contratacaoId: contJulianaPassada.id,
         autor: PapelAvaliacao.ORGANIZADOR,
+        nota: 4.8,
+        qualidade: 5,
+        pontualidade: 5,
+        comunicacao: 5,
+        cumpriuProposta: 5,
+        custoBeneficio: 4,
+        etiquetas: ['QUALIDADE_IMPECAVEL', 'ATENDIMENTO_TOP', 'CAPRICHADO'],
+        revelada: true,
+        reveladaEm: new Date(dataPassadaJuliana.getTime() + 1 * 24 * 3600 * 1000),
+        comentario: 'Tudo perfeito e maravilhoso! Todos os convidados saíram encantados com os pratos e as sobremesas.',
+        resposta: 'Felicidades sempre ao casal, Juliana! Foi um prazer imenso participar desse dia tão especial.',
+        respondidaEm: new Date(dataPassadaJuliana.getTime() + 2 * 24 * 3600 * 1000),
+      },
+    });
+
+    await prisma.avaliacao.create({
+      data: {
+        contratacaoId: contJulianaPassada.id,
+        autor: PapelAvaliacao.FORNECEDOR,
         nota: 5,
         qualidade: 5,
         pontualidade: 5,
         comunicacao: 5,
         cumpriuProposta: 5,
         custoBeneficio: 5,
+        etiquetas: ['EDUCADO', 'RESPEITOU_HORARIOS'],
         revelada: true,
         reveladaEm: new Date(dataPassadaJuliana.getTime() + 1 * 24 * 3600 * 1000),
-        comentario: 'Tudo perfeito e maravilhoso! Todos os convidados saíram encantados com os pratos e as sobremesas.',
-        resposta: 'Felicidades sempre ao casal, Juliana! Foi um prazer imenso participar desse dia tão especial.',
-        respondidaEm: new Date(dataPassadaJuliana.getTime() + 2 * 24 * 3600 * 1000),
+        comentario: 'Primeira contratação excelente com a Juliana!',
       },
     });
 

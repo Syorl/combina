@@ -20,6 +20,7 @@ import { FornecedoresRepository } from '../../fornecedores/repository/fornecedor
 import { NotificacoesService } from '../../notificacoes/service/notificacoes.service';
 import { CriarAvaliacaoDto } from '../dto/criar-avaliacao.dto';
 import { ResponderAvaliacaoDto } from '../dto/responder-avaliacao.dto';
+import { validarEtiquetasContratacao } from '../utils/etiquetas-reputacao';
 import {
   AvaliacoesRepository,
   type AvaliacaoDoFornecedor,
@@ -93,6 +94,12 @@ export class AvaliacoesService {
     if (existente) {
       throw new ConflictException('Você já avaliou esta contratação');
     }
+
+    const validacaoEtiquetas = validarEtiquetasContratacao(autor, dto.etiquetas);
+    if (!validacaoEtiquetas.valido) {
+      throw new BadRequestException(validacaoEtiquetas.motivo);
+    }
+    const etiquetas = validacaoEtiquetas.sanitizadas;
 
     // Validação dos 5 critérios ou nota geral
     const tem5Criterios =
@@ -168,6 +175,7 @@ export class AvaliacoesService {
           comunicacao,
           cumpriuProposta,
           custoBeneficio,
+          ...(etiquetas.length > 0 ? { etiquetas } : {}),
           comentario: dto.comentario?.trim() || null,
           revelada: true,
           reveladaEm: agora,
@@ -196,6 +204,7 @@ export class AvaliacoesService {
           comunicacao,
           cumpriuProposta,
           custoBeneficio,
+          ...(etiquetas.length > 0 ? { etiquetas } : {}),
           comentario: dto.comentario?.trim() || null,
           revelada: true,
           reveladaEm: agora,
@@ -242,6 +251,7 @@ export class AvaliacoesService {
         comunicacao,
         cumpriuProposta,
         custoBeneficio,
+        ...(etiquetas.length > 0 ? { etiquetas } : {}),
         comentario: dto.comentario?.trim() || null,
         revelada: false,
         ocultaAte,

@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { Pagina } from '@/components/layout/pagina';
 import { Selo, Vazio, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
-import { Ingresso } from '@/components/ui/ingresso';
+import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { chamarApi } from '@/lib/api';
 import { STATUS_CONTRATACAO, STATUS_SOLICITACAO, formatarBRL, formatarData } from '@/lib/formatar';
 import { exigirUsuario } from '@/lib/servidor';
@@ -15,7 +16,14 @@ type Cor = 'verde' | 'amarelo' | 'vermelho' | 'cinza' | 'azul' | 'terracota';
 interface Pedido {
   id: string;
   href: string;
-  fornecedor: { id: string; nome: string; logoUrl?: string | null };
+  fornecedor: {
+    id: string;
+    nome: string;
+    logoUrl?: string | null;
+    notaMedia?: number | null;
+    totalAvaliacoes?: number;
+    novoNoCombina?: boolean;
+  };
   titulo: string;
   detalhe: string;
   status: string;
@@ -38,7 +46,14 @@ function deContratacao(c: Contratacao): Pedido {
   return {
     id: `c-${c.id}`,
     href: `/organizador/contratacoes/${c.id}`,
-    fornecedor: { id: c.perfilFornecedor.id, nome: c.perfilFornecedor.nomeComercial, logoUrl: c.perfilFornecedor.logoUrl },
+    fornecedor: {
+      id: c.perfilFornecedor.id,
+      nome: c.perfilFornecedor.nomeComercial,
+      logoUrl: c.perfilFornecedor.logoUrl,
+      notaMedia: c.perfilFornecedor.notaMedia,
+      totalAvaliacoes: c.perfilFornecedor.totalAvaliacoes,
+      novoNoCombina: c.perfilFornecedor.novoNoCombina,
+    },
     titulo: c.evento.nome,
     detalhe: `${formatarData(c.evento.data, false)}, ${formatarBRL(c.valor)}`,
     status,
@@ -56,7 +71,13 @@ function deSolicitacao(s: Solicitacao): Pedido | null {
   return {
     id: `s-${s.id}`,
     href: `/organizador/solicitacoes/${s.id}`,
-    fornecedor: { id: s.perfilFornecedor.id, nome: s.perfilFornecedor.nomeComercial },
+    fornecedor: {
+      id: s.perfilFornecedor.id,
+      nome: s.perfilFornecedor.nomeComercial,
+      notaMedia: s.perfilFornecedor.notaMedia,
+      totalAvaliacoes: s.perfilFornecedor.totalAvaliacoes,
+      novoNoCombina: s.perfilFornecedor.novoNoCombina,
+    },
     titulo: s.evento.nome,
     detalhe: `Pedido de orçamento de ${formatarData(s.criadoEm, false)}`,
     status: STATUS_SOLICITACAO[s.status],
@@ -133,37 +154,43 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
       ) : (
         <ul aria-label={aba === 'andamento' ? 'Pedidos em andamento' : 'Histórico de pedidos'} className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
           {lista.map((p) => (
-            <li key={p.id}>
-              <Ingresso
-                data={p.dataEvento}
-                titulo={p.fornecedor.nome}
-                detalhe={
-                  <>
-                    <span className="block truncate text-combina-text-subtle">{p.titulo}</span>
-                    <span className="block truncate">{p.detalhe}</span>
-                  </>
-                }
-                status={<Selo cor={p.cor}>{p.status}</Selo>}
-                acoes={
-                  <>
-                    {p.avaliar ? (
-                      <Link href={`${p.href}#avaliacao`} className={`${classeBotao} min-h-11 px-4 text-sm`}>
-                        <Icone nome="estrela" tamanho={16} /> Avaliar
-                      </Link>
+            <li key={p.id} className="flex flex-col gap-3 rounded-[24px] bg-combina-surface p-4 shadow-card">
+              <div className="flex items-start gap-3">
+                <LogoFornecedor logoUrl={p.fornecedor.logoUrl} tamanho="size-12" />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className="truncate font-bold">{p.fornecedor.nome}</span>
+                    {p.fornecedor.totalAvaliacoes !== undefined || p.fornecedor.novoNoCombina !== undefined ? (
+                      <SeloNota
+                        media={p.fornecedor.notaMedia}
+                        total={p.fornecedor.totalAvaliacoes}
+                        novoNoCombina={p.fornecedor.novoNoCombina}
+                        modo="mini"
+                      />
                     ) : null}
-                    {p.emAndamento ? (
-                      <Link href={p.href} className={`${classeBotao} min-h-11 px-4 text-sm`}>Acompanhar</Link>
-                    ) : (
-                      <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${p.avaliar ? classeBotaoSecundario : classeBotao} min-h-11 px-4 text-sm`}>
-                        <Icone nome="repetir" tamanho={16} /> Pedir de novo
-                      </Link>
-                    )}
-                    {!p.emAndamento ? (
-                      <Link href={p.href} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-combina-primary-dark hover:bg-combina-primary-light">Detalhes</Link>
-                    ) : null}
-                  </>
-                }
-              />
+                  </span>
+                  <span className="truncate text-sm text-combina-text-subtle">{p.titulo}</span>
+                  <span className="truncate text-[13px] text-combina-text-muted">{p.detalhe}</span>
+                </div>
+                <Selo cor={p.cor}>{p.status}</Selo>
+              </div>
+              <div className="flex flex-wrap gap-2 border-t border-combina-border-light pt-3">
+                {p.avaliar ? (
+                  <Link href={`${p.href}#avaliacao`} className={`${classeBotao} min-h-11 flex-1 px-4 text-sm`}>
+                    <Icone nome="estrela" tamanho={16} /> Avaliar
+                  </Link>
+                ) : null}
+                {p.emAndamento ? (
+                  <Link href={p.href} className={`${classeBotao} min-h-11 flex-1 px-4 text-sm`}>Acompanhar</Link>
+                ) : (
+                  <Link href={`/organizador/marketplace/${p.fornecedor.id}`} className={`${p.avaliar ? classeBotaoSecundario : classeBotao} min-h-11 flex-1 px-4 text-sm`}>
+                    <Icone nome="repetir" tamanho={16} /> Pedir de novo
+                  </Link>
+                )}
+                {!p.emAndamento ? (
+                  <Link href={p.href} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-combina-primary-dark hover:bg-combina-primary-light">Detalhes</Link>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

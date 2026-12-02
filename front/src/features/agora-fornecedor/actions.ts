@@ -211,6 +211,30 @@ export async function cancelarPedido(id: string, motivo: string): Promise<Result
   return acaoPedido(id, 'cancelar', { motivo: m }, 'Pedido cancelado.');
 }
 
+/** Avaliação rápida do fornecedor para o cliente de um pedido do Combina Agora concluído. */
+export async function avaliarPedidoCliente(
+  id: string,
+  nota: number,
+  etiquetas: string[],
+  comentario?: string,
+): Promise<ResultadoAgora> {
+  await exigirUsuario('FORNECEDOR');
+  if (!ehUuid(id)) return falha('Pedido inválido.');
+  if (!Number.isInteger(nota) || nota < 1 || nota > 5) return falha('Escolha de 1 a 5 estrelas.');
+  const texto = comentario?.trim();
+  const r = await chamarApi<unknown>(`/agora/pedidos/${id}/avaliar`, {
+    metodo: 'POST',
+    corpo: {
+      nota,
+      etiquetas: etiquetas.slice(0, 3),
+      ...(texto ? { comentario: texto.slice(0, 280) } : {}),
+    },
+  });
+  if (!r.ok) return falha(r.erro ?? 'Não foi possível enviar a avaliação.');
+  revalidatePath(CAMINHO);
+  return { ok: true, mensagem: 'Avaliação enviada! Ela aparece quando o cliente avaliar ou em 72 h.' };
+}
+
 // ---------- Chamados e ofertas ----------
 
 export async function responderChamado(id: string, valor: string): Promise<ResultadoAgora> {

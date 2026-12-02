@@ -570,6 +570,7 @@ model Avaliacao {
   comunicacao     Int?
   cumpriuProposta Int?           @map("cumpriu_proposta")
   custoBeneficio  Int?           @map("custo_beneficio")
+  etiquetas       String[]       @default([])
   revelada        Boolean        @default(true)
   ocultaAte       DateTime?      @map("oculta_ate") @db.Timestamptz(3)
   reveladaEm      DateTime?      @map("revelada_em") @db.Timestamptz(3)

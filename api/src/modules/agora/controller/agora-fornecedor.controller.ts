@@ -117,6 +117,14 @@ export class AgoraFornecedorController {
     return this.fornecedorService.listarPedidos(req.usuario.id, status);
   }
 
+  @Get('pedidos/:id')
+  buscarPedidoPorId(
+    @Req() req: RequestAutenticada,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.fornecedorService.buscarPedidoPorId(req.usuario.id, id);
+  }
+
   @Post('pedidos/:id/aceitar')
   @HttpCode(HttpStatus.OK)
   aceitarPedido(@Req() req: RequestAutenticada, @Param('id', ParseUUIDPipe) id: string) {

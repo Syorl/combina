@@ -5,9 +5,12 @@ import { Alerta } from '@/components/ui/campos';
 import { Selo, Vazio } from '@/components/ui/blocos';
 import { Folha } from '@/components/ui/folha';
 import { Icone } from '@/components/ui/icones';
+import { SeloNota } from '@/components/ui/selo-nota';
+import { CartaoAvaliarRapido } from '@/features/avaliacoes/cartao-avaliar-rapido';
+import { ETIQUETAS_AGORA_PARA_CLIENTE, rotuloEtiqueta } from '@/features/avaliacoes/etiquetas';
 import { formatarBRL } from '@/lib/formatar';
 import { EM_ANDAMENTO, MODO_PEDIDO_AGORA, STATUS_PEDIDO_AGORA, proximoStatus, type PedidoAgora } from '@/types/agora';
-import { aceitarPedido, avancarPedido, cancelarPedido, recusarPedido, type ResultadoAgora } from './actions';
+import { aceitarPedido, avaliarPedidoCliente, avancarPedido, cancelarPedido, recusarPedido, type ResultadoAgora } from './actions';
 import { COR_STATUS, botaoContorno, botaoPerigo, botaoPrimario, horaCurta, restante, useRelogio, type Executar, type Parte } from './util';
 
 const PRAZO_TOTAL_SEG = 600;
@@ -73,6 +76,9 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
   /** Para as folhas de motivo: devolve a mensagem de erro (ou null se deu certo). */
   const comMotivo = (acao: () => Promise<ResultadoAgora>) => executar(acao, RECARREGAR, true);
 
+  const nomeCliente = pedido.clienteNome ?? pedido.cliente?.nome ?? 'Cliente';
+  const nomeBairro = typeof pedido.bairro === 'string' ? pedido.bairro : pedido.bairro?.nome ?? null;
+
   return (
     <li
       className="ingresso"
@@ -88,11 +94,22 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
       </div>
       <div className="ingresso-corpo flex min-w-0 flex-1 flex-col gap-3 p-4 md:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-display text-[17px] font-bold tracking-[-0.01em]">{pedido.clienteNome ?? 'Cliente'}</span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-bold">{nomeCliente}</span>
+            {pedido.clienteReputacao ? (
+              <SeloNota
+                media={pedido.clienteReputacao.notaMedia}
+                total={pedido.clienteReputacao.totalAvaliacoes}
+                novoNoCombina={pedido.clienteReputacao.novoNoCombina}
+                modo="compacto"
+                testId="selo-nota-cliente-agora"
+              />
+            ) : null}
+          </span>
           <span className="text-sm text-combina-text-muted">
             {MODO_PEDIDO_AGORA[pedido.modo]}
-            {pedido.bairro ? ` · ${pedido.bairro}` : ''}
+            {nomeBairro ? ` · ${nomeBairro}` : ''}
             {pedido.horario ? ` · ${horaCurta(pedido.horario)}` : ''}
             {pedido.pessoas ? ` · ${pedido.pessoas} ${pedido.pessoas === 1 ? 'pessoa' : 'pessoas'}` : ''}
           </span>
@@ -163,6 +180,137 @@ function CartaoPedido({ pedido, agora, executar }: { pedido: PedidoAgora; agora:
   );
 }
 
+function ItemEncerrado({ pedido, executar }: { pedido: PedidoAgora; executar: Executar }) {
+  const [detalheAberto, setDetalheAberto] = useState(false);
+  const [avaliouLocal, setAvaliouLocal] = useState(Boolean(pedido.avaliadoPeloFornecedor));
+  const nomeCliente = pedido.clienteNome ?? pedido.cliente?.nome ?? 'Cliente';
+  const qtdItens = pedido.itens.reduce((s, i) => s + i.quantidade, 0);
+  const podeAvaliar = pedido.status === 'CONCLUIDO' && !avaliouLocal && !pedido.avaliadoPeloFornecedor;
+
+  async function enviarAvaliacao(nota: number, etiquetas: string[], comentario: string) {
+    const r = await avaliarPedidoCliente(pedido.id, nota, etiquetas, comentario);
+    if (r.ok) {
+      setAvaliouLocal(true);
+      await executar(async () => ({ ok: true }), RECARREGAR);
+    }
+    return r;
+  }
+
+  return (
+    <li className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-4 text-sm shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="font-extrabold text-combina-dark">{nomeCliente}</span>
+          {pedido.clienteReputacao ? (
+            <SeloNota
+              media={pedido.clienteReputacao.notaMedia}
+              total={pedido.clienteReputacao.totalAvaliacoes}
+              novoNoCombina={pedido.clienteReputacao.novoNoCombina}
+              modo="compacto"
+              testId="selo-nota-cliente-agora-encerrado"
+            />
+          ) : null}
+          <span className="text-combina-text-muted">
+            · {qtdItens} {qtdItens === 1 ? 'item' : 'itens'}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-bold tabular-nums">{formatarBRL(pedido.total)}</span>
+          <Selo cor={COR_STATUS[pedido.status]}>{STATUS_PEDIDO_AGORA[pedido.status]}</Selo>
+          <button
+            type="button"
+            onClick={() => setDetalheAberto(true)}
+            className="min-h-9 rounded-full border border-combina-border-focus px-3 text-xs font-bold text-combina-dark hover:bg-combina-background"
+          >
+            Detalhes
+          </button>
+        </div>
+      </div>
+
+      {podeAvaliar ? (
+        <CartaoAvaliarRapido
+          nomeAlvo={nomeCliente}
+          subtitulo="Pedido concluído — dê sua nota em 1 toque."
+          etiquetasDisponiveis={ETIQUETAS_AGORA_PARA_CLIENTE}
+          aviso="A avaliação fica oculta até o cliente também avaliar ou após 72 h."
+          aoEnviar={enviarAvaliacao}
+        />
+      ) : pedido.status === 'CONCLUIDO' ? (
+        <p className="text-xs font-semibold text-combina-success-text">
+          ✓ Você já avaliou {nomeCliente}
+          {pedido.minhaAvaliacao ? ` (★ ${pedido.minhaAvaliacao.nota})` : ''}.
+          {pedido.avaliacaoDoCliente ? ` Nota recebida: ★ ${pedido.avaliacaoDoCliente.nota}.` : ''}
+        </p>
+      ) : null}
+
+      <Folha aberta={detalheAberto} aoFechar={() => setDetalheAberto(false)} titulo={`Pedido de ${nomeCliente}`}>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-base font-extrabold">{nomeCliente}</span>
+              {pedido.clienteReputacao ? (
+                <SeloNota
+                  media={pedido.clienteReputacao.notaMedia}
+                  total={pedido.clienteReputacao.totalAvaliacoes}
+                  novoNoCombina={pedido.clienteReputacao.novoNoCombina}
+                  modo="padrao"
+                />
+              ) : null}
+            </div>
+            <Selo cor={COR_STATUS[pedido.status]}>{STATUS_PEDIDO_AGORA[pedido.status]}</Selo>
+          </div>
+
+          <p className="text-sm text-combina-text-muted">
+            {MODO_PEDIDO_AGORA[pedido.modo]}
+            {typeof pedido.bairro === 'string' ? ` · ${pedido.bairro}` : pedido.bairro?.nome ? ` · ${pedido.bairro.nome}` : ''}
+            {pedido.endereco ? ` · ${pedido.endereco}` : ''}
+          </p>
+
+          <ul className="flex flex-col gap-1.5 rounded-2xl bg-combina-background p-3 text-sm">
+            {pedido.itens.map((i) => (
+              <li key={i.id} className="flex items-baseline justify-between gap-2">
+                <span>
+                  <strong className="tabular-nums">{i.quantidade}×</strong> {i.nome}
+                </span>
+                <span className="tabular-nums text-combina-text-subtle">{formatarBRL(i.precoUnitario)}</span>
+              </li>
+            ))}
+            <li className="mt-1 flex items-baseline justify-between border-t border-combina-border-base pt-2 font-extrabold">
+              <span>Total</span>
+              <span className="tabular-nums">{formatarBRL(pedido.total)}</span>
+            </li>
+          </ul>
+
+          {pedido.minhaAvaliacao ? (
+            <div className="rounded-2xl border border-combina-border-light p-3 text-sm">
+              <p className="font-bold">Sua avaliação: ★ {pedido.minhaAvaliacao.nota}</p>
+              {pedido.minhaAvaliacao.etiquetas.length > 0 ? (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {pedido.minhaAvaliacao.etiquetas.map((et) => (
+                    <span key={et} className="rounded-full bg-combina-primary-light px-2.5 py-0.5 text-xs font-bold text-combina-primary-dark">
+                      {rotuloEtiqueta(et)}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {podeAvaliar ? (
+            <CartaoAvaliarRapido
+              nomeAlvo={nomeCliente}
+              subtitulo="Avalie este cliente em 10 segundos."
+              etiquetasDisponiveis={ETIQUETAS_AGORA_PARA_CLIENTE}
+              aviso="A avaliação fica oculta até o cliente também avaliar ou após 72 h."
+              aoEnviar={enviarAvaliacao}
+            />
+          ) : null}
+        </div>
+      </Folha>
+    </li>
+  );
+}
+
 export function Fila({ pedidos, executar, silenciado, aoAlternarSom }: { pedidos: PedidoAgora[]; executar: Executar; silenciado: boolean; aoAlternarSom: () => void }) {
   const aguardando = pedidos.filter((p) => p.status === 'AGUARDANDO').sort((a, b) => (a.expiraEm ?? '').localeCompare(b.expiraEm ?? ''));
   const andamento = pedidos.filter((p) => EM_ANDAMENTO.has(p.status));
@@ -196,13 +344,10 @@ export function Fila({ pedidos, executar, silenciado, aoAlternarSom }: { pedidos
 
       {encerrados.length > 0 ? (
         <section aria-label="Encerrados" className="flex flex-col gap-3">
-          <h3 className="font-display text-lg font-bold tracking-[-0.01em]">Encerrados hoje ({encerrados.length})</h3>
-          <ul className="flex flex-col divide-y divide-combina-border-light rounded-[18px] border border-combina-border-base bg-combina-surface">
+          <h3 className="font-display text-lg font-bold">Encerrados hoje ({encerrados.length})</h3>
+          <ul className="flex flex-col gap-3">
             {encerrados.map((p) => (
-              <li key={p.id} className="flex min-h-12 flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
-                <span className="min-w-0 font-semibold">{p.clienteNome ?? 'Cliente'} · {p.itens.reduce((s, i) => s + i.quantidade, 0)} {p.itens.reduce((s, i) => s + i.quantidade, 0) === 1 ? 'item' : 'itens'}</span>
-                <span className="flex items-center gap-3"><span className="tabular-nums">{formatarBRL(p.total)}</span><Selo cor={COR_STATUS[p.status]}>{STATUS_PEDIDO_AGORA[p.status]}</Selo></span>
-              </li>
+              <ItemEncerrado key={p.id} pedido={p} executar={executar} />
             ))}
           </ul>
         </section>

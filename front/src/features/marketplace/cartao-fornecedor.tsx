@@ -4,6 +4,7 @@ import { ViewTransition } from 'react';
 import { CoracaoFavorito } from '@/features/favoritos/coracao';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { Carrossel } from '@/components/ui/carrossel';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { SelosConfianca } from '@/components/ui/selos-confianca';
 import { CATEGORIAS, formatarBRL, rotuloDistancia } from '@/lib/formatar';
 import type { FornecedorPublico, FotoPublica } from '@/types/dominio';
@@ -22,7 +23,6 @@ function precoMinimo(f: FornecedorPublico): string | null {
 export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = false }: { fornecedor: FornecedorPublico; fotos: FotoPublica[]; indice?: number; favorito?: boolean }) {
   const href = `/organizador/marketplace/${f.id}`;
   const principal = f.servicos[0]?.categoria ?? 'OUTROS';
-  const temNota = f.notaMedia !== null && f.notaMedia !== undefined && f.totalAvaliacoes > 0;
   const aDistancia = f.distanciaKm !== null && f.distanciaKm !== undefined ? rotuloDistancia(f.distanciaKm) : null;
   const imagens = fotos.slice(0, 3);
   const preco = precoMinimo(f);
@@ -56,9 +56,12 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
           <CoracaoFavorito fornecedorId={f.id} nome={f.nomeComercial} inicial={favorito} sobreFoto />
         </div>
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-          <span className="rounded-full bg-white/95 px-2.5 py-1 text-xs font-extrabold text-[#16181d] shadow-card">
-            {temNota ? <>★ {f.notaMedia!.toFixed(1).replace('.', ',')} <span className="font-semibold text-[#5b6170]">({f.totalAvaliacoes})</span></> : 'Novo no Combina'}
-          </span>
+          <SeloNota
+            media={f.notaMedia}
+            total={f.totalAvaliacoes}
+            modo="compacto"
+            variante="sobreFoto"
+          />
           {aDistancia ? <span className="rounded-full bg-[#16181d]/90 px-2.5 py-1 text-xs font-bold text-white">{aDistancia}</span> : null}
         </div>
       </div>

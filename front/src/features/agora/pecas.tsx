@@ -1,8 +1,7 @@
 'use client';
 
-import { SeloNota } from '@/components/ui/selo-nota';
-
 import { useSyncExternalStore } from 'react';
+import { SeloNota } from '@/components/ui/selo-nota';
 import type { SeloAgora } from '@/types/agora-cliente';
 import { SELOS_AGORA } from './rotulos';
 
@@ -66,7 +65,7 @@ export function fechaAs(iso: string | null | undefined): string {
 
 /* ===== Estrelas e selos ===== */
 export function Nota({ nota, total }: { nota: number | null; total?: number }) {
-  return <SeloNota nota={nota} total={total ?? null} variante="compacto" rotuloSemNota="Novo por aqui" />;
+  return <SeloNota media={nota} total={total} modo="compacto" variante="inline" />;
 }
 
 const COR_SELO: Record<SeloAgora, string> = {

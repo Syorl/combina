@@ -3,6 +3,7 @@ import { Icone, Logo } from '@/components/ui/icones';
 import { sair } from '@/features/auth/actions';
 import { chamarApi } from '@/lib/api';
 import type { Usuario } from '@/types/auth';
+import type { ReputacaoUsuario } from '@/types/dominio';
 import { lerLocal } from '@/lib/local';
 import { lerTema } from '@/lib/tema';
 import { cookies } from 'next/headers';
@@ -68,26 +69,32 @@ interface NotaFornecedor {
 export async function Cabecalho({ usuario, inicio = false, barraInferior }: { usuario: Usuario; inicio?: boolean; barraInferior?: React.ReactNode }) {
   const ehOrganizador = usuario.perfil === 'ORGANIZADOR';
   const ehFornecedor = usuario.perfil === 'FORNECEDOR';
-  const [contagem, conversas, conta, perfilFornecedor, fila, local] = await Promise.all([
+  const [contagem, conversas, conta, perfilFornecedor, fila, local, reputacaoRes] = await Promise.all([
     chamarApi<{ naoLidas: number }>('/notificacoes/contagem'),
     usuario.perfil === 'ADMIN' ? null : chamarApi<{ total: number }>('/conversas/nao-lidas'),
     chamarApi<DadosContaTopo>('/conta'),
     ehFornecedor ? chamarApi<NotaFornecedor>('/fornecedores/meu-perfil') : null,
     ehFornecedor ? filaAgora() : 0,
     ehOrganizador ? lerLocal() : null,
+    usuario.perfil === 'ADMIN' ? null : chamarApi<ReputacaoUsuario>(`/usuarios/${usuario.id}/reputacao`),
   ]);
   const naoLidas = contagem.ok ? (contagem.dados?.naoLidas ?? 0) : 0;
   const conversasNaoLidas = conversas?.ok ? (conversas.dados?.total ?? 0) : 0;
   const fotoUrl = conta.ok ? (conta.dados?.fotoUrl ?? null) : null;
+  const reputacao = reputacaoRes?.ok ? (reputacaoRes.dados ?? null) : null;
   const notaMedia =
-    (conta.ok ? conta.dados?.notaMedia : undefined) ??
-    (perfilFornecedor?.ok ? perfilFornecedor.dados?.notaMedia : undefined) ??
-    null;
+    reputacao !== null
+      ? reputacao.media
+      : ((conta.ok ? conta.dados?.notaMedia : undefined) ??
+        (perfilFornecedor?.ok ? perfilFornecedor.dados?.notaMedia : undefined) ??
+        null);
   const totalAvaliacoes =
-    (conta.ok ? conta.dados?.totalAvaliacoes : undefined) ??
-    (perfilFornecedor?.ok ? perfilFornecedor.dados?.totalAvaliacoes : undefined) ??
-    null;
-
+    reputacao !== null
+      ? reputacao.total
+      : ((conta.ok ? conta.dados?.totalAvaliacoes : undefined) ??
+        (perfilFornecedor?.ok ? perfilFornecedor.dados?.totalAvaliacoes : undefined) ??
+        null);
+  const novoNoCombina = reputacao?.novoNoCombina;
   const comContadores = (lista: ItemNavegacao[]) =>
     lista.map((i) => (i.aoVivo === 'conversas' ? { ...i, contador: conversasNaoLidas } : i.href === '/fornecedor/agora' ? { ...i, contador: fila } : i));
   const itens = comContadores(MENUS[usuario.perfil]);
@@ -139,6 +146,7 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
               fotoUrl={fotoUrl}
               notaMedia={notaMedia}
               totalAvaliacoes={totalAvaliacoes}
+              novoNoCombina={novoNoCombina}
               perfil={usuario.perfil}
               tema={lerTema((await cookies()).get('tema')?.value)}
               sair={sair}
