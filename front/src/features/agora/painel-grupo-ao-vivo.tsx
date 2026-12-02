@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { io, type Socket } from 'socket.io-client';
 import { Icone } from '@/components/ui/icones';
 import { formatarBRL } from '@/lib/formatar';
@@ -659,6 +660,33 @@ export function PainelGrupoAoVivo({
           </div>
         </section>
       )}
+
+      {/* Complementos recomendados para o pedido: "Que tal gelo?" */}
+      <section aria-label="Complementos do Agora" className="flex flex-col gap-3 rounded-3xl border border-combina-border-focus bg-combina-surface p-6 shadow-sm print:hidden">
+        <div className="flex items-center gap-2">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-combina-primary-light text-base">🧊</span>
+          <div>
+            <h3 className="text-sm font-extrabold text-combina-dark">Que tal gelo, carvão ou bebidas geladas?</h3>
+            <p className="text-xs text-combina-text-muted">Complemente o pedido do seu grupo com entrega rápida.</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+          <Link
+            href="/organizador/marketplace?categoria=BEBIDAS"
+            className="flex items-center justify-between rounded-2xl border border-combina-border-light bg-combina-background p-3 text-xs font-bold text-combina-dark transition hover:border-combina-primary hover:bg-combina-primary-light/30"
+          >
+            <span>Bebidas e descartáveis</span>
+            <Icone nome="seta" tamanho={14} className="text-combina-text-muted" />
+          </Link>
+          <Link
+            href="/organizador/marketplace?categoria=BUFFET"
+            className="flex items-center justify-between rounded-2xl border border-combina-border-light bg-combina-background p-3 text-xs font-bold text-combina-dark transition hover:border-combina-primary hover:bg-combina-primary-light/30"
+          >
+            <span>Petiscos e complementos</span>
+            <Icone nome="seta" tamanho={14} className="text-combina-text-muted" />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
