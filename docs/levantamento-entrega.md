@@ -16,11 +16,12 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 | f11-01 | Reputação nos dois sentidos, sempre visível (Uber/iFood) | Neon-1 (Antigravity) | ✅ |
 | f11-02 | Preparo do deploy: Firebase App Hosting + Cloud Run + Postgres + Storage | Neon-2 (Argon) | ✅ só referência: o Blaze pede cartão, e a regra é custo zero |
 | f11-03 | Redesign das telas de cliente e fornecedor (visual próprio) | a definir | ✅ fases A, B (cliente), C (fornecedor) e D (público/auth/admin) |
-| f11-07 | Deploy grátis 24/7 sem cartão: Vercel + Render + Neon + Supabase Storage + UptimeRobot | Neon-4 (Antigravity2) | 🔄 |
-| f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-gratis.md` | ⏳ depois da f11-07 |
+| f11-07 | Deploy grátis 24/7 sem cartão: Vercel + Render + Neon + Supabase Storage + UptimeRobot | Neon-4 (Antigravity2) | ✅ (roteiro em docs/deploy-gratis.md; keep-alive em /vivo) |
+| f11-08 | Ajustes finais: API do Link da Galera e roteiro do vídeo | Neon-1 / Claude | ✅ |
+| f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-gratis.md` | ⏳ pronto para o Antigravity do usuário |
 | f11-06 | Passada de segurança final (código da f11) | Neon-2 (Argon) | ✅ (1 alta, 7 médias corrigidas) |
 | f11-05 | Estabilizar testes (a: datas fixas, b: admin Agora, c: e2e do redesign) | Neon-1 / Neon-2 / Claude | ✅ a, b e c (+ IDOR da divisão do grupo corrigido) |
-| f9-05 | Polimento final: acessibilidade, Lighthouse | — | 🔄 Neon-2 (Argon) |
+| f9-05 | Polimento final: acessibilidade, Lighthouse | — | ✅ (axe 0 sérias; Lighthouse 99–100) |
 | vídeo | Vídeo de apresentação no Remotion | — | ⏳ depois do redesign; se faltar tempo, gravação de tela |
 | N2, N9 | Comparador com votação e calendário de demanda | — | ✂️ cortados pelo prazo |
 
