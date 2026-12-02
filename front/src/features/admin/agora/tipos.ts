@@ -76,12 +76,14 @@ export interface FornecedorAtencao {
 
 export interface AvaliacaoDenunciada {
   id: string;
+  itemNome?: string;
   autorNome: string;
   fornecedorNome: string;
   nota: number;
   comentario: string | null;
-  motivoDenuncia: string;
-  criadaEm: string;
+  motivoDenuncia?: string;
+  criadoEm: string;
+  ocultada?: boolean;
 }
 
 export interface OfertaAtiva {
@@ -96,6 +98,6 @@ export interface OfertaAtiva {
 
 export interface PainelQualidadeDados {
   fornecedoresAtencao: FornecedorAtencao[];
-  avaliacoesDenunciadas: AvaliacaoDenunciada[];
+  avaliacoesItensDenunciadas: AvaliacaoDenunciada[];
   ofertasAtivas: OfertaAtiva[];
 }
