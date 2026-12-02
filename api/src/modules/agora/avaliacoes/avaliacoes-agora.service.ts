@@ -121,35 +121,39 @@ export class AvaliacoesAgoraService {
 
     // Notificações in-app
     if (this.notificacoes) {
-      if (resultado.revelada) {
-        // Ambas foram reveladas!
-        void this.notificacoes.notificar({
-          usuarioId: pedido.clienteId,
-          tipo: TipoNotificacao.AVALIACOES_REVELADAS,
-          titulo: 'Avaliações do pedido reveladas!',
-          mensagem: `As avaliações do pedido #${pedido.id.slice(0, 8)} foram reveladas.`,
-          link: `/agora/pedidos/${pedido.id}`,
-        });
+      try {
+        if (resultado.revelada) {
+          // Ambas foram reveladas!
+          await this.notificacoes.notificar({
+            usuarioId: pedido.clienteId,
+            tipo: TipoNotificacao.AVALIACOES_REVELADAS,
+            titulo: 'Avaliações do pedido reveladas!',
+            mensagem: `As avaliações do pedido #${pedido.id.slice(0, 8)} foram reveladas.`,
+            link: `/agora/pedidos/${pedido.id}`,
+          });
 
-        void this.notificacoes.notificar({
-          usuarioId: pedido.perfilFornecedor.usuarioId,
-          tipo: TipoNotificacao.AVALIACOES_REVELADAS,
-          titulo: 'Avaliações do pedido reveladas!',
-          mensagem: `As avaliações do pedido #${pedido.id.slice(0, 8)} foram reveladas.`,
-          link: `/fornecedor/agora/pedidos`,
-        });
-      } else {
-        // Primeira avaliação: avisa a outra parte que ela foi avaliada (sem exibir nota)
-        void this.notificacoes.notificar({
-          usuarioId: destinatarioUsuarioId,
-          tipo: TipoNotificacao.AGORA_PEDIDO_ATUALIZADO,
-          titulo: 'Você recebeu uma avaliação!',
-          mensagem: 'Avalie também para revelar as notas e etiquetas de ambos.',
-          link:
-            autorPapel === PerfilUsuario.ORGANIZADOR
-              ? `/fornecedor/agora/pedidos`
-              : `/agora/pedidos/${pedido.id}`,
-        });
+          await this.notificacoes.notificar({
+            usuarioId: pedido.perfilFornecedor.usuarioId,
+            tipo: TipoNotificacao.AVALIACOES_REVELADAS,
+            titulo: 'Avaliações do pedido reveladas!',
+            mensagem: `As avaliações do pedido #${pedido.id.slice(0, 8)} foram reveladas.`,
+            link: `/fornecedor/agora/pedidos`,
+          });
+        } else {
+          // Primeira avaliação: avisa a outra parte que ela foi avaliada (sem exibir nota)
+          await this.notificacoes.notificar({
+            usuarioId: destinatarioUsuarioId,
+            tipo: TipoNotificacao.AGORA_PEDIDO_ATUALIZADO,
+            titulo: 'Você recebeu uma avaliação!',
+            mensagem: 'Avalie também para revelar as notas e etiquetas de ambos.',
+            link:
+              autorPapel === PerfilUsuario.ORGANIZADOR
+                ? `/fornecedor/agora/pedidos`
+                : `/agora/pedidos/${pedido.id}`,
+          });
+        }
+      } catch (err) {
+        this.logger.warn(`Falha ao notificar avaliação do pedido ${pedido.id}: ${err instanceof Error ? err.message : 'erro'}`);
       }
     }
 

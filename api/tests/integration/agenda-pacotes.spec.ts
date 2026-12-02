@@ -22,6 +22,20 @@ describe('Agenda e Pacotes do Fornecedor (Integração HTTP)', () => {
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
   const http = () => request(app.getHttpServer());
 
+  const diaFuturoIso = (dias: number): string => {
+    const data = new Date();
+    data.setUTCHours(12, 0, 0, 0);
+    data.setUTCDate(data.getUTCDate() + dias);
+    return data.toISOString().slice(0, 10);
+  };
+
+  const mesFuturoInfo = (meses = 2): { mes: string; dia10: string; dia11: string } => {
+    const agora = new Date();
+    const alvo = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() + meses, 10, 12, 0, 0));
+    const mes = alvo.toISOString().slice(0, 7);
+    return { mes, dia10: `${mes}-10`, dia11: `${mes}-11` };
+  };
+
   const cadastrar = async (nome: string, email: string, perfil: 'ORGANIZADOR' | 'FORNECEDOR') => {
     const r = await http()
       .post('/auth/cadastro')
@@ -86,12 +100,13 @@ describe('Agenda e Pacotes do Fornecedor (Integração HTTP)', () => {
   describe('1. Agenda do Fornecedor', () => {
     it('adiciona bloqueio manual, lista com motivo e remove; bloqueia IDOR de outro fornecedor', async () => {
       // 1. Fornecedor A adiciona bloqueio manual
+      const diaBloqueio = diaFuturoIso(30);
       const resPost = await http()
         .post('/fornecedores/me/agenda')
         .set(auth(tokenFornA))
         .send({
-          dataInicio: '2026-12-25T00:00:00.000Z',
-          dataFim: '2026-12-25T23:59:59.999Z',
+          dataInicio: `${diaBloqueio}T00:00:00.000Z`,
+          dataFim: `${diaBloqueio}T23:59:59.999Z`,
           motivo: 'Feriado de Natal',
         })
         .expect(201);
@@ -133,7 +148,7 @@ describe('Agenda e Pacotes do Fornecedor (Integração HTTP)', () => {
 
     it('bloqueio automático ao pagar sinal e liberação automática ao cancelar contratação', async () => {
       // 1. Criar evento para data específica
-      const dataEventoStr = '2026-11-20T18:00:00.000Z';
+      const dataEventoStr = `${diaFuturoIso(45)}T12:00:00.000Z`;
       const resEvento = await http()
         .post('/eventos')
         .set(auth(tokenOrg))
@@ -213,50 +228,54 @@ describe('Agenda e Pacotes do Fornecedor (Integração HTTP)', () => {
     });
 
     it('disponibilidade pública (GET /fornecedores/:id/disponibilidade?mes=YYYY-MM) nunca vaza motivos nem clientes', async () => {
+      const { mes, dia10, dia11 } = mesFuturoInfo(2);
+
       // Cria bloqueio manual no dia 10 do mês
       await http()
         .post('/fornecedores/me/agenda')
         .set(auth(tokenFornA))
         .send({
-          dataInicio: '2026-10-10T00:00:00.000Z',
-          dataFim: '2026-10-10T23:59:59.999Z',
+          dataInicio: `${dia10}T00:00:00.000Z`,
+          dataFim: `${dia10}T23:59:59.999Z`,
           motivo: 'Motivo super confidencial de saúde do fornecedor',
         })
         .expect(201);
 
       // Consulta pública sem auth
       const resDisp = await http()
-        .get(`/fornecedores/${perfilFornAId}/disponibilidade?mes=2026-10`)
+        .get(`/fornecedores/${perfilFornAId}/disponibilidade?mes=${mes}`)
         .expect(200);
 
-      expect(resDisp.body.mes).toBe('2026-10');
-      expect(resDisp.body.diasOcupados).toContain('2026-10-10');
-      expect(resDisp.body.diasLivres).toContain('2026-10-11');
+      expect(resDisp.body.mes).toBe(mes);
+      expect(resDisp.body.diasOcupados).toContain(dia10);
+      expect(resDisp.body.diasLivres).toContain(dia11);
 
       // Verifica formato dos itens do array dias
-      const dia10 = resDisp.body.dias.find((d: any) => d.data === '2026-10-10');
-      expect(dia10).toEqual({ data: '2026-10-10', disponivel: false });
+      const dia10Resp = resDisp.body.dias.find((d: any) => d.data === dia10);
+      expect(dia10Resp).toEqual({ data: dia10, disponivel: false });
       // Nunca vaza o texto do motivo nem qualquer chave privada
       expect(JSON.stringify(resDisp.body)).not.toContain('confidencial');
       expect(JSON.stringify(resDisp.body)).not.toContain('motivo');
     });
 
     it('marketplace esconde fornecedor em data bloqueada e POST /solicitacoes rejeita com 409', async () => {
-      // Bloqueia 2026-12-20 para Fornecedor A
+      const diaBloqueado = diaFuturoIso(50);
+
+      // Bloqueia data futura para Fornecedor A
       await http()
         .post('/fornecedores/me/agenda')
         .set(auth(tokenFornA))
         .send({
-          dataInicio: '2026-12-20T00:00:00.000Z',
-          dataFim: '2026-12-20T23:59:59.999Z',
+          dataInicio: `${diaBloqueado}T00:00:00.000Z`,
+          dataFim: `${diaBloqueado}T23:59:59.999Z`,
           motivo: 'Evento externo',
         })
         .expect(201);
 
-      // 1. Busca no marketplace com ?data=2026-12-20:
+      // 1. Busca no marketplace com ?data=YYYY-MM-DD:
       // Fornecedor A está ocupado, Fornecedor B está livre
       const resBusca = await http()
-        .get('/fornecedores?data=2026-12-20')
+        .get(`/fornecedores?data=${diaBloqueado}`)
         .set(auth(tokenOrg))
         .expect(200);
 
@@ -264,20 +283,20 @@ describe('Agenda e Pacotes do Fornecedor (Integração HTTP)', () => {
       expect(ids).not.toContain(perfilFornAId);
       expect(ids).toContain(perfilFornBId);
 
-      // 2. Organizador cria evento em 2026-12-20
+      // 2. Organizador cria evento na data bloqueada
       const resEvento = await http()
         .post('/eventos')
         .set(auth(tokenOrg))
         .send({
           nome: 'Festa de Fim de Ano',
-          data: '2026-12-20T20:00:00.000Z',
+          data: `${diaBloqueado}T12:00:00.000Z`,
           municipioId: 3550308,
           convidadosEstimados: 80,
         })
         .expect(201);
       const eventoId = resEvento.body.id;
 
-      // 3. Tentar criar solicitação para Fornecedor A em 2026-12-20 -> 409 Conflict
+      // 3. Tentar criar solicitação para Fornecedor A na data bloqueada -> 409 Conflict
       const resSolErro = await http()
         .post('/solicitacoes')
         .set(auth(tokenOrg))
@@ -493,7 +512,7 @@ describe('Agenda e Pacotes do Fornecedor (Integração HTTP)', () => {
         .set(auth(tokenOrg))
         .send({
           nome: 'Festa com Pacote',
-          data: '2027-01-15T18:00:00.000Z',
+          data: `${diaFuturoIso(70)}T12:00:00.000Z`,
           municipioId: 3550308,
           convidadosEstimados: 50,
         })
