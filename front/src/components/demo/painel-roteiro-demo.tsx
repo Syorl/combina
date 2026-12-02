@@ -260,7 +260,7 @@ export function PainelRoteiroDemo() {
           <button
             type="button"
             onClick={alternarRecolhido}
-            className="flex size-7 items-center justify-center rounded-lg text-combina-text-muted hover:bg-combina-background hover:text-combina-dark transition"
+            className="flex size-10 items-center justify-center rounded-lg text-combina-text-muted hover:bg-combina-background hover:text-combina-dark transition"
             aria-label="Recolher painel de demonstração"
           >
             ✕
@@ -270,21 +270,23 @@ export function PainelRoteiroDemo() {
 
       {/* Chave Modo Apresentação */}
       <div className="mt-3 flex items-center justify-between rounded-xl bg-combina-background px-3 py-2 text-xs">
-        <span className="font-semibold text-combina-dark">
+        <span id="demo-modo-apresentacao-rotulo" className="font-semibold text-combina-dark">
           Modo apresentação
         </span>
         <button
           type="button"
           role="switch"
           aria-checked={modoApresentacao}
+          aria-labelledby="demo-modo-apresentacao-rotulo"
           onClick={alternarModoApresentacao}
-          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+          className={`relative inline-flex h-6 min-h-6 w-11 items-center rounded-full transition-colors ${
             modoApresentacao ? 'bg-combina-primary' : 'bg-combina-border-base'
           }`}
         >
           <span
-            className={`inline-block size-3.5 transform rounded-full bg-white transition-transform ${
-              modoApresentacao ? 'translate-x-4.5' : 'translate-x-1'
+            aria-hidden="true"
+            className={`inline-block size-4 transform rounded-full bg-white transition-transform ${
+              modoApresentacao ? 'translate-x-6' : 'translate-x-1'
             }`}
           />
         </button>
@@ -301,9 +303,9 @@ export function PainelRoteiroDemo() {
           <span className="inline-block rounded-md bg-combina-primary-light px-1.5 py-0.5 text-[10px] font-extrabold text-combina-primary">
             {passoAtual.papel}
           </span>
-          <h4 className="mt-1 text-sm font-extrabold leading-snug text-combina-dark">
+          <p className="mt-1 font-display text-sm font-extrabold leading-snug text-combina-dark">
             {passoAtual.titulo}
-          </h4>
+          </p>
           <p className="mt-1 text-xs text-combina-text-muted leading-relaxed">
             {passoAtual.descricao}
           </p>
@@ -312,7 +314,7 @@ export function PainelRoteiroDemo() {
         <div className="mt-3 flex items-center gap-2">
           <Link
             href={passoAtual.href}
-            className="flex-1 rounded-xl bg-combina-primary px-3 py-2 text-center text-xs font-extrabold text-white shadow-marca hover:bg-combina-primary-hover active:scale-95 transition"
+            className="flex-1 rounded-xl bg-combina-primary px-3 py-2 text-center text-xs font-extrabold text-combina-on-primary shadow-marca hover:bg-combina-primary-hover active:scale-95 transition"
           >
             Ir para esta tela
           </Link>
@@ -330,19 +332,26 @@ export function PainelRoteiroDemo() {
           ← Anterior
         </button>
 
-        <div className="flex gap-1">
+        <div className="flex items-center gap-0.5">
           {PASSOS_ROTEIRO.map((p, idx) => (
             <button
               key={p.id}
               type="button"
               onClick={() => mudarPasso(idx)}
-              className={`size-2 rounded-full transition-all ${
-                idx === passoAtualIdx
-                  ? 'bg-combina-primary w-4'
-                  : 'bg-combina-border-base hover:bg-combina-text-muted'
-              }`}
+              aria-label={`Ir para passo ${p.id}: ${p.titulo}`}
+              aria-current={idx === passoAtualIdx ? 'step' : undefined}
+              className="flex size-6 min-h-6 min-w-6 items-center justify-center rounded-full hover:bg-combina-background transition"
               title={`Ir para ${p.titulo}`}
-            />
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-2 rounded-full transition-all ${
+                  idx === passoAtualIdx
+                    ? 'bg-combina-primary w-4'
+                    : 'w-2 bg-combina-border-focus'
+                }`}
+              />
+            </button>
           ))}
         </div>
 

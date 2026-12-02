@@ -63,7 +63,7 @@ export function MapaCalorSvg({ bairros }: Props) {
           viewBox={`0 0 ${larguraSvg} ${alturaSvg}`}
           className="mx-auto block max-w-full"
           style={{ width: '100%', maxHeight: '420px', minWidth: '320px' }}
-          role="img"
+          role="group"
           aria-label="Grade do mapa de calor de pedidos do Combina Agora por bairro"
         >
           {itens.map((b, idx) => {
@@ -80,12 +80,11 @@ export function MapaCalorSvg({ bairros }: Props) {
                 key={b.bairroId}
                 tabIndex={0}
                 role="button"
-                aria-label={`Bairro ${b.bairroNome}: ${b.totalPedidos} pedidos, total ${b.faturamentoTotal}`}
                 onMouseEnter={() => setSelecionado(b)}
                 onMouseLeave={() => setSelecionado(null)}
                 onFocus={() => setSelecionado(b)}
                 onBlur={() => setSelecionado(null)}
-                className="cursor-pointer transition-opacity focus:outline-none"
+                className="cursor-pointer transition-opacity focus-visible:outline-2 focus-visible:outline-combina-primary"
               >
                 <rect
                   x={x}

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Alerta } from '@/components/ui/campos';
-import { Selo, Vazio } from '@/components/ui/blocos';
+import { Carregando, Selo, Vazio } from '@/components/ui/blocos';
+import { ErroComTentar } from '@/components/ui/estados';
 import { Icone } from '@/components/ui/icones';
 import { Selecao } from '@/components/ui/selecao';
 import { formatarData } from '@/lib/formatar';
@@ -117,8 +118,24 @@ export function Criticas({ executar }: { executar: Executar }) {
     return null;
   }
 
-  if (falhou) return <p role="status" className="rounded-xl bg-combina-warning-bg px-4 py-3 text-sm font-semibold text-combina-warning-text">Não foi possível carregar as críticas e elogios agora. Tente de novo em instantes.</p>;
-  if (!dados) return <p role="status" className="text-sm text-combina-text-muted">Carregando...</p>;
+  const recarregar = () => {
+    setFalhou(false);
+    setDados(null);
+    void carregarCriticas().then((d) => {
+      if (d) setDados(d);
+      else setFalhou(true);
+    });
+  };
+
+  if (falhou) {
+    return (
+      <ErroComTentar
+        mensagem="Não foi possível carregar as críticas e elogios agora. Tente de novo em instantes."
+        aoTentar={recarregar}
+      />
+    );
+  }
+  if (!dados) return <Carregando />;
   if (dados.itens.length === 0 && dados.avaliacoes.length === 0) return <Vazio icone="estrela">Ainda não há avaliações dos seus itens. Depois que o cliente avaliar o pedido, as notas e comentários por item aparecem aqui.</Vazio>;
 
   return (

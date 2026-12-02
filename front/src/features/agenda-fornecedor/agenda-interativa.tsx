@@ -135,16 +135,20 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
                       tabIndex={dia === foco ? 0 : -1}
                       onClick={() => { setFoco(dia); setAberto(dia); }}
                       onKeyDown={(e) => teclado(e, dia)}
-                      aria-label={`${dataLonga(dia)}${ehHoje ? ', hoje' : ''}: ${est.rotulo}${detalhe}`}
                       className={`sem-pilula relative flex aspect-square w-full flex-col items-start justify-between rounded-xl p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary sm:aspect-[5/4] sm:p-2.5 ${est.celula} ${passado ? 'opacity-60' : ''} ${ehHoje ? 'ring-2 ring-combina-dark ring-inset' : ''}`}
                     >
+                      <span className="sr-only">{SEMANA_LONGA[new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay()]}, </span>
                       <span className="text-sm font-extrabold tabular-nums sm:text-base">{dia}</span>
+                      <span className="sr-only"> de {MESES[mes - 1]}{ehHoje ? ', hoje' : ''}: </span>
                       {d && d.status !== 'LIVRE' ? (
                         <span className="flex items-center gap-1 text-[10px] font-bold leading-3 sm:text-xs">
                           {est.marca ? <span aria-hidden="true" className={`agenda-marca ${est.marca}`} /> : null}
-                          <span className="hidden sm:inline">{est.rotulo}</span>
+                          <span className="sr-only sm:not-sr-only">{est.rotulo}</span>
                         </span>
-                      ) : null}
+                      ) : (
+                        <span className="sr-only">{est.rotulo}</span>
+                      )}
+                      {detalhe ? <span className="sr-only">{detalhe}</span> : null}
                     </button>
                   </td>
                 );

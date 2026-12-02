@@ -37,9 +37,9 @@ export default async function PaginaCombo({ params }: { params: Promise<{ id: st
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 text-white md:p-8">
             <span className="flex items-center gap-2">
               <SeloCombo sobreFoto />
-              <span className="rounded-full bg-combina-primary px-2.5 py-1 text-xs font-bold">−{combo.descontoPercentual}% no combo</span>
+              <span className="rounded-full bg-combina-primary px-2.5 py-1 text-xs font-bold text-combina-on-primary">−{combo.descontoPercentual}% no combo</span>
             </span>
-            <h1 className="font-display text-[30px] font-bold leading-9 tracking-[-0.8px] md:text-[44px] md:leading-[48px]">{combo.nome}</h1>
+            <p aria-hidden="true" className="font-display text-[30px] font-bold leading-9 tracking-[-0.8px] text-white md:text-[44px] md:leading-[48px]">{combo.nome}</p>
           </div>
         </div>
       </section>
@@ -81,7 +81,7 @@ export default async function PaginaCombo({ params }: { params: Promise<{ id: st
                   <strong className="text-3xl font-bold tabular-nums">{formatarBRL(combo.totalComDesconto)}</strong>
                 </p>
               </div>
-              {economia ? <p className="rounded-full bg-combina-primary px-3 py-1.5 text-sm font-bold">Você economiza {formatarBRL(economia)}</p> : null}
+              {economia ? <p className="rounded-full bg-combina-primary px-3 py-1.5 text-sm font-bold text-combina-on-primary">Você economiza {formatarBRL(economia)}</p> : null}
             </div>
           ) : null}
           <p className="text-xs text-combina-text-muted">O valor final vem na proposta de cada loja. Sem pagamento agora: só o registro do pedido.</p>

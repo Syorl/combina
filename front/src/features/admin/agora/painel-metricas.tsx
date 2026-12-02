@@ -51,7 +51,7 @@ export function PainelMetricas({ dados }: Props) {
         titulo="Pedidos por hora do dia"
         descricao="Distribuição histórica do volume de pedidos ao longo das 24 horas."
       >
-        <div className="overflow-x-auto rounded-2xl border border-combina-border bg-combina-surface p-4">
+        <div tabIndex={0} role="region" aria-label="Gráfico de pedidos por hora do dia" className="overflow-x-auto rounded-2xl border border-combina-border bg-combina-surface p-4 focus-visible:outline-2 focus-visible:outline-combina-primary">
           <svg
             viewBox={`0 0 ${larguraSvg} ${alturaGrafico + 40}`}
             className="mx-auto block max-w-full"

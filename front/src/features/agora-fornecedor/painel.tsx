@@ -34,7 +34,7 @@ function Abertura({ disp, horas, aoMudarHoras, ligando, aoAlternar, conectado }:
         aria-checked={aberta}
         disabled={ligando}
         onClick={aoAlternar}
-        className={`group flex min-h-20 w-full items-center justify-between gap-4 rounded-[20px] px-5 py-4 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary disabled:opacity-70 ${aberta ? 'bg-combina-primary text-combina-on-primary' : 'bg-combina-dark text-combina-surface'}`}
+        className={`group flex min-h-20 w-full items-center justify-between gap-4 rounded-[20px] px-5 py-4 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary disabled:opacity-70 ${aberta ? 'bg-combina-primary text-combina-on-primary' : 'bg-combina-dark text-white'}`}
       >
         <span className="flex min-w-0 flex-col">
           <span className="font-display text-[22px] font-bold leading-7 tracking-[-0.02em] md:text-[28px] md:leading-9">{aberta ? 'Estou aberto agora' : 'Estou fechado'}</span>
@@ -218,7 +218,7 @@ export function PainelAgora({ inicial }: { inicial: { disp: DisponibilidadeAgora
             tabIndex={aba === a.id ? 0 : -1}
             onClick={() => setAba(a.id)}
             onKeyDown={(e) => teclaAba(e, i)}
-            className={`relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary ${aba === a.id ? 'bg-combina-dark text-combina-surface' : 'border border-combina-border-base bg-combina-surface text-combina-text-subtle hover:border-combina-primary hover:text-combina-dark'}`}
+            className={`relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary ${aba === a.id ? 'bg-combina-dark text-white' : 'border border-combina-border-base bg-combina-surface text-combina-text-subtle hover:border-combina-primary hover:text-combina-dark'}`}
           >
             {a.rotulo}
             {a.aviso ? (

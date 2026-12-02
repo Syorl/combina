@@ -88,7 +88,7 @@ export function Banner({ href, titulo, texto, acao, selo, tom = 'escuro', icone 
         <span className="relative flex items-start justify-between gap-3">
           <span className="flex min-w-0 flex-col gap-1">
             <span className="font-display text-lg font-bold leading-6 tracking-[-0.02em]">{titulo}</span>
-            {texto ? <span className="line-clamp-2 text-sm leading-5 opacity-85">{texto}</span> : null}
+            {texto ? <span className={`line-clamp-2 text-sm leading-5 ${tom === 'marca' ? '' : 'opacity-90'}`}>{texto}</span> : null}
           </span>
           {selo ? <span className="shrink-0 rounded-full bg-combina-serpentina px-2.5 py-1 text-xs font-bold text-[#22163A]">{selo}</span> : icone ? <Icone nome={icone} tamanho={26} className="shrink-0 opacity-90" /> : null}
         </span>
