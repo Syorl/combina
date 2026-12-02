@@ -1,4 +1,5 @@
-import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard, ThrottlerStorage } from '@nestjs/throttler';
 import request from 'supertest';
@@ -21,7 +22,7 @@ import { cadastrarUsuario } from './helpers';
 import { limparTabelas, obterPrismaClient } from './setup';
 
 describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () => {
-  let app: INestApplication;
+  let app: NestExpressApplication;
   let prisma: PrismaClient;
 
   let tokenOrg: string;
@@ -66,7 +67,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
       })
       .compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestExpressApplication>();
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -254,14 +255,14 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
       expect(resPdfTerceiro.status).toBe(404);
     });
 
-    it('realiza aceite eletrônico com IP anonimizado, rejeita duplicidade com 409 e garante imutabilidade', async () => {
+    it('realiza aceite eletrônico com IP anonimizado (ignorando X-Forwarded-For forjado sem trust proxy), rejeita duplicidade com 409 e garante imutabilidade', async () => {
       const resAceite = await http()
         .post(`/propostas/${propostaId}/aceitar`)
         .set(auth(tokenOrg))
         .send();
       contratacaoId = resAceite.body.id;
 
-      // 1. Organizador aceita contrato com IP e User-Agent específicos
+      // 1. Organizador aceita contrato: sem trust proxy, X-Forwarded-For cru é ignorado e req.ip local é anonimizado
       const resAceiteOrg = await http()
         .post(`/contratacoes/${contratacaoId}/contrato/aceitar`)
         .set(auth(tokenOrg))
@@ -270,7 +271,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
 
       expect(resAceiteOrg.status).toBe(200);
       expect(resAceiteOrg.body.aceiteOrganizadorEm).not.toBeNull();
-      expect(resAceiteOrg.body.aceiteOrganizadorIp).toBe('189.40.122.xxx');
+      expect(resAceiteOrg.body.aceiteOrganizadorIp).toBe('127.0.0.xxx');
       expect(resAceiteOrg.body.aceiteOrganizadorUserAgent).toContain('Mozilla/5.0');
 
       // 2. Repetição de aceite pelo mesmo organizador retorna 409 Conflict
@@ -280,7 +281,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
         .send();
       expect(resRepeticaoOrg.status).toBe(409);
 
-      // 3. Fornecedor aceita contrato
+      // 3. Fornecedor aceita contrato (também ignora X-Forwarded-For cru sem trust proxy)
       const resAceiteForn = await http()
         .post(`/contratacoes/${contratacaoId}/contrato/aceitar`)
         .set(auth(tokenForn))
@@ -289,7 +290,7 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
 
       expect(resAceiteForn.status).toBe(200);
       expect(resAceiteForn.body.aceiteFornecedorEm).not.toBeNull();
-      expect(resAceiteForn.body.aceiteFornecedorIp).toBe('201.86.50.xxx');
+      expect(resAceiteForn.body.aceiteFornecedorIp).toBe('127.0.0.xxx');
 
       // 4. Repetição de aceite pelo fornecedor retorna 409 Conflict
       const resRepeticaoForn = await http()
@@ -310,6 +311,37 @@ describe('Confiança, Contratos e Moderação (Fase 7 - Integração HTTP)', () 
         .set(auth(tokenOrgTerceiro))
         .send();
       expect(resTerceiroAceitar.status).toBe(404);
+    });
+
+    it('com trust proxy ativo, anonimiza o IP do salto confiável e ignora IP forjado no início de X-Forwarded-For', async () => {
+      const resAceite = await http()
+        .post(`/propostas/${propostaId}/aceitar`)
+        .set(auth(tokenOrg))
+        .send();
+      contratacaoId = resAceite.body.id;
+
+      app.set('trust proxy', 1);
+      try {
+        const resAceiteOrg = await http()
+          .post(`/contratacoes/${contratacaoId}/contrato/aceitar`)
+          .set(auth(tokenOrg))
+          .set('X-Forwarded-For', '9.9.9.9, 189.40.122.95')
+          .set('User-Agent', 'Mozilla/5.0');
+
+        expect(resAceiteOrg.status).toBe(200);
+        expect(resAceiteOrg.body.aceiteOrganizadorIp).toBe('189.40.122.xxx');
+
+        const resAceiteForn = await http()
+          .post(`/contratacoes/${contratacaoId}/contrato/aceitar`)
+          .set(auth(tokenForn))
+          .set('X-Forwarded-For', '201.86.50.12')
+          .set('User-Agent', 'Safari/605.1.15');
+
+        expect(resAceiteForn.status).toBe(200);
+        expect(resAceiteForn.body.aceiteFornecedorIp).toBe('201.86.50.xxx');
+      } finally {
+        app.set('trust proxy', false);
+      }
     });
   });
 
