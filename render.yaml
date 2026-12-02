@@ -54,8 +54,10 @@ services:
         value: ""
 
       # --- Armazenamento de uploads (Supabase Storage Free via API S3 em bucket PRIVADO) ---
+      # Na apresentação (02/12) a API está com uploads no disco do Render (efêmero). Para usar o
+      # Supabase Storage, preencha as S3_* no painel e troque para s3.
       - key: ARMAZENAMENTO
-        value: s3
+        value: local
       # Ex.: https://<project-ref>.storage.supabase.co/storage/v1/s3
       - key: S3_ENDPOINT
         sync: false
