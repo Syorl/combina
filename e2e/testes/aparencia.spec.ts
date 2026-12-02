@@ -16,9 +16,9 @@ test.describe('conta: aparência e dispositivos', () => {
     await page.getByRole('button', { name: /Menu da conta/ }).click();
     await page.getByRole('radio', { name: 'Sistema' }).click();
     await page.emulateMedia({ colorScheme: 'dark' });
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 17, 21)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(20, 16, 28)'); // #14101c, papel escuro do redesign
     await page.emulateMedia({ colorScheme: 'light' });
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 245, 247)');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 243, 250)'); // #f6f3fa, papel claro do redesign
   });
 
   test('dispositivos conectados: encerra a sessão de outro navegador', async ({ page, browser }) => {
