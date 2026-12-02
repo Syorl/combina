@@ -6,7 +6,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { limiteAuthPorIp, limiteGlobal } from './config/throttle';
 import { ThrottlerTurmaGuard } from './shared/guards/throttler-turma.guard';
 import { validarEnv } from './config/env.validation';
-import { HealthController } from './health.controller';
+import { HealthController, VivoController } from './health.controller';
 import { EmailsModule } from './modules/emails/emails.module';
 import { DemoModule } from './modules/demo/demo.module';
 import { AgoraGrupoModule } from './modules/agora/agora-grupo.module';
@@ -107,7 +107,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     DiaDModule,
     RecomendacoesModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, VivoController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerTurmaGuard }],
 })
 export class AppModule implements NestModule {

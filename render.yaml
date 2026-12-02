@@ -12,7 +12,7 @@ services:
     plan: free
     dockerfilePath: ./api/Dockerfile
     dockerContext: ./api
-    healthCheckPath: /saude
+    healthCheckPath: /vivo
     envVars:
       # --- Runtime e memória (plano free = 512 MB RAM) ---
       - key: NODE_ENV

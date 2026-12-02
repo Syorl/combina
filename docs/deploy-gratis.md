@@ -32,16 +32,16 @@ Navegador (HTTPS / WSS)
                                                           ├── Supabase Storage Free (API S3, ARMAZENAMENTO=s3, bucket PRIVADO)
                                                           └── E-mail (EMAIL_MODO=simulado em log ou SMTP externo)
 
-UptimeRobot Free ──(GET /saude a cada 5 min)──▶ Render Free (mantém a API acordada 24/7)
+UptimeRobot Free ──(GET /vivo a cada 5 min)──▶ Render Free (mantém a API acordada 24/7)
 ```
 
 | Componente | Serviço (plano grátis) | Configuração-chave |
 |---|---|---|
 | **Front (Next.js 16 + BFF)** | Vercel Hobby | Root Directory `front`; cookies `HttpOnly; Secure; SameSite=Lax` no domínio da Vercel; CSP gerada por `front/next.config.ts` liberando `https://` e `wss://` do Render; Socket.IO autenticado via ticket único (`auth.ticket`, sem cookie de terceiro). |
-| **API (NestJS + Socket.IO)** | Render Free (Web Service Docker) | Blueprint `render.yaml` na raiz (`plan: free`, `runtime: docker`, `dockerfilePath: ./api/Dockerfile`, `healthCheckPath: /saude`); `TRUST_PROXY=render` (1 salto); `MIGRAR_NO_BOOT=1` com `DIRECT_URL`; `NODE_OPTIONS=--max-old-space-size=320` (cabe nos 512 MB de RAM). |
+| **API (NestJS + Socket.IO)** | Render Free (Web Service Docker) | Blueprint `render.yaml` na raiz (`plan: free`, `runtime: docker`, `dockerfilePath: ./api/Dockerfile`, `healthCheckPath: /vivo`); `TRUST_PROXY=render` (1 salto); `MIGRAR_NO_BOOT=1` com `DIRECT_URL`; `NODE_OPTIONS=--max-old-space-size=320` (cabe nos 512 MB de RAM). |
 | **Banco** | Neon Free (PostgreSQL) | `DATABASE_URL` com `-pooler` e `sslmode=require&connection_limit=5`; `DIRECT_URL` sem pooler (`sslmode=require`) para `prisma migrate deploy`. |
 | **Uploads** | Supabase Storage Free (S3) | `ARMAZENAMENTO=s3` + `S3_FORCE_PATH_STYLE=true` em bucket **privado** (`combina-uploads`); streaming na leitura; validações de magic bytes, `sharp` e controle de permissão continuam 100% na API, sem URL pública. |
-| **Manter acordada / Monitor** | UptimeRobot Free | Monitor HTTP(S) chamando `GET https://<combina-api>.onrender.com/saude` a cada 5 minutos (evita hibernação de 15 min do Render Free). |
+| **Manter acordada / Monitor** | UptimeRobot Free | Monitor HTTP(S) chamando `GET https://<combina-api>.onrender.com/vivo` a cada 5 minutos (evita hibernação de 15 min do Render Free). |
 
 ---
 
@@ -200,7 +200,7 @@ console.log("S3_ENDPOINT OK ->", u.origin + u.pathname, "| região:", process.en
 O arquivo `render.yaml` na raiz do repositório já configura o serviço `combina-api` com:
 - `plan: free` (512 MB RAM, custo zero)
 - `runtime: docker`, `dockerfilePath: ./api/Dockerfile`, `dockerContext: ./api`
-- `healthCheckPath: /saude`
+- `healthCheckPath: /vivo`
 - `NODE_OPTIONS=--max-old-space-size=320`
 - `MIGRAR_NO_BOOT=1` (roda `prisma migrate deploy` usando `DIRECT_URL` e carrega os 5.570 municípios no primeiro boot antes de iniciar `node dist/main.js`)
 - `TRUST_PROXY=render` (1 salto confiável; protege o rate limit contra `X-Forwarded-For` forjado)
@@ -371,14 +371,14 @@ O Render Free hiberna Web Services após ~15 minutos sem requisições HTTP. Com
 2. Preencha:
    - **Monitor Type:** `HTTP(s)`
    - **Friendly Name:** `Combina API (Render)`
-   - **URL (or IP):** `https://combina-api.onrender.com/saude` *(use a URL real do Passo 5)*
+   - **URL (or IP):** `https://combina-api.onrender.com/vivo` *(use a URL real do Passo 5)*
    - **Monitoring Interval:** `5 minutes` *(plano Free)*
    - **Alert Contacts:** seu e-mail para receber aviso se a API cair.
 3. Clique em **Create Monitor**.
 
 - **O que conferir:**
   - Status do monitor muda para **Up (200 OK)** em até 5 minutos.
-  - O endpoint `/saude` executa `SELECT 1` no Neon e usa `@SkipThrottle()` — ou seja, valida API + banco sem consumir rate limit.
+  - O endpoint `/vivo` só confirma que a API está de pé, **sem tocar no banco**, e usa `@SkipThrottle()`. Assim a API fica acordada 24/7, mas o Neon pode suspender quando ninguém usa e não gasta as horas de compute do plano grátis. Para checar API + banco (smoke test), use `/saude`, que executa `SELECT 1`. **Não** aponte o monitor para `/saude`.
 - **Atenção ao compute do Neon:** pings a cada 5 minutos impedem o Neon de suspender por inatividade. **Confira no Passo 0.2 a cota mensal de compute hours do Neon Free** (se a cota mensal for menor que ~744 CU-horas, use o UptimeRobot só nos dias/horários de apresentação ou pause o monitor quando o sistema não estiver em uso).
 
 ---

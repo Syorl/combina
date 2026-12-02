@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { validarEnv } from '../../src/config/env.validation';
 import { interpretarTrustProxy } from '../../src/config/trust-proxy';
-import { HealthController } from '../../src/health.controller';
+import { HealthController, VivoController } from '../../src/health.controller';
 import { ChatIoAdapter, normalizarOrigensPermitidas } from '../../src/modules/chat/gateway/socket-io.adapter';
 import { PrismaService } from '../../src/shared/prisma/prisma.service';
 
@@ -12,7 +12,7 @@ describe('HealthController (/health e /saude)', () => {
   it('responde ok em /health e /saude validando o banco', async () => {
     const queryRaw = jest.fn().mockResolvedValue([{ '?column?': 1 }]);
     const modulo = await Test.createTestingModule({
-      controllers: [HealthController],
+      controllers: [HealthController, VivoController],
       providers: [{ provide: PrismaService, useValue: { $queryRaw: queryRaw } }],
     }).compile();
 
@@ -21,6 +21,9 @@ describe('HealthController (/health e /saude)', () => {
     try {
       await request(app.getHttpServer()).get('/health').expect(200).expect({ status: 'ok' });
       await request(app.getHttpServer()).get('/saude').expect(200).expect({ status: 'ok' });
+      expect(queryRaw).toHaveBeenCalledTimes(2);
+      // /vivo é o alvo do keep-alive: responde sem tocar no banco, para o Neon poder suspender.
+      await request(app.getHttpServer()).get('/vivo').expect(200).expect({ status: 'ok' });
       expect(queryRaw).toHaveBeenCalledTimes(2);
     } finally {
       await app.close();
