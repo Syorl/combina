@@ -109,7 +109,8 @@ export class ContratacoesController {
     @Req() req: RequestAutenticada,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    const ip = (req.headers['x-forwarded-for'] as string) || req.ip;
+    // Usa req.ip (calculado pelo Express conforme TRUST_PROXY), nunca o X-Forwarded-For cru forjável.
+    const ip = req.ip;
     const userAgent = req.headers['user-agent'];
     return this.contratosService.aceitarContrato(req.usuario.id, id, ip, userAgent);
   }
