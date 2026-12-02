@@ -101,12 +101,13 @@ export default async function BoasVindas() {
         <section aria-labelledby="tipos" className="inicio-quadro">
           <div className="inicio-quadro-conteudo">
           <h2 id="tipos" className={tituloSecao}>Que festa é a sua?</h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
             {CENAS.map(([titulo, texto, Cena]) => (
-              <li key={titulo}>
+              <li key={titulo} className="min-w-0">
                 <Link href="/auth/cadastro" className="cena-cartao group flex h-full flex-col overflow-hidden rounded-3xl bg-combina-surface shadow-card outline-offset-4 transition-shadow hover:shadow-marca focus-visible:outline-2 focus-visible:outline-combina-primary">
-                  <span className="flex aspect-[16/10] items-center justify-center px-6 pt-6">
-                    <Cena className="h-full w-full" />
+                  {/* Proporção no próprio SVG: no Safari do iPhone, aspect-ratio no flex pai com SVG em h-full estourava o cartão. */}
+                  <span className="block px-6 pt-6">
+                    <Cena className="block aspect-[16/10] h-auto w-full" />
                   </span>
                   <span className="flex flex-col gap-1 p-6 pt-2">
                     <span className="text-xl font-extrabold tracking-[-0.3px] group-hover:underline">{titulo}</span>
