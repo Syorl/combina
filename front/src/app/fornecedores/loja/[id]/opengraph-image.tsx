@@ -103,8 +103,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <span style={{ fontSize: '26px', color: '#94A3B8' }}>{cidade}</span>
             {nota ? (
-              <span style={{ fontSize: '26px', color: '#FBBF24', fontWeight: 700 }}>
-                ★ {nota} ({totalAvaliacoes} avaliações)
+              <span style={{ display: 'flex', fontSize: '26px', color: '#FBBF24', fontWeight: 700 }}>
+                {`★ ${nota} (${totalAvaliacoes} avaliações)`}
               </span>
             ) : null}
           </div>

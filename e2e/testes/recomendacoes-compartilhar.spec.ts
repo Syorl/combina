@@ -4,7 +4,7 @@ test.describe('Recomendações e cartões para compartilhar', () => {
   test('loja pública mostra "quem contratou também contratou" e botão de compartilhar funcional', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     // 1. Navega para a vitrine pública de uma cidade com fornecedores
-    await abrir(page, '/fornecedores/ba/salvador', 'load');
+    await abrir(page, '/fornecedores/ba/salvador');
 
     const lojas = page.locator('main a[href*="/fornecedores/loja/"]');
     const totalLojas = await lojas.count();
@@ -13,7 +13,7 @@ test.describe('Recomendações e cartões para compartilhar', () => {
     // 2. Abre a loja do primeiro fornecedor
     const hrefLoja = await lojas.first().getAttribute('href');
     expect(hrefLoja).toMatch(/\/fornecedores\/loja\//);
-    await abrir(page, hrefLoja!, 'load');
+    await abrir(page, hrefLoja!);
     await expect(page).toHaveURL(/\/fornecedores\/loja\//);
 
     // 3. Verifica o botão de compartilhar
@@ -36,7 +36,7 @@ test.describe('Recomendações e cartões para compartilhar', () => {
 
   test('rotas de imagem OG respondem 200 com content-type image/png', async ({ page }) => {
     // 1. Obtém o id de uma loja válida navegando até a vitrine
-    await abrir(page, '/fornecedores/ba/salvador', 'load');
+    await abrir(page, '/fornecedores/ba/salvador');
     const primeiraLoja = page.locator('main a[href*="/fornecedores/loja/"]').first();
     const href = await primeiraLoja.getAttribute('href');
     const idLoja = href?.split('/').pop() ?? 'f-1';

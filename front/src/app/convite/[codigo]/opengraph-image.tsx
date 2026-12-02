@@ -7,7 +7,7 @@ export const alt = 'Convite do Evento | Combina';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const CODIGO = /^[A-Za-z0-9_-]{8,16}$/;
+const CODIGO = /^[A-Za-z0-9_-]{8,32}$/;
 
 function formatarDataCurta(iso?: string | null): string | null {
   if (!iso) return null;

@@ -103,8 +103,8 @@ export default async function Image({ params }: { params: Promise<{ codigo: stri
           >
             {titulo}
           </div>
-          <div style={{ fontSize: '26px', color: '#94A3B8' }}>
-            Participe da escolha • {totalOpcoes} opções disponíveis • Peça junto com a galera
+          <div style={{ display: 'flex', fontSize: '26px', color: '#94A3B8' }}>
+            {`Participe da escolha • ${totalOpcoes} opções disponíveis • Peça junto com a galera`}
           </div>
         </div>
 

@@ -92,8 +92,8 @@ export async function GET(
           >
             {nome}
           </div>
-          <div style={{ fontSize: '26px', color: '#94A3B8' }}>
-            {cidade} • Bebidas, gelo e petiscos para o seu evento
+          <div style={{ display: 'flex', fontSize: '26px', color: '#94A3B8' }}>
+            {`${cidade} • Bebidas, gelo e petiscos para o seu evento`}
           </div>
         </div>
 
