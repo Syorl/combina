@@ -14,7 +14,7 @@ const STATUS = { PAGO: 'Pago', EM_CUSTODIA: 'Em custódia', REPASSADO: 'Repassad
 const COR_STATUS: Record<string, 'verde' | 'amarelo' | 'azul' | 'vermelho' | 'cinza'> = { PAGO: 'verde', EM_CUSTODIA: 'azul', REPASSADO: 'verde', REEMBOLSADO: 'vermelho', PENDENTE: 'amarelo' };
 
 const chip = (ativo: boolean) =>
-  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
+  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
 
 export default async function PaginaFinanceiro({ searchParams }: { searchParams: Promise<{ periodo?: string; tipo?: string; status?: string; busca?: string; pagina?: string }> }) {
   const f = await searchParams;
@@ -63,23 +63,23 @@ export default async function PaginaFinanceiro({ searchParams }: { searchParams:
           <input type="hidden" name="periodo" value={periodo} />
           <div className="flex flex-col gap-1">
             <label htmlFor="f-tipo" className="text-sm font-semibold">Tipo</label>
-            <select id="f-tipo" name="tipo" defaultValue={tipo ?? ''} className="min-h-11 rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3 text-base">
+            <select id="f-tipo" name="tipo" defaultValue={tipo ?? ''} className="min-h-11 rounded-[12px] border border-combina-border-focus bg-combina-surface px-3 text-base">
               <option value="">Todos</option>
               {Object.entries(TIPOS).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="f-status" className="text-sm font-semibold">Situação</label>
-            <select id="f-status" name="status" defaultValue={status ?? ''} className="min-h-11 rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3 text-base">
+            <select id="f-status" name="status" defaultValue={status ?? ''} className="min-h-11 rounded-[12px] border border-combina-border-focus bg-combina-surface px-3 text-base">
               <option value="">Todas</option>
               {Object.entries(STATUS).map(([v, r]) => <option key={v} value={v}>{r}</option>)}
             </select>
           </div>
           <div className="flex min-w-48 flex-1 flex-col gap-1">
             <label htmlFor="f-busca" className="text-sm font-semibold">Evento, pessoa ou fornecedor</label>
-            <input id="f-busca" name="busca" defaultValue={busca} maxLength={80} className="min-h-11 rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 text-base" />
+            <input id="f-busca" name="busca" defaultValue={busca} maxLength={80} className="min-h-11 rounded-[12px] border border-combina-border-focus bg-combina-surface px-3.5 text-base" />
           </div>
-          <button type="submit" className="min-h-11 rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">Filtrar</button>
+          <button type="submit" className="min-h-11 rounded-[12px] bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover">Filtrar</button>
         </form>
 
         {mov.dados.length === 0 ? (

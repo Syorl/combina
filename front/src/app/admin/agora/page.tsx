@@ -27,7 +27,7 @@ type AbaId = (typeof ABAS)[number]['id'];
 const chip = (ativo: boolean) =>
   `inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${
     ativo
-      ? 'border-combina-primary bg-combina-primary text-white'
+      ? 'border-combina-primary bg-combina-primary text-combina-on-primary'
       : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'
   }`;
 

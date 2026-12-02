@@ -36,7 +36,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   }
   const link = (v: string, d: Date) => `/admin/agenda?vista=${v}&data=${iso(d)}`;
   const chip = (ativo: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold ${ativo ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
+    `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold ${ativo ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
   const titulo = vista === 'mes' ? MES.format(de) : `${FORMATO.format(de)} a ${FORMATO.format(ate)}`;
 
   return (
@@ -47,9 +47,9 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
           <Link href={link('mes', ref)} aria-current={vista === 'mes' ? 'page' : undefined} className={chip(vista === 'mes')}>Mês</Link>
         </nav>
         <nav aria-label="Período" className="ml-auto flex gap-2">
-          <Link href={link(vista, anterior)} className={chip(false)}>← Anterior</Link>
+          <Link href={link(vista, anterior)} className={chip(false)}>Anterior</Link>
           <Link href={link(vista, new Date())} className={chip(false)}>Hoje</Link>
-          <Link href={link(vista, proximo)} className={chip(false)}>Próximo →</Link>
+          <Link href={link(vista, proximo)} className={chip(false)}>Próximo</Link>
         </nav>
       </div>
 

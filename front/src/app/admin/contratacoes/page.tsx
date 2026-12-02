@@ -12,7 +12,7 @@ const RISCOS_FILTRO = { QUALQUER_RISCO: 'Qualquer risco', ...ROTULO_RISCO } as c
 const COR_STATUS = { PRE_RESERVADA: 'amarelo', ATIVA: 'verde', CANCELADA: 'vermelho', EXPIRADA: 'cinza' } as const;
 
 const chip = (ativo: boolean) =>
-  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
+  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
 
 export default async function PaginaContratacoes({ searchParams }: { searchParams: Promise<{ status?: string; risco?: string; periodo?: string; busca?: string; pagina?: string }> }) {
   const f = await searchParams;
@@ -56,16 +56,16 @@ export default async function PaginaContratacoes({ searchParams }: { searchParam
           {risco ? <input type="hidden" name="risco" value={risco} /> : null}
           <div className="flex flex-col gap-1">
             <label htmlFor="c-periodo" className="text-sm font-semibold">Criadas nos últimos</label>
-            <select id="c-periodo" name="periodo" defaultValue={periodo ?? ''} className="min-h-11 rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3 text-base">
+            <select id="c-periodo" name="periodo" defaultValue={periodo ?? ''} className="min-h-11 rounded-[12px] border border-combina-border-focus bg-combina-surface px-3 text-base">
               <option value="">Qualquer data</option>
               {Object.entries(PERIODOS).map(([v, rotulo]) => <option key={v} value={v}>{rotulo}</option>)}
             </select>
           </div>
           <div className="flex min-w-48 flex-1 flex-col gap-1">
             <label htmlFor="c-busca" className="text-sm font-semibold">Evento, pessoa, fornecedor ou código</label>
-            <input id="c-busca" name="busca" defaultValue={busca} maxLength={80} className="min-h-11 rounded-2xl border-[1.5px] border-combina-border-focus bg-white px-3.5 text-base" />
+            <input id="c-busca" name="busca" defaultValue={busca} maxLength={80} className="min-h-11 rounded-[12px] border border-combina-border-focus bg-combina-surface px-3.5 text-base" />
           </div>
-          <button type="submit" className="min-h-11 rounded-full bg-combina-primary px-6 font-bold text-white hover:bg-combina-primary-hover">Buscar</button>
+          <button type="submit" className="min-h-11 rounded-[12px] bg-combina-primary px-6 font-bold text-combina-on-primary hover:bg-combina-primary-hover">Buscar</button>
         </form>
       </Secao>
 
@@ -74,7 +74,7 @@ export default async function PaginaContratacoes({ searchParams }: { searchParam
       ) : (
         <ul className="flex flex-col gap-3">
           {r.dados.map((c) => (
-            <li key={c.id} className="flex flex-col gap-3 rounded-[20px] bg-combina-surface p-4 shadow-card md:p-5">
+            <li key={c.id} className="flex flex-col gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-4 md:p-5">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <div className="flex min-w-0 flex-col">
                   <h2 className="truncate text-base font-extrabold text-combina-dark">{c.evento.nome}</h2>

@@ -186,7 +186,7 @@ export function FormDecisao({ denunciaId, alvo }: { denunciaId: string; alvo: Al
               <button
                 type="submit"
                 disabled={pendente}
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-bold text-white disabled:opacity-60 ${
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-bold text-combina-surface disabled:opacity-60 ${
                   configAtual.perigo
                     ? 'bg-combina-danger-text hover:bg-combina-danger-dark'
                     : 'bg-combina-primary hover:bg-combina-primary-hover'

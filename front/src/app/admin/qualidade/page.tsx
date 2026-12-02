@@ -8,7 +8,7 @@ import { buscar } from '@/lib/servidor';
 export const metadata = { title: 'Qualidade dos fornecedores · Admin' };
 
 const chip = (ativo: boolean) =>
-  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
+  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-combina-primary ${ativo ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`;
 
 export default async function Qualidade({ searchParams }: { searchParams: Promise<{ alerta?: string; ordem?: string; pagina?: string }> }) {
   const f = await searchParams;

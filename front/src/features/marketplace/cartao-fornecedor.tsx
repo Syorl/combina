@@ -29,7 +29,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
   const categorias = [...new Set(f.servicos.map((s) => CATEGORIAS[s.categoria]))];
 
   return (
-    <li className="anim-entrar flex flex-col overflow-hidden rounded-[24px] bg-combina-surface shadow-card transition-shadow focus-within:shadow-marca hover:shadow-marca" style={{ ['--i' as string]: indice }}>
+    <li className="anim-entrar flex flex-col overflow-hidden rounded-[18px] border border-combina-border-base bg-combina-surface transition-colors focus-within:border-[var(--cor-acao)] hover:border-[var(--cor-acao)]" style={{ ['--i' as string]: indice }}>
       <div className="relative">
         <ViewTransition name={`loja-${f.id}`} share="morph" default="none">
           <div className="aspect-[16/10] w-full overflow-hidden bg-combina-border-light">
@@ -62,7 +62,7 @@ export function CartaoFornecedor({ fornecedor: f, fotos, indice = 0, favorito = 
             modo="compacto"
             variante="sobreFoto"
           />
-          {aDistancia ? <span className="rounded-full bg-[#16181d]/90 px-2.5 py-1 text-xs font-bold text-white">{aDistancia}</span> : null}
+          {aDistancia ? <span className="rounded-full bg-combina-dark/90 px-2.5 py-1 text-xs font-bold text-white">{aDistancia}</span> : null}
         </div>
       </div>
 

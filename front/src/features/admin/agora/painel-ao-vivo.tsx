@@ -55,9 +55,9 @@ function FormPausarFornecedor({
   );
 
   return (
-    <form action={acao} className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50/50 p-4 text-sm">
+    <form action={acao} className="flex flex-col gap-3 rounded-2xl border border-combina-danger-text/25 bg-combina-danger-bg p-4 text-sm">
       <div className="flex items-center justify-between">
-        <span className="font-bold text-red-900">
+        <span className="font-bold text-combina-danger-dark">
           Pausar {fornecedor.nomeComercial} no Agora
         </span>
         <button
@@ -68,7 +68,7 @@ function FormPausarFornecedor({
           Cancelar
         </button>
       </div>
-      <p className="text-xs text-red-800">
+      <p className="text-xs text-combina-danger-dark">
         Isso fechará a disponibilidade imediata do fornecedor e enviará uma notificação preventiva à conta dele.
       </p>
       <label className="flex flex-col gap-1">
@@ -81,12 +81,12 @@ function FormPausarFornecedor({
           className="rounded-xl border border-combina-border-focus bg-white px-3 py-2 text-sm text-combina-dark focus:outline-none focus:ring-2 focus:ring-combina-primary"
         />
       </label>
-      {estado?.erro ? <p className="text-xs font-bold text-red-600">{estado.erro}</p> : null}
-      {estado?.mensagem ? <p className="text-xs font-bold text-green-700">{estado.mensagem}</p> : null}
+      {estado?.erro ? <p className="text-xs font-bold text-combina-danger-text">{estado.erro}</p> : null}
+      {estado?.mensagem ? <p className="text-xs font-bold text-combina-success-text">{estado.mensagem}</p> : null}
       <button
         type="submit"
         disabled={pendente}
-        className="inline-flex min-h-10 items-center justify-center rounded-full bg-red-600 px-4 py-2 font-bold text-white transition hover:bg-red-700 disabled:opacity-50"
+        className="inline-flex min-h-10 items-center justify-center rounded-full bg-combina-danger-text px-4 py-2 font-bold text-combina-surface transition hover:bg-combina-danger-dark disabled:opacity-50"
       >
         {pendente ? 'Pausando...' : 'Confirmar e pausar Agora'}
       </button>
@@ -149,8 +149,8 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-combina-text-subtle">
         <div className="flex items-center gap-2 font-semibold">
           <span className="relative flex size-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-green-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-combina-success-text opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-combina-success-text" />
           </span>
           Painel conectado ao vivo · Atualizado às {ultimaAtualizacao.toLocaleTimeString('pt-BR')}
         </div>
@@ -167,29 +167,29 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
       {pedidosEmAlerta.length > 0 ? (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-2xl border-2 border-red-400 bg-red-50 p-4 text-red-950 shadow-sm md:p-5"
+          className="flex flex-col gap-3 rounded-2xl border-2 border-combina-danger-text/50 bg-combina-danger-bg p-4 text-combina-danger-dark md:p-5"
         >
           <div className="flex items-center gap-2.5 font-extrabold">
-            <span className="rounded-full bg-red-600 p-1 text-white">
+            <span className="rounded-full bg-combina-danger-text p-1 text-combina-surface">
               <Icone nome="alerta" tamanho={18} />
             </span>
             <span className="text-base md:text-lg">
               Atenção: {pedidosEmAlerta.length} {pedidosEmAlerta.length === 1 ? 'pedido' : 'pedidos'} aguardando confirmação há mais de 5 minutos!
             </span>
           </div>
-          <p className="text-sm text-red-900">
+          <p className="text-sm text-combina-danger-dark">
             Estes pedidos correm risco iminente de expiração por falta de resposta do fornecedor:
           </p>
           <ul className="flex flex-col gap-2">
             {pedidosEmAlerta.map((p) => (
               <li
                 key={p.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/80 p-2.5 text-xs font-semibold text-red-950"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-combina-surface/80 p-2.5 text-xs font-semibold text-combina-danger-dark"
               >
                 <span>
                   <strong>#{p.codigoCurto}</strong> · Fornecedor: <strong>{p.fornecedorNome}</strong> · Cliente: {p.clienteNome} ({p.bairroNome ?? 'Sem bairro'})
                 </span>
-                <span className="rounded-full bg-red-600 px-2.5 py-0.5 font-bold text-white tabular-nums">
+                <span className="rounded-full bg-combina-danger-text px-2.5 py-0.5 font-bold text-combina-surface tabular-nums">
                   Aguardando há {p.minutosAguardando} min
                 </span>
               </li>
@@ -253,7 +253,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
                   return (
                     <tr
                       key={p.id}
-                      className={`hover:bg-combina-background/50 ${p.alertaAtraso ? 'bg-red-50/50' : ''}`}
+                      className={`hover:bg-combina-background/50 ${p.alertaAtraso ? 'bg-combina-danger-bg' : ''}`}
                     >
                       <td className="py-3 pr-3 font-mono font-bold text-combina-dark">
                         #{p.codigoCurto}
@@ -275,7 +275,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
                       </td>
                       <td className="py-3 text-right tabular-nums">
                         {p.alertaAtraso ? (
-                          <span className="inline-flex items-center gap-1 font-bold text-red-600">
+                          <span className="inline-flex items-center gap-1 font-bold text-combina-danger-text">
                             <Icone nome="alerta" tamanho={14} />
                             {p.minutosAguardando} min!
                           </span>
@@ -346,7 +346,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
                         <button
                           type="button"
                           onClick={() => setFornecedorParaPausar(f)}
-                          className="rounded-full border border-red-300 px-3 py-1 text-xs font-bold text-red-600 transition hover:bg-red-50"
+                          className="rounded-full border border-combina-danger-text/40 px-3 py-1 text-xs font-bold text-combina-danger-text transition hover:bg-combina-danger-bg"
                         >
                           Pausar Agora
                         </button>

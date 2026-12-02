@@ -3,6 +3,7 @@ import { Selo, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos
 import { SeloConfianca } from '@/components/ui/selos-confianca';
 import { IlustracaoCategoria } from '@/components/ui/ilustracoes';
 import { LogoFornecedor } from '@/components/ui/logo-fornecedor';
+import { SeloNota } from '@/components/ui/selo-nota';
 import { CATEGORIAS, formatarBRL } from '@/lib/formatar';
 import { SITE_URL } from '@/lib/site';
 import type { Categoria } from '@/types/dominio';
@@ -112,7 +113,7 @@ export function CartaoPublico({ fornecedor: f, indice }: { fornecedor: Fornecedo
         <div className="flex items-center gap-3">
           <LogoFornecedor logoUrl={f.logoUrl} categoria={principal} tamanho="size-11" />
           <div className="min-w-0">
-            <h2 className="text-[17px] font-extrabold leading-[22px]">
+            <h2 className="font-display text-[17px] font-bold leading-[22px] tracking-[-0.01em]">
               {/* O link cobre o cartão inteiro (pseudo-elemento), mas o nome é o texto acessível. */}
               <Link href={caminhoLoja(f.id)} className="after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none">{f.nomeComercial}</Link>
             </h2>
@@ -120,11 +121,7 @@ export function CartaoPublico({ fornecedor: f, indice }: { fornecedor: Fornecedo
           </div>
         </div>
         <p className="text-sm">
-          {f.notaMedia !== null && f.totalAvaliacoes > 0 ? (
-            <><strong>★ {textoNota(f.notaMedia)}</strong> <span className="text-combina-text-muted">({f.totalAvaliacoes} {f.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'})</span></>
-          ) : (
-            <span className="text-combina-text-muted">Novo no Combina, ainda sem avaliações</span>
-          )}
+          <SeloNota nota={f.notaMedia} total={f.totalAvaliacoes} variante="conta" rotuloSemNota="Novo no Combina, ainda sem avaliações" />
         </p>
         <p className="line-clamp-2 text-sm text-combina-text-subtle">{f.descricao}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
@@ -158,7 +155,7 @@ export function LinkCategoria({ href, atual, children }: { href: string; atual: 
     <Link
       href={href}
       aria-current={atual ? 'page' : undefined}
-      className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors ${atual ? 'border-combina-primary bg-combina-primary text-white' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`}
+      className={`inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] px-4 text-sm font-bold transition-colors ${atual ? 'border-combina-primary bg-combina-primary text-combina-on-primary' : 'border-combina-border-focus bg-combina-surface text-combina-dark hover:border-combina-dark'}`}
     >
       {children}
     </Link>

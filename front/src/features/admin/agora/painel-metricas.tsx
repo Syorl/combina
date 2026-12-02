@@ -65,7 +65,7 @@ export function PainelMetricas({ dados }: Props) {
               y1={alturaGrafico}
               x2={larguraSvg}
               y2={alturaGrafico}
-              stroke="rgba(0,0,0,0.1)"
+              style={{ stroke: 'var(--color-combina-border-base)' }}
               strokeWidth="1"
             />
             <line
@@ -73,7 +73,7 @@ export function PainelMetricas({ dados }: Props) {
               y1={alturaGrafico / 2}
               x2={larguraSvg}
               y2={alturaGrafico / 2}
-              stroke="rgba(0,0,0,0.05)"
+              style={{ stroke: 'var(--color-combina-border-light)' }}
               strokeDasharray="4 4"
             />
 
@@ -91,13 +91,13 @@ export function PainelMetricas({ dados }: Props) {
                     width={larguraBarra}
                     height={Math.max(2, alturaBarra)}
                     rx="4"
-                    fill={h.total > 0 ? '#D9381E' : 'rgba(0,0,0,0.06)'}
+                    style={{ fill: h.total > 0 ? 'var(--cor-acao)' : 'var(--color-combina-border-light)' }}
                   />
                   {h.total > 0 ? (
                     <text
                       x={x + larguraBarra / 2}
                       y={y - 4}
-                      fill="#1e1e1e"
+                      style={{ fill: 'var(--color-combina-dark)' }}
                       fontSize="10"
                       fontWeight="bold"
                       textAnchor="middle"
@@ -108,7 +108,7 @@ export function PainelMetricas({ dados }: Props) {
                   <text
                     x={x + larguraBarra / 2}
                     y={alturaGrafico + 16}
-                    fill="#666"
+                    style={{ fill: 'var(--color-combina-text-muted)' }}
                     fontSize="9"
                     fontWeight="semibold"
                     textAnchor="middle"

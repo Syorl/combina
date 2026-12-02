@@ -46,7 +46,7 @@ function BlocoConteudoDenunciado({ denuncia }: { denuncia: DenunciaAdmin }) {
     return (
       <div className="flex flex-col gap-1.5 rounded-xl border border-combina-border-base bg-combina-background p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">
+          <span className="text-[13px] font-semibold text-combina-text-muted">
             Conteúdo da avaliação · Nota {String(r.nota ?? '—')} de 5
           </span>
           <Selo cor={ocultada ? 'vermelho' : 'azul'}>
@@ -65,7 +65,7 @@ function BlocoConteudoDenunciado({ denuncia }: { denuncia: DenunciaAdmin }) {
     return (
       <div className="flex flex-col gap-1.5 rounded-xl border border-combina-border-base bg-combina-background p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">
+          <span className="text-[13px] font-semibold text-combina-text-muted">
             Conteúdo da mensagem no chat
           </span>
           <Selo cor={ocultada ? 'vermelho' : 'azul'}>
@@ -81,7 +81,7 @@ function BlocoConteudoDenunciado({ denuncia }: { denuncia: DenunciaAdmin }) {
 
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-combina-border-base bg-combina-background p-3.5">
-      <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">
+      <span className="text-[13px] font-semibold text-combina-text-muted">
         Perfil denunciado
       </span>
       <p className="text-sm font-bold text-combina-dark">
@@ -176,9 +176,9 @@ export default async function Denuncias({
         />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-surface p-4 shadow-card">
+      <div className="flex flex-col gap-3 rounded-2xl border border-combina-border-base bg-combina-surface p-4">
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">Situação</span>
+          <span className="text-[13px] font-semibold text-combina-text-muted">Situação</span>
           <nav aria-label="Filtrar por status" className="flex flex-wrap gap-2">
             {(Object.entries(STATUS_DENUNCIA) as Array<[StatusDenuncia, string]>).map(([valor, rotulo]) => (
               <Link
@@ -197,7 +197,7 @@ export default async function Denuncias({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-combina-text-muted">Tipo de conteúdo</span>
+          <span className="text-[13px] font-semibold text-combina-text-muted">Tipo de conteúdo</span>
           <nav aria-label="Filtrar por tipo" className="flex flex-wrap gap-2">
             <Link
               href={montarHref(status, undefined)}

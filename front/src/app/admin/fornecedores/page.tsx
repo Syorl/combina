@@ -43,7 +43,7 @@ export default async function FornecedoresAdmin({
               aria-current={s === status ? 'page' : undefined}
               className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-combina-primary ${
                 s === status
-                  ? 'border-combina-primary bg-combina-primary text-white'
+                  ? 'border-combina-primary bg-combina-primary text-combina-on-primary'
                   : 'border-combina-border-focus bg-combina-surface text-combina-dark'
               }`}
             >

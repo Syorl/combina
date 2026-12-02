@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Secao, classeBotao, classeBotaoSecundario } from '@/components/ui/blocos';
 import { Icone } from '@/components/ui/icones';
+import { SeloNota } from '@/components/ui/selo-nota';
+import type { Categoria } from '@/types/dominio';
 import { BotaoCompartilhar } from '@/components/ui/botao-compartilhar';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
@@ -164,7 +166,7 @@ export default async function LojaPublica({ params, searchParams }: Props) {
                   <li key={s.id} className="flex flex-col gap-1 border-b border-combina-border-light py-3 first:pt-0 last:border-0 last:pb-0">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="font-bold">{s.titulo}</h3>
+                        <h3 className="font-display font-bold">{s.titulo}</h3>
                         {s.favoritoGalera ? (
                           <span className="rounded-full bg-combina-warning-bg px-2 py-0.5 text-[11px] font-extrabold text-combina-warning-text">
                             ★ Favorito da galera
@@ -178,10 +180,7 @@ export default async function LojaPublica({ params, searchParams }: Props) {
                       <span className="text-sm font-bold">{s.precoBase ? `a partir de ${formatarBRL(s.precoBase)}` : 'sob consulta'}</span>
                     </div>
                     {s.notaMedia && s.totalAvaliacoes ? (
-                      <div className="flex items-center gap-1 text-xs font-bold text-combina-primary">
-                        <span>★ {Number(s.notaMedia).toFixed(1)}</span>
-                        <span className="text-combina-text-muted">({s.totalAvaliacoes} avaliações)</span>
-                      </div>
+                      <SeloNota nota={Number(s.notaMedia)} total={s.totalAvaliacoes} variante="conta" />
                     ) : null}
                     <p className="text-xs font-semibold text-combina-text-muted">{CATEGORIAS[s.categoria]}</p>
                     <p className="text-sm text-combina-text-subtle">{s.descricao}</p>
@@ -208,7 +207,7 @@ export default async function LojaPublica({ params, searchParams }: Props) {
                   <Link
                     key={rec.id}
                     href={caminhoLoja(rec.id)}
-                    className="comprime flex items-center gap-3 rounded-2xl border border-combina-border-light bg-combina-surface p-3.5 shadow-card transition-shadow hover:shadow-marca"
+                    className="comprime flex min-h-11 items-center gap-3 rounded-[18px] border border-combina-border-base bg-combina-surface p-3.5 transition-colors hover:border-[var(--cor-acao)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-combina-primary"
                   >
                     <span
                       aria-hidden="true"
@@ -221,15 +220,11 @@ export default async function LojaPublica({ params, searchParams }: Props) {
                         {rec.nomeComercial}
                       </span>
                       <span className="truncate text-xs text-combina-text-muted">
-                        {rec.categorias.join(', ') || 'Serviços para eventos'}
+                        {rec.categorias.map((c) => CATEGORIAS[c as Categoria] ?? c).join(', ') || 'Serviços para eventos'}
                       </span>
-                      {rec.notaMedia ? (
-                        <span className="mt-0.5 text-xs font-bold text-combina-primary">
-                          ★ {Number(rec.notaMedia).toFixed(1)} ({rec.totalAvaliacoes})
-                        </span>
-                      ) : null}
+                      {rec.notaMedia ? <SeloNota nota={Number(rec.notaMedia)} total={rec.totalAvaliacoes} variante="compacto" className="mt-1" /> : null}
                     </div>
-                    <Icone nome="seta" tamanho={16} className="shrink-0 text-combina-text-muted" />
+                    <Icone nome="chevronDireita" tamanho={18} className="shrink-0 text-combina-text-muted" />
                   </Link>
                 ))}
               </div>
@@ -237,8 +232,8 @@ export default async function LojaPublica({ params, searchParams }: Props) {
           ) : null}
         </div>
 
-        <aside aria-label="Pedir proposta" className="flex flex-col gap-3 rounded-2xl bg-combina-surface p-5 shadow-card lg:sticky lg:top-6">
-          <p className="text-lg font-extrabold tracking-[-0.2px]">Quer uma proposta de {f.nomeComercial}?</p>
+        <aside aria-label="Pedir proposta" className="flex flex-col gap-3 rounded-[28px] border border-combina-border-base bg-combina-surface p-5 lg:sticky lg:top-6">
+          <p className="font-display text-[22px] font-bold leading-7 tracking-[-0.02em]">Quer uma proposta de {f.nomeComercial}?</p>
           <p className="text-sm text-combina-text-subtle">
             Crie sua conta, cadastre o evento e peça a proposta. Você compara valores, sinal e o que está incluso antes de decidir.
             {preco ? <> Preços a partir de <strong className="text-combina-dark">{preco}</strong>.</> : null}
@@ -247,7 +242,7 @@ export default async function LojaPublica({ params, searchParams }: Props) {
           <Link href={`/auth/cadastro?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}`)}`} className={classeBotao}>Criar conta e pedir proposta</Link>
           <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}`)}`} className={classeBotaoSecundario}>Já tenho conta</Link>
           <div className="grid grid-cols-2 gap-2">
-            <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}?acao=favoritar`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-combina-border-focus bg-white text-sm font-bold hover:bg-combina-background">
+            <Link href={`/auth/login?voltar=${encodeURIComponent(`/organizador/marketplace/${f.id}?acao=favoritar`)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-combina-border-focus bg-combina-surface text-sm font-bold hover:bg-combina-background">
               <Icone nome="estrela" tamanho={16} /> Favoritar
             </Link>
             <BotaoCompartilhar titulo={f.nomeComercial} texto={`Conheça ${f.nomeComercial} no Combina!`} />
