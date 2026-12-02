@@ -145,10 +145,14 @@ export async function popularCombinaAgora(
     mapaBairros.set(b.nome, bairroDb.id);
   }
 
-  // 2. Busca ou cria cliente organizador Marina Alves para ser a cliente dos pedidos históricos
-  let clienteMarina = await prisma.usuario.findFirst({
-    where: { email: `marina.alves${SUFIXO_AGORA}` },
-  });
+  // 2. Busca a organizadora principal do seed demo (marina.alves@exemplo.combina.dev) ou cria fallback isolado
+  let clienteMarina =
+    (await prisma.usuario.findFirst({
+      where: { email: 'marina.alves@exemplo.combina.dev' },
+    })) ??
+    (await prisma.usuario.findFirst({
+      where: { email: `marina.alves${SUFIXO_AGORA}` },
+    }));
   if (!clienteMarina) {
     clienteMarina = await prisma.usuario.create({
       data: {
@@ -968,10 +972,14 @@ export async function popularCombinaAgora(
       });
     }
 
-    // Cria também pedidos concluídos para Carlos Mendonça (se existir) para reputação variada (~4,3)
-    const clienteCarlos = await prisma.usuario.findUnique({
-      where: { email: `carlos.mendonca${SUFIXO_AGORA}` },
-    });
+    // Cria também pedidos concluídos para Carlos Mendonça (se existir) para reputação variada (~4,5)
+    const clienteCarlos =
+      (await prisma.usuario.findUnique({
+        where: { email: 'carlos.mendonca@exemplo.combina.dev' },
+      })) ??
+      (await prisma.usuario.findUnique({
+        where: { email: `carlos.mendonca${SUFIXO_AGORA}` },
+      }));
     if (clienteCarlos && (def.slug === 'pizza' || def.slug === 'adega')) {
       const itemCarlos = itensCriados[0];
       const subtotalCarlos = Number(itemCarlos.preco) * 2;
