@@ -1,0 +1,115 @@
+# Simulação local do deploy grátis (Render Free + Neon + Supabase Storage S3 privado).
+# Sobe PostgreSQL, MinIO (com bucket privado criado automaticamente) e a API com ARMAZENAMENTO=s3,
+# TRUST_PROXY=render, MIGRAR_NO_BOOT=1 e limite de 512 MB de RAM.
+#
+# Uso:
+#   docker compose -f docker-compose.s3-local.yml up -d --build
+#   node scripts/deploy/testar-s3-local.mjs
+#   docker compose -f docker-compose.s3-local.yml down -v
+#
+# Não usa as portas nem os volumes do docker-compose.yml de desenvolvimento nem das stacks de e2e.
+
+name: combina-s3-local
+
+services:
+  database:
+    build: ./database
+    environment:
+      POSTGRES_USER: s3local
+      POSTGRES_PASSWORD: s3local_password
+      POSTGRES_DB: s3local
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U s3local -d s3local"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: combina_minio
+      MINIO_ROOT_PASSWORD: combina_minio_senha_local
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    tmpfs:
+      - /data
+
+  minio-init:
+    build: ./api
+    depends_on:
+      - minio
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      S3_REGIAO: us-east-1
+      S3_BUCKET: combina-uploads
+      S3_ACCESS_KEY_ID: combina_minio
+      S3_SECRET_ACCESS_KEY: combina_minio_senha_local
+    command:
+      - node
+      - -e
+      - |
+        const { S3Client, CreateBucketCommand, HeadBucketCommand } = require('@aws-sdk/client-s3');
+        const s3 = new S3Client({
+          endpoint: process.env.S3_ENDPOINT,
+          region: process.env.S3_REGIAO,
+          forcePathStyle: true,
+          credentials: {
+            accessKeyId: process.env.S3_ACCESS_KEY_ID,
+            secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
+          },
+          requestChecksumCalculation: 'WHEN_REQUIRED',
+          responseChecksumValidation: 'WHEN_REQUIRED',
+        });
+        (async () => {
+          for (let i = 1; i <= 30; i++) {
+            try {
+              const r = await fetch(process.env.S3_ENDPOINT + '/minio/health/live');
+              if (r.ok) break;
+            } catch {}
+            await new Promise((ok) => setTimeout(ok, 1000));
+          }
+          try {
+            await s3.send(new HeadBucketCommand({ Bucket: process.env.S3_BUCKET }));
+          } catch {
+            await s3.send(new CreateBucketCommand({ Bucket: process.env.S3_BUCKET }));
+          }
+          console.log('[minio-init] Bucket privado pronto:', process.env.S3_BUCKET);
+        })().catch((e) => { console.error(e); process.exit(1); });
+
+  api:
+    build: ./api
+    mem_limit: 512m
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      NODE_OPTIONS: --max-old-space-size=320
+      MIGRAR_NO_BOOT: "1"
+      TRUST_PROXY: render
+      DATABASE_URL: postgresql://s3local:s3local_password@database:5432/s3local
+      DIRECT_URL: postgresql://s3local:s3local_password@database:5432/s3local
+      JWT_SECRET: segredo-apenas-para-simulacao-local-s3-minio-2026-nao-usar-em-prod
+      JWT_EXPIRES_IN: 1d
+      FRONT_URL: http://localhost:3000
+      ARMAZENAMENTO: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGIAO: us-east-1
+      S3_BUCKET: combina-uploads
+      S3_PREFIXO: uploads
+      S3_ACCESS_KEY_ID: combina_minio
+      S3_SECRET_ACCESS_KEY: combina_minio_senha_local
+      S3_FORCE_PATH_STYLE: "true"
+      EMAIL_MODO: simulado
+      PAGAMENTO_MODO: simulado
+      DEMO_HABILITADA: "0"
+      AGORA_DEMO: "0"
+    ports:
+      - "127.0.0.1:4100:4000"
+    depends_on:
+      database:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
