@@ -89,10 +89,21 @@ export function PainelDiaD({ dadosIniciais }: Props) {
         const ticketInfo = await obterTicketChat();
         if (encerrado || !ticketInfo.ok) return;
 
+        let ticketInicial: string | null = ticketInfo.ticket;
         socket = io(ticketInfo.url || undefined, {
           transports: ['websocket'],
           reconnection: true,
-          auth: { ticket: ticketInfo.ticket },
+          reconnectionDelay: 1000,
+          reconnectionDelayMax: 10_000,
+          auth: (entregar) => {
+            if (ticketInicial) {
+              const t = ticketInicial;
+              ticketInicial = null;
+              entregar({ ticket: t });
+              return;
+            }
+            void obterTicketChat().then((r) => entregar(r.ok ? { ticket: r.ticket } : {}));
+          },
         });
 
         socket.on(

@@ -72,6 +72,7 @@ services:
       FRONT_URL: ${URL_PUBLICA:?defina URL_PUBLICA no .env.prod}
       # Só o nginx e o front (IPs fixos desta rede) podem informar o IP do cliente via X-Forwarded-For.
       TRUST_PROXY: 172.30.0.10,172.30.0.11
+      MIGRAR_NO_BOOT: ${MIGRAR_NO_BOOT:-1}
       PAGAMENTO_MODO: simulado
       # Opcional: limite por minuto das rotas de auth (padrão 5; em produção o máximo aceito é 100).
       THROTTLE_AUTH_LIMITE: ${THROTTLE_AUTH_LIMITE:-}

@@ -59,6 +59,17 @@ describe('Rate limit por IP real', () => {
     await chamar(app, '198.51.100.2').expect(200);
     await chamar(app, '198.51.100.3').expect(429);
   });
+
+  it('TRUST_PROXY=render confia em exatamente 1 salto e impede forjar IP no X-Forwarded-For', async () => {
+    app = await criarApp('render');
+    // Mesmo que o cliente envie um IP falso na frente, o Render acrescenta o IP real no final:
+    // com 1 salto confiável, o Express sempre extrai o último elemento (IP real = 203.0.113.10).
+    await chamar(app, '198.51.100.1, 203.0.113.10').expect(200);
+    await chamar(app, '198.51.100.2, 203.0.113.10').expect(200);
+    await chamar(app, '198.51.100.3, 203.0.113.10').expect(429);
+    // Outro cliente real (203.0.113.11) não é bloqueado pelo limite do primeiro.
+    await chamar(app, '198.51.100.3, 203.0.113.11').expect(200);
+  });
 });
 
 describe('interpretarTrustProxy', () => {
@@ -66,6 +77,12 @@ describe('interpretarTrustProxy', () => {
     expect(interpretarTrustProxy(undefined)).toBe(false);
     expect(interpretarTrustProxy('')).toBe(false);
     expect(interpretarTrustProxy('false')).toBe(false);
+  });
+
+  it('aceita presets de 1 salto (cloudrun e render)', () => {
+    expect(interpretarTrustProxy('cloudrun')).toBe(1);
+    expect(interpretarTrustProxy('render')).toBe(1);
+    expect(interpretarTrustProxy('  Render  ')).toBe(1);
   });
 
   it('aceita IPs e sub-redes específicos', () => {

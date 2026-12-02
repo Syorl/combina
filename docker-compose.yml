@@ -24,6 +24,7 @@ services:
       # Só o front (IP fixo abaixo) pode informar o IP do usuário via X-Forwarded-For.
       # Nunca use um valor genérico: a porta 4000 também está exposta no host.
       TRUST_PROXY: 172.29.77.10
+      MIGRAR_NO_BOOT: ${MIGRAR_NO_BOOT:-1}
       # Notificações push (Web Push). Vazios = push desligado. Defina no `.env` da raiz.
       VAPID_PUBLICA: ${VAPID_PUBLICA:-}
       VAPID_PRIVADA: ${VAPID_PRIVADA:-}

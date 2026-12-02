@@ -6,7 +6,7 @@ import { criarAdaptadorArmazenamento } from '../shared/armazenamento';
 /**
  * Logos e capas de exemplo para a carga `seed:demo`, geradas aqui mesmo com `sharp` (sem baixar nada da internet)
  * a partir das ilustrações de categoria do Combina (traço grafite e terracota) e de uma paleta de fundos.
- * Grava pelo adaptador configurado (`ARMAZENAMENTO=local|gcs`).
+ * Grava pelo adaptador configurado (`ARMAZENAMENTO=local|gcs|s3`).
  */
 const TERRACOTA = '#D9381E';
 const GRAFITE = '#16181D';

@@ -1,0 +1,117 @@
+# Blueprint do Render (plano 100% gratuito, sem cartão) para a API Combina (NestJS + Socket.IO).
+# Guia completo passo a passo: docs/deploy-gratis.md
+#
+# Regras de segurança:
+# - Nunca substitua `sync: false` por segredos reais neste arquivo.
+# - Preencha todos os segredos somente no painel do Render (Environment).
+
+services:
+  - type: web
+    name: combina-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /saude
+    envVars:
+      # --- Runtime e memória (plano free = 512 MB RAM) ---
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=320
+
+      # --- Migrations no boot (Render Free não tem pre-deploy command) ---
+      - key: MIGRAR_NO_BOOT
+        value: "1"
+
+      # --- Proxy reverso do Render (1 salto confiável; impede forjar IP no rate limit) ---
+      - key: TRUST_PROXY
+        value: render
+
+      # --- Banco de dados (Neon Free — segredos no painel do Render) ---
+      # Pooled (com -pooler, sslmode=require&connection_limit=5)
+      - key: DATABASE_URL
+        sync: false
+      # Direct (sem -pooler, sslmode=require) — usada por `prisma migrate deploy` no boot
+      - key: DIRECT_URL
+        sync: false
+
+      # --- Autenticação e origem do front (Vercel) ---
+      # Gere com: openssl rand -base64 48
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      # URL pública do front na Vercel (ex.: https://combina.vercel.app) — sem barra final
+      - key: FRONT_URL
+        sync: false
+      # Opcional: origens extras permitidas em CORS/WebSocket, separadas por vírgula
+      - key: CORS_ORIGENS_EXTRAS
+        value: ""
+
+      # --- Armazenamento de uploads (Supabase Storage Free via API S3 em bucket PRIVADO) ---
+      - key: ARMAZENAMENTO
+        value: s3
+      # Ex.: https://<project-ref>.storage.supabase.co/storage/v1/s3
+      - key: S3_ENDPOINT
+        sync: false
+      # Região do projeto Supabase (ex.: sa-east-1 ou us-east-1)
+      - key: S3_REGIAO
+        sync: false
+      # Nome do bucket privado criado no Supabase Storage (ex.: combina-uploads)
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_PREFIXO
+        value: uploads
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+
+      # --- E-mail (simulado grava no log do Render; para envio real troque para smtp) ---
+      - key: EMAIL_MODO
+        value: simulado
+      - key: SMTP_HOST
+        value: ""
+      - key: SMTP_PORT
+        value: ""
+      - key: SMTP_USUARIO
+        value: ""
+      - key: SMTP_SENHA
+        sync: false
+      - key: SMTP_REMETENTE
+        value: ""
+      - key: SMTP_SEGURO
+        value: ""
+
+      # --- Pagamento e limites de tráfego ---
+      - key: PAGAMENTO_MODO
+        value: simulado
+      # Segredo compartilhado com o front na Vercel (mesmo valor; gere com: openssl rand -hex 24)
+      - key: INTERNO_SEGREDO
+        sync: false
+      # Opcional (turma no mesmo Wi-Fi): 2000 / 600 / 50. Vazios = limites padrão.
+      - key: THROTTLE_GLOBAL_LIMITE
+        value: ""
+      - key: THROTTLE_AUTH_IP_LIMITE
+        value: ""
+      - key: THROTTLE_INTERNO_FATOR
+        value: ""
+
+      # --- Modos demo SEMPRE desligados em produção ---
+      - key: DEMO_HABILITADA
+        value: "0"
+      - key: AGORA_DEMO
+        value: "0"
+
+      # --- Web Push (opcional; vazios = push desligado) ---
+      - key: VAPID_PUBLICA
+        value: ""
+      - key: VAPID_PRIVADA
+        sync: false
+      - key: VAPID_ASSUNTO
+        value: ""

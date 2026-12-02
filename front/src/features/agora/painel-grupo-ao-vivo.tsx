@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { io, type Socket } from 'socket.io-client';
+import { obterTicketSocket } from '@/features/chat/actions';
 import { Icone } from '@/components/ui/icones';
 import { formatarBRL } from '@/lib/formatar';
 import type {
@@ -56,27 +57,50 @@ export function PainelGrupoAoVivo({
   const talvez = grupo.participantes.filter((p) => p.presenca === 'TALVEZ');
   const naoVao = grupo.participantes.filter((p) => p.presenca === 'NAO_VOU');
 
-  // Socket ao vivo
+  // Socket ao vivo (ticket de uso único pelo BFF, sem cookie de terceiro)
   useEffect(() => {
+    let encerrado = false;
     let socket: Socket | null = null;
-    try {
-      socket = io(process.env.NEXT_PUBLIC_SOCKET_URL ?? '', {
-        transports: ['websocket', 'polling'],
-        reconnection: true,
-      });
 
-      socket.emit('agora:entrar_sala', { codigo: grupo.codigo });
+    async function conectar() {
+      try {
+        const primeiro = await obterTicketSocket();
+        if (encerrado || !primeiro.ok) return;
+        let ticketInicial: string | null = primeiro.ticket;
+        socket = io(primeiro.url || undefined, {
+          transports: ['websocket'],
+          reconnection: true,
+          reconnectionDelay: 1000,
+          reconnectionDelayMax: 10_000,
+          auth: (entregar) => {
+            if (ticketInicial) {
+              const t = ticketInicial;
+              ticketInicial = null;
+              entregar({ ticket: t });
+              return;
+            }
+            void obterTicketSocket().then((r) => entregar(r.ok ? { ticket: r.ticket } : {}));
+          },
+        });
 
-      socket.on('agora:grupo', (atualizado: GrupoAgora) => {
-        if (atualizado && atualizado.id === grupo.id) {
-          setGrupo(atualizado);
-        }
-      });
-    } catch {
-      // socket opcional
+        socket.on('connect', () => {
+          socket?.emit('agora:grupo:entrar', { codigo: grupo.codigo });
+        });
+
+        socket.on('agora:grupo', (atualizado: GrupoAgora) => {
+          if (atualizado && atualizado.id === grupo.id) {
+            setGrupo(atualizado);
+          }
+        });
+      } catch {
+        // socket opcional
+      }
     }
 
+    void conectar();
+
     return () => {
+      encerrado = true;
       socket?.disconnect();
     };
   }, [grupo.codigo, grupo.id]);

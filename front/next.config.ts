@@ -20,7 +20,8 @@ function cabecalhosSeguranca(): Array<{ key: string; value: string }> {
 }
 
 const config: NextConfig = {
-  output: 'standalone',
+  // Na Vercel (VERCEL=1) usa o output nativo; em Docker/App Hosting/Cloud Run mantém `standalone`.
+  output: process.env.VERCEL ? undefined : 'standalone',
   poweredByHeader: false,
   async headers() {
     const seguranca = cabecalhosSeguranca();

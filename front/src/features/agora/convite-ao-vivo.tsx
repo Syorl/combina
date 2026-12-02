@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { io, type Socket } from 'socket.io-client';
+import { obterTicketSocketOpcional } from '@/features/chat/actions';
 import { Icone } from '@/components/ui/icones';
 import { SeloNota } from '@/components/ui/selo-nota';
 import { formatarBRL } from '@/lib/formatar';
@@ -55,31 +56,54 @@ export function ConviteAoVivo({ codigo, conviteInicial, temTokenCookie }: Props)
     return () => clearInterval(timer);
   }, [convite.expiraEm]);
 
-  // Conexão via Socket.io com fallback
+  // Conexão via Socket.io autenticada por ticket quando o participante tem sessão (sem cookie de terceiro)
   useEffect(() => {
+    let encerrado = false;
     let socket: Socket | null = null;
-    try {
-      socket = io(process.env.NEXT_PUBLIC_SOCKET_URL ?? '', {
-        transports: ['websocket', 'polling'],
-        reconnection: true,
-      });
 
-      socket.emit('agora:entrar_sala', { codigo });
+    async function conectar() {
+      try {
+        const primeiro = await obterTicketSocketOpcional();
+        if (encerrado || !primeiro.ok) return;
+        let ticketInicial: string | null = primeiro.ticket;
+        socket = io(primeiro.url || undefined, {
+          transports: ['websocket'],
+          reconnection: true,
+          reconnectionDelay: 1000,
+          reconnectionDelayMax: 10_000,
+          auth: (entregar) => {
+            if (ticketInicial) {
+              const t = ticketInicial;
+              ticketInicial = null;
+              entregar({ ticket: t });
+              return;
+            }
+            void obterTicketSocketOpcional().then((r) => entregar(r.ok ? { ticket: r.ticket } : {}));
+          },
+        });
 
-      socket.on('agora:grupo', (atualizado: ConvitePublico) => {
-        if (atualizado && atualizado.codigo === codigo) {
-          setConvite((prev) => ({
-            ...prev,
-            ...atualizado,
-            meuParticipante: atualizado.meuParticipante ?? prev.meuParticipante,
-          }));
-        }
-      });
-    } catch {
-      // socket opcional
+        socket.on('connect', () => {
+          socket?.emit('agora:grupo:entrar', { codigo });
+        });
+
+        socket.on('agora:grupo', (atualizado: ConvitePublico) => {
+          if (atualizado && atualizado.codigo === codigo) {
+            setConvite((prev) => ({
+              ...prev,
+              ...atualizado,
+              meuParticipante: atualizado.meuParticipante ?? prev.meuParticipante,
+            }));
+          }
+        });
+      } catch {
+        // socket opcional
+      }
     }
 
+    void conectar();
+
     return () => {
+      encerrado = true;
       socket?.disconnect();
     };
   }, [codigo]);

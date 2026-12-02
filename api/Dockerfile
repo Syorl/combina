@@ -16,19 +16,22 @@ FROM node:24-alpine
 WORKDIR /app
 RUN apk add --no-cache openssl fontconfig ttf-dejavu
 ENV NODE_ENV=production \
-    PRISMA_HIDE_UPDATE_MESSAGE=1
+    PRISMA_HIDE_UPDATE_MESSAGE=1 \
+    NODE_OPTIONS="--max-old-space-size=320"
 
 COPY --from=build --chown=node:node /app/package*.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/prisma ./prisma
 COPY --from=build --chown=node:node /app/prisma.config.ts ./
-RUN mkdir -p uploads && chown node:node uploads
+COPY --from=build --chown=node:node /app/scripts/iniciar-container.sh ./scripts/iniciar-container.sh
+RUN sed -i 's/\r$//' ./scripts/iniciar-container.sh && chmod +x ./scripts/iniciar-container.sh && \
+    mkdir -p uploads && chown node:node uploads
 
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:4000/health || exit 1
+  CMD wget -qO- "http://127.0.0.1:${PORT:-4000}/saude" || exit 1
 
-# Aplica migrations pendentes antes de subir; com o banco já atualizado é um no-op.
-CMD ["npm", "run", "start:prod"]
+# Aplica migrations pendentes (via DIRECT_URL quando definida) só se MIGRAR_NO_BOOT=1; depois sobe a API.
+CMD ["/app/scripts/iniciar-container.sh"]
