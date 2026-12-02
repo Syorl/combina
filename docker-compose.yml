@@ -1,6 +1,10 @@
 services:
   front:
-    build: ./front
+    build:
+      context: ./front
+      # A CSP sai do build: o socket da API, se estiver em outra origem, precisa entrar no `connect-src`.
+      args:
+        SOCKET_URL_PUBLICA: ${SOCKET_URL_PUBLICA:-}
     env_file: ./front/.env
     environment:
       # Endereço público do site (links canônicos, sitemap, robots). Defina no `.env` da raiz; padrão local.
