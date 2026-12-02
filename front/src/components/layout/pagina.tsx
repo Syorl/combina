@@ -27,8 +27,13 @@ const MENUS: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ],
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
+<<<<<<< HEAD
     { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio', destaque: true, tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
+=======
+    { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons', '/fornecedor/combos'] },
+>>>>>>> origin/main
     { href: '/fornecedor/agenda', rotulo: 'Agenda', icone: 'calendario' },
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/fornecedor/perfil', rotulo: 'Minha loja', icone: 'loja' },
@@ -97,6 +102,7 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
 
   return (
     <>
+<<<<<<< HEAD
       <TrilhoLateral itens={itens} perfil={usuario.perfil} />
       <header className="vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
         <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-4 md:px-8">
@@ -105,6 +111,11 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
             aria-label="Combina, ir para o início"
             className={`min-h-11 min-w-11 shrink-0 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0 ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}
           >
+=======
+      <header className="cabecalho-global vidro-regular vidro-barra sticky top-0 z-20 border-b border-combina-border-base">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-2 sm:gap-3 md:gap-4 md:px-8">
+          <Link href="/painel" aria-label="Combina, ir para o início" className={`min-h-11 min-w-11 shrink-0 items-center justify-center -ml-1.5 px-1.5 sm:ml-0 sm:px-0 ${inicioOrganizador ? 'hidden md:inline-flex' : 'inline-flex'}`}>
+>>>>>>> origin/main
             <Logo textoSoDesktop />
           </Link>
           {ehOrganizador ? <SeletorLocal rotulo={rotuloLocal} variante={inicioOrganizador ? 'endereco' : 'pilula'} /> : null}
@@ -160,17 +171,45 @@ export async function Cabecalho({ usuario, inicio = false, barraInferior }: { us
 }
 
 /**
+<<<<<<< HEAD
  * Corpo da página: migalhas/voltar (Trilha), título em Bricolage 28/36 alinhado à esquerda (sem eyebrow)
  * com ação principal à direita, no contêiner de 1200 px.
+=======
+ * Corpo da página: migalhas (computador) ou cabeçalho secundário com ← (celular), título (h1) com descrição de contexto
+ * opcional e a ação principal à direita, no contêiner de 1200 px. O título segue a escala da página inicial.
+ * `trilha`: nomes dos níveis de cima (href → nome, ex.: o evento) e o nome curto desta página na migalha;
+ * `acaoTopo`: ação secundária no canto do cabeçalho do celular.
+>>>>>>> origin/main
  */
-export function Pagina({ titulo, descricao, children, acoes, tituloOculto }: { titulo: string; descricao?: React.ReactNode; children: React.ReactNode; acoes?: React.ReactNode; tituloOculto?: boolean }) {
+export function Pagina({
+  titulo,
+  descricao,
+  children,
+  acoes,
+  tituloOculto,
+  trilha,
+  acaoTopo,
+}: {
+  titulo: string;
+  descricao?: React.ReactNode;
+  children: React.ReactNode;
+  acoes?: React.ReactNode;
+  tituloOculto?: boolean;
+  trilha?: { nomes?: Record<string, string>; rotulo?: string };
+  acaoTopo?: React.ReactNode;
+}) {
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-36 pt-5 md:gap-6 md:px-8 md:pb-14 md:pt-8">
-      <Trilha titulo={titulo} />
+      <Trilha titulo={titulo} rotulo={trilha?.rotulo} nomes={trilha?.nomes} acao={acaoTopo} />
       <header className={tituloOculto && !acoes ? 'sr-only' : 'flex flex-wrap items-end justify-between gap-x-6 gap-y-3'}>
         <div className="flex min-w-0 flex-col gap-1.5">
+<<<<<<< HEAD
           <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.02em] md:text-[36px] md:leading-[42px]">{titulo}</h1>
           {descricao ? <p className="max-w-[60ch] text-base leading-[1.55] text-combina-text-subtle">{descricao}</p> : null}
+=======
+          <h1 data-titulo-pagina className="text-[28px] font-extrabold leading-[34px] tracking-[-0.8px] md:text-[38px] md:leading-[44px] md:tracking-[-1.2px]">{titulo}</h1>
+          {descricao ? <p className="max-w-[60ch] text-[15px] leading-[23px] text-combina-text-subtle md:text-base md:leading-6">{descricao}</p> : null}
+>>>>>>> origin/main
         </div>
         {acoes ? <div className="flex flex-wrap items-center gap-2">{acoes}</div> : null}
       </header>
@@ -190,8 +229,13 @@ const MENUS_CELULAR: Record<Usuario['perfil'], ItemNavegacao[]> = {
   ],
   FORNECEDOR: [
     { href: '/painel', rotulo: 'Início', icone: 'casa' },
+<<<<<<< HEAD
     { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons'] },
     { href: '/fornecedor/agora', rotulo: 'Agora', icone: 'raio', destaque: true, tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
+=======
+    { href: '/fornecedor/agora', rotulo: 'Pedidos', icone: 'documento', tambem: ['/fornecedor/solicitacoes', '/fornecedor/contratacoes', '/fornecedor/pedidos-mudanca-data'] },
+    { href: '/fornecedor/servicos', rotulo: 'Serviços', icone: 'caixa', tambem: ['/fornecedor/pacotes', '/fornecedor/cupons', '/fornecedor/combos'] },
+>>>>>>> origin/main
     { href: '/conversas', rotulo: 'Conversas', icone: 'mensagem', aoVivo: 'conversas' },
     { href: '/conta', rotulo: 'Perfil', icone: 'usuario', tambem: ['/fornecedor/perfil', '/fornecedor/agenda', '/notificacoes', '/suporte'] },
   ],

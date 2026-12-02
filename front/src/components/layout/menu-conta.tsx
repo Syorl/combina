@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { limparCacheOffline } from '@/lib/offline-cliente';
 import { Avatar } from '@/components/ui/avatar';
 import { Folha } from '@/components/ui/folha';
 import { Icone, type NomeIcone } from '@/components/ui/icones';
@@ -88,8 +89,13 @@ export function MenuConta({
           >
             <Icone nome="download" tamanho={18} className="text-combina-text-muted" /> Instalar o app
           </button>
+<<<<<<< HEAD
           <form action={sair}>
             <button type="submit" className={`${linha} text-combina-danger-text hover:bg-combina-danger-bg`}>
+=======
+          <form action={sair} onSubmit={() => void limparCacheOffline()}>
+            <button type="submit" className={`${linha} text-combina-danger-text`}>
+>>>>>>> origin/main
               <Icone nome="sair" tamanho={18} /> Sair
             </button>
           </form>

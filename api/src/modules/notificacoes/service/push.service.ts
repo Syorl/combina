@@ -9,7 +9,8 @@ export interface PushConteudo {
   titulo: string;
   mensagem: string;
   link: string;
-  tipo: TipoNotificacao;
+  /** Também vira a `tag` da notificação no aparelho (a mesma tag substitui a anterior). */
+  tipo: TipoNotificacao | string;
 }
 
 @Injectable()

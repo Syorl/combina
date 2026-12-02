@@ -351,7 +351,7 @@ describe('Notificações Push (Web Push) e Lembretes (Integração)', () => {
       // 6. Fornecedor AGORA recebe push!
       expect(enviosFake.length).toBe(1);
       expect(enviosFake[0].subscription.endpoint).toBe(endpointForn);
-      expect(enviosFake[0].payload.tipo).toBe(TipoNotificacao.MENSAGEM_RECEBIDA);
+      expect(String(enviosFake[0].payload.tipo).startsWith(TipoNotificacao.MENSAGEM_RECEBIDA)).toBe(true);
     });
   });
 

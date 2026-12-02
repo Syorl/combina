@@ -6,10 +6,11 @@ import { Icone } from '@/components/ui/icones';
 import { CapaLoja } from '@/features/marketplace/capa-loja';
 import { GaleriaPortfolio } from '@/features/portfolio/galeria';
 import { JsonLd, SemVitrine, TrilhaPublica, categoriasDe, negocioLocal, precoMinimo, trilhaJsonLd } from '@/features/publico/componentes';
-import { buscarDisponibilidade, buscarLoja, buscarPacotes, caminhoCidade, caminhoLoja, listarAvaliacoes, slugDaCategoria, type FornecedorVitrine } from '@/features/publico/dados';
+import { buscarCombos, buscarDisponibilidade, buscarLoja, buscarPacotes, caminhoCidade, caminhoLoja, listarAvaliacoes, slugDaCategoria, type FornecedorVitrine } from '@/features/publico/dados';
 import { ComentariosPublicos } from '@/features/publico/comentarios';
 import { CalendarioDisponibilidade } from '@/features/disponibilidade/calendario-disponibilidade';
 import { VitrinePacotes } from '@/features/pacotes/vitrine-pacotes';
+import { ListaCombos } from '@/features/combos/cartao-combo';
 import { CATEGORIAS, ehUuid, formatarBRL, mesAtual } from '@/lib/formatar';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ mes?: string; avaliacoes?: string; ordem?: string }> };
@@ -60,9 +61,9 @@ export default async function LojaPublica({ params, searchParams }: Props) {
   const mes = pedido && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido >= hojeMes ? pedido : hojeMes;
   const paginaAvaliacoes = Math.min(50, Math.max(1, Number.parseInt(busca.avaliacoes ?? '1', 10) || 1));
   const ordenarPorAvaliacoes = busca.ordem === 'avaliacoes';
-  const [pacotesBrutos, disp, avaliacoes] = f
-    ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes), f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null])
-    : [[], null, null];
+  const [pacotesBrutos, disp, avaliacoes, combos] = f
+    ? await Promise.all([buscarPacotes(f.id), buscarDisponibilidade(f.id, mes), f.totalAvaliacoes > 0 ? listarAvaliacoes(f.id, paginaAvaliacoes) : null, buscarCombos(f.id)])
+    : [[], null, null, []];
   const pacotes = ordenarPorAvaliacoes
     ? [...pacotesBrutos].sort((a, b) => (Number(b.notaMedia ?? 0)) - (Number(a.notaMedia ?? 0)))
     : pacotesBrutos;
@@ -109,6 +110,12 @@ export default async function LojaPublica({ params, searchParams }: Props) {
           {f.fotos && f.fotos.length > 0 ? (
             <Secao titulo="Portfólio">
               <GaleriaPortfolio fotos={f.fotos} />
+            </Secao>
+          ) : null}
+
+          {combos.length > 0 ? (
+            <Secao titulo="Combos com parceiros">
+              <ListaCombos combos={combos} href={() => '/auth/cadastro'} />
             </Secao>
           ) : null}
 

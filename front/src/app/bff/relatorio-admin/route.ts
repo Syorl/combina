@@ -34,7 +34,7 @@ export async function POST(req: Request): Promise<Response> {
     const disposicao = r.headers.get('content-disposition') ?? `attachment; filename="${tipo}.csv"`;
     return new Response(await r.text(), {
       status: 200,
-      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': disposicao, 'Cache-Control': 'no-store' },
+      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': disposicao, 'Cache-Control': 'private, no-store' },
     });
   } catch {
     return new Response('Serviço indisponível no momento.', { status: 502 });

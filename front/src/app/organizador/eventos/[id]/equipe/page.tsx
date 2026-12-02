@@ -16,7 +16,7 @@ export default async function Equipe({ params }: { params: Promise<{ id: string 
   const ativo = evento.status === 'ATIVO';
 
   return (
-    <Pagina titulo={`Equipe: ${evento.nome}`}>
+    <Pagina titulo={`Equipe: ${evento.nome}`} trilha={{ nomes: { [`/organizador/eventos/${evento.id}`]: evento.nome }, rotulo: 'Equipe' }}>
       <AbasEvento evento={evento} atual="equipe" />
       <p className="text-sm text-combina-text-muted">
         Membros da equipe veem o evento e editam tarefas e cronograma. Eles não contratam, não cancelam, não veem orçamento nem pagamentos.

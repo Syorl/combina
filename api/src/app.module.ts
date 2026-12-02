@@ -41,6 +41,8 @@ import { OcorrenciasModule } from './modules/ocorrencias/ocorrencias.module';
 import { OrcamentoModule } from './modules/orcamento/orcamento.module';
 import { PagamentosModule } from './modules/pagamentos/pagamentos.module';
 import { PropostasModule } from './modules/propostas/propostas.module';
+import { MoodboardModule } from './modules/moodboard/moodboard.module';
+import { CombosModule } from './modules/combos/combos.module';
 import { ServicosModule } from './modules/servicos/servicos.module';
 import { SolicitacoesModule } from './modules/solicitacoes/solicitacoes.module';
 import { TarefasModule } from './modules/tarefas/tarefas.module';
@@ -70,6 +72,8 @@ import { PrismaModule } from './shared/prisma/prisma.module';
     PagamentosModule,
     SolicitacoesModule,
     PropostasModule,
+    MoodboardModule,
+    CombosModule,
     ContratacoesModule,
     CancelamentosModule,
     AvaliacoesModule,

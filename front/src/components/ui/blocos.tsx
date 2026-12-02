@@ -16,6 +16,15 @@ export const classeBotaoFantasma = `${baseBotao} bg-transparent text-combina-dar
 export const classeBotaoPerigo = `${baseBotao} border border-combina-danger-text/35 bg-combina-surface text-combina-danger-text hover:bg-combina-danger-bg`;
 export const classeLink = `font-semibold text-combina-primary-dark underline underline-offset-2 hover:text-combina-primary-hover ${foco}`;
 
+/** Volta a um nível de cima no fim de uma tela de detalhe: botão claro com ícone e alvo de 44 px (não texto fino). */
+export function LinkVoltar({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={`${classeBotaoSecundario} self-start`}>
+      <Icone nome="setaEsquerda" tamanho={18} /> {children}
+    </Link>
+  );
+}
+
 /**
  * Cartão de conteúdo: superfície calma com borda de 1 px (sem sombra cinza difusa), raio 18 px,
  * título em Bricolage e ação opcional à direita.

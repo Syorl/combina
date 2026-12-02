@@ -538,6 +538,16 @@ dialog.folha[data-saindo]::backdrop { animation: fade-sai var(--mov-150) var(--e
 /* Abas de seção presas no topo (logo abaixo do cabeçalho fixo). */
 .abas-secao { top: var(--altura-topo, 3.75rem); }
 html[data-sem-rede] .abas-secao { top: calc(var(--altura-topo, 3.75rem) + var(--altura-faixa)); }
+/* Página secundária no celular: o cabeçalho com ← toma o lugar do cabeçalho global (a navegação segue na barra de baixo).
+   O título dele aparece com um fade quando o h1 da página sai da tela. */
+@media (max-width: 767px) {
+  html:has(.cabecalho-secundario) .cabecalho-global { display: none; }
+  .abas-secao { --altura-topo: 3.5rem; }
+}
+.titulo-secundario { transition: opacity var(--mov-150) var(--ease-saida); }
+@media (prefers-reduced-motion: reduce) {
+  .titulo-secundario { transition: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .barra-inferior, .sobre-barra { transition: none; }
   .barra-inferior[data-oculta]:not(:focus-within), .sobre-barra[data-barra-oculta] { transform: none; }
@@ -728,6 +738,19 @@ dialog.galeria::backdrop { background: var(--vidro-cortina); }
   background: radial-gradient(circle, light-dark(rgba(214, 36, 110, 0.07), rgba(255, 111, 168, 0.1)), transparent 70%), var(--color-combina-surface);
   border: 1px solid var(--color-combina-border-base);
 }
+
+/* Combina Combo e moodboard (f9-14): capas em degradê quando não há foto, faixa do painel e mural vazio (paleta festa). */
+.combo-capa { background:
+  radial-gradient(60% 90% at 15% 20%, rgba(255, 255, 255, 0.28), transparent 60%),
+  repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 12px, transparent 12px 24px),
+  linear-gradient(135deg, #ffc23d, #d6246e 55%, #22163a); }
+.combo-hero { background:
+  radial-gradient(70% 120% at 100% 0%, rgba(255, 194, 61, 0.4), transparent 60%),
+  radial-gradient(60% 90% at 0% 100%, rgba(255, 111, 168, 0.35), transparent 65%),
+  linear-gradient(120deg, #22163a, #6e1a4a 60%, #d6246e); box-shadow: 0 12px 32px rgba(34, 22, 58, 0.18); }
+.moodboard-vazio { background:
+  conic-gradient(from 210deg, #ffc23d, #ff6fa8, #d6246e, #8a6fd1, #4fd1c5, #ffc23d);
+  box-shadow: inset 0 0 0 6px light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.35)); }
 .agora-anel { transition: stroke-dashoffset 1s linear; }
 @keyframes agora-pulso { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
 @keyframes agora-onda { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-acao) 35%, transparent); } 100% { box-shadow: 0 0 0 22px transparent; } }

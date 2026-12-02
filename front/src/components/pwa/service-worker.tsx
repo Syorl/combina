@@ -1,16 +1,32 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { limparCacheOffline } from '@/lib/offline-cliente';
 
-/** Registra o service worker (só em produção) e avisa quando há uma versão nova esperando. */
-export function RegistrarServiceWorker() {
+/**
+ * Registra o service worker (só em produção) e avisa quando há uma versão nova esperando.
+ * `usuario` é o id offline de quem está logado (ou null): o SW apaga as páginas guardadas de qualquer outra pessoa.
+ */
+export function RegistrarServiceWorker({ usuario }: { usuario: string | null }) {
   const [nova, setNova] = useState<ServiceWorker | null>(null);
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    if (!usuario) {
+      void limparCacheOffline();
+      return;
+    }
+    void navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ tipo: 'USUARIO', usuario }));
+  }, [usuario]);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
     let recarregando = false;
+    // Na 1ª instalação o SW assume a página (clients.claim) sem que nada mude para quem está nela: recarregar ali
+    // apagaria o que a pessoa estiver digitando. Só recarrega quando um SW já controlava a página (atualização).
+    const tinhaControlador = Boolean(navigator.serviceWorker.controller);
     const aoTrocar = () => {
-      if (recarregando) return;
+      if (recarregando || !tinhaControlador) return;
       recarregando = true;
       window.location.reload();
     };

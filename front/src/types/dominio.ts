@@ -110,6 +110,8 @@ export interface Proposta {
   descricao: string;
   validaAte: string;
   status: StatusProposta;
+  /** Desconto do Combina Combo (f9-14), copiado pelo servidor quando a solicitação veio de um combo. */
+  descontoComboPercentual?: number | null;
   criadoEm: string;
 }
 
@@ -121,6 +123,10 @@ export interface Solicitacao {
   mensagem: string;
   status: StatusSolicitacao;
   motivoRecusa: string | null;
+  /** f9-14: moodboard do evento anexado e combo de origem. */
+  moodboardAnexado?: boolean;
+  comboId?: string | null;
+  combo?: { id: string; nome: string; descontoPercentual: number } | null;
   criadoEm: string;
   evento: {
     id: string;
@@ -943,6 +949,8 @@ export interface ConviteDoConvidado extends ConvitePublico {
   podeResponder: boolean;
 }
 
+// Moodboard e Combina Combo (f9-14).
+export * from './moodboard-combo';
 export type EtapaDiaD = 'A_CAMINHO' | 'CHEGOU' | 'MONTANDO' | 'PRONTO' | 'FINALIZADO';
 
 export interface FornecedorDiaD {

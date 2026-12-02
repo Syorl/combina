@@ -44,6 +44,10 @@ describe('NotificacoesService', () => {
       usuario: {
         findUnique: jest.fn().mockResolvedValue({ email: 'usuario@teste.com' }),
       },
+      preferenciaNaoPerturbe: { findUnique: jest.fn().mockResolvedValue(null) },
+      notificacao: { findFirst: jest.fn().mockResolvedValue(null), update: jest.fn() },
+      perfilFornecedor: { findUnique: jest.fn().mockResolvedValue(null) },
+      evento: { findUnique: jest.fn().mockResolvedValue(null) },
     };
 
     mail = {

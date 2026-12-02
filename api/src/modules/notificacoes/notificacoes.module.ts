@@ -6,6 +6,7 @@ import { NotificacoesController } from './controller/notificacoes.controller';
 import { InscricoesPushRepository } from './repository/inscricoes-push.repository';
 import { NotificacoesRepository } from './repository/notificacoes.repository';
 import { LembretesCronService } from './service/lembretes-cron.service';
+import { NaoPerturbeService } from './service/nao-perturbe.service';
 import { NotificacoesService } from './service/notificacoes.service';
 import { PushService } from './service/push.service';
 
@@ -18,6 +19,7 @@ import { PushService } from './service/push.service';
     PushService,
     InscricoesPushRepository,
     LembretesCronService,
+    NaoPerturbeService,
     JwtAuthGuard,
   ],
   exports: [
@@ -26,6 +28,7 @@ import { PushService } from './service/push.service';
     PushService,
     InscricoesPushRepository,
     LembretesCronService,
+    NaoPerturbeService,
   ],
 })
 export class NotificacoesModule {}

@@ -312,6 +312,7 @@ export class ChatService {
       titulo: 'Nova mensagem',
       mensagem: `${quem} enviou uma mensagem na conversa do evento "${contexto.evento.nome.slice(0, 120)}".`,
       link,
+      eventoId: contexto.evento.id,
     });
   }
 

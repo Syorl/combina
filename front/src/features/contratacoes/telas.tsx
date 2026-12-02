@@ -5,7 +5,7 @@ import { AcaoConfirmada } from '@/components/ui/acao-confirmada';
 import { Celebracao } from '@/components/ui/celebracao';
 import { abrirOcorrencia } from '@/features/ocorrencias/actions';
 import { FormOcorrencia } from '@/features/ocorrencias/formularios';
-import { Dados, ItemLista, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
+import { Dados, ItemLista, LinkVoltar, Paginacao, Secao, Selo, Vazio, classeLink, lerPagina } from '@/components/ui/blocos';
 import { FORMAS_PAGAMENTO, SETE_DIAS_MS, STATUS_CONTRATACAO, formatarBRL, formatarData, metadeDecimal, somarDecimais } from '@/lib/formatar';
 import { chamarApi } from '@/lib/api';
 import { buscar, exigirUuid } from '@/lib/servidor';
@@ -336,7 +336,7 @@ export async function DetalheContratacao({ id: idBruto, visao }: { id: string; v
 
       <Conversa solicitacaoId={c.proposta.solicitacaoId} papel={autor} />
 
-      <Link href={`/${visao}/contratacoes`} className={classeLink}>← Voltar às contratações</Link>
+      <LinkVoltar href={`/${visao}/contratacoes`}>Voltar às contratações</LinkVoltar>
     </Pagina>
   );
 }
