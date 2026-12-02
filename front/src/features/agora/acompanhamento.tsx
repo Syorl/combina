@@ -319,18 +319,19 @@ export function Acompanhamento({ inicial }: { inicial: PedidoAgora }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-5">
-      <div className="flex items-center gap-3">
+      <div className="flex items-start gap-3">
         <LogoFornecedor logoUrl={p.fornecedor.logoUrl} tamanho="size-12" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-bold">{p.fornecedor.nomeComercial}</p>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="truncate font-display font-bold">{p.fornecedor.nomeComercial}</p>
           <p className="text-sm text-combina-text-muted">
-            {MODOS_AGORA[p.modo]} · {total}
-            {p.horario ? ` · para ${horaCurta(p.horario)}` : ''}
+            {MODOS_AGORA[p.modo]}, {total}
+            {p.horario ? `, para ${horaCurta(p.horario)}` : ''}
           </p>
+          {/* O status fica embaixo do nome: no celular a pílula ao lado cortava o texto. */}
+          <span role="status" className={`self-start whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${final && p.status !== 'CONCLUIDO' ? 'bg-combina-danger-bg text-combina-danger-text' : p.status === 'CONCLUIDO' ? 'bg-combina-success-bg text-combina-success-text' : 'bg-combina-primary-light text-combina-primary-dark'}`}>
+            {STATUS_PEDIDO_AGORA[p.status]}
+          </span>
         </div>
-        <span role="status" className={`rounded-full px-3 py-1 text-xs font-bold ${final && p.status !== 'CONCLUIDO' ? 'bg-combina-danger-bg text-combina-danger-text' : p.status === 'CONCLUIDO' ? 'bg-combina-success-bg text-combina-success-text' : 'bg-combina-primary-light text-combina-primary-dark'}`}>
-          {STATUS_PEDIDO_AGORA[p.status]}
-        </span>
       </div>
 
       <section aria-live="polite" className="rounded-[28px] bg-combina-surface p-5 shadow-card md:p-7">

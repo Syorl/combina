@@ -85,7 +85,7 @@ test.describe.serial('fluxo completo: orçamento, proposta, sinal, chat e avalia
     const mensagem = page.getByLabel('Mensagem para o fornecedor');
     await mensagem.fill('Olá! Quero um orçamento de fotografia para o aniversário.');
     await expect(mensagem).toHaveValue(/orçamento/);
-    await page.getByRole('button', { name: 'Enviar solicitação' }).click();
+    await page.getByRole('button', { name: 'Enviar pedido de orçamento' }).click();
     await expect(page).toHaveURL(/\/organizador\/solicitacoes\/[0-9a-f-]{36}/);
     guardar.solicitacao = page.url();
     await page.screenshot({ path: 'test-results/solicitacao.png', fullPage: true });
