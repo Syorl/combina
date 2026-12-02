@@ -18,7 +18,11 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 | f11-03 | Redesign das telas de cliente e fornecedor (visual próprio) | a definir | ✅ fases A, B (cliente), C (fornecedor) e D (público/auth/admin) |
 | f11-07 | Deploy grátis 24/7 sem cartão: Vercel + Render + Neon + Supabase Storage + UptimeRobot | Neon-4 (Antigravity2) | ✅ (roteiro em docs/deploy-gratis.md; keep-alive em /vivo) |
 | f11-08 | Ajustes finais: API do Link da Galera e roteiro do vídeo | Neon-1 / Claude | ✅ |
-| f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-gratis.md` | ⏳ pronto para o Antigravity do usuário |
+| f11-10 | Verificação final da API (integração completa) | Neon-1 | ✅ 521/521 |
+| f11-11 | Vídeo de apresentação (Remotion, 2min15) | Claude | ✅ video/out/combina-apresentacao.mp4 (fora do git) |
+| f11-12 | README e docs/entrega.md | Neon-2 | ✅ |
+| f11-09 | Verificação final e2e | Claude (OpusDesign) | 🔄 |
+| f11-04 | Deploy de verdade e smoke test em produção | Antigravity do usuário, seguindo `docs/deploy-gratis.md` | 🔄 Neon-Deploy rodando com o usuário |
 | f11-06 | Passada de segurança final (código da f11) | Neon-2 (Argon) | ✅ (1 alta, 7 médias corrigidas) |
 | f11-05 | Estabilizar testes (a: datas fixas, b: admin Agora, c: e2e do redesign) | Neon-1 / Neon-2 / Claude | ✅ a, b e c (+ IDOR da divisão do grupo corrigido) |
 | f9-05 | Polimento final: acessibilidade, Lighthouse | — | ✅ (axe 0 sérias; Lighthouse 99–100) |
