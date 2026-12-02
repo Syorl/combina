@@ -517,11 +517,11 @@ export class DemoService {
     });
 
     // 3. Evento de Aniversário da Organizadora Marina Alves
-    // Limpa evento de aniversário demo anterior para idempotência limpa
+    // Limpa apenas o evento de demo anterior (nome exato) para não apagar o evento passado do seed-demo ("Aniversário 30 Anos Marina")
     const eventosAnteriores = await this.prisma.evento.findMany({
       where: {
         organizadorId: marina.id,
-        nome: { contains: 'Aniversário' },
+        nome: 'Aniversário 30 Anos da Marina',
       },
       select: { id: true },
     });
