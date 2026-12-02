@@ -11,7 +11,7 @@ Atualizado pelo coordenador a cada merge. ✅ significa que está na `main`; �
 | f9-11 | Recomendações e cartões de compartilhar | Neon-3 (Antigravity3) | 🔄 retomada |
 | f9-13 | PWA offline e "não perturbe" | Opus2 | 🔄 retomada |
 | f9-14 | Moodboard e Combina Combo | OpusDesign | 🔄 retomada |
-| f10-04 | Voltar, migalhas, saídas de emergência | Opus3 | 🔄 retomada |
+| f10-04 | Voltar, migalhas, saídas de emergência | Opus3 | ✅ |
 | f9-15 | Revisão de segurança da leva e bug dos favoritos | Sonnet | ✅ (nova passada no fim, sobre tudo junto) |
 | f11-01 | Reputação nos dois sentidos, sempre visível (Uber/iFood) | Neon-1 (Antigravity) | 🔄 |
 | f11-02 | Preparo do deploy: Firebase App Hosting + Cloud Run + Postgres + Storage | Neon-2 (Argon) | 🔄 |
