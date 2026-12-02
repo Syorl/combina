@@ -9,6 +9,7 @@ import { Movimento } from '@/components/ui/movimento';
 import { AvisoCookies } from '@/components/ui/aviso-cookies';
 import { ContainerDemo } from '@/components/demo/container-demo';
 import { RastreadorRota } from '@/components/ui/rastreador-rota';
+import { BarraNavegacao } from '@/components/ui/barra-navegacao';
 import { Toaster } from '@/components/ui/toasts';
 import { SITE_URL } from '@/lib/site';
 import { lerTema } from '@/lib/tema';
@@ -70,6 +71,7 @@ export default async function RootLayout({ children, modal }: { children: React.
         <InstalarApp />
         <Suspense fallback={null}>
           <RastreadorRota />
+          <BarraNavegacao />
         </Suspense>
         <Toaster />
         <AvisoCookies />

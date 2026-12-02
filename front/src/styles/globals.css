@@ -843,3 +843,14 @@ html.modo-apresentacao .toast {
   radial-gradient(70% 120% at 100% 0%, rgba(255, 194, 61, 0.35), transparent 60%),
   radial-gradient(60% 90% at 0% 100%, rgba(79, 209, 197, 0.35), transparent 65%),
   linear-gradient(120deg, #22163a, #0f4a52 60%, #0b7a71); }
+
+/* ===== Barra de navegação: aparece no clique de um link e completa quando a página chega ===== */
+.barra-navegacao { position: fixed; inset: 0 0 auto 0; z-index: 100; height: 3px; pointer-events: none;
+  background: var(--color-combina-primary); transform-origin: 0 50%; transform: scaleX(0); opacity: 0; }
+.barra-navegacao[data-estado='carregando'] { opacity: 1; animation: barra-navegacao-avanca 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+.barra-navegacao[data-estado='concluindo'] { opacity: 0; transform: scaleX(1); transition: opacity 300ms ease-out 100ms; }
+@keyframes barra-navegacao-avanca { from { transform: scaleX(0.08); } to { transform: scaleX(0.9); } }
+@media (prefers-reduced-motion: reduce) {
+  /* Sem movimento: a barra aparece cheia e só some. */
+  .barra-navegacao[data-estado='carregando'] { animation: none; transform: scaleX(1); opacity: 0.7; }
+}
