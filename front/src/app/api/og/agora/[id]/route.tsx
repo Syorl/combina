@@ -4,11 +4,14 @@ import { buscarLoja } from '@/features/publico/dados';
 
 export const runtime = 'nodejs';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
+  if (!UUID_RE.test(id)) return new Response('Não encontrado', { status: 404 });
   const { loja } = await buscarLoja(id);
 
   const nome = loja?.nomeComercial ?? 'Cardápio Combina Agora';

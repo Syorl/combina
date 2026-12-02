@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PerfilUsuario, StatusAprovacaoFornecedor } from '../../../generated/prisma/client';
 import {
   ReputacaoRepository,
@@ -31,7 +31,7 @@ export class ReputacaoService {
   ): Promise<ReputacaoResposta | ReputacaoPropriaResposta> {
     const alvo = await this.repo.buscarUsuarioComFornecedor(alvoId);
     if (!alvo) {
-      throw new NotFoundException('Usuário não encontrado.');
+      throw new NotFoundException('Reputação não encontrada.');
     }
 
     const ehProprio = solicitante.id === alvo.id;
@@ -47,20 +47,15 @@ export class ReputacaoService {
       ) {
         const meuPerfil = await this.repo.buscarPerfilFornecedorPorUsuarioId(solicitante.id);
         if (!meuPerfil) {
-          throw new ForbiddenException(
-            'Você não tem permissão para consultar a reputação deste usuário.',
-          );
+          // 404 uniforme: não revela se o UUID existe nem qual é o perfil do alvo.
+          throw new NotFoundException('Reputação não encontrada.');
         }
         const temVinculo = await this.repo.fornecedorTemVinculoComCliente(meuPerfil.id, alvo.id);
         if (!temVinculo) {
-          throw new ForbiddenException(
-            'Você só pode consultar a reputação de clientes com quem possui solicitação ou pedido.',
-          );
+          throw new NotFoundException('Reputação não encontrada.');
         }
       } else {
-        throw new ForbiddenException(
-          'Você não tem permissão para consultar a reputação deste usuário.',
-        );
+        throw new NotFoundException('Reputação não encontrada.');
       }
     }
 

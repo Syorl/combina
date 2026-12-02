@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { PerfilUsuario, StatusAprovacaoFornecedor } from '../../src/generated/prisma/client';
 import {
   agregarReputacao,
@@ -102,13 +102,13 @@ describe('ReputacaoService e agregarReputacao', () => {
       expect('distribuicao' in res).toBe(true);
     });
 
-    it('bloqueia fornecedor sem solicitação nem pedido com o cliente (IDOR)', async () => {
+    it('bloqueia fornecedor sem solicitação nem pedido com o cliente com 404 uniforme (IDOR sem enumeração)', async () => {
       await expect(
         service.obterReputacaoUsuario(
           { id: 'forn-user-1', perfil: PerfilUsuario.FORNECEDOR },
           'cliente-1',
         ),
-      ).rejects.toThrow(ForbiddenException);
+      ).rejects.toThrow(new NotFoundException('Reputação não encontrada.'));
     });
 
     it('permite fornecedor com vínculo ver apenas o resumo (sem distribuição nem comentários)', async () => {
@@ -129,13 +129,13 @@ describe('ReputacaoService e agregarReputacao', () => {
       expect('distribuicao' in res).toBe(false);
     });
 
-    it('bloqueia outro organizador de ver reputação de terceiros', async () => {
+    it('bloqueia outro organizador de ver reputação de terceiros com o mesmo 404 de usuário inexistente', async () => {
       await expect(
         service.obterReputacaoUsuario(
           { id: 'outro-cliente', perfil: PerfilUsuario.ORGANIZADOR },
           'cliente-1',
         ),
-      ).rejects.toThrow(ForbiddenException);
+      ).rejects.toThrow(new NotFoundException('Reputação não encontrada.'));
     });
 
     it('permite admin consultar qualquer usuário', async () => {

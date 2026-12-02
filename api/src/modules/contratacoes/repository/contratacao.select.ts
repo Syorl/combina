@@ -56,6 +56,7 @@ export const SELECT_CONTRATACAO = {
     orderBy: { criadoEm: 'asc' },
   },
   avaliacoes: {
+    where: { ocultadaEm: null },
     select: {
       id: true,
       autor: true,

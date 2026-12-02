@@ -340,7 +340,7 @@ export class SolicitacoesService {
       const novoNoCombina = stats.totalAvaliacoes < MINIMO_AVALIACOES_EXIBIR_NOTA;
       return {
         ...sanitizarParaFornecedor(solicitacao, {
-          notaMedia: stats.notaMedia,
+          notaMedia: novoNoCombina ? null : stats.notaMedia,
           totalAvaliacoes: stats.totalAvaliacoes,
           novoNoCombina,
         }),

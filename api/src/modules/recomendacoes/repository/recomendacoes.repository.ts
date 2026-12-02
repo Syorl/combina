@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   CategoriaServico,
+  PapelAvaliacao,
   StatusAprovacaoFornecedor,
   StatusContratacao,
   StatusPedidoAgora,
@@ -147,7 +148,9 @@ export class RecomendacoesRepository {
       this.prisma.avaliacao.findMany({
         where: {
           contratacao: { perfilFornecedorId: { in: ids } },
+          autor: PapelAvaliacao.ORGANIZADOR,
           revelada: true,
+          ocultadaEm: null,
         },
         select: {
           nota: true,
@@ -233,7 +236,9 @@ export class RecomendacoesRepository {
       ? await this.prisma.avaliacao.findMany({
           where: {
             contratacao: { perfilFornecedorId: { in: ids } },
+            autor: PapelAvaliacao.ORGANIZADOR,
             revelada: true,
+            ocultadaEm: null,
           },
           select: {
             nota: true,
@@ -387,7 +392,9 @@ export class RecomendacoesRepository {
       ? await this.prisma.avaliacao.findMany({
           where: {
             contratacao: { perfilFornecedorId: { in: ids } },
+            autor: PapelAvaliacao.ORGANIZADOR,
             revelada: true,
+            ocultadaEm: null,
           },
           select: {
             nota: true,

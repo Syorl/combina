@@ -547,7 +547,8 @@ describe('Cancelamentos e Avaliações (Integração HTTP)', () => {
         .set('Authorization', `Bearer ${tokenFornF}`)
         .expect(200);
 
-      expect(resBuscaForn.body.evento.organizador.notaMedia).toBe(5);
+      // Com menos de 3 avaliações a nota fica escondida ("Novo no Combina"), regra da f11-01/f11-06.
+      expect(resBuscaForn.body.evento.organizador.notaMedia).toBeNull();
       expect(resBuscaForn.body.evento.organizador.totalAvaliacoes).toBe(1);
     });
 

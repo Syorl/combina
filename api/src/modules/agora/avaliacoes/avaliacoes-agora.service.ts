@@ -42,10 +42,7 @@ export class AvaliacoesAgoraService {
       throw new NotFoundException('Pedido não encontrado.');
     }
 
-    if (pedido.status !== StatusPedidoAgora.CONCLUIDO) {
-      throw new BadRequestException('Apenas pedidos concluídos podem ser avaliados.');
-    }
-
+    // Checa pertencimento antes do status para não vazar existência nem estado do pedido a terceiros.
     let autorPapel: PerfilUsuario;
     let destinatarioUsuarioId: string;
 
@@ -57,6 +54,10 @@ export class AvaliacoesAgoraService {
       destinatarioUsuarioId = pedido.clienteId;
     } else {
       throw new NotFoundException('Pedido não encontrado.');
+    }
+
+    if (pedido.status !== StatusPedidoAgora.CONCLUIDO) {
+      throw new BadRequestException('Apenas pedidos concluídos podem ser avaliados.');
     }
 
     // Validação das etiquetas fixas de acordo com o papel
