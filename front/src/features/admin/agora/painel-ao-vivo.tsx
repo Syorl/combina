@@ -174,7 +174,9 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-combina-success-text opacity-75" />
             <span className="relative inline-flex size-2.5 rounded-full bg-combina-success-text" />
           </span>
-          Painel conectado ao vivo · Atualizado às {ultimaAtualizacao.toLocaleTimeString('pt-BR')}
+          Painel conectado ao vivo · Atualizado às{' '}
+          {/* Hora do servidor e do navegador diferem em segundos: sem aviso de hidratação (React #418). */}
+          <time suppressHydrationWarning dateTime={ultimaAtualizacao.toISOString()}>{ultimaAtualizacao.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</time>
         </div>
         <button
           type="button"
@@ -362,7 +364,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
                         de {f.capacidade} pedidos simultâneos
                       </td>
                       <td className="py-3 pr-3 tabular-nums text-combina-text-muted">
-                        {f.abertoAte ? new Date(f.abertoAte).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Indeterminado'}
+                        {f.abertoAte ? new Date(f.abertoAte).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : 'Indeterminado'}
                       </td>
                       <td className="py-3 text-right">
                         <button
@@ -421,7 +423,7 @@ export function PainelAoVivo({ dadosIniciais }: Props) {
                       <Selo cor="amarelo">{c.status}</Selo>
                     </td>
                     <td className="py-3 text-right tabular-nums text-combina-text-muted">
-                      {new Date(c.criadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(c.criadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })}
                     </td>
                   </tr>
                 ))}

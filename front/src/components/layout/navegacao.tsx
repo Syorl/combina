@@ -209,7 +209,7 @@ export function BarraInferior({ itens, botao }: { itens: ItemNavegacao[]; botao?
     <nav
       aria-label="Navegação principal"
       data-oculta={barraOculta ? '' : undefined}
-      className="barra-inferior vidro-regular vidro-barra fixed inset-x-0 bottom-0 z-30 grid overflow-visible border-t border-combina-border-base px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
+      className="barra-inferior vidro-espesso vidro-barra fixed inset-x-0 bottom-0 z-30 grid overflow-visible border-t border-combina-border-base px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
       style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
     >
       {itens.map((item) => {

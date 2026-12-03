@@ -92,7 +92,7 @@ export default async function FornecedoresAdmin({
                       ...(p.motivoStatus ? ([['Motivo', p.motivoStatus]] as Array<[string, string]>) : []),
                     ]}
                   />
-                  <Link href={`/admin/fornecedores/${p.id}`} className={`${classeLink} text-sm`}>Abrir ficha completa</Link>
+                  <Link href={`/admin/fornecedores/${p.id}`} className={`${classeLink} inline-flex min-h-11 items-center text-sm`}>Abrir ficha completa</Link>
                   <div className="flex flex-wrap items-center gap-2">
                     {p.statusAprovacao !== 'APROVADO' ? (
                       <AcaoConfirmada acao={aprovarFornecedor.bind(null, p.id)} rotulo="Aprovar" />

@@ -197,7 +197,7 @@ function LinhaOfertaAtiva({ oferta }: { oferta: OfertaAtiva }) {
         )}
       </td>
       <td className="py-3 pr-3 text-xs tabular-nums text-combina-text-subtle">
-        Resta {oferta.minutosRestantes} min ({new Date(oferta.validaAte).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})
+        Resta {oferta.minutosRestantes} min ({new Date(oferta.validaAte).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })})
       </td>
       <td className="py-3 text-right">
         <form action={acao} className="inline-block">

@@ -45,7 +45,7 @@ export default async function Qualidade({ searchParams }: { searchParams: Promis
         <ul className="flex flex-col gap-3">
           {r.dados.map((q) => (
             <li key={q.perfilId}>
-              <Secao titulo={q.nomeComercial} descricao={`${q.cidade}/${q.uf}`} acao={<Link href={`/admin/fornecedores/${q.perfilId}`} className="text-sm font-semibold text-combina-primary-dark underline underline-offset-2">Abrir ficha</Link>}>
+              <Secao titulo={q.nomeComercial} descricao={`${q.cidade}/${q.uf}`} acao={<Link href={`/admin/fornecedores/${q.perfilId}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-combina-primary-dark underline underline-offset-2">Abrir ficha</Link>}>
                 {q.alertas.length > 0 ? (
                   <ul aria-label="Alertas" className="flex flex-wrap gap-2">
                     {q.alertas.map((a) => (

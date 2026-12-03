@@ -440,7 +440,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
                       className={`flex min-w-0 flex-col gap-1.5 px-3.5 py-2.5 ${minha ? 'rounded-[18px] bg-combina-primary text-combina-on-primary' : 'rounded-[18px] bg-combina-surface text-combina-dark shadow-card'} ${fimGrupo ? (minha ? 'rounded-br-md' : 'rounded-bl-md') : ''}`}
                     >
                       {moderadaOculta ? (
-                        <p className={`text-sm italic ${minha ? 'text-white/90' : 'text-combina-text-muted'}`}>Mensagem removida pela moderação.</p>
+                        <p className={`text-sm italic ${minha ? 'text-white' : 'text-combina-text-muted'}`}>Mensagem removida pela moderação.</p>
                       ) : (
                         <>
                           {m.anexos && m.anexos.length > 0 ? (
@@ -455,7 +455,7 @@ export function PainelConversa({ solicitacaoId, papel, inicial }: Props) {
                           ) : null}
                         </>
                       )}
-                      <p className={`flex items-center justify-end gap-1 text-[11px] font-semibold ${minha ? 'text-white/90' : 'text-combina-text-muted'}`}>
+                      <p className={`flex items-center justify-end gap-1 text-[11px] font-semibold ${minha ? 'text-white' : 'text-combina-text-muted'}`}>
                         {!minha && novas.has(m.id) ? <span className="mr-auto rounded-full bg-combina-primary px-1.5 py-px text-[10px] text-combina-on-primary">Nova</span> : null}
                         <time dateTime={m.criadoEm}>{hora(m.criadoEm)}</time>
                         {minha ? (

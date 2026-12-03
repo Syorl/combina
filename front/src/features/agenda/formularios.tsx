@@ -29,7 +29,8 @@ export function FormItem({
         return (
           <>
             <Campo rotulo="Atividade" id="atividade" required maxLength={200} defaultValue={v.atividade} />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {/* Sempre empilhados: o formulário fica numa coluna estreita ao lado da programação e os dois lado a lado estouravam o cartão. */}
+            <div className="grid grid-cols-1 gap-3">
               <CampoDataHora rotulo="Início (horário de Brasília)" id="inicio" required defaultValue={v.inicio} />
               <CampoDataHora rotulo="Fim (opcional)" id="fim" defaultValue={v.fim} />
             </div>

@@ -49,7 +49,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                       ...(bloqueado ? ([['Bloqueado em', formatarData(u.bloqueadoEm as string)], ['Motivo', u.motivoBloqueio ?? '—']] as Array<[string, string]>) : []),
                     ]}
                   />
-                  <Link href={`/admin/usuarios/${u.id}`} className={`${classeLink} self-start text-sm`}>Abrir ficha completa</Link>
+                  <Link href={`/admin/usuarios/${u.id}`} className={`${classeLink} inline-flex min-h-11 items-center self-start text-sm`}>Abrir ficha completa</Link>
                   {protegido ? (
                     <p className="text-sm text-combina-text-muted">Contas de administrador não podem ser bloqueadas.</p>
                   ) : bloqueado ? (

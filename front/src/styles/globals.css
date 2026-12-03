@@ -854,3 +854,8 @@ html.modo-apresentacao .toast {
   /* Sem movimento: a barra aparece cheia e só some. */
   .barra-navegacao[data-estado='carregando'] { animation: none; transform: scaleX(1); opacity: 0.7; }
 }
+
+/* ===== Campos no celular: com fonte menor que 16px, o Safari do iPhone dá zoom ao tocar no campo ===== */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']), select, textarea { font-size: 16px; }
+}
