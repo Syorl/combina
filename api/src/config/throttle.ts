@@ -30,6 +30,7 @@ const GLOBAL_PADRAO = 100;
 const GLOBAL_MAXIMO = 100_000;
 const AUTH_IP_PADRAO = 60;
 const FATOR_INTERNO_PADRAO = 50;
+const FATOR_USUARIO_PADRAO = 10;
 
 function inteiroPositivo(bruto: string | undefined, padrao: number): number {
   const valor = bruto ? Number(bruto) : padrao;
@@ -45,9 +46,16 @@ export const limiteAuthPorIp = (): number => inteiroPositivo(process.env.THROTTL
 /** Quantas vezes o limite de cada rota vale para o servidor do front (`THROTTLE_INTERNO_FATOR`, padrão 50). */
 export const fatorInterno = (): number => inteiroPositivo(process.env.THROTTLE_INTERNO_FATOR, FATOR_INTERNO_PADRAO);
 
-/** Valida `THROTTLE_GLOBAL_LIMITE`, `THROTTLE_AUTH_IP_LIMITE`, `THROTTLE_INTERNO_FATOR` e `INTERNO_SEGREDO` na inicialização. */
+/**
+ * Quantas vezes o limite global vale para cada pessoa logada (`THROTTLE_USUARIO_FATOR`, padrão 10 = 1000/min).
+ * Uma tela do app faz de 10 a 20 chamadas à API; com só 100/min, quem navegava rápido levava 429 no /auth/me
+ * e caía no login. Rotas com limite próprio (senha, e-mail) não mudam.
+ */
+export const fatorUsuario = (): number => inteiroPositivo(process.env.THROTTLE_USUARIO_FATOR, FATOR_USUARIO_PADRAO);
+
+/** Valida `THROTTLE_GLOBAL_LIMITE`, `THROTTLE_AUTH_IP_LIMITE`, `THROTTLE_INTERNO_FATOR`, `THROTTLE_USUARIO_FATOR` e `INTERNO_SEGREDO` na inicialização. */
 export function validarLimitesTurma(config: Record<string, unknown>): void {
-  for (const chave of ['THROTTLE_GLOBAL_LIMITE', 'THROTTLE_AUTH_IP_LIMITE', 'THROTTLE_INTERNO_FATOR']) {
+  for (const chave of ['THROTTLE_GLOBAL_LIMITE', 'THROTTLE_AUTH_IP_LIMITE', 'THROTTLE_INTERNO_FATOR', 'THROTTLE_USUARIO_FATOR']) {
     const bruto = config[chave];
     if (bruto === undefined || bruto === '') continue;
     const valor = Number(bruto);

@@ -22,6 +22,11 @@ class FakeController {
     return { ok: true };
   }
 
+  @Get('eventos')
+  eventos() {
+    return { ok: true };
+  }
+
   @Get('publico/x')
   @Throttle({ default: { limit: 2, ttl: 60_000 } })
   publico() {
@@ -36,6 +41,8 @@ describe('ThrottlerTurmaGuard', () => {
     process.env.INTERNO_SEGREDO = 'segredo-interno-de-teste';
     process.env.THROTTLE_AUTH_IP_LIMITE = '100';
     process.env.THROTTLE_INTERNO_FATOR = '10';
+    process.env.THROTTLE_GLOBAL_LIMITE = '3';
+    process.env.THROTTLE_USUARIO_FATOR = '4';
     const modulo = await Test.createTestingModule({
       imports: [
         JwtModule.register({ global: true, secret: 'segredo-jwt-de-teste' }),
@@ -56,6 +63,8 @@ describe('ThrottlerTurmaGuard', () => {
     delete process.env.INTERNO_SEGREDO;
     delete process.env.THROTTLE_AUTH_IP_LIMITE;
     delete process.env.THROTTLE_INTERNO_FATOR;
+    delete process.env.THROTTLE_GLOBAL_LIMITE;
+    delete process.env.THROTTLE_USUARIO_FATOR;
   });
 
   const login = (email: string) => request(app.getHttpServer()).post('/auth/login').send({ email, senha: 'x' });
@@ -88,6 +97,18 @@ describe('ThrottlerTurmaGuard', () => {
     const statuses = [];
     for (let i = 0; i < 4; i++) statuses.push((await ver(`falso${i}`)).status);
     expect(statuses).toEqual([200, 200, 429, 429]);
+  });
+
+  it('logado, em rota sem limite próprio: limite global x fator (navegar rápido não derruba a sessão); visitante não', async () => {
+    const token = app.get(JwtService).sign({ sub: 'navegador-rapido' });
+    const ver = () => request(app.getHttpServer()).get('/eventos').set('Authorization', `Bearer ${token}`);
+    for (let i = 0; i < 12; i++) expect((await ver()).status).toBe(200); // 3 x 4
+    expect((await ver()).status).toBe(429);
+    // Sem login (balde do IP), vale o limite global puro.
+    const anon = () => request(app.getHttpServer()).get('/eventos').set('X-Forwarded-For', '10.9.9.9');
+    const st = [];
+    for (let i = 0; i < 4; i++) st.push((await anon()).status);
+    expect(st.filter((x) => x === 429).length).toBeGreaterThan(0);
   });
 
   it('pedido do servidor do front (segredo) tem o limite da rota multiplicado; sem o segredo, não', async () => {

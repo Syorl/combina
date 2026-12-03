@@ -3,7 +3,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { ExecutionContext } from '@nestjs/common';
 import { ThrottlerGuard, type ThrottlerRequest } from '@nestjs/throttler';
-import { fatorInterno } from '../../config/throttle';
+import { fatorInterno, fatorUsuario, limiteGlobal } from '../../config/throttle';
 
 export const CABECALHO_INTERNO = 'x-combina-interno';
 
@@ -83,6 +83,10 @@ export class ThrottlerTurmaGuard extends ThrottlerGuard {
     if (props.throttler.name === 'auth-ip') {
       const ip = (await super.getTracker(req)) as string;
       return super.handleRequest({ ...props, getTracker: async () => ip });
+    }
+    // Logado, em rota sem limite próprio: o balde da pessoa é maior (uma tela faz 10-20 chamadas à API).
+    if (props.throttler.name === 'default' && props.limit === limiteGlobal() && !ehRotaDeAuth(req) && (await this.usuarioDoToken(req))) {
+      return super.handleRequest({ ...props, limit: props.limit * fatorUsuario() });
     }
     return super.handleRequest(props);
   }
