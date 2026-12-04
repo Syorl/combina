@@ -2,7 +2,8 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { API_URL, COOKIE_SESSAO } from '@/lib/config';
 
-const NOME_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
+// UUID.webp (fotos enviadas) ou demo_foto_N_N[_thumb].webp (carga de demonstração); a API valida de novo.
+const NOME_VALIDO = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|demo_foto_\d{1,3}_\d(?:_thumb)?)\.webp$/;
 
 /**
  * Entrega as fotos do portfólio ao navegador. O navegador nunca fala com a API: este handler busca no servidor,

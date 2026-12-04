@@ -165,7 +165,7 @@ export function AgendaInterativa({ agenda, bloqueios, hoje, anterior, proximo, b
         <li className="flex items-center gap-1.5"><span aria-hidden="true" className="agenda-hachura size-4 rounded-md" />Bloqueado por você</li>
         <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-4 rounded-md ring-2 ring-combina-dark ring-inset" />Hoje</li>
       </ul>
-      <p className="text-xs text-combina-text-muted">Toque num dia para bloquear ou ver o que está marcado. No teclado: setas para andar, Enter para abrir, Page Up/Down para trocar de mês.</p>
+      <p className="text-xs text-combina-text-muted">Toque num dia para bloquear ou ver o que está marcado.<span className="[@media(pointer:coarse)]:hidden"> No teclado: setas para andar, Enter para abrir, Page Up/Down para trocar de mês.</span></p>
 
       <Folha aberta={aberto !== null} aoFechar={() => { setAberto(null); botoes.current[foco]?.focus(); }} titulo={aberto ? dataLonga(aberto) : ''}>
         {aberto !== null && diaAberto ? (

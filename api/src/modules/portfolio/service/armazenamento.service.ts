@@ -8,6 +8,8 @@ import {
 } from '../../../shared/armazenamento';
 
 const NOME_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
+/** Fotos da carga de demonstração (seed-demo): nome fixo, sem barra nem ponto extra, então sem risco de caminho. */
+const NOME_DEMO = /^demo_foto_\d{1,3}_\d(_thumb)?\.webp$/;
 
 /**
  * Armazenamento das fotos do portfólio (disco local ou Cloud Storage via adaptador configurado por `ARMAZENAMENTO`).
@@ -27,7 +29,7 @@ export class ArmazenamentoService {
   }
 
   nomeValido(nome: string): boolean {
-    return NOME_VALIDO.test(nome);
+    return NOME_VALIDO.test(nome) || NOME_DEMO.test(nome);
   }
 
   novoNome(): string {
